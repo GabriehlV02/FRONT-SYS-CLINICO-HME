@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch } from "../../radius/api";
 import Icon from "../../radius/componentes/Icono";
 import "./AsistenteFarmaciaView.css";
+import "./TomiConversacion.css";
 
 type SubvistaFarmaciaIa = "chat" | "inventario" | "admin";
 type MensajeChat = {
@@ -134,13 +135,6 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 };
 
-const saludo: MensajeChat = {
-  id: 1,
-  rol: "assistant",
-  texto:
-    "¡Hola! Soy TOMI, el asistente de farmacia. Puedo ayudarte a consultar el catálogo y el inventario. Puedes escribirme o dictar tu consulta con el micrófono.",
-  hora: "Ahora",
-};
 const etiquetaTipoEstructura: Record<TipoEstructuraFarmacia, string> = {
   ESTANTE: "Estante",
   FRIGOBAR: "Frigobar",
@@ -650,7 +644,7 @@ export function AsistenteFarmaciaView() {
     () => typeof window === "undefined" || !window.matchMedia("(max-width: 850px)").matches,
   );
   const [mensaje, setMensaje] = useState("");
-  const [mensajes, setMensajes] = useState<MensajeChat[]>([saludo]);
+  const [mensajes, setMensajes] = useState<MensajeChat[]>([]);
   const [errorChat, setErrorChat] = useState("");
   const [pensando, setPensando] = useState(false);
   const [estadoApi, setEstadoApi] = useState<{
@@ -703,7 +697,7 @@ export function AsistenteFarmaciaView() {
   const procesandoVozRef = useRef(false);
   const cancelarEscuchaRef = useRef(false);
   const inventarioActivoRef = useRef<InventarioFisico | null>(null);
-  const mensajesRef = useRef<MensajeChat[]>([saludo]);
+  const mensajesRef = useRef<MensajeChat[]>([]);
   const pensandoRef = useRef(false);
   const finConversacion = useRef<HTMLDivElement>(null);
 
@@ -1441,14 +1435,9 @@ export function AsistenteFarmaciaView() {
       setDescargandoExcel(null);
     }
   };
-  const sugerencias = [
-    "Busca paracetamol",
-    "Hay ibuprofeno?",
-    "Qué productos vencen pronto?",
-  ];
 
   return (
-    <section className="farmacia-ia" aria-label="Asistente TOMI de farmacia">
+    <section className="farmacia-ia tomi-renovado" aria-label="Asistente TOMI de farmacia">
       <nav
         className="farmacia-ia-subvistas"
         role="tablist"
@@ -1532,6 +1521,7 @@ export function AsistenteFarmaciaView() {
               </div>
               {errorInventarioActivo && (
                 <div className="farmacia-ia-inventario-error" role="alert">
+                  <strong className="tomi-inventario-aviso-titulo">Inventario no disponible</strong>
                   <p>{errorInventarioActivo}</p>
                   <button type="button" onClick={() => void cargarInventarioActivo()}>Reintentar</button>
                 </div>
@@ -1589,9 +1579,7 @@ export function AsistenteFarmaciaView() {
                     </div>
                   )}
                 </>
-              ) : errorInventarioActivo ? (
-                <strong className="farmacia-ia-modo-chip inactivo"><i /> Estado no disponible</strong>
-              ) : (
+              ) : errorInventarioActivo ? null : (
                 <>
                   <strong className="farmacia-ia-modo-chip inactivo">
                     <i />
@@ -1619,8 +1607,8 @@ export function AsistenteFarmaciaView() {
                 <strong>Chat con TOMI</strong>
                 <small>
                   {estadoApi.configured
-                    ? estadoApi.model + " · Clave configurada"
-                    : "Consultas locales de inventario activas"}
+                    ? "Asistente conectado"
+                    : "Consulta de catálogo e inventario"}
                 </small>
               </div>
               <div className="farmacia-ia-pruebas-voz">
@@ -1694,27 +1682,10 @@ export function AsistenteFarmaciaView() {
                 )}
                 <div ref={finConversacion} />
               </div>
-              {mensajes.length === 1 && (
-                <div className="farmacia-ia-sugerencias">
-                  <span>¿Por dónde empezamos?</span>
-                  <div>
-                    {sugerencias.map((texto) => (
-                      <button
-                        key={texto}
-                        type="button"
-                        onClick={() => setMensaje(texto)}
-                      >
-                        {texto}
-                        <Icon name="arrowRight" size={13} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
             <form className="farmacia-ia-compositor" onSubmit={enviarMensaje}>
-              <label className="visually-hidden" htmlFor="farmacia-ia-mensaje">
-                Escribe una consulta
+              <label className="tomi-compositor-etiqueta" htmlFor="farmacia-ia-mensaje">
+                <Icon name="sparkles" size={14} /> Escribe tu consulta
               </label>
               <textarea
                 id="farmacia-ia-mensaje"
@@ -1730,7 +1701,7 @@ export function AsistenteFarmaciaView() {
                     event.currentTarget.form?.requestSubmit();
                   }
                 }}
-                placeholder="Ej.: Busca paracetamol, hay ibuprofeno? o stock de amoxicilina"
+                placeholder="Escribe tu consulta. Por ejemplo: ¿hay paracetamol disponible?"
               />
               <button
                 type="button"
@@ -1760,6 +1731,7 @@ export function AsistenteFarmaciaView() {
                 disabled={!mensaje.trim() || pensando}
               >
                 <Icon name="arrowRight" size={18} />
+                <span className="tomi-enviar-texto">Enviar</span>
               </button>
               <small className={errorChat ? "farmacia-ia-error" : ""}>
                 {errorChat ||

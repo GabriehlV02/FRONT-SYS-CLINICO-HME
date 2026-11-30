@@ -1,0 +1,111 @@
+.farmacia-ia.tomi-renovado {
+  --tomi-ink: #163550;
+  --tomi-muted: #536b80;
+  --tomi-line: #dce6ee;
+  --tomi-surface: #fff;
+  --tomi-soft: #f2f7fb;
+  --tomi-accent: #087fc0;
+  min-width: 0;
+  min-height: 560px;
+  padding: 16px;
+  gap: 16px;
+  border: 1px solid #dce6ef;
+  border-radius: 20px;
+  background: #f1f7fc;
+  box-shadow: none;
+}
+.tomi-renovado .farmacia-ia-subvistas { max-width: 100%; padding: 5px; border-color: var(--tomi-line); border-radius: 13px; background: var(--tomi-surface); }
+.tomi-renovado .farmacia-ia-subvistas button { min-height: 42px; padding-inline: 20px; color: var(--tomi-muted); font-size: 13px; }
+.tomi-renovado .farmacia-ia-subvistas button.activo { background: linear-gradient(120deg, #078ac7, #0b9dc9); color: #fff; box-shadow: 0 3px 8px #087fc024; }
+.tomi-renovado .farmacia-ia-chat { grid-template-columns: 252px minmax(0, 1fr); border: 1px solid #c9dfed; border-radius: 18px; box-shadow: 0 8px 30px #17628a09; }
+.tomi-renovado .farmacia-ia-chat.tomi-panel-replegado { grid-template-columns: 80px minmax(0, 1fr); }
+.tomi-renovado .farmacia-ia-lateral { min-height: 0; overflow-y: auto; padding: 30px 18px 20px; border-right: 1px solid #d3e6f1; background: radial-gradient(ellipse at 50% 0, #d9f2fd 0, transparent 46%), linear-gradient(180deg, #edf8ff, #f5f9fd 70%); }
+.tomi-renovado .farmacia-ia-panel-tomi-detalle > h2 { margin: 18px 0 4px; color: var(--tomi-ink); font-size: 23px; letter-spacing: -.04em; }
+.tomi-renovado .farmacia-ia-panel-tomi-detalle > p { margin: 0; color: var(--tomi-muted); font-size: 13px; }
+.tomi-renovado .farmacia-ia-presencia { margin-top: 16px; padding: 7px 10px; font-size: 10px; line-height: 1.5; }
+.tomi-renovado .farmacia-ia-lateral-separador { margin: 24px 0 20px; background: var(--tomi-line); }
+.tomi-renovado .farmacia-ia-estado-modo { padding: 16px; border: 1px solid #d1e3ed; border-top: 3px solid #0c94c7; border-radius: 13px; background: var(--tomi-surface); box-shadow: 0 5px 15px #17628a06; }
+.tomi-renovado .farmacia-ia-estado-modo-titulo h3 { color: var(--tomi-muted); font-size: 10px; letter-spacing: .08em; }
+.tomi-renovado .farmacia-ia-inventario-error { gap: 10px; margin-bottom: 0; padding: 12px; border: 0; border-radius: 9px; background: #fff8ed; }
+.tomi-inventario-aviso-titulo { color: #805520; font-size: 12px; line-height: 1.5; }
+.tomi-renovado .farmacia-ia-inventario-error p { color: #795127; font-size: 12px; line-height: 1.7; }
+.tomi-renovado .farmacia-ia-inventario-error button { min-height: 38px; border-color: #cce0ed; color: #087db1; background: #fff; }
+.tomi-renovado .farmacia-ia-inventario-error button:hover { border-color: #73b7d9; color: #076b9e; background: #edf8ff; }
+.tomi-renovado .farmacia-ia-panel-nota { margin-top: 16px; padding: 12px; border: 0; background: transparent; color: var(--tomi-muted); font-size: 11px; line-height: 1.6; }
+.tomi-renovado .farmacia-ia-sala { background: var(--tomi-surface); }
+.tomi-renovado .farmacia-ia-sala-cabecera { position: relative; min-height: 76px; flex-shrink: 0; gap: 16px; padding: 14px 26px; border-bottom: 1px solid #d7e8f2; background: linear-gradient(100deg, #fff 25%, #f0f9ff); }
+.tomi-renovado .farmacia-ia-sala-cabecera::after { position: absolute; bottom: -1px; left: 0; width: 120px; height: 2px; background: linear-gradient(90deg, #0795cd, #a5e0f5); content: ''; pointer-events: none; }
+.tomi-renovado .farmacia-ia-sala-cabecera > div:first-child { display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 12px; row-gap: 5px; }
+.tomi-renovado .farmacia-ia-sala-cabecera > div:first-child > .farmacia-ia-online { grid-column: 1; grid-row: 1 / 3; align-self: center; }
+.tomi-renovado .farmacia-ia-sala-cabecera > div:first-child > strong { grid-column: 2; color: var(--tomi-ink); font-size: 15px; }
+.tomi-renovado .farmacia-ia-sala-cabecera > div:first-child > small { grid-column: 2; margin: 0; padding: 0; border: 0; }
+.tomi-renovado .farmacia-ia-sala-cabecera > div { color: var(--tomi-ink); }
+.tomi-renovado .farmacia-ia-sala-cabecera small { color: var(--tomi-muted); font-size: 12px; }
+.tomi-renovado .farmacia-ia-probar-voz { min-height: 40px; border-color: var(--tomi-line); border-radius: 10px; background: var(--tomi-surface); color: var(--tomi-accent); font-size: 12px; }
+.tomi-renovado .farmacia-ia-probar-voz:not(.farmacia-ia-probar-audio):not([aria-pressed="true"]) { border-color: #0c98c8; color: #fff; background: linear-gradient(115deg, #078ac7, #0b9dc9); box-shadow: 0 3px 8px #087fc018; }
+.tomi-renovado .farmacia-ia-probar-voz[aria-pressed="true"] { background: #e6f6ef; border-color: #b4d9c5; color: #216246; }
+.tomi-renovado .farmacia-ia-conversacion { padding: 28px 26px; background: radial-gradient(ellipse at 90% 0, #edf8ff80, transparent 55%), var(--tomi-surface); }
+.tomi-renovado .farmacia-ia-mensajes { width: min(100%, 1040px); gap: 24px; }
+.tomi-renovado .farmacia-ia-mensaje { max-width: 88%; align-items: start; }
+.tomi-renovado .farmacia-ia-emisor { min-width: 0; color: var(--tomi-muted); font-size: 11px; }
+.tomi-renovado .farmacia-ia-burbuja { padding: 18px 20px; border-color: var(--tomi-line); border-radius: 4px 15px 15px; background: var(--tomi-soft); color: var(--tomi-ink); }
+.tomi-renovado .farmacia-ia-burbuja p { font-size: 14px; font-weight: 400; line-height: 1.8; overflow-wrap: anywhere; }
+.tomi-renovado .farmacia-ia-mensaje.user .farmacia-ia-burbuja { color: #fff; background: linear-gradient(120deg, #078ac7, #0b9dc9); border-color: #078ac7; border-radius: 15px 4px 15px 15px; }
+.tomi-renovado .farmacia-ia-compositor { width: calc(100% - 52px); max-width: none; flex-shrink: 0; margin: 0 auto 24px; padding: 16px 18px 12px; grid-template-columns: minmax(0, 1fr) 44px 100px; gap: 10px; border: 1px solid #bdd8e8; border-radius: 16px; background: var(--tomi-surface); box-shadow: 0 6px 26px #087fc00b; }
+.tomi-compositor-etiqueta { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; color: #19769e; font-size: 11px; font-weight: 700; letter-spacing: .01em; }
+.tomi-renovado .farmacia-ia-compositor > .farmacia-ia-enviar { display: flex; justify-content: center; gap: 8px; width: 100px; background: linear-gradient(115deg, #078ac7, #0b9dc9); }
+.tomi-enviar-texto { font-size: 12px; font-weight: 700; }
+.tomi-renovado .farmacia-ia-compositor:focus-within { border-color: var(--tomi-accent); box-shadow: 0 0 0 3px #087da912, 0 5px 24px #1735500a; }
+.tomi-renovado .farmacia-ia-compositor textarea { min-height: 46px; font-size: 14px; line-height: 1.6; color: var(--tomi-ink); }
+.tomi-renovado .farmacia-ia-compositor textarea::placeholder { color: #60778a; }
+.tomi-renovado .farmacia-ia-compositor > button { width: 44px; height: 44px; border-radius: 12px; }
+.tomi-renovado .farmacia-ia-compositor > .farmacia-ia-enviar:disabled { background: #dce7ee; color: #6d8595; box-shadow: none; opacity: 1; }
+.tomi-renovado .farmacia-ia-compositor > small { color: var(--tomi-muted); font-size: 11px; line-height: 1.6; }
+.tomi-renovado .farmacia-ia-compositor > small.farmacia-ia-error { color: #a73535; }
+.tomi-renovado :is(button, textarea):focus-visible { outline: 3px solid #76b5d0; outline-offset: 3px; }
+.tomi-renovado .farmacia-ia-compositor textarea:focus-visible { outline: none; }
+.sistema-app[data-theme="dark"] .farmacia-ia.tomi-renovado { --tomi-ink: #e4edf6; --tomi-muted: #b2c4d4; --tomi-line: #35526b; --tomi-surface: #10283d; --tomi-soft: #163249; --tomi-accent: #7bd4ed; background: #0b2032; border-color: #35526b; }
+.sistema-app[data-theme="dark"] .tomi-renovado .farmacia-ia-conversacion { background: var(--tomi-surface); }
+.sistema-app[data-theme="dark"] .tomi-renovado .farmacia-ia-inventario-error { background: #362f25; border-color: #675439; }
+.sistema-app[data-theme="dark"] .tomi-renovado .farmacia-ia-inventario-error p { color: #f0d5ad; }
+.sistema-app[data-theme="dark"] .tomi-inventario-aviso-titulo { color: #f0d5ad; }
+.sistema-app[data-theme="dark"] .tomi-renovado .farmacia-ia-sala-cabecera { background: linear-gradient(100deg, #10283d, #12344c); }
+.sistema-app[data-theme="dark"] .tomi-renovado .farmacia-ia-lateral { background: linear-gradient(180deg, #13394e, #10283d); }
+.sistema-app[data-theme="dark"] .tomi-compositor-etiqueta { color: #7bd4ed; }
+.sistema-app[data-theme="dark"] .tomi-renovado .farmacia-ia-inventario-error button { background: #453a2b; color: #f0d5ad; border-color: #806846; }
+.sistema-app[data-theme="dark"] .tomi-renovado .farmacia-ia-compositor textarea::placeholder { color: #adc0d0; }
+@media (max-width: 1100px) {
+  .tomi-renovado .farmacia-ia-chat { grid-template-columns: 220px minmax(0, 1fr); }
+  .tomi-renovado .farmacia-ia-sala-cabecera { flex-wrap: wrap; padding: 14px 20px; }
+  .tomi-renovado .farmacia-ia-sala-cabecera small { display: none; }
+  .tomi-renovado .farmacia-ia-conversacion { padding: 24px 20px; }
+}
+@media (max-width: 650px) {
+  .farmacia-ia.tomi-renovado { height: auto; min-height: calc(100dvh - 110px); padding: 8px; border-radius: 14px; gap: 10px; }
+  .tomi-renovado .farmacia-ia-subvistas { width: 100%; }
+  .tomi-renovado .farmacia-ia-subvistas button { flex: 1; justify-content: center; min-width: 0; gap: 5px; padding: 10px 6px; font-size: 11px; }
+  .tomi-renovado .farmacia-ia-chat, .tomi-renovado .farmacia-ia-chat.tomi-panel-replegado { grid-template-columns: minmax(0, 1fr); }
+  .tomi-renovado .farmacia-ia-lateral { max-height: none; overflow: visible; padding: 14px; border-right: 0; border-bottom: 1px solid var(--tomi-line); }
+  .tomi-renovado .farmacia-ia-tomi-cabecera { justify-content: flex-start; }
+  .tomi-renovado .farmacia-ia-tomi-avatar { width: 42px; height: 42px; border-radius: 14px; box-shadow: none; }
+  .tomi-renovado .farmacia-ia-tomi-alternar { position: absolute; top: 5px; right: 0; }
+  .tomi-renovado .farmacia-ia-chat.tomi-panel-replegado .farmacia-ia-tomi-cabecera { flex-direction: row; justify-content: space-between; }
+  .tomi-renovado .farmacia-ia-panel-tomi-detalle:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .tomi-renovado .farmacia-ia-panel-tomi-detalle > h2 { margin-top: 12px; font-size: 18px; }
+  .tomi-renovado .farmacia-ia-lateral-separador { margin-block: 14px; }
+  .tomi-renovado .farmacia-ia-panel-nota { margin-top: 8px; }
+  .tomi-renovado .farmacia-ia-sala-cabecera { gap: 12px; padding: 14px; }
+  .tomi-renovado .farmacia-ia-probar-voz { min-height: 44px; font-size: 11px; }
+  .tomi-renovado .farmacia-ia-conversacion { min-height: 320px; padding: 28px 14px; }
+  .tomi-renovado .farmacia-ia-compositor { width: calc(100% - 24px); margin-bottom: 14px; grid-template-columns: minmax(0, 1fr) 44px 44px; padding: 12px; gap: 8px; }
+  .tomi-renovado .farmacia-ia-compositor textarea { grid-column: 1 / -1; min-height: 60px; font-size: 16px; }
+  .tomi-renovado .farmacia-ia-compositor > .farmacia-ia-microfono { grid-column: 2; grid-row: 3; }
+  .tomi-renovado .farmacia-ia-compositor > .farmacia-ia-enviar { grid-column: 3; grid-row: 3; width: 44px; }
+  .tomi-enviar-texto { display: none; }
+  .tomi-renovado .farmacia-ia-compositor > small { grid-column: 1 / -1; }
+  .tomi-renovado .farmacia-ia-mensaje { max-width: 100%; }
+}
+
+@media (min-width: 651px) and (max-height: 750px) {
+  .farmacia-ia.tomi-renovado { min-height: 460px; }
+}

@@ -1,0 +1,31 @@
+.em-insumos-solicitud-modal.em-insumos-uso-modal { width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados { max-height: min(380px, 55dvh); padding: 6px; border: 1px solid #9db6ca; background: #fff; color: #182b40; box-shadow: 0 12px 30px #183b5626; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button { width: 100%; min-height: 76px; gap: 14px; padding: 14px; border-bottom: 1px solid #d4e0ea; background: #fff; color: #182b40; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button > span { gap: 7px; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button strong { color: #142536; font-size: 16px; font-weight: 750; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button small { color: #354b60; font-size: 13px; font-weight: 500; line-height: 1.6; overflow-wrap: anywhere; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button b { padding: 8px 10px; border-color: #b6cadb; background: #edf4fb; color: #194b78; font-size: 12px; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button:is(:hover, :focus-visible) { background: #e9f2fc; box-shadow: inset 4px 0 #1c65a3; outline: 2px solid #1c65a3; outline-offset: -2px; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados-vacio { display: grid; gap: 8px; padding: 18px 20px; border-left: 4px solid #236aa6; background: #f5f9fe; line-height: 1.6; overflow-wrap: anywhere; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados-vacio > strong { color: #142536; font-size: 15px; font-weight: 750; }
+:is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados-vacio > span { color: #354b60; font-size: 14px; }
+.em-insumos-uso-producto { display: flex; align-items: center; gap: 14px; padding: 18px; border: 1px solid #c9e3ef; border-radius: 12px; background: #eff8fc; }
+.em-insumos-uso-producto > svg { flex-shrink: 0; color: #087eaf; }
+.em-insumos-uso-producto > div { display: grid; min-width: 0; gap: 6px; }
+.em-insumos-uso-producto span { color: #627e92; font-size: 12px; }
+.em-insumos-uso-producto strong { color: #174568; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.em-insumos-uso-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.em-insumos-uso-datos > div { display: grid; gap: 5px; min-width: 0; }
+.em-insumos-uso-datos dt { color: #627e92; font-size: 12px; }
+.em-insumos-uso-datos dd { margin: 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.em-insumos-uso-modal footer > button { min-height: 44px; }
+.sistema-app[data-theme="dark"] .em-insumos-uso-producto { border-color: #42647d; background: #163b58; }
+.sistema-app[data-theme="dark"] .em-insumos-uso-producto strong { color: #e2eef6; }
+.sistema-app[data-theme="dark"] :is(.em-insumos-uso-datos dt, .em-insumos-uso-producto span) { color: #a9c2d3; }
+@media (max-width: 480px) {
+  :is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; }
+  :is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button b { justify-self: start; }
+  .em-insumos-uso-modal { padding: 16px; }
+  .em-insumos-uso-modal footer > button { flex: 1; }
+  .em-insumos-uso-producto strong { font-size: 16px; }
+}

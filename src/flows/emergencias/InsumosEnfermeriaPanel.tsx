@@ -1,6 +1,7 @@
 import "./TriajeEmergenciasView.css";
+import "./InsumosEnfermeriaPanel.css";
 import Icon from "../../radius/componentes/Icono";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { leerSesion } from "../../radius/types/sesion";
 import { notificar } from "../../radius/componentes/Notificaciones";
 import { opcionesInsumos, stockInsumos, solicitudesInsumos, enviarSolicitudInsumos, type ItemInsumos, type OpcionesInsumos, type StockInsumos, type SolicitudInsumos } from "./insumosEnfermeriaApi";
@@ -17,7 +18,14 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
   const [almacen, setAlmacen] = useState(() => sessionStorage.getItem(claveAlmacen) || "");
   const [estado, setEstado] = useState("activos");
   const [buscarStock, setBuscarStock] = useState("");
-  const [seleccionados, setSeleccionados] = useState<{ item: ItemInsumos; cantidad: string }[]>([]);
+  const [sugerenciasAbiertas, setSugerenciasAbiertas] = useState(false);
+  const buscadorStock = useRef<HTMLDivElement>(null);
+  const [seleccionado, setSeleccionado] = useState<ItemInsumos | null>(null);
+  const [cantidadUso, setCantidadUso] = useState("1");
+  const [errorUso, setErrorUso] = useState("");
+  const modalUso = useRef<HTMLDialogElement>(null);
+  const tituloUso = useId();
+  const usoEnCurso = useRef(false);
   const [utilizando, setUtilizando] = useState<number | null>(null);
   const intentosUso = useRef(new Map<number, string>());
   const [stock, setStock] = useState<StockInsumos[]>([]);
@@ -29,6 +37,17 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
   const [lineas, setLineas] = useState<{ item_id: string; cantidad: string }[]>([]);
   const [observacion, setObservacion] = useState(""), [enviando, setEnviando] = useState(false), [errorSolicitud, setErrorSolicitud] = useState("");
   const [servicioSolicitud, setServicioSolicitud] = useState(""), [pacientesSolicitud, setPacientesSolicitud] = useState("");
+  useEffect(() => {
+    if (seleccionado) modalUso.current?.showModal();
+  }, [seleccionado]);
+  useEffect(() => {
+    if (!sugerenciasAbiertas) return;
+    const cerrarFuera = (evento: PointerEvent) => {
+      if (evento.target instanceof Node && !buscadorStock.current?.contains(evento.target)) setSugerenciasAbiertas(false);
+    };
+    document.addEventListener("pointerdown", cerrarFuera);
+    return () => document.removeEventListener("pointerdown", cerrarFuera);
+  }, [sugerenciasAbiertas]);
   useEffect(() => {
     let vigente = true;
     setCargando(true);
@@ -70,7 +89,7 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
   const resultadosBusqueda = buscarStock.trim()
     ? opciones.catalogo.filter((item) =>
         normalizar(`${item.nombre} ${item.codigo || ""} ${item.unidad}`).includes(normalizar(buscarStock)) &&
-        !seleccionados.some((seleccionado) => seleccionado.item.id === item.id),
+        (estado === "activos" ? !stock.some((existencia) => existencia.id === item.id) || visibles.some((existencia) => existencia.id === item.id) : visibles.some((existencia) => existencia.id === item.id)),
       )
     : [];
   const resultadosSolicitud = busqueda.trim()
@@ -84,11 +103,10 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
     idSolicitud.current = crypto.randomUUID(); setLineas([]); setObservacion(""); setServicioSolicitud(""); setPacientesSolicitud(""); setBusqueda(""); setErrorSolicitud(""); modal.current?.showModal();
   };
   const agregarSeleccionado = (item: ItemInsumos) => {
-    setSeleccionados((actuales) =>
-      actuales.some((seleccionado) => seleccionado.item.id === item.id)
-        ? actuales
-        : [...actuales, { item, cantidad: "1" }],
-    );
+    setSugerenciasAbiertas(false);
+    setSeleccionado(item);
+    setCantidadUso("1");
+    setErrorUso("");
     setBuscarStock("");
   };
   const agregarASolicitud = (item: ItemInsumos) => {
@@ -100,29 +118,35 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
     setErrorSolicitud("");
   };
   const utilizarSeleccionado = async (item: ItemInsumos, cantidad: string) => {
+    if (usoEnCurso.current) return;
     const cantidadNumerica = Number(cantidad);
     if (!Number.isFinite(cantidadNumerica) || cantidadNumerica <= 0) {
-      notificar("advertencia", "Cantidad no válida", "Escribe una cantidad mayor que cero.");
+      setErrorUso("Escribe una cantidad mayor que cero.");
       return;
     }
     if (!onUtilizar) {
-      notificar("advertencia", "Atención no seleccionada", "Abre los insumos desde la atención del paciente para registrar su uso.");
+      setErrorUso("Abre los insumos desde la atención del paciente para registrar su uso.");
       return;
     }
     if (!almacen) {
-      notificar("advertencia", "Almacén no seleccionado", "Selecciona un almacén autorizado para descontar el insumo.");
+      setErrorUso("Selecciona un almacén autorizado para descontar el insumo.");
       return;
     }
     const solicitudId = intentosUso.current.get(item.id) || crypto.randomUUID();
     intentosUso.current.set(item.id, solicitudId);
+    usoEnCurso.current = true;
+    setErrorUso("");
     setUtilizando(item.id);
     try {
       if (await onUtilizar(item, cantidadNumerica, Number(almacen), solicitudId)) {
         intentosUso.current.delete(item.id);
-        setSeleccionados((actuales) => actuales.filter((seleccionado) => seleccionado.item.id !== item.id));
+        modalUso.current?.close();
         window.dispatchEvent(new Event("enfermeria:stock-actualizado"));
-      }
+      } else { setErrorUso("No se pudo registrar el uso. Revisa el aviso e intenta nuevamente."); }
+    } catch (fallo) {
+      setErrorUso(fallo instanceof Error ? fallo.message : "No se pudo registrar el uso. Intenta nuevamente.");
     } finally {
+      usoEnCurso.current = false;
       setUtilizando(null);
     }
   };
@@ -153,23 +177,25 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
             {opciones.almacenes.map((opcion) => <option key={opcion.id} value={opcion.id}>{opcion.nombre} · {opcion.sucursal}</option>)}
           </select>
         </label>}
-        <div className="em-insumos-buscar-contenedor">
+        <div className="em-insumos-buscar-contenedor" ref={buscadorStock}
+          onBlur={(evento) => { if (!evento.currentTarget.contains(evento.relatedTarget)) setSugerenciasAbiertas(false); }}
+          onKeyDown={(evento) => { if (evento.key === "Escape") { evento.preventDefault(); evento.stopPropagation(); setSugerenciasAbiertas(false); } }}>
           <label className="em-insumos-buscar">
             Buscar insumo
-            <span><Icon name="search" size={16} /><input type="search" value={buscarStock} onChange={(evento) => setBuscarStock(evento.target.value)} placeholder="Nombre, código o unidad" /></span>
+            <span><Icon name="search" size={16} /><input type="search" value={buscarStock} onFocus={() => setSugerenciasAbiertas(true)} onClick={() => setSugerenciasAbiertas(true)} onChange={(evento) => { setBuscarStock(evento.target.value); setSugerenciasAbiertas(true); }} placeholder="Nombre, código o unidad" /></span>
           </label>
-          {!!resultadosBusqueda.length && (
+          {sugerenciasAbiertas && !!resultadosBusqueda.length && (
             <div className="em-insumos-resultados" role="listbox" aria-label="Resultados de insumos">
               {resultadosBusqueda.slice(0, 8).map((item) => (
                 <button key={item.id} type="button" role="option" aria-selected="false" onClick={() => agregarSeleccionado(item)}>
-                  <span><strong>{item.nombre}</strong><small>{item.codigo} · {item.unidad}</small></span>
-                  <b>Añadir</b>
+                  <span><strong>{item.nombre}</strong><small>Código: {item.codigo || "Sin código"} · Unidad: {item.unidad}</small></span>
+                  <b>Seleccionar</b>
                 </button>
               ))}
             </div>
           )}
-          {buscarStock.trim() && !resultadosBusqueda.length && (
-            <div className="em-insumos-resultados em-insumos-resultados-vacio">No hay insumos que coincidan con la búsqueda.</div>
+          {sugerenciasAbiertas && buscarStock.trim() && !resultadosBusqueda.length && (
+            <div className="em-insumos-resultados em-insumos-resultados-vacio" role="status"><strong>{cargando ? "Consultando insumos…" : error ? "No se pudo consultar el catálogo" : "No se encontraron coincidencias"}</strong><span>{cargando ? "Espera un momento mientras se cargan los resultados." : error ? "Utiliza Reintentar para volver a consultar los insumos." : <>No hay resultados para “{buscarStock.trim()}”. Prueba otro nombre, código o unidad, o revisa el filtro.</>}</span></div>
           )}
         </div>
         <label className="em-insumos-filtro">
@@ -185,19 +211,21 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
       </div>
       {error && <p role="alert" className="em-error">{error} <button type="button" onClick={() => setVersion((actual) => actual + 1)}>Reintentar</button></p>}
       {!silenciarAlmacenNoAsignado && !cargando && !error && !opciones.almacenes.length && <p className="em-pendiente">No tienes almacenes asignados. Solicita la asignación de tu almacén a Administración.</p>}
-      <div className="em-insumos-enfermeria-tabla">
-        <table>
-          <thead><tr><th scope="col">Insumo</th><th scope="col">Cantidad</th><th scope="col">Unidad</th><th scope="col">Acción</th></tr></thead>
-          <tbody>{seleccionados.map(({ item, cantidad }) => <tr key={item.id}>
-            <td><strong>{item.nombre}</strong><small>{item.codigo}</small></td>
-            <td><input className="em-insumos-cantidad" type="number" min="0.001" step="0.001" value={cantidad} aria-label={`Cantidad de ${item.nombre}`} onChange={(evento) => setSeleccionados((actuales) => actuales.map((seleccionado) => seleccionado.item.id === item.id ? { ...seleccionado, cantidad: evento.target.value } : seleccionado))} /></td>
-            <td>{item.unidad}</td>
-            <td><button className="em-insumos-utilizar" type="button" disabled={utilizando === item.id} onClick={() => void utilizarSeleccionado(item, cantidad)}>{utilizando === item.id ? "Registrando…" : "Utilizar"}</button></td>
-          </tr>)}
-            {!seleccionados.length && !(silenciarAlmacenNoAsignado && !cargando && !error && !almacen) && <tr><td colSpan={4} className="em-insumos-enfermeria-vacio">{cargando ? "Cargando stock…" : error ? "No se pudo consultar el stock." : !almacen ? "No hay un almacén definido para esta sesión." : visibles.length ? "Busca un insumo y selecciónalo para añadirlo a la lista." : `No hay insumos ${estado} en este almacén.`}</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      {cargando && <p role="status">Cargando insumos…</p>}
+      <dialog ref={modalUso} className="em-insumos-solicitud-modal em-insumos-uso-modal" aria-labelledby={tituloUso}
+        onCancel={(evento) => { if (usoEnCurso.current) evento.preventDefault(); }}
+        onClose={() => { setSeleccionado(null); setErrorUso(""); }}>
+        {seleccionado && <form onSubmit={(evento) => { evento.preventDefault(); void utilizarSeleccionado(seleccionado, cantidadUso); }}>
+          <header><div><h3 id={tituloUso}>Aplicar insumo</h3><p>Revisa la información e indica la cantidad a utilizar.</p></div><button type="button" aria-label="Cerrar ventana" disabled={utilizando !== null} onClick={() => modalUso.current?.close()}>×</button></header>
+          <div className="em-insumos-uso-producto"><Icon name="package" size={24} /><div><span>Insumo seleccionado</span><strong>{seleccionado.nombre}</strong></div></div>
+          <dl className="em-insumos-uso-datos"><div><dt>Código</dt><dd>{seleccionado.codigo || "Sin código"}</dd></div><div><dt>Unidad</dt><dd>{seleccionado.unidad}</dd></div><div><dt>Almacén</dt><dd>{opciones.almacenes.find((opcion) => String(opcion.id) === almacen)?.nombre || "Sin almacén asignado"}</dd></div><div><dt>Stock disponible</dt><dd>{!almacen || cargando || error ? "No disponible" : `${stock.find((item) => item.id === seleccionado.id)?.cantidad ?? 0} ${seleccionado.unidad}`}</dd></div></dl>
+          <label>Cantidad a utilizar ({seleccionado.unidad})<input autoFocus required type="number" inputMode="decimal" min="0.001" step="0.001" value={cantidadUso} disabled={utilizando !== null} onChange={(evento) => { setCantidadUso(evento.target.value); setErrorUso(""); }} /></label>
+          {!onUtilizar && <p className="em-insumos-solicitud-aviso">Abre la atención de un paciente para aplicar este insumo.</p>}
+          {!almacen && <p className="em-insumos-solicitud-aviso">Necesitas un almacén asignado para aplicar el insumo.</p>}
+          {errorUso && <p role="alert" className="em-error">{errorUso}</p>}
+          <footer><button type="button" disabled={utilizando !== null} onClick={() => modalUso.current?.close()}>Cancelar</button><button type="submit" className="em-primario" disabled={utilizando !== null || !onUtilizar || !almacen}>{utilizando !== null ? "Aplicando…" : "Aplicar"}</button></footer>
+        </form>}
+      </dialog>
       {!!pedidosAlmacen.length && <details className="em-insumos-solicitudes"><summary>Solicitudes a Farmacia · {pedidosAlmacen.filter((pedido) => pedido.estado === "pendiente").length} pendientes</summary>
         {pedidosAlmacen.map((pedido) => <article key={pedido.id}><div><strong>{pedido.detalles.map((detalle) => `${detalle.nombre} (${detalle.cantidad} ${detalle.unidad})`).join(", ")}</strong><small>{new Date(pedido.created_at).toLocaleString("es-BO")}</small></div><span>{pedido.estado === "pendiente" ? "Pendiente de Farmacia" : "Dispensada"}</span></article>)}
       </details>}

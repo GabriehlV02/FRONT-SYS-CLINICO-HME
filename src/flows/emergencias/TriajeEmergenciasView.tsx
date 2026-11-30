@@ -473,8 +473,9 @@ function ModalCobro({
   );
   const total = Math.max(0, subtotal - descuentoAplicado),
     pagado = pagos.reduce((s, pago) => s + (Number(pago.monto) || 0), 0),
-    pendiente = Math.max(0, total - pagado),
-    cambio = Math.max(0, pagado - total);
+    pendiente = Math.max(0, Math.round((total - pagado) * 100)) / 100,
+    cambio = Math.max(0, Math.round((pagado - total) * 100)) / 100;
+  useEffect(() => { setMonto(pendiente.toFixed(2)); }, [pendiente]);
   const agregarPago = () => {
     if (
       (Number(monto) || 0) <= 0 ||

@@ -1,4 +1,5 @@
-import { fechaISOEnBolivia } from "../../../utils/fechaBolivia";
+import { usePagosAutomaticos } from "../../../utils/usePagosAutomaticos";
+import { SelectorHorarioConsulta } from "./SelectorHorarioConsulta";
 import {
   useProfesionales,
   etiquetaProfesional,
@@ -493,7 +494,10 @@ export function CajaRecepcionView({
   const [asignacionCargada, setAsignacionCargada] = useState(false);
   const [cobroConsultaPendiente, setCobroConsultaPendiente] = useState<Record<string, unknown> | null>(null);
   const [errorCobroConsulta, setErrorCobroConsulta] = useState("");
+  const [lugarConsulta, setLugarConsulta] = useState<{ sucursalId?: number; consultorioId?: number; sucursal?: string; consultorio?: string }>({});
+  useEffect(() => { setFechaConsulta(""); setHoraConsulta(""); setLugarConsulta({}); }, [medicoConsulta]);
   const [fechaConsulta, setFechaConsulta] = useState("");
+  const [calendarioConsultaAbierto, setCalendarioConsultaAbierto] = useState(false);
   const [horaConsulta, setHoraConsulta] = useState("");
   const [precioConsulta, setPrecioConsulta] = useState(80);
   const [cajasVenta, setCajasVenta] = useState<CajaVenta[]>([]);
@@ -733,8 +737,10 @@ export function CajaRecepcionView({
     rebaja = Math.min(Math.max(Number(descuento) || 0, 0), subtotal),
     total = subtotal - rebaja,
     pagado = pagos.reduce((t, p) => t + Math.max(Number(p.monto) || 0, 0), 0),
-    pendiente = Math.max(total - pagado, 0),
-    cambio = Math.max(pagado - total, 0);
+    pendiente = Math.max(Math.round((total - pagado) * 100), 0) / 100,
+    cambio = Math.max(Math.round((pagado - total) * 100), 0) / 100;
+  usePagosAutomaticos(total, pagos, setPagos);
+  usePagosAutomaticos(serviciosConsulta.find(servicio => servicio.id === servicioConsultaId)?.precio || 0, pagosConsulta, setPagosConsulta, !guardandoConsulta && !cobroConsultaPendiente);
   const agregar = (i: Item) => {
     setLineas((a) =>
       a.some((x) => x.id === i.id)
@@ -815,7 +821,7 @@ export function CajaRecepcionView({
           servicio_id: Number(servicioConsulta.id.slice(9)),
           doctor: profesional.nombre,
           especialidad: especialidadConsulta,
-          consultorio: "Consultorio 1",
+          sucursal_id: lugarConsulta.sucursalId, consultorio_id: lugarConsulta.consultorioId,
           fecha: fechaConsulta,
           hora: horaConsulta,
           estado: "por_confirmar",
@@ -1361,27 +1367,17 @@ export function CajaRecepcionView({
               Médico
               <BuscadorConsulta key={especialidadConsulta} etiqueta="Médico" valor={medicos.find((profesional) => profesional.id === medicoConsulta)?.nombre || ""} opciones={(medicosPorEspecialidad[especialidadConsulta] || []).map((id) => ({ id, nombre: medicos.find((profesional) => profesional.id === id)?.nombre || "" }))} seleccionar={setMedicoConsulta} limpiar={() => setMedicoConsulta("")} deshabilitado={!especialidadConsulta} />
             </label>
-            <div className="punto-consulta-fecha">
-              <label>
-                Fecha
-                <input
-                  required
-                  type="date"
-                  min={fechaISOEnBolivia()}
-                  value={fechaConsulta}
-                  onChange={(evento) => setFechaConsulta(evento.target.value)}
-                />
-              </label>
-              <label>
-                Hora
-                <input
-                  required
-                  type="time"
-                  value={horaConsulta}
-                  onChange={(evento) => setHoraConsulta(evento.target.value)}
-                />
-              </label>
-            </div>
+            <button type="button" className="punto-consulta-abrir-calendario" aria-haspopup="dialog" onClick={() => setCalendarioConsultaAbierto(true)}>
+              <span><strong>Fecha y hora</strong><br />{fechaConsulta && horaConsulta ? `${fechaConsulta.split("-").reverse().join("/")} · ${horaConsulta}` : "Seleccionar en el calendario"}</span>
+              <span>Abrir calendario →</span>
+            </button>
+            {calendarioConsultaAbierto && <SelectorHorarioConsulta
+              valor={{ fecha: fechaConsulta, hora: horaConsulta, medico: medicoConsulta, especialidad: especialidadConsulta, ...lugarConsulta }}
+              medicos={medicos}
+              onCerrar={() => setCalendarioConsultaAbierto(false)}
+              onConfirmar={seleccion => { setLugarConsulta(seleccion); setFechaConsulta(seleccion.fecha); setHoraConsulta(seleccion.hora); setMedicoConsulta(seleccion.medico); setEspecialidadConsulta(seleccion.especialidad); setCalendarioConsultaAbierto(false); }}
+            />}
+            {lugarConsulta.consultorio && <small className="punto-consulta-ayuda">{lugarConsulta.sucursal} · {lugarConsulta.consultorio}</small>}
             <h4>Datos del cobro</h4>
             <div className="punto-consulta-pagos">
               {pagosConsulta.map((pago, indice) => (

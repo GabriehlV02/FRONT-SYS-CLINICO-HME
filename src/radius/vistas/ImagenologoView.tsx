@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { apiFetch } from "../api";
+import type { EstudioDemo } from "../datos/almacenDemo";
 import "./ImagenologoView.css";
+
+const VistaRayosX = lazy(() => import("./visor-rayos-x/VistaRayosX"));
 
 type EstudioPendiente = {
   id: string;
@@ -12,6 +15,8 @@ type EstudioPendiente = {
   apellido_materno: string;
   ci: string;
   realizado_en: string;
+  medico_informante_nombre?: string;
+  asignado_en?: string;
 };
 
 const fecha = (valor?: string) =>
@@ -40,6 +45,14 @@ export default function ImagenologoView() {
   const [cargandoLista, setCargandoLista] = useState(true);
   const [subvista, setSubvista] = useState<"pendientes" | "realizados">("pendientes");
   const [realizados, setRealizados] = useState<EstudioPendiente[]>([]);
+  const [estudioAbierto, setEstudioAbierto] = useState<EstudioPendiente | null>(null);
+  const estudioParaVisor = useMemo<EstudioDemo | undefined>(() => estudioAbierto ? ({
+    id: estudioAbierto.id, pacienteId: estudioAbierto.ci,
+    paciente: [estudioAbierto.nombres, estudioAbierto.apellido_paterno, estudioAbierto.apellido_materno].filter(Boolean).join(" "),
+    titulo: estudioAbierto.nombre,
+    categoria: estudioAbierto.tipo === "TOMOGRAFIA" ? "Tomografía" : ["ECOGRAFIA", "ECOCARDIOGRAMA"].includes(estudioAbierto.tipo) ? "Ecografía" : "Radiografía",
+    descripcion: estudioAbierto.codigo, nombreArchivo: estudioAbierto.codigo, mime: "", creadaEn: estudioAbierto.realizado_en,
+  }) : undefined, [estudioAbierto]);
 
   useEffect(() => {
     let activo = true;
@@ -85,20 +98,7 @@ export default function ImagenologoView() {
   );
   const realizadosVisibles = useMemo(() => realizados.filter(buscarCoincidencia), [realizados, busqueda]);
 
-  const abrirEstudio = async (estudio: EstudioPendiente) => {
-    setError("");
-    try {
-      const respuesta = await apiFetch(`/api/v1/estudios/${estudio.id}/archivo`);
-      if (!respuesta.ok) throw new Error("No se encontró el archivo del estudio.");
-      const url = URL.createObjectURL(await respuesta.blob());
-      window.open(url, "_blank", "noopener,noreferrer");
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch (causa) {
-      setError(
-        causa instanceof Error ? causa.message : "No se pudo abrir el estudio.",
-      );
-    }
-  };
+  const abrirEstudio = (estudio: EstudioPendiente) => setEstudioAbierto(estudio);
 
   const cargarInforme = async (
     estudio: EstudioPendiente,
@@ -126,11 +126,13 @@ export default function ImagenologoView() {
       const respuesta = await apiFetch(`/api/v1/estudios/${estudio.id}/informe`, {
         method: "POST",
         body: formulario,
+        headers: { Accept: "application/json" },
       });
       const resultado = await leerJson(respuesta);
       if (!respuesta.ok) throw new Error(typeof resultado.message === "string" ? resultado.message : "No se pudo guardar la interpretación.");
       setEstudios((actuales) => actuales.filter((actual) => actual.id !== estudio.id));
       setRealizados((actuales) => [estudio, ...actuales.filter((actual) => actual.id !== estudio.id)]);
+      window.dispatchEvent(new Event("pacientes:actualizados"));
     } catch (causa) {
       setError(
         causa instanceof Error
@@ -155,8 +157,14 @@ export default function ImagenologoView() {
     }
   };
 
+  if (estudioAbierto && estudioParaVisor) return <main className="imagenologo-visor-asignado">
+    <header><button type="button" onClick={() => setEstudioAbierto(null)}>← Volver a estudios asignados</button><div><strong>{estudioParaVisor.paciente}</strong><span>{estudioAbierto.nombre}</span></div></header>
+    <Suspense fallback={<p role="status">Abriendo visualizador…</p>}><VistaRayosX modalidad={estudioParaVisor.categoria as "Radiografía" | "Tomografía" | "Ecografía"} estudioAsignado={estudioParaVisor} /></Suspense>
+  </main>;
+
   return (
     <main className="imagenologo-vista">
+      <header className="imagenologo-presentacion"><h2>Estudios asignados</h2><p>Consulta los estudios que te asignaron y carga el informe correspondiente. Los informes guardados pasan a la pestaña Informados.</p></header>
       <nav className="imagenologo-subvistas" aria-label="Informes de imagenología" role="tablist">
         {(["pendientes", "realizados"] as const).map((vista) => (
           <button
@@ -177,7 +185,7 @@ export default function ImagenologoView() {
               document.getElementById(`imagenologo-tab-${siguiente}`)?.focus();
             }}
           >
-            {vista === "pendientes" ? "Pendientes" : "Realizados"} <span>{vista === "pendientes" ? pendientes.length : realizadosVisibles.length}</span>
+            {vista === "pendientes" ? "Pendientes de informe" : "Informados"} <span>{vista === "pendientes" ? pendientes.length : realizadosVisibles.length}</span>
           </button>
         ))}
       </nav>
@@ -200,17 +208,17 @@ export default function ImagenologoView() {
       <div className="imagenologo-tabla-contenedor" id="imagenologo-panel" role="tabpanel" aria-labelledby={`imagenologo-tab-${subvista}`}>
         <table className="imagenologo-tabla" aria-label={subvista === "pendientes" ? "Tabla de informes pendientes" : "Tabla de informes realizados"}>
           <thead>
-            <tr><th>Paciente</th><th>CI</th><th>Estudio</th><th>Tipo</th><th>Fecha de realización</th><th>Estado</th><th>Acciones</th></tr>
+            <tr><th>Paciente</th><th>CI</th><th>Estudio / médico asignado</th><th>Tipo</th><th>Fecha de asignación</th><th>Estado</th><th>Acciones</th></tr>
           </thead>
           <tbody>
             {(subvista === "pendientes" ? pendientes : realizadosVisibles).map((estudio) => (
               <tr key={estudio.id}>
                 <td className="imagenologo-tabla-paciente">{[estudio.nombres, estudio.apellido_paterno, estudio.apellido_materno].filter(Boolean).join(" ")}</td>
                 <td>{estudio.ci || "—"}</td>
-                <td>{estudio.nombre}</td>
+                <td>{estudio.nombre}<small className="imagenologo-medico">{estudio.medico_informante_nombre}</small></td>
                 <td>{estudio.tipo}</td>
-                <td>{fecha(estudio.realizado_en)}</td>
-                <td><span className={`imagenologo-estado ${subvista}`}>{subvista === "pendientes" ? "Pendiente" : "Realizado"}</span></td>
+                <td>{fecha(estudio.asignado_en || estudio.realizado_en)}</td>
+                <td><span className={`imagenologo-estado ${subvista}`}>{subvista === "pendientes" ? "Pendiente de informe" : "Informado"}</span></td>
                 <td>
                   <div className="imagenologo-acciones">
                     <button className="imagenologo-ver" type="button" onClick={() => void abrirEstudio(estudio)}>Ver estudio</button>
@@ -228,7 +236,7 @@ export default function ImagenologoView() {
             ))}
             {!(subvista === "pendientes" ? pendientes : realizadosVisibles).length && (
               <tr className="imagenologo-tabla-vacia">
-                <td colSpan={7}>{cargandoLista ? "Cargando informes…" : busqueda ? "No hay informes que coincidan con la búsqueda." : subvista === "pendientes" ? "No hay informes pendientes." : "No hay informes realizados."}</td>
+                <td colSpan={7}>{cargandoLista ? "Cargando informes…" : busqueda ? "No hay informes que coincidan con la búsqueda." : subvista === "pendientes" ? "No tienes estudios asignados pendientes de informe." : "Todavía no hay estudios informados."}</td>
               </tr>
             )}
           </tbody>

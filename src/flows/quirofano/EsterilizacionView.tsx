@@ -1,4 +1,5 @@
 import { exportarInstrumentalPdf } from "./exportarInstrumentalPdf";
+import { mensajeErrorCamara, solicitarCamaraMaterial } from "./camaraMaterial";
 import { apiFetch } from "../../radius/api";
 ﻿import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -255,6 +256,7 @@ export function EsterilizacionView({
   const [camaraAbierta, setCamaraAbierta] = useState(false);
   const [espejoCamara, setEspejoCamara] = useState(false);
   const [errorCamara, setErrorCamara] = useState("");
+  const [camaraLista, setCamaraLista] = useState(false);
   const [materialesKit, setMaterialesKit] = useState<string[]>([]);
   const [busquedaAsociar, setBusquedaAsociar] = useState("");
   const [busquedaKit, setBusquedaKit] = useState("");
@@ -358,15 +360,15 @@ export function EsterilizacionView({
 
   useEffect(() => {
     if (!camaraAbierta) return;
+    setCamaraLista(false);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setErrorCamara('La c?mara en vivo requiere una conexi?n segura (HTTPS). Puedes tomar una foto con el dispositivo o cargar una imagen.');
+      setErrorCamara(mensajeErrorCamara(null, window.isSecureContext));
       return;
     }
     let activo = true;
     let stream: MediaStream | null = null;
-    navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: { ideal: "environment" } } })
-      .then((medio) => {
+    solicitarCamaraMaterial(navigator.mediaDevices)
+      .then(async (medio) => {
         if (!activo) {
           medio.getTracks().forEach((pista) => pista.stop());
           return;
@@ -378,11 +380,13 @@ export function EsterilizacionView({
         );
         if (videoMaterialRef.current) {
           videoMaterialRef.current.srcObject = medio;
-          void videoMaterialRef.current.play().catch(() => undefined);
+          await videoMaterialRef.current.play();
+          if (activo) setCamaraLista(true);
         }
       })
-      .catch(() => {
-        if (activo) setErrorCamara("No se pudo abrir la cámara. Puedes cargar una imagen o usar la cámara del dispositivo.");
+      .catch((error: unknown) => {
+        stream?.getTracks().forEach((pista) => pista.stop());
+        if (activo) setErrorCamara(mensajeErrorCamara(error, window.isSecureContext));
       });
     return () => {
       activo = false;
@@ -1979,7 +1983,7 @@ export function EsterilizacionView({
                           {!errorCamara && (
                             <>
                               <button type="button" className="est-boton-espejo" aria-pressed={espejoCamara} onClick={() => setEspejoCamara((actual) => !actual)}>{espejoCamara ? "Desactivar espejo" : "Activar espejo"}</button>
-                              <button type="button" className="est-boton-captura" onClick={capturarImagenMaterial}>Capturar foto</button>
+                              <button type="button" className="est-boton-captura" disabled={!camaraLista} onClick={capturarImagenMaterial}>{camaraLista ? "Capturar foto" : "Preparando cámara…"}</button>
                             </>
                           )}
                       <button type="button" onClick={() => { detenerCamaraMaterial(); setErrorCamara(""); }}>Cerrar cámara</button>

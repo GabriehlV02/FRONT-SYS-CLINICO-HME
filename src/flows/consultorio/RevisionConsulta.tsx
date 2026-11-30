@@ -78,7 +78,7 @@ function leerRegistros(
           const detalle =
             typeof registro.detalle === "string" ? registro.detalle.trim() : "";
           const opcionesValidas =
-            id === "general" ? opcionesEstadoGeneral : opciones;
+            id === "general" ? [...opcionesEstadoGeneral, "Estable"] : opciones;
           const estados = Array.isArray(registro.estados)
             ? registro.estados.filter(
                 (estado): estado is string =>
@@ -97,19 +97,20 @@ function leerRegistros(
 }
 
 export function RevisionConsulta({
-  pacienteId,
   cerrada = false,
   storageKey,
-  registros: registrosGuardados = {},
+  registros: registrosGuardados,
   onChange,
+  controlada = false,
 }: {
   pacienteId: string;
   cerrada?: boolean;
   storageKey?: string;
   registros?: Record<string, string>;
   onChange?: (registros: Record<string, string>) => void;
+  controlada?: boolean;
 }) {
-  const desdeServidor = (): Record<string, RegistroRevision> => Object.fromEntries(Object.entries(registrosGuardados).map(([id, valor]) => {
+  const desdeServidor = (): Record<string, RegistroRevision> => Object.fromEntries(Object.entries(registrosGuardados ?? {}).map(([id, valor]) => {
     try {
       const registro: unknown = JSON.parse(valor);
       if (registro && typeof registro === "object" && !Array.isArray(registro)) {
@@ -120,13 +121,13 @@ export function RevisionConsulta({
     return [id, { estados: [], detalle: valor === "Negativo" ? "" : valor }];
   }));
   const serializar = (valores: Record<string, RegistroRevision>) => Object.fromEntries(Object.entries(valores).map(([id, valor]) => [id, valor.estados.length || valor.detalle ? JSON.stringify(valor) : "Negativo"]));
-  const [registros, setRegistros] = useState<
+  const [registrosLocales, setRegistros] = useState<
     Record<string, RegistroRevision>
   >(() =>
-    Object.keys(registrosGuardados).length ? desdeServidor() : leerRegistros(storageKey),
+    registrosGuardados && Object.keys(registrosGuardados).length ? desdeServidor() : leerRegistros(storageKey),
   );
-  useEffect(() => { onChange?.(serializar(registros)); }, []);
-  const [abierto, setAbierto] = useState<string | null>(null);
+  const registros = controlada ? desdeServidor() : registrosLocales;
+  useEffect(() => { if (!controlada) onChange?.(serializar(registrosLocales)); }, []);
   const [error, setError] = useState("");
   const actualizar = (id: string, registro: RegistroRevision) => {
     const siguientes = { ...registros, [id]: registro };
@@ -142,19 +143,6 @@ export function RevisionConsulta({
       );
     }
   };
-  const marcar = (id: string, opcion: string) => {
-    const registro = registros[id] || registroVacio;
-    let estados = registro.estados.includes(opcion)
-      ? registro.estados.filter((estado) => estado !== opcion)
-      : [...registro.estados, opcion];
-    if (id !== "general" && estados.includes(opcion))
-      estados = ["Estable", "No evaluable"].includes(opcion)
-        ? [opcion]
-        : estados.filter(
-            (estado) => !["Estable", "No evaluable"].includes(estado),
-          );
-    actualizar(id, { ...registro, estados });
-  };
   return (
     <details className="consulta-seguimiento-panel consulta-revision-sistemas">
       <summary>
@@ -162,106 +150,31 @@ export function RevisionConsulta({
         <Icon name="chevronRight" size={18} />
       </summary>
       <div className="consulta-revision-contenido">
-        <div className="revision-compacta" aria-label="Revisión por sistema">
-          {sistemas.map((sistema) => {
-            const [id, nombre] = sistema;
-            const opcionesSistema =
-              id === "general" ? opcionesEstadoGeneral : opciones;
-            const registro = registros[id] || registroVacio;
-            const expandido = abierto === id;
-            const resumen = registro.estados.length
-              ? registro.estados.join(", ")
-              : registro.detalle
-                ? "Observación registrada"
-                : "Negativo";
-            const panelId = `revision-sistema-${pacienteId}-${id}`;
-            return (
-              <section className="revision-sistema-item" key={panelId}>
-                <button
-                  type="button"
-                  className="revision-sistema-fila"
-                  aria-expanded={expandido}
-                  aria-controls={panelId}
-                  onClick={() => setAbierto(expandido ? null : id)}
-                >
-                  <strong>{nombre}</strong>
-                  <span
-                    className={
-                      registro.estados.length || registro.detalle
-                        ? "revision-sistema-observacion"
-                        : "revision-sistema-negativo"
-                    }
-                  >
-                    {resumen}
-                    {registro.detalle && (
-                      <small className="revision-sistema-detalle">
-                        {registro.detalle}
-                      </small>
-                    )}
-                  </span>
-                  <Icon name="chevronRight" size={15} />
-                </button>
-                {expandido && (
-                  <div
-                    className="revision-sistema-edicion"
-                    id={panelId}
-                  >
-                    <fieldset
-                      className="revision-sistema-estados"
-                      disabled={cerrada}
-                    >
-                      <legend>Estado</legend>
-                      <div className="revision-sistema-opciones">
-                        {opcionesSistema.map((opcion) => (
-                          <label
-                            key={opcion}
-                            className={
-                              registro.estados.includes(opcion)
-                                ? "seleccionada"
-                                : ""
-                            }
-                          >
-                            <input
-                              type="checkbox"
-                              checked={registro.estados.includes(opcion)}
-                              onChange={() => marcar(id, opcion)}
-                            />
-                            {opcion}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                    <label className="revision-sistema-descripcion">
-                      {registro.estados.includes("Otro")
-                        ? "Especificar otro hallazgo"
-                        : id === "general"
-                          ? "Anotaciones"
-                          : "Observaciones"}
-                      <textarea
-                        rows={3}
-                        maxLength={3000}
-                        value={registro.detalle}
-                        disabled={cerrada}
-                        onChange={(evento) =>
-                          actualizar(id, {
-                            ...registro,
-                            detalle: evento.target.value,
-                          })
-                        }
-                        placeholder={
-                          registro.estados.includes("Otro")
-                            ? "Describe el estado o hallazgo no incluido en las opciones…"
-                            : id === "general"
-                              ? "Anota otros síntomas o detalles relevantes…"
-                              : "Localización, características y otros hallazgos…"
-                        }
-                      />
-                    </label>
-                  </div>
-                )}
-              </section>
-            );
-          })}
+        <div className="revision-tabla-contenedor">
+          <table className="revision-tabla">
+            <thead><tr><th scope="col">Examen físico</th><th scope="col">Normal</th><th scope="col">Descripción</th></tr></thead>
+            <tbody>
+              {sistemas.map(([id, nombre]) => {
+                const registro = registros[id] || registroVacio;
+                const normal = registro.estados.length === 1 && registro.estados[0] === "Estable";
+                const estadosAnteriores = registro.estados.filter((estado) => estado !== "Estable");
+                return (
+                  <tr key={id}>
+                    <th scope="row">{nombre}</th>
+                    <td className="revision-tabla-normal">
+                      <input type="checkbox" aria-label={"Examen normal: " + nombre} checked={normal} disabled={cerrada}
+                        onChange={(evento) => actualizar(id, { ...registro, estados: evento.target.checked ? ["Estable"] : [] })} />
+                    </td>
+                    <td>
+                      {estadosAnteriores.length > 0 && <small className="revision-tabla-estados">{estadosAnteriores.join(", ")}</small>}
+                      <textarea rows={1} maxLength={3000} aria-label={"Descripción: " + nombre} value={registro.detalle} disabled={cerrada}
+                        onChange={(evento) => actualizar(id, { ...registro, detalle: evento.target.value })} placeholder="Descripción" />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
         {error && (
           <p className="revision-sistema-error" role="alert">

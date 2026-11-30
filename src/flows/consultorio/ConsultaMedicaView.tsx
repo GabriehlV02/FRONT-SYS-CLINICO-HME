@@ -25,6 +25,7 @@ import {
   suscribirEpisodios,
   type DocumentoEpisodio,
 } from "./registroHistoria";
+import { documentosConsultaVacios, reunirDocumentosConsulta, type DocumentosConsulta } from "./documentosConsulta";
 import { RecetarioMedico } from "./RecetarioMedico";
 import {
   crearSolicitudLaboratorio,
@@ -52,7 +53,7 @@ type DatosClinicos = {
   examenFisico: string;
 };
 type DiagnosticoConPlan = { id: string; diagnostico: string; planes: string[] };
-type AtencionGuardada = { version: number; finalizadaEn: string | null; contenido: { motivo: string; enfermedadActual: string; examenFisico: string; antecedentes: string; antecedentesEstructurados?: DatosAntecedentesConsulta; notas: string; diagnosticos: { diagnostico: string; planes: string[] }[]; revision: Record<string, string>; ordenes: string[]; documentos?: { ordenes?: DocumentoEpisodio[]; recetas?: DocumentoEpisodio[] } } };
+type AtencionGuardada = { version: number; finalizadaEn: string | null; contenido: { motivo: string; enfermedadActual: string; examenFisico: string; antecedentes: string; antecedentesEstructurados?: DatosAntecedentesConsulta; notas: string; diagnosticos: { diagnostico: string; planes: string[] }[]; revision: Record<string, string>; ordenes: string[]; documentos?: Partial<DocumentosConsulta> } };
 const titulosOrden: Record<TipoOrden, string> = {
   laboratorio: "laboratorio",
   imagenologia: "imagenología",
@@ -218,6 +219,11 @@ export function ConsultaMedicaView({
   const [errorImpresion, setErrorImpresion] = useState("");
   const hojasImpresionRef = useRef<HTMLDivElement>(null);
   const [atencionServidor, setAtencionServidor] = useState<AtencionGuardada | null>(null);
+  const versionAtencionRef = useRef<number | null>(null);
+  const finalizandoAtencionRef = useRef(false);
+  const [finalizandoAtencion, setFinalizandoAtencion] = useState(false);
+  const [documentosAtencion, setDocumentosAtencion] = useState<DocumentosConsulta>(documentosConsultaVacios);
+  const [mensajeAtencion, setMensajeAtencion] = useState("");
   const [citaAtencionCargada, setCitaAtencionCargada] = useState("");
   const [errorAtencion, setErrorAtencion] = useState("");
   const [guardandoAtencion, setGuardandoAtencion] = useState(false);
@@ -290,6 +296,10 @@ export function ConsultaMedicaView({
     const controller = new AbortController();
     setCitaAtencionCargada(""); setErrorAtencion(""); setAtencionServidor(null); setRevisionSistemas({});
     setOrdenesMedicas((actual) => ({ ...actual, [paciente.ci]: [] }));
+    versionAtencionRef.current = null;
+    setDocumentosAtencion(documentosConsultaVacios());
+    setLaboratoriosElegidos(""); setDetalleOrden(""); setTipoOrden(null); setOrdenInternacionEmitida("");
+    setMensajeAtencion("");
     setAntecedentesEstructurados(antecedentesConsultaVacios);
     setMensajeAntecedentes("");
     setMensajeOrdenes(""); setErrorOrdenes("");
@@ -299,6 +309,10 @@ export function ConsultaMedicaView({
         const resultado = await respuesta.json() as { data: AtencionGuardada | null };
         if (controller.signal.aborted) return;
         setAtencionServidor(resultado.data);
+        versionAtencionRef.current = resultado.data?.version ?? null;
+        setDocumentosAtencion(resultado.data?.contenido.documentos
+          ? { ...documentosConsultaVacios(), ...resultado.data.contenido.documentos }
+          : reunirDocumentosConsulta(undefined, obtenerAtencionAmbulatoria(paciente)));
         if (resultado.data) {
           const contenido = resultado.data.contenido;
           setDatosClinicos((actual) => ({ ...actual, [paciente.ci]: { motivoConsulta: contenido.motivo, enfermedadActual: contenido.enfermedadActual, examenFisico: contenido.examenFisico } }));
@@ -459,7 +473,7 @@ export function ConsultaMedicaView({
     examenFisico: episodioActual?.examenFisico || "",
   };
   const atencionFinalizada = Boolean(
-    atencionesCerradas[paciente.ci] || atencionServidor?.finalizadaEn || episodioActual?.finalizadaEn,
+    atencionesCerradas[paciente.ci] || atencionServidor?.finalizadaEn,
   );
   const ordenesPaciente = ordenesMedicas[paciente.ci] ?? [];
   const clasificarOrden = (detalle: string): string => {
@@ -479,9 +493,9 @@ export function ConsultaMedicaView({
   const laboratoriosImpresion = ordenesImpresion.filter((orden) => orden.tipo === "Laboratorio");
   const imagenesImpresion = ordenesImpresion.filter((orden) => orden.tipo === "Imagenología");
   const ordenesSinClasificar = ordenesImpresion.filter((orden) => orden.tipo === "Sin clasificar");
-  const documentosOrdenes = atencionServidor?.contenido.documentos?.ordenes ?? [];
+  const documentosOrdenes = documentosAtencion.ordenes;
   const laboratoriosDocumento = [...new Set([laboratoriosElegidos, ...documentosOrdenes.filter((orden) => orden.tipo === "Laboratorio" && !ordenesPaciente.includes(orden.detalle)).map((orden) => orden.detalle)].filter(Boolean))];
-  const recetasDocumento = atencionServidor?.contenido.documentos?.recetas ?? episodioActual?.recetas ?? [];
+  const recetasDocumento = documentosAtencion.recetas;
   const diagnosticosPaciente =
     diagnosticosFinales[paciente.ci] ??
     (episodioActual?.diagnosticos ?? []).map((item, indice) => ({
@@ -524,106 +538,25 @@ export function ConsultaMedicaView({
       .join(" ") ||
     paciente.paciente.trim() ||
     "No registrado";
-  const guardarReceta = (receta: DocumentoEpisodio) => {
-    const existente = obtenerEpisodios().find(
-      (e) => e.origenId === origenConsulta,
-    );
-    guardarEpisodio({
-      origenId: origenConsulta,
-      tipo: "Consulta médica",
-      paciente,
-      medico:
-        paciente.doctor && paciente.doctor !== "Agenda ambulatoria"
-          ? paciente.doctor
-          : medico,
-      fecha: paciente.fecha,
-      motivo:
-        datosClinicosPaciente.motivoConsulta.trim() || existente?.motivo || "",
-      enfermedadActual:
-        datosClinicosPaciente.enfermedadActual.trim() ||
-        existente?.enfermedadActual ||
-        "",
-      examenFisico:
-        datosClinicosPaciente.examenFisico.trim() ||
-        existente?.examenFisico ||
-        "",
-      antecedentes: antecedentes[paciente.ci] ?? existente?.antecedentes ?? "",
-      notas: notasMedicas[paciente.ci] ?? existente?.notas ?? "",
-      diagnosticos: diagnosticosPaciente.map(({ diagnostico, planes }) => ({
-        diagnostico,
-        planes: planes.filter(Boolean),
-      })),
-      signosVitales: Object.keys(datos).length
-        ? { ...datos }
-        : (existente?.signosVitales ?? {}),
-      recetas: [
-        ...(existente?.recetas ?? []).map((r) => ({
-          ...r,
-          fecha: r.fecha || existente?.fecha,
-          medico: r.medico || existente?.medico,
-        })),
-        receta,
-      ],
-      ordenes: existente?.ordenes ?? [],
-      resultados: existente?.resultados ?? [],
-      reconsultas: existente?.reconsultas ?? [],
-    });
+  const guardarReceta = async (receta: DocumentoEpisodio) => {
+    const contenido = obtenerContenidoAtencion();
+    contenido.documentos.recetas = [...contenido.documentos.recetas, receta];
+    await persistirAtencion(contenido);
+    actualizarCopiaLocal(contenido);
   };
-  const guardarEnHistoria = (finalizar = false) => {
-    const ordenes = [
-      ...(laboratoriosElegidos
-        ? [
-            {
-              tipo: "Laboratorio",
-              detalle: laboratoriosElegidos,
-              estado: "Solicitado",
-            },
-          ]
-        : []),
-      ...(tipoOrden && tipoOrden !== "laboratorio" && detalleOrden.trim()
-        ? [
-            {
-              tipo: titulosOrden[tipoOrden],
-              detalle: detalleOrden.trim(),
-              estado: "Solicitado",
-            },
-          ]
-        : []),
-    ];
-    guardarEpisodio({
-      origenId: origenConsulta,
-      tipo: "Consulta médica",
-      paciente,
-      medico:
-        paciente.doctor && paciente.doctor !== "Agenda ambulatoria"
-          ? paciente.doctor
-          : medico,
-      fecha: paciente.fecha,
-      motivo: datosClinicosPaciente.motivoConsulta.trim(),
-      enfermedadActual: datosClinicosPaciente.enfermedadActual.trim(),
-      examenFisico: datosClinicosPaciente.examenFisico.trim(),
-      antecedentes: (
-        antecedentes[paciente.ci] ??
-        episodioActual?.antecedentes ??
-        ""
-      ).trim(),
-      antecedentesEstructurados: { ...antecedentesEstructurados },
-      notas: (notasMedicas[paciente.ci] ?? episodioActual?.notas ?? "").trim(),
-      diagnosticos: diagnosticosPaciente.map(({ diagnostico, planes }) => ({
-        diagnostico,
-        planes: planes.filter(Boolean),
-      })),
-      signosVitales: Object.keys(datos).length
-        ? { ...datos }
-        : (episodioActual?.signosVitales ?? {}),
-      recetas: [],
-      ordenes,
-      resultados: [],
-      reconsultas: [],
-      ...(finalizar ? { finalizadaEn: new Date().toISOString() } : {}),
-    });
-    if (finalizar)
-      setAtencionesCerradas((actual) => ({ ...actual, [paciente.ci]: true }));
+  const actualizarCopiaLocal = (contenido: ReturnType<typeof obtenerContenidoAtencion>, finalizar = false) => {
+    try {
+      guardarEpisodio({
+        origenId: origenConsulta, tipo: "Consulta médica", paciente,
+        medico: paciente.doctor && paciente.doctor !== "Agenda ambulatoria" ? paciente.doctor : medico,
+        fecha: paciente.fecha, motivo: contenido.motivo, enfermedadActual: contenido.enfermedadActual,
+        examenFisico: contenido.examenFisico, antecedentes: contenido.antecedentes,
+        antecedentesEstructurados: contenido.antecedentesEstructurados, notas: contenido.notas,
+        diagnosticos: contenido.diagnosticos, signosVitales: { ...datos }, ...contenido.documentos,
+        ...(finalizar ? { finalizadaEn: new Date().toISOString() } : {}),
+      });
+    } catch (error) { console.error("No se pudo actualizar la copia local de la atención", error); }
+    if (finalizar) setAtencionesCerradas((actual) => ({ ...actual, [paciente.ci]: true }));
   };
   const obtenerContenidoAtencion = () => ({
     motivo: datosClinicosPaciente.motivoConsulta.trim(),
@@ -638,59 +571,54 @@ export function ConsultaMedicaView({
     revision: revisionSistemas,
     ordenes: ordenesPaciente,
     documentos: {
-      recetas: episodioActual?.recetas ?? [],
-      ordenes: [
-        ...(episodioActual?.ordenes ?? []),
-        ...documentosOrdenes.filter((orden) => orden.tipo === "Laboratorio" && orden.estado === "Solicitado" && orden.detalle !== laboratoriosElegidos),
-        ...ordenesImpresion.map((orden) => ({ ...orden, estado: "Registrado" })),
-        ...(laboratoriosElegidos ? [{ tipo: "Laboratorio", detalle: laboratoriosElegidos, estado: "Solicitado" }] : []),
-        ...(tipoOrden && tipoOrden !== "laboratorio" && detalleOrden.trim()
-          ? [{ tipo: titulosOrden[tipoOrden], detalle: detalleOrden.trim(), estado: "Solicitado" }]
-          : []),
-      ],
-      resultados: episodioActual?.resultados ?? [],
-      reconsultas: episodioActual?.reconsultas ?? [],
+      ...documentosAtencion,
+      ordenes: reunirDocumentosConsulta({ ordenes: documentosAtencion.ordenes.filter((orden) => orden.estado !== "Registrado" || ordenesPaciente.includes(orden.detalle)) }, {
+        ordenes: ordenesImpresion.map((orden) => ({ ...orden, estado: "Registrado" })),
+      }).ordenes,
     },
   });
-  const guardarDatosConsulta = async (seccionGuardar: "antecedentes" | "ordenes") => {
-    if (guardandoAtencionRef.current || atencionFinalizada) return;
+  const persistirAtencion = async (contenido: ReturnType<typeof obtenerContenidoAtencion>, finalizar = false, cierreEnCurso = false) => {
+    if (finalizandoAtencionRef.current && !cierreEnCurso) throw new Error("La atención se está finalizando. Espera a que termine.");
+    if (guardandoAtencionRef.current) throw new Error("Hay un guardado en curso. Espera antes de volver a guardar.");
+    if (atencionFinalizada) throw new Error("La atención ya está finalizada.");
     guardandoAtencionRef.current = true;
-    setGuardandoAtencion(true);
-    setErrorAtencion("");
-    setMensajeAntecedentes("");
-    setMensajeOrdenes(""); setErrorOrdenes("");
+    setGuardandoAtencion(true); setErrorAtencion(""); setMensajeAtencion("");
     try {
       const respuesta = await apiFetch(`/api/v1/citas/${encodeURIComponent(paciente.id)}/atencion`, {
-        method: "PUT",
-        body: JSON.stringify({
-          version: atencionServidor?.version ?? null,
-          finalizar: false,
-          contenido: obtenerContenidoAtencion(),
-        }),
+        method: "PUT", body: JSON.stringify({ version: versionAtencionRef.current, finalizar, contenido }),
       });
       const resultado = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok) throw new Error(resultado.message || "No se pudieron guardar los datos de la atención.");
-      setAtencionServidor(resultado.data);
-      try { guardarEnHistoria(false); } catch (error) { console.error("No se pudo actualizar la copia local de la atención", error); }
-      if (seccionGuardar === "antecedentes") setMensajeAntecedentes("Antecedentes guardados.");
-      else { setMensajeOrdenes("Órdenes guardadas en la consulta."); setVistaImpresionAbierta(true); }
+      if (!respuesta.ok || !resultado.data) throw new Error(resultado.message || "No se pudo guardar la atención.");
+      const guardada = resultado.data as AtencionGuardada;
+      versionAtencionRef.current = guardada.version;
+      setAtencionServidor(guardada);
+      setDocumentosAtencion({ ...documentosConsultaVacios(), ...guardada.contenido.documentos });
+      setMensajeAtencion("Atención guardada en la base de datos.");
+      return guardada;
     } catch (error) {
-      const mensaje = error instanceof TypeError
-        ? "Se interrumpió la conexión. Revisa la conexión y vuelve a guardar."
-        : error instanceof Error ? error.message : "No se pudieron guardar los datos de la atención.";
-      if (seccionGuardar === "antecedentes") setErrorAtencion(mensaje);
-      else setErrorOrdenes(mensaje);
-    } finally {
-      guardandoAtencionRef.current = false;
-      setGuardandoAtencion(false);
+      const mensaje = error instanceof TypeError ? "Se interrumpió la conexión. Recarga la atención para comprobar si se guardó antes de reintentar." : error instanceof Error ? error.message : "No se pudo guardar la atención.";
+      setErrorAtencion(mensaje); throw new Error(mensaje);
+    } finally { guardandoAtencionRef.current = false; setGuardandoAtencion(false); }
+  };
+  const guardarDatosConsulta = async (seccionGuardar: "antecedentes" | "ordenes" | "atencion") => {
+    if (guardandoAtencionRef.current || atencionFinalizada) return;
+    setMensajeAntecedentes(""); setMensajeOrdenes(""); setErrorOrdenes("");
+    try {
+      const contenido = obtenerContenidoAtencion();
+      await persistirAtencion(contenido);
+      actualizarCopiaLocal(contenido);
+      if (seccionGuardar === "antecedentes") setMensajeAntecedentes("Antecedentes guardados.");
+      if (seccionGuardar === "ordenes") { setMensajeOrdenes("Órdenes guardadas en la consulta."); setVistaImpresionAbierta(true); }
+    } catch (error) {
+      if (seccionGuardar === "ordenes") setErrorOrdenes(error instanceof Error ? error.message : "No se pudieron guardar las órdenes.");
     }
   };
   const finalizarAtencion = async () => {
-    if (guardandoAtencionRef.current || !paciente) return;
-    guardandoAtencionRef.current = true;
-    setGuardandoAtencion(true); setErrorAtencion("");
+    if (guardandoAtencionRef.current || finalizandoAtencionRef.current || !paciente) return;
+    finalizandoAtencionRef.current = true; setFinalizandoAtencion(true);
     try {
       const contenido = obtenerContenidoAtencion();
+      await persistirAtencion(contenido, false, true);
       const secciones = [
         { titulo: "Motivo de consulta", contenido: contenido.motivo },
         { titulo: "Enfermedad actual", contenido: contenido.enfermedadActual },
@@ -717,22 +645,12 @@ export function ConsultaMedicaView({
         titulo: `Atención ambulatoria · ${paciente.fecha}`,
         archivo: pdf,
       });
-      const respuesta = await apiFetch(`/api/v1/citas/${encodeURIComponent(paciente.id)}/atencion`, {
-        method: "PUT",
-        body: JSON.stringify({
-          version: atencionServidor?.version ?? null,
-          finalizar: true,
-          contenido,
-        }),
-      });
-      const resultado = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok) throw new Error(resultado.message || "No se pudo guardar la atención.");
-      setAtencionServidor(resultado.data);
-      try { guardarEnHistoria(true); } catch (error) { console.error("No se pudo actualizar el historial local", error); }
+      await persistirAtencion(contenido, true, true);
+      actualizarCopiaLocal(contenido, true);
       setVistaImpresionAbierta(true);
     } catch (error) {
       setErrorAtencion(error instanceof TypeError ? "Se interrumpió la conexión. Recarga la atención para comprobar si se guardó antes de reintentar." : error instanceof Error ? error.message : "No se pudo guardar la atención.");
-    } finally { guardandoAtencionRef.current = false; setGuardandoAtencion(false); }
+    } finally { finalizandoAtencionRef.current = false; setFinalizandoAtencion(false); }
   };
   const agendarReconsulta = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
@@ -767,6 +685,7 @@ export function ConsultaMedicaView({
       className="consulta-medica"
       ref={consultaRef}
       aria-label={`Consulta de ${paciente.paciente}`}
+      onChangeCapture={() => setMensajeAtencion("")}
     >
       <section className="consulta-activa-derecha">
         <div className="consulta-cabecera-fija" ref={cabeceraRef}>
@@ -833,8 +752,12 @@ export function ConsultaMedicaView({
                 permitirEstudiosLocales
                 paciente={paciente.paciente}
                 onCerrar={() => setTipoOrden(null)}
-                onAceptar={(items) => {
-                  crearSolicitudLaboratorio(
+                onAceptar={async (items) => {
+                  const contenido = obtenerContenidoAtencion();
+                  contenido.documentos.ordenes.push({ tipo: "Laboratorio", detalle: items.map((item) => item.nombre).join(" · "), estado: "Solicitado", fecha: new Date().toISOString(), estudios: items.map(({ id, nombre }) => ({ id, nombre })) });
+                  await persistirAtencion(contenido);
+                  actualizarCopiaLocal(contenido);
+                  try { crearSolicitudLaboratorio(
                     {
                       profesionalId: paciente.profesionalId,
                       pacienteId: paciente.pacienteId,
@@ -844,7 +767,7 @@ export function ConsultaMedicaView({
                       consultaId: paciente.id,
                     },
                     items,
-                  );
+                  ); } catch (error) { console.error("La solicitud está guardada en la consulta, pero no se pudo actualizar la cola local de Laboratorio", error); }
                   setLaboratoriosElegidos(
                     items.map((i) => i.nombre).join(" · "),
                   );
@@ -854,7 +777,7 @@ export function ConsultaMedicaView({
             )}
             {laboratoriosElegidos && (
               <p className="consulta-aviso" role="status">
-                Solicitud enviada a Laboratorio · Ambulatorios:{" "}
+                Solicitud guardada en la consulta:{" "}
                 {laboratoriosElegidos}
               </p>
             )}
@@ -882,6 +805,7 @@ export function ConsultaMedicaView({
                 <label>
                   Estudios y regiones solicitados
                   <textarea
+                        readOnly={atencionFinalizada || finalizandoAtencion}
                     value={detalleOrden}
                     onChange={(event) => setDetalleOrden(event.target.value)}
                     placeholder="Escribe los estudios solicitados"
@@ -894,7 +818,11 @@ export function ConsultaMedicaView({
                   <button
                     type="button"
                     disabled={!detalleOrden.trim()}
-                    onClick={() => window.print()}
+                    onClick={async () => {
+                      const contenido = obtenerContenidoAtencion();
+                      contenido.documentos.ordenes.push({ tipo: "Imagenología", detalle: detalleOrden.trim(), estado: "Solicitado", fecha: new Date().toISOString() });
+                      try { await persistirAtencion(contenido); actualizarCopiaLocal(contenido); window.print(); } catch { /* El error se muestra en la atención. */ }
+                    }}
                   >
                     Imprimir orden
                   </button>
@@ -906,6 +834,12 @@ export function ConsultaMedicaView({
                 paciente={paciente}
                 medico={medico}
                 onCerrar={() => setTipoOrden(null)}
+                onGuardar={async (ficha) => {
+                  const contenido = obtenerContenidoAtencion();
+                  contenido.documentos.ordenes.push({ tipo: "Internación", detalle: ficha.diagnostico, estado: "Solicitado", fecha: new Date().toISOString(), datos: ficha });
+                  await persistirAtencion(contenido);
+                  actualizarCopiaLocal(contenido);
+                }}
                 onEmitir={() => {
                   setOrdenInternacionEmitida(paciente.paciente);
                   setTipoOrden(null);
@@ -917,8 +851,7 @@ export function ConsultaMedicaView({
                 className="consulta-aviso consulta-aviso-internacion"
                 role="status"
               >
-                Orden emitida para {ordenInternacionEmitida}. Enfermería y
-                Recepción la verán como preinternación.
+                Orden de internación registrada en la consulta de {ordenInternacionEmitida}.
               </p>
             )}
             <div className="consulta-atencion-superior">
@@ -1104,6 +1037,7 @@ export function ConsultaMedicaView({
                     </summary>
                     <div>
                       <textarea
+                        readOnly={atencionFinalizada || finalizandoAtencion}
                         aria-label="Anamnesis"
                         value={antecedentes[paciente.ci] ?? ""}
                         onChange={(event) =>
@@ -1120,12 +1054,12 @@ export function ConsultaMedicaView({
                     value={antecedentesEstructurados}
                     onChange={(valor) => { setAntecedentesEstructurados(valor); setMensajeAntecedentes(""); setErrorAtencion(""); }}
                     onSave={() => void guardarDatosConsulta("antecedentes")}
-                    disabled={atencionFinalizada}
+                    disabled={atencionFinalizada || finalizandoAtencion}
                     saving={guardandoAtencion}
                     status={mensajeAntecedentes}
                     error={errorAtencion}
                   />
-                  <RevisionConsulta key={paciente.id} pacienteId={paciente.ci} cerrada={atencionFinalizada} storageKey={`revision-consulta:${paciente.id}`} registros={revisionSistemas} onChange={setRevisionSistemas} />
+                  <RevisionConsulta controlada key={paciente.id} pacienteId={paciente.ci} cerrada={atencionFinalizada || guardandoAtencion || finalizandoAtencion} registros={revisionSistemas} onChange={setRevisionSistemas} />
                   <section className="consulta-seguimiento-panel consulta-diagnostico-final">
                     <header>
                       <div>
@@ -1194,6 +1128,7 @@ export function ConsultaMedicaView({
                                 key={`${entrada.id}-${indice}`}
                               >
                                 <textarea
+                        readOnly={atencionFinalizada || finalizandoAtencion}
                                   aria-label={`Plan médico ${indice + 1}`}
                                   value={plan}
                                   onChange={(event) =>
@@ -1278,8 +1213,9 @@ export function ConsultaMedicaView({
                         </small>
                       </div>
                       <div className="consulta-cierre-acciones">
+                        {!atencionFinalizada && <button type="button" disabled={guardandoAtencion || finalizandoAtencion} onClick={() => void guardarDatosConsulta("atencion")}>Guardar atención</button>}
                         <button type="button" className="consulta-reconsulta-boton" onClick={() => { setErrorReconsulta(""); setFechaReconsulta(""); setHoraReconsulta(""); reconsultaDialog.current?.showModal(); }}>Agendar reconsulta</button>
-                        {!atencionFinalizada && <button type="button" disabled={guardandoAtencion} onClick={() => void finalizarAtencion()}>{guardandoAtencion ? "Guardando..." : "Finalizar atención"}</button>}
+                        {!atencionFinalizada && <button type="button" disabled={guardandoAtencion || finalizandoAtencion} onClick={() => void finalizarAtencion()}>{finalizandoAtencion ? "Finalizando..." : guardandoAtencion ? "Guardando..." : "Finalizar atención"}</button>}
                       </div>
                     </header>
                     <p>
@@ -1287,6 +1223,7 @@ export function ConsultaMedicaView({
                         ? "Atención finalizada y trasladada a Atendidos hoy."
                         : "Al finalizar se abrirá la vista previa de la historia clínica y órdenes."}
                     </p>
+                    {mensajeAtencion && <p role="status">{mensajeAtencion}</p>}
                     {mensajeReconsulta && <p role="status">{mensajeReconsulta}</p>}
                     {errorAtencion && <p role="alert">{errorAtencion}</p>}
                     <dialog ref={reconsultaDialog} className="consulta-reconsulta-dialog" aria-labelledby="reconsulta-titulo" onCancel={(evento) => { if (guardandoReconsulta) evento.preventDefault(); }}>
@@ -1351,7 +1288,7 @@ export function ConsultaMedicaView({
                           <button
                             type="button"
                             key={orden.id}
-                            disabled={atencionFinalizada || guardandoAtencion}
+                            disabled={atencionFinalizada || guardandoAtencion || finalizandoAtencion}
                             onClick={() => {
                               setMensajeOrdenes(""); setErrorOrdenes("");
                               if (orden.tipo === "producto") {
@@ -1417,7 +1354,7 @@ export function ConsultaMedicaView({
                           <strong>{orden}</strong>
                           <button
                             type="button"
-                            disabled={atencionFinalizada || guardandoAtencion}
+                            disabled={atencionFinalizada || guardandoAtencion || finalizandoAtencion}
                             aria-label={`Quitar ${orden}`}
                             onClick={() => {
                               setMensajeOrdenes(""); setErrorOrdenes("");
@@ -1440,7 +1377,7 @@ export function ConsultaMedicaView({
                   <div className="consulta-ordenes-guardar">
                     {mensajeOrdenes && <small role="status">{mensajeOrdenes}</small>}
                     {errorOrdenes && <small role="alert" className="consulta-ordenes-error">{errorOrdenes}</small>}
-                    {!atencionFinalizada && <button type="button" disabled={guardandoAtencion} onClick={() => void guardarDatosConsulta("ordenes")}>{guardandoAtencion ? "Guardando..." : "Guardar órdenes"}</button>}
+                    {!atencionFinalizada && <button type="button" disabled={guardandoAtencion || finalizandoAtencion} onClick={() => void guardarDatosConsulta("ordenes")}>{guardandoAtencion ? "Guardando..." : "Guardar órdenes"}</button>}
                   </div>
                 </section>
 
@@ -1522,6 +1459,7 @@ export function ConsultaMedicaView({
         )}
         {seccion === "tratamientos" && (
           <RecetarioMedico
+            cerrada={atencionFinalizada || finalizandoAtencion}
             paciente={paciente}
             consultas={[...consultasAnteriores, ...(atencionServidor ? [{ citaId: String(paciente.id), fecha: paciente.fecha, hora: paciente.hora, medico: paciente.doctor || medico, especialidad: paciente.especialidad, contenido: atencionServidor.contenido }] : [])]}
             cargandoHistorial={cargandoHistorial}

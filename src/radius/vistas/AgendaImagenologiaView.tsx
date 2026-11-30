@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useState } from "react";
+import ModalCargaEstudio from "./pacientes/ModalCargaEstudio";
 import { useEstudiosPacientes } from "./pacientes/useEstudiosPacientes";
 import { apiFetch } from "../api";
 import Icon from "../componentes/Icono";
@@ -31,7 +32,6 @@ const modalidadClase = (modalidad: Modalidad) =>
 
 export default function AgendaImagenologiaView() {
   const { estudios, errorEstudios } = useEstudiosPacientes();
-  const archivoRef = useRef<HTMLInputElement>(null);
   const [objetivoArchivo, setObjetivoArchivo] = useState<string | null>(null);
   const [cargando, setCargando] = useState<string | null>(null);
   const [errorAccion, setErrorAccion] = useState("");
@@ -91,35 +91,7 @@ export default function AgendaImagenologiaView() {
     }
   };
 
-  const elegirArchivo = (id: string) => {
-    setObjetivoArchivo(id);
-    archivoRef.current?.click();
-  };
-
-  const cargarImagen = async (evento: ChangeEvent<HTMLInputElement>) => {
-    const archivo = evento.target.files?.[0];
-    const id = objetivoArchivo;
-    evento.target.value = "";
-    setObjetivoArchivo(null);
-    if (!archivo || !id) return;
-    setErrorAccion("");
-    setCargando(id);
-    try {
-      const formulario = new FormData();
-      formulario.append("archivo", archivo);
-      const respuesta = await apiFetch(`/api/v1/estudios/${id}/archivo`, {
-        method: "POST",
-        body: formulario,
-      });
-      const resultado = await respuesta.json();
-      if (!respuesta.ok) throw new Error(resultado.message || "No se pudo guardar la imagen.");
-      window.dispatchEvent(new Event("pacientes:actualizados"));
-    } catch (causa) {
-      setErrorAccion(causa instanceof Error ? causa.message : "No se pudo guardar la imagen.");
-    } finally {
-      setCargando(null);
-    }
-  };
+  const elegirArchivo = (id: string) => setObjetivoArchivo(id);
 
   return (
     <section
@@ -237,7 +209,7 @@ export default function AgendaImagenologiaView() {
                   </button>
                 ) : (
                   <button type="button" disabled={cargando === estudio.id} onClick={() => elegirArchivo(estudio.id)}>
-                    <Icon name="plus" size={15} /> {cargando === estudio.id ? "Guardando…" : "Cargar imagen"}
+                    <Icon name="plus" size={15} /> {cargando === estudio.id ? "Guardando…" : "Cargar estudio"}
                   </button>
                 )}
               </article>
@@ -288,13 +260,7 @@ export default function AgendaImagenologiaView() {
           </footer>
         </aside>
       </div>
-      <input
-        ref={archivoRef}
-        hidden
-        type="file"
-        accept="image/jpeg,image/png,image/webp,application/dicom,.dcm,.dicom,.zip,.rar"
-        onChange={(evento) => void cargarImagen(evento)}
-      />
+      {objetivoArchivo && <ModalCargaEstudio estudios={estudios.filter(item => item.id === objetivoArchivo)} onCerrar={() => setObjetivoArchivo(null)} onGuardado={() => setObjetivoArchivo(null)} />}
     </section>
   );
 }

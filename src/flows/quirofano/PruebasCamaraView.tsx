@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../../radius/componentes/Icono";
+import { mensajeErrorCamara } from "./camaraMaterial";
 import "./PruebasCamaraView.css";
 
 type EstadoCamara = "conectando" | "activa" | "error";
@@ -94,9 +95,7 @@ export function PruebasCamaraView() {
     const solicitud = solicitudCamara.current;
     if (!navigator.mediaDevices?.getUserMedia) {
       setEstado("error");
-      setMensaje(
-        "Este navegador no permite acceder a la cámara. Usa una conexión segura o localhost.",
-      );
+      setMensaje(mensajeErrorCamara(null, window.isSecureContext));
       return;
     }
     try {
@@ -117,15 +116,10 @@ export function PruebasCamaraView() {
       setMensaje("Cámara conectada y transmitiendo en vivo.");
     } catch (error) {
       if (solicitud !== solicitudCamara.current) return;
-      const nombre = error instanceof DOMException ? error.name : "";
+      stream.current?.getTracks().forEach((pista) => pista.stop());
+      stream.current = null;
       setEstado("error");
-      setMensaje(
-        nombre === "NotAllowedError"
-          ? "Se requiere permiso del navegador para usar la cámara."
-          : nombre === "NotFoundError"
-            ? "No se detectó una cámara conectada."
-            : "No se pudo iniciar la cámara. Verifica que no esté siendo usada por otra aplicación.",
-      );
+      setMensaje(mensajeErrorCamara(error, window.isSecureContext));
     }
   };
   useEffect(() => {

@@ -1154,6 +1154,7 @@ function AtencionPaciente({
     0,
   );
   const saldoPendiente = Math.max(0, totalConsumido - montoPagado);
+  useEffect(() => { if (cobroAbierto) setMontoRecibido(saldoPendiente.toFixed(2)); }, [cobroAbierto, saldoPendiente]);
   const estudios = (cuenta.ordenes || []).filter((ordenActual) =>
     ["laboratorio", "imagenologia"].includes(ordenActual.tipo),
   );

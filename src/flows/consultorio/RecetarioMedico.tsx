@@ -35,17 +35,19 @@ export function RecetarioMedico({
   consultas = [],
   cargandoHistorial = false,
   errorHistorial = "",
+  cerrada = false,
 }: {
   paciente: CitaConfirmada;
   medico: string;
   abierto: boolean;
   onAbrir: () => void;
   onCerrar: () => void;
-  onGuardar: (receta: DocumentoEpisodio) => void;
+  onGuardar: (receta: DocumentoEpisodio) => void | Promise<void>;
   medicamentosIniciales?: MedicamentoReceta[];
   consultas?: ConsultaPrevia[];
   cargandoHistorial?: boolean;
   errorHistorial?: string;
+  cerrada?: boolean;
 }) {
   const episodios = useSyncExternalStore(suscribirEpisodios, obtenerEpisodios);
   const recetasServidor = consultas.flatMap((consulta) => {
@@ -116,7 +118,7 @@ export function RecetarioMedico({
             {paciente.paciente} · CI {paciente.ci}
           </small>
         </div>
-        <button type="button" onClick={onAbrir}>
+        <button type="button" disabled={cerrada} onClick={onAbrir}>
           <Icon name="plus" size={16} /> Nueva receta
         </button>
       </header>
@@ -152,7 +154,7 @@ export function RecetarioMedico({
           <p>
             Las recetas que registres aparecerán aquí con su fecha y médico.
           </p>
-          <button type="button" onClick={onAbrir}>
+          <button type="button" disabled={cerrada} onClick={onAbrir}>
             Crear primera receta
           </button>
         </div>
@@ -164,8 +166,8 @@ export function RecetarioMedico({
           medico={medico}
           medicamentosIniciales={medicamentosIniciales}
           onCerrar={onCerrar}
-          onGuardar={(receta) => {
-            onGuardar(receta);
+          onGuardar={async (receta) => {
+            await onGuardar(receta);
             setMensaje("Receta guardada en el historial del paciente.");
             onCerrar();
           }}
@@ -201,13 +203,14 @@ function NuevaReceta({
   paciente: CitaConfirmada;
   medico: string;
   onCerrar: () => void;
-  onGuardar: (receta: DocumentoEpisodio) => void;
+  onGuardar: (receta: DocumentoEpisodio) => void | Promise<void>;
   medicamentosIniciales: MedicamentoReceta[];
 }) {
   const dialogo = useRef<HTMLDialogElement>(null),
     formulario = useRef<HTMLFormElement>(null),
     buscador = useRef<HTMLInputElement>(null);
   const guardando = useRef(false);
+  const [guardandoReceta, setGuardandoReceta] = useState(false);
   const [medicamentos, setMedicamentos] = useState<MedicamentoReceta[]>(() =>
     medicamentosIniciales.map((m) => ({ ...m, id: crypto.randomUUID() })),
   );
@@ -298,6 +301,7 @@ function NuevaReceta({
       borrador.indicaciones,
     );
   const cerrar = () => {
+    if (guardando.current) return;
     if (
       sucio() &&
       !window.confirm("¿Descartar la receta que estás preparando?")
@@ -351,7 +355,7 @@ function NuevaReceta({
     formulario.current?.scrollIntoView({ block: "start" });
     buscador.current?.focus();
   };
-  const guardar = (imprimir = false) => {
+  const guardar = async (imprimir = false) => {
     if (guardando.current) return;
     if (
       borrador.nombre ||
@@ -398,13 +402,17 @@ function NuevaReceta({
       return;
     }
     guardando.current = true;
+    setGuardandoReceta(true);
     try {
-      onGuardar(documento);
-    } catch {
+      await onGuardar(documento);
+    } catch (error) {
       ventanaImpresion?.close();
       guardando.current = false;
-      setError("No se pudo guardar la receta. Intenta nuevamente.");
+      setError(error instanceof Error ? error.message : "No se pudo guardar la receta. Intenta nuevamente.");
       return;
+    } finally {
+      guardando.current = false;
+      setGuardandoReceta(false);
     }
     if (ventanaImpresion)
       imprimirReceta(ventanaImpresion, documento, paciente, medico);
@@ -732,10 +740,10 @@ function NuevaReceta({
           Cancelar
         </button>
         <div className="receta-guardar-acciones">
-          <button type="button" onClick={() => guardar()}>
+          <button type="button" disabled={guardandoReceta} onClick={() => void guardar()}>
             Guardar receta
           </button>
-          <button type="button" onClick={() => guardar(true)}>
+          <button type="button" disabled={guardandoReceta} onClick={() => void guardar(true)}>
             <Icon name="print" size={16} /> Guardar e imprimir
           </button>
         </div>

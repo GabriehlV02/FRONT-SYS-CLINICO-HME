@@ -1,0 +1,41 @@
+.selector-horario { border: 1px solid #c8dceb; border-radius: 12px; padding: 0; width: min(1440px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); color: #173b5b; background: #fff; box-shadow: 0 24px 70px #102e4955; }
+.selector-horario::backdrop { background: #132e4c99; }
+.selector-horario * { box-sizing: border-box; }
+.selector-horario button { cursor: pointer; font: inherit; border: 1px solid #c8dceb; border-radius: 5px; color: #173b5b; background: #fff; padding: 8px 12px; }
+.selector-horario button:disabled { cursor: default; opacity: .5; }
+.selector-horario button:focus-visible, .selector-horario select:focus-visible { outline: 3px solid #1685bd; outline-offset: 2px; }
+.selector-horario button[aria-pressed="true"], .selector-horario .seleccionada { background: #1769a2; color: #fff; }
+.selector-horario-cabecera { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #dbe7ef; }
+.selector-horario-cabecera h2 { font-size: 19px; margin: 0 0 5px; }
+.selector-horario-cabecera p { margin: 0; font-size: 12px; color: #58728a; }
+.selector-horario-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px; }
+.selector-horario-calendario { min-width: 0; }
+.selector-horario-barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.selector-horario-barra > div { display: flex; gap: 3px; }
+.selector-horario-barra button { padding: 7px 10px; font-size: 12px; }
+.selector-horario-barra strong { font-size: 15px; text-transform: capitalize; }
+.selector-horario-scroll { max-height: 60dvh; overflow: auto; border: 1px solid #dbe7ef; }
+.selector-horario-scroll table { width: 100%; min-width: 650px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.selector-horario-scroll th, .selector-horario-scroll td { padding: 0; height: 36px; border-right: 1px solid #dbe7ef; border-bottom: 1px solid #dbe7ef; font-size: 12px; }
+.selector-horario-scroll thead th { position: sticky; top: 0; z-index: 1; background: #edf4f9; font-weight: 600; }
+.selector-horario-scroll th:first-child { width: 58px; text-align: center; background: #f3f7fa; }
+.selector-horario-scroll td button { display: block; width: 100%; height: 35px; border: 0; border-radius: 0; padding: 0; font-size: 11px; }
+.selector-horario .es-hoy { background: #fff9df; }
+.selector-horario-scroll td button:not(:disabled):hover { background: #d9edf9; color: #173b5b; }
+.selector-horario-scroll td button.ocupada { background: #fce8e8; color: #982e3e; opacity: 1; }
+.selector-horario-pie { display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #dbe7ef; padding: 12px 16px; }
+.selector-horario-pie button:last-child { background: #1769a2; color: #fff; border-color: #1769a2; }
+.selector-horario-dias, .selector-horario-mes-rejilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.selector-horario-dias strong { text-align: center; padding: 8px 0; font-size: 12px; }
+.selector-horario-mes-rejilla { border-top: 1px solid #dbe7ef; border-left: 1px solid #dbe7ef; }
+.selector-horario-mes-rejilla button { min-height: 74px; border-radius: 0; border-top: 0; border-left: 0; text-align: left; display: grid; align-content: space-between; padding: 8px; }
+.selector-horario-mes-rejilla small { font-size: 10px; }
+.selector-horario-mes-rejilla .otro-mes { opacity: .5; }
+.selector-horario-agenda { max-height: 60dvh; overflow: auto; }
+.selector-horario-agenda h3 { font-size: 14px; }
+.selector-horario-agenda > div > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.punto-consulta-campos .punto-consulta-abrir-calendario { grid-column: 1 / -1; border: 1px solid #bdd5e8; border-radius: 7px; padding: 12px; background: #f4f9fd; color: #185581; display: flex; justify-content: space-between; gap: 12px; text-align: left; font: inherit; cursor: pointer; }
+@media (max-width: 850px) { .selector-horario-cuerpo { grid-template-columns: 1fr; } .selector-horario-scroll, .selector-horario-agenda { max-height: 45dvh; } .selector-horario-mes-rejilla button { min-height: 56px; padding: 4px; } .selector-horario-mes-rejilla small { display: none; } .selector-horario-barra strong { order: -1; width: 100%; } }
+
+.selector-horario-scroll td button.fuera-horario { background: #eef1f4; }
+.selector-horario-lugar { margin: 8px 0; padding: 10px; background: #edf7fc; color: #175581; font-size: 13px; }

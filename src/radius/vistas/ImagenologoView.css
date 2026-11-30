@@ -6,6 +6,15 @@
   background: #f5f9fc;
 }
 .imagenologo-cabecera, .imagenologo-conteo { display: none !important; }
+.imagenologo-presentacion { margin-bottom: 20px; }
+.imagenologo-presentacion h2 { margin: 0 0 8px; font-size: 22px; }
+.imagenologo-presentacion p { max-width: 720px; margin: 0; color: #5f7d91; font-size: 13px; line-height: 1.5; }
+.imagenologo-medico { display: block; margin-top: 5px; color: #5f7d91; font-size: 11px; }
+.imagenologo-visor-asignado { padding: 16px; }
+.imagenologo-visor-asignado > header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 18px; }
+.imagenologo-visor-asignado > header button { min-height: 38px; padding: 8px 12px; border: 1px solid #bad6e9; border-radius: 7px; color: #194566; background: #fff; cursor: pointer; }
+.imagenologo-visor-asignado > header div { display: grid; gap: 4px; color: #194566; }
+.imagenologo-visor-asignado > header span { font-size: 12px; color: #5f7d91; }
 .imagenologo-subvistas {
   position: relative;
   z-index: 1;
@@ -166,9 +175,10 @@
 .imagenologo-acciones button:hover { background: #f1f8fb; }
 .imagenologo-acciones .imagenologo-ver-informe { border-color: #07855f; color: #fff; background: #07855f; }
 .imagenologo-acciones .imagenologo-ver-informe:hover { background: #06714f; }
-.imagenologo-subir { border-color: #087eae; color: #fff; background: #087eae; }
+.imagenologo-subir { position: relative; border-color: #087eae; color: #fff; background: #087eae; }
 .imagenologo-subir:hover { background: #086d96; }
-.imagenologo-subir input { display: none; }
+.imagenologo-subir input { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
+.imagenologo-subir:focus-within { outline: 3px solid #72b9d8; outline-offset: 2px; }
 @media (max-width: 700px) {
   .imagenologo-vista { padding: 20px 13px 28px; }
   .imagenologo-tabla th, .imagenologo-tabla td { padding: 11px 12px; }

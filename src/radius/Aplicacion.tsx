@@ -625,7 +625,7 @@ const modulos: Modulo[] = [
   },
   {
     id: "imagenologo",
-    nombre: "Imagenólogo",
+    nombre: "Estudios asignados",
     icono: "image",
     grupo: "IMAGENOLOGÍA",
   },
@@ -1149,6 +1149,7 @@ export default function Aplicacion() {
       ].includes(item.id);
     if (perfil === "medico")
       return [
+        "imagenologo",
         "pacientes",
         "atencion-medica",
         "atencion-urgencias",

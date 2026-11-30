@@ -8,6 +8,7 @@ import ModalRegistroPaciente, {
 } from "./ModalRegistroPaciente";
 import { listarPacientes, pacienteParaVista } from "./pacientesApi";
 import { useEstudiosPacientes } from "./useEstudiosPacientes";
+import ModalCargaEstudio from "./ModalCargaEstudio";
 import {
   guardarArchivoEstudio,
   guardarPacientes,
@@ -712,6 +713,7 @@ export default function VistaPacientes({
   modoClinico?: boolean;
 }) {
   const { estudios: solicitudesImagen, errorEstudios } = useEstudiosPacientes(!modoClinico);
+  const [cargaEstudioPaciente, setCargaEstudioPaciente] = useState<string | null>(null);
   const [errorListado, setErrorListado] = useState("");
   const [recarga, setRecarga] = useState(0);
   useEffect(() => {
@@ -1069,6 +1071,7 @@ export default function VistaPacientes({
       className="usuarios-vista pacientes-vista"
       onPointerDownCapture={replegarSidebar}
     >
+      {cargaEstudioPaciente && <ModalCargaEstudio estudios={solicitudesImagen.filter(item => item.paciente_id === cargaEstudioPaciente && estudiosModalidad.some(estudio => estudio.id === item.id))} onCerrar={() => setCargaEstudioPaciente(null)} onGuardado={() => { setCargaEstudioPaciente(null); notificar("exito", "Estudio cargado", "Estudio guardado y asignado al médico correctamente."); }} />}
       <div className="usuarios-herramientas">
         <label className="pacientes-buscador">
           <Icon name="search" size={18} />
@@ -1228,21 +1231,13 @@ export default function VistaPacientes({
                         <button
                           className="usuario-accion"
                           onClick={() => {
-                            setViendo(p);
+                            setCargaEstudioPaciente(p.id);
                           }}
-                          title={
-                            !modalidad
-                              ? "Inspeccionar paciente"
-                              : "Ver paciente"
-                          }
-                          aria-label={
-                            !modalidad
-                              ? `Inspeccionar estudios de ${nombreCompleto(p)}`
-                              : `Ver paciente ${nombreCompleto(p)}`
-                          }
+                          title="Cargar estudio"
+                          aria-label={`Cargar estudio de ${nombreCompleto(p)}`}
                         >
                           <Icon name="eye" size={16} />
-                          <span>Ver paciente</span>
+                          <span>Cargar estudio</span>
                         </button>
                       )}
                     </div>

@@ -107,15 +107,18 @@ export function OrdenInternacionMedica({
   medico,
   onCerrar,
   onEmitir,
+  onGuardar,
 }: {
   paciente: CitaConfirmada;
   medico: string;
   onCerrar: () => void;
   onEmitir: () => void;
+  onGuardar: (ficha: Ficha) => Promise<void>;
 }) {
   const [ficha, setFicha] = useState(() => inicial(paciente, medico)),
     [paso, setPaso] = useState(0),
     [error, setError] = useState("");
+  const [guardandoOrden, setGuardandoOrden] = useState(false);
   const dialogo = useRef<HTMLDialogElement>(null),
     formulario = useRef<HTMLFormElement>(null),
     titulo = useRef<HTMLHeadingElement>(null),
@@ -163,7 +166,7 @@ export function OrdenInternacionMedica({
     setError("");
     setPaso((x) => Math.min(x + 1, 2));
   };
-  const guardar = () => {
+  const guardar = async () => {
     if (guardando.current) return;
     if (!ficha.nombre.trim() || !ficha.ci.trim()) {
       setPaso(0);
@@ -179,8 +182,10 @@ export function OrdenInternacionMedica({
       return;
     }
     guardando.current = true;
+    setGuardandoOrden(true);
     try {
-      crearPreinternacion({
+      await onGuardar(ficha);
+      try { crearPreinternacion({
         paciente: ficha.nombre.trim(),
         ci: ficha.ci.trim(),
         medico: ficha.medico.trim(),
@@ -203,11 +208,16 @@ export function OrdenInternacionMedica({
           enviadoDe: ficha.enviadoDe,
         },
         observaciones: "",
-      });
-    } catch {
+      }); } catch (error) {
+        console.error("La orden está guardada en la consulta, pero no se pudo actualizar la preinternación local", error);
+      }
+    } catch (error) {
       guardando.current = false;
-      setError("No se pudo guardar la orden. Intenta nuevamente.");
+      setError(error instanceof Error ? error.message : "No se pudo guardar la orden. Intenta nuevamente.");
       return;
+    } finally {
+      guardando.current = false;
+      setGuardandoOrden(false);
     }
     onEmitir();
   };
@@ -331,7 +341,7 @@ export function OrdenInternacionMedica({
         className="orden-internacion-cuerpo"
         onSubmit={(e) => {
           e.preventDefault();
-          if (paso === 2) guardar();
+            if (paso === 2) void guardar();
           else avanzar();
         }}
       >
@@ -495,6 +505,7 @@ export function OrdenInternacionMedica({
           )}
           <button
             type="submit"
+            disabled={guardandoOrden}
             form="orden-internacion-form"
             className="orden-primario"
           >

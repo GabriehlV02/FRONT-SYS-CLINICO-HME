@@ -812,8 +812,8 @@
 }
 
 .pacientes-vista .pacientes-tabla.pacientes-tabla-con-estudios .usuarios-fila {
-  width: max(100%, 1800px);
-  min-width: 1800px;
+  width: max(100%, 1360px);
+  min-width: 1360px;
   grid-template-columns:
     minmax(210px, 1.2fr) 142px 135px 112px 112px minmax(105px, 0.65fr)
     minmax(180px, 0.9fr) 112px 148px;
@@ -822,12 +822,22 @@
 .pacientes-vista .pacientes-tabla-con-estudios .usuarios-columnas {
   display: grid !important;
   grid-auto-flow: column !important;
-  grid-template-rows: minmax(64px, auto) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
   align-items: center;
+  box-sizing: border-box;
 }
 
 .pacientes-vista .pacientes-tabla-con-estudios .usuarios-columnas > span {
   grid-row: 1 !important;
+  min-width: 0;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pacientes-vista .pacientes-tabla.pacientes-tabla-con-estudios .usuarios-fila > * {
+  display: block !important;
+  grid-column: auto;
 }
 
 .pacientes-vista .pacientes-tabla-con-estudios .usuarios-columnas > span:last-child {
@@ -838,7 +848,7 @@
 }
 
 .pacientes-vista .pacientes-tabla-con-estudios .pacientes-tabla-scroll > .usuarios-mensaje {
-  width: 1800px;
+  width: max(100%, 1360px);
   max-width: none;
 }
 

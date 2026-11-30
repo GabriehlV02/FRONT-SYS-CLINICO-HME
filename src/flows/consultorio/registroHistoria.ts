@@ -28,6 +28,8 @@ export type DocumentoEpisodio = {
   estado?: string;
   fecha?: string;
   medico?: string;
+  datos?: Record<string, string>;
+  estudios?: { id: string; nombre: string }[];
   receta?: {
     id: string;
     fecha: string;

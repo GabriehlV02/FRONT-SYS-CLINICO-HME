@@ -61,8 +61,10 @@ const correspondeModalidad = (categoria: string, modalidad: ModalidadVisor) => {
 
 export default function VistaRayosX({
   modalidad = "Radiografía",
+  estudioAsignado,
 }: {
   modalidad?: ModalidadVisor;
+  estudioAsignado?: EstudioDemo;
 }) {
   const [estudios, setEstudios] = useState<Estudio[]>([]),
     [estudiosOrthanc, setEstudiosOrthanc] = useState<EstudioOrthanc[]>([]),
@@ -99,6 +101,10 @@ export default function VistaRayosX({
   });
   const ultimoClickDerecho = useRef(0);
   const esDicom = dicomFiles.length > 0;
+  useEffect(() => {
+    const url = actual?.url;
+    return () => { if (url?.startsWith("blob:")) URL.revokeObjectURL(url); };
+  }, [actual?.url]);
 
   useEffect(() => {
     if (
@@ -118,6 +124,7 @@ export default function VistaRayosX({
   useEffect(() => {
     carpeta.current?.setAttribute("webkitdirectory", "");
     carpeta.current?.setAttribute("directory", "");
+    if (estudioAsignado) { setEstudios([]); return; }
     setEstudios(
       obtenerEstudios()
         .filter((e) => correspondeModalidad(e.categoria, modalidad))
@@ -131,7 +138,7 @@ export default function VistaRayosX({
           creadaEn: e.creadaEn,
         })),
     );
-  }, [modalidad]);
+  }, [modalidad, estudioAsignado]);
   useEffect(() => {
     const actualizarPantallaCompleta = () =>
       setPantallaCompleta(document.fullscreenElement === estacion.current);
@@ -194,13 +201,13 @@ export default function VistaRayosX({
       const file = resultado.imagenes[0];
       setDicomFiles([]);
       setActual({
-        id: `local-${Date.now()}`,
-        titulo: file.name,
-        paciente: "Prueba local",
-        categoria: modalidad,
+        id: datos?.id || `local-${Date.now()}`,
+        titulo: datos?.titulo || file.name,
+        paciente: datos?.paciente || "Prueba local",
+        categoria: datos?.categoria || modalidad,
         mime: file.type,
         url: URL.createObjectURL(file),
-        creadaEn: new Date().toISOString(),
+        creadaEn: datos?.creadaEn || new Date().toISOString(),
       });
       setMensajeCarga(
         `${resultado.imagenes.length} imagen${resultado.imagenes.length === 1 ? "" : "es"} encontrada${resultado.imagenes.length === 1 ? "" : "s"}. Mostrando la primera.`,
@@ -374,11 +381,13 @@ export default function VistaRayosX({
     }
   };
   useEffect(() => {
+    if (estudioAsignado) return;
     const seleccionado = obtenerEstudioSeleccionado();
     if (seleccionado && correspondeModalidad(seleccionado.categoria, modalidad))
       void abrirEstudioGuardado(seleccionado);
-  }, [abrirEstudioGuardado, modalidad]);
+  }, [abrirEstudioGuardado, modalidad, estudioAsignado]);
   useEffect(() => {
+    if (estudioAsignado) return;
     const id = localStorage.getItem("radiuus_orthanc_estudio");
     if (!id) return;
     localStorage.removeItem("radiuus_orthanc_estudio");
@@ -422,7 +431,31 @@ export default function VistaRayosX({
         error instanceof Error ? error.message : "Intente nuevamente.",
       ),
     );
-  }, [modalidad]);
+  }, [modalidad, estudioAsignado]);
+
+  useEffect(() => {
+    if (!estudioAsignado) return;
+    const controller = new AbortController();
+    let urlPdf = "";
+    setCargando(true); setErrorCarga(""); setMensajeCarga("Preparando el estudio asignado para el visualizador…");
+    void (async () => {
+      const respuesta = await apiFetch(`/api/v1/estudios/${encodeURIComponent(estudioAsignado.id)}/archivo`, { signal: controller.signal });
+      if (!respuesta.ok) throw new Error("No se pudo abrir el estudio asignado. Vuelve al listado e intenta nuevamente.");
+      const blob = await respuesta.blob();
+      if (controller.signal.aborted) return;
+      if (blob.type.split(";")[0] === "application/pdf") {
+        urlPdf = URL.createObjectURL(blob); setDicomFiles([]);
+        setActual({ id: estudioAsignado.id, titulo: estudioAsignado.titulo, paciente: estudioAsignado.paciente, categoria: estudioAsignado.categoria, mime: "application/pdf", url: urlPdf, creadaEn: estudioAsignado.creadaEn });
+        setMensajeCarga("Documento del estudio cargado."); return;
+      }
+      const disposicion = respuesta.headers.get("Content-Disposition") || "";
+      const nombre = /filename="?([^";]+)"?/i.exec(disposicion)?.[1] || `${estudioAsignado.id}.${blob.type.includes("zip") ? "zip" : blob.type.includes("rar") ? "rar" : blob.type.startsWith("image/") ? blob.type.split("/")[1] : "dcm"}`;
+      const resultado = await importarEstudio([new File([blob], nombre, { type: blob.type })]);
+      if (!controller.signal.aborted) cargarResultado(resultado, nombre, estudioAsignado);
+    })().catch(error => { if (!controller.signal.aborted) { setErrorCarga(error instanceof Error ? error.message : "No se pudo abrir el estudio."); setMensajeCarga(""); } })
+      .finally(() => { if (!controller.signal.aborted) setCargando(false); });
+    return () => { controller.abort(); if (urlPdf) URL.revokeObjectURL(urlPdf); };
+  }, [estudioAsignado, modalidad]);
 
   const abrirPantallaCompleta = async () => {
     try {
@@ -838,7 +871,7 @@ export default function VistaRayosX({
             <span className="rx-toolbar-separador" />
             <button
               className="rx-exportar"
-              disabled={!actual}
+              disabled={!actual || actual.mime === "application/pdf"}
               onClick={() => void exportar("jpeg")}
             >
               <Icon name="image" size={15} />
@@ -846,7 +879,7 @@ export default function VistaRayosX({
             </button>
             <button
               className="rx-exportar"
-              disabled={!actual}
+              disabled={!actual || actual.mime === "application/pdf"}
               onClick={() => void exportar("pdf")}
             >
               <Icon name="fileText" size={15} />
@@ -895,6 +928,8 @@ export default function VistaRayosX({
                   Puede volver al listado e intentar abrirlo nuevamente.
                 </small>
               </div>
+            ) : actual?.mime === "application/pdf" ? (
+              <iframe title={`Estudio: ${actual.titulo}`} src={actual.url} style={{ width: "100%", height: "100%", minHeight: 560, border: 0 }} />
             ) : esDicom ? (
               <VisorDicom
                 files={dicomFiles}

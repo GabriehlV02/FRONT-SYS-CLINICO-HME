@@ -3,6 +3,8 @@ import { useState, useEffect, useRef, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { apiFetch } from "../../api";
 import Icon from "../../componentes/Icono";
+import TelefonoInternacional from "../../componentes/TelefonoInternacional";
+import DomicilioGeografico from "../../componentes/DomicilioGeografico";
 import "./ModalRegistroPaciente.css";
 
 export type PacienteRegistrado = {
@@ -107,6 +109,16 @@ export default function ModalRegistroPaciente({
   const [form, setForm] = useState(() => ({ ...inicial, ci: ciInicial }));
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [otroOrigen, setOtroOrigen] = useState("");
+  const hoy = fechaISOEnBolivia();
+  const edad = (() => {
+    const fecha = form.fecha_nacimiento;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > hoy) return "";
+    const [anio, mes, dia] = fecha.split("-").map(Number);
+    if (anio < 1 || mes < 1 || mes > 12 || dia < 1 || dia > new Date(Date.UTC(anio, mes, 0)).getUTCDate()) return "";
+    const cumplidos = Number(hoy.slice(0, 4)) - anio - (hoy.slice(5) < fecha.slice(5) ? 1 : 0);
+    return `${cumplidos} ${cumplidos === 1 ? "año" : "años"}`;
+  })();
   const ventana = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const foco = document.activeElement as HTMLElement | null;
@@ -133,7 +145,10 @@ export default function ModalRegistroPaciente({
       const respuesta = await apiFetch("/api/v1/pacientes", {
         method: "POST",
         headers: { Accept: "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          como_se_entero: form.como_se_entero === "Otro" ? `Otro: ${otroOrigen.trim()}` : form.como_se_entero,
+        }),
       });
       const resultado = (await respuesta.json()) as {
         data?: PacienteRegistrado;
@@ -247,7 +262,14 @@ export default function ModalRegistroPaciente({
                   <input
                     type="checkbox"
                     checked={form.ci_con_qr}
-                    onChange={(e) => cambiar("ci_con_qr", e.target.checked)}
+                    onChange={(e) => {
+                      const conQr = e.target.checked;
+                      setForm((actual) => ({
+                        ...actual,
+                        ci_con_qr: conQr,
+                        expedido_en: conQr ? "" : actual.expedido_en,
+                      }));
+                    }}
                   />{" "}
                   CI con QR
                 </span>
@@ -257,6 +279,7 @@ export default function ModalRegistroPaciente({
                 Expedido en
                 <select
                   value={form.expedido_en}
+                  disabled={form.ci_con_qr}
                   onChange={(e) => cambiar("expedido_en", e.target.value)}
                 >
                   <option value="">Ninguno</option>
@@ -288,7 +311,7 @@ export default function ModalRegistroPaciente({
                   onChange={(e) => cambiar("fecha_nacimiento", e.target.value)}
                 />
               </label>
-              {campoTexto("Teléfono", "telefono", "+591", false, "tel")}
+              <TelefonoInternacional etiqueta="Teléfono" valor={form.telefono} onChange={(telefono) => cambiar("telefono", telefono)} />
               <label>
                 Género *
                 <select
@@ -304,50 +327,28 @@ export default function ModalRegistroPaciente({
                   <option>Otro</option>
                 </select>
               </label>
+              <label>
+                Edad
+                <input
+                  type="text"
+                  value={edad}
+                  readOnly
+                  placeholder="Se calcula automáticamente"
+                  aria-live="polite"
+                  className="registro-paciente-edad"
+                />
+              </label>
             </div>
           </fieldset>
           <fieldset>
             <legend>Domicilio</legend>
             <div className="registro-paciente-grid">
-              <label>
-                País *
-                <select
-                  required
-                  value={form.pais}
-                  onChange={(e) => cambiar("pais", e.target.value)}
-                >
-                  <option>Bolivia</option>
-                  <option>Argentina</option>
-                  <option>Brasil</option>
-                  <option>Chile</option>
-                  <option>Perú</option>
-                  <option>Otro</option>
-                </select>
-              </label>
-              <label>
-                Departamento *
-                <select
-                  required
-                  value={form.departamento}
-                  onChange={(e) => cambiar("departamento", e.target.value)}
-                >
-                  {[
-                    "Cochabamba",
-                    "La Paz",
-                    "Santa Cruz",
-                    "Oruro",
-                    "Potosí",
-                    "Tarija",
-                    "Chuquisaca",
-                    "Beni",
-                    "Pando",
-                    "Otro",
-                  ].map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
-              </label>
-              {campoTexto("Ciudad", "ciudad", "Ciudad")}
+              <DomicilioGeografico
+                pais={form.pais}
+                departamento={form.departamento}
+                ciudad={form.ciudad}
+                onChange={(domicilio) => setForm((actual) => ({ ...actual, ...domicilio }))}
+              />
               {campoTexto("Zona / barrio", "zona_barrio", "Zona / barrio")}
               <div className="registro-paciente-ancho">
                 {campoTexto(
@@ -371,39 +372,47 @@ export default function ModalRegistroPaciente({
                 "responsable_ci",
                 "CI del familiar",
               )}
-              {campoTexto(
-                "Teléfono de contacto",
-                "responsable_telefono",
-                "Teléfono",
-                false,
-                "tel",
-              )}
-              {campoTexto(
-                "Parentesco",
-                "responsable_parentesco",
-                "Ej. Padre, madre o tutor",
-              )}
+              <TelefonoInternacional etiqueta="Teléfono de contacto" valor={form.responsable_telefono} onChange={(telefono) => cambiar("responsable_telefono", telefono)} />
+              <label>
+                Parentesco
+                <input
+                  type="text"
+                  list="registro-paciente-parentescos"
+                  value={form.responsable_parentesco}
+                  onChange={(evento) => cambiar("responsable_parentesco", evento.target.value)}
+                  placeholder="Selecciona o escribe el parentesco"
+                  maxLength={80}
+                  autoComplete="off"
+                />
+                <datalist id="registro-paciente-parentescos">
+                  {["Madre", "Padre", "Esposa", "Esposo", "Pareja", "Hija", "Hijo", "Hermana", "Hermano", "Abuela", "Abuelo", "Nieta", "Nieto", "Tía", "Tío", "Sobrina", "Sobrino", "Prima", "Primo", "Suegra", "Suegro", "Nuera", "Yerno", "Cuñada", "Cuñado", "Tutora", "Tutor", "Amiga", "Amigo", "Cuidadora", "Cuidador"].map((parentesco) => <option key={parentesco} value={parentesco} />)}
+                </datalist>
+              </label>
             </div>
           </fieldset>
           <fieldset>
             <legend>Preguntas</legend>
             <div className="registro-paciente-grid">
-              <label className="registro-paciente-ancho">
-                ¿Cómo se enteró de nosotros? *
-                <select
-                  required
-                  value={form.como_se_entero}
-                  onChange={(e) => cambiar("como_se_entero", e.target.value)}
-                >
-                  <option value="" disabled>
-                    Seleccionar una opción
-                  </option>
-                  <option>Recomendación</option>
-                  <option>Redes sociales</option>
-                  <option>Publicidad</option>
-                  <option>Otro</option>
-                </select>
-              </label>
+              <div className="registro-paciente-ancho registro-paciente-origen" role="group" aria-labelledby="registro-origen-titulo" aria-describedby="registro-origen-ayuda">
+                <span id="registro-origen-titulo" className="registro-origen-titulo">¿Cómo se enteró de nosotros? <span aria-hidden="true">*</span></span>
+                <p id="registro-origen-ayuda">Selecciona una opción. Tu respuesta nos ayuda a conocer cómo llegaste al hospital.</p>
+                <div className="registro-origen-opciones">
+                  {[
+                    { valor: "Recomendación", detalle: "Familiares, amigos o un profesional", icono: "users" },
+                    { valor: "Redes sociales", detalle: "Facebook, Instagram, TikTok u otras", icono: "image" },
+                    { valor: "Publicidad", detalle: "Radio, televisión, letreros o anuncios", icono: "volume" },
+                    { valor: "Otro", detalle: "Cuéntanos cómo nos conociste", icono: "plus" },
+                  ].map((opcion) => <label key={opcion.valor} className={`registro-origen-opcion${form.como_se_entero === opcion.valor ? " seleccionada" : ""}`}>
+                    <input type="radio" name="registro-origen" value={opcion.valor} checked={form.como_se_entero === opcion.valor} required onChange={() => cambiar("como_se_entero", opcion.valor)} />
+                    <span className="registro-origen-icono" aria-hidden="true"><Icon name={opcion.icono as "users" | "image" | "volume" | "plus"} /></span>
+                    <span className="registro-origen-texto"><strong>{opcion.valor}</strong><span>{opcion.detalle}</span></span>
+                  </label>)}
+                </div>
+                {form.como_se_entero === "Otro" && <label className="registro-origen-otro">
+                  ¿Dónde nos conociste? *
+                  <input type="text" value={otroOrigen} required pattern=".*\S.*" maxLength={94} placeholder="Por ejemplo: buscando en Google o pasando por el hospital" onChange={(evento) => setOtroOrigen(evento.target.value)} />
+                </label>}
+              </div>
               <label className="registro-paciente-ancho">
                 Observaciones
                 <textarea

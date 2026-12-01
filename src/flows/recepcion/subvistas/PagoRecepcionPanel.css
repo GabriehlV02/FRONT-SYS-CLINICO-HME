@@ -1,0 +1,63 @@
+.sistema-app .pago-recepcion-panel .punto-pago-mixto {
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #c8deeb;
+  border-top: 3px solid #268ba8;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #edf6fb, #eaf3f7 65%, #e4f2f2);
+  box-shadow: 0 4px 16px #194e7310;
+}
+.pago-recepcion-panel .punto-pago-mixto > header { gap: 12px; padding-bottom: 13px; border-bottom: 1px solid #cfdee9; }
+.sistema-app .pago-recepcion-panel .punto-pago-mixto header strong { color: #244e6c; font-size: 15px; font-weight: 750; }
+.sistema-app .pago-recepcion-panel .punto-pago-mixto header small { margin-top: 5px; color: #607f94; font-size: 12px; line-height: 1.5; }
+.pago-recepcion-insignia { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border: 1px solid #bedbe5; border-radius: 11px; background: #dcedf3; color: #297d96; }
+.pago-recepcion-etiquetas { display: flex; justify-content: space-between; gap: 12px; margin-bottom: -6px; color: #5c7b91; font-size: 11px; font-weight: 700; }
+.pago-recepcion-panel .pago-recepcion-etiquetas > span:last-child { width: 108px; }
+.sistema-app .pago-recepcion-panel .punto-pago-fila { grid-template-columns: minmax(0, 1fr) 108px; gap: 8px; }
+.sistema-app .pago-recepcion-panel .punto-pago-fila:has(button) { grid-template-columns: minmax(0, 1fr) 108px 30px; }
+.sistema-app .pago-recepcion-panel .punto-pago-fila :is(input, select) { width: 100%; min-width: 0; height: 43px; border: 1px solid #bfd3e2; border-radius: 9px; background-color: #f8fcff; color: #264f6d; font-size: 14px; }
+.sistema-app .pago-recepcion-panel .punto-pago-fila input { background: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sistema-app .pago-recepcion-panel .punto-pago-fila select { appearance: none; padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c7b91' stroke-width='2'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+.sistema-app .pago-recepcion-panel .punto-agregar-pago { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 40px; border: 1px dashed #8cb8cf; border-radius: 9px; color: #357b9b; background: #e2eff7; font-size: 12px; font-weight: 700; cursor: pointer; }
+.sistema-app .pago-recepcion-panel .punto-agregar-pago:hover { color: #165f83; border-color: #3e94b6; background: #d6eaf6; }
+.sistema-app .pago-recepcion-panel .punto-pago-totales { gap: 8px; margin-top: 2px; padding-top: 13px; border-top-color: #c5dce7; }
+.sistema-app .pago-recepcion-panel .punto-pago-totales > span { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border: 1px solid #c7e3df; border-radius: 9px; background: #e0f1ed; color: #3c776f; font-size: 12px; }
+.sistema-app .pago-recepcion-panel .punto-pago-totales > span b { color: #23695e; font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.sistema-app .pago-recepcion-panel .punto-pago-totales > .pago-recepcion-saldo { background: #dceaf7; border-color: #c3d9ed; color: #456e91; }
+.sistema-app .pago-recepcion-panel .punto-pago-totales > .pago-recepcion-saldo b { color: #245a86; font-size: 18px; }
+.sistema-app .pago-recepcion-panel .punto-pago-totales > .pago-recepcion-saldo.con-pendiente { background: #fcf0da; border-color: #ead5ac; color: #866424; }
+.sistema-app .pago-recepcion-panel .punto-pago-totales > .pago-recepcion-saldo.con-pendiente b { color: #8b601a; }
+.sistema-app .pago-recepcion-panel > .punto-cobrar { min-height: 47px; border: 1px solid #1c7ca5; border-radius: 10px; background: linear-gradient(110deg, #086b9b, #138daa); color: #fff; font-size: 14px; box-shadow: 0 5px 13px #12789920; cursor: pointer; }
+.sistema-app .pago-recepcion-panel > .punto-cobrar:hover:not(:disabled) { background: linear-gradient(110deg, #075b86, #087e9c); }
+.sistema-app .pago-recepcion-panel > .punto-cobrar:disabled { opacity: 1; color: #eff7fc; background: #83abc2; border-color: #83abc2; box-shadow: none; cursor: not-allowed; }
+.sistema-app .pago-recepcion-panel > .punto-preventa { min-height: 43px; border: 1px solid #c4b7e3; border-radius: 10px; color: #715399; background: #ece6f7; font-size: 13px; cursor: pointer; }
+.sistema-app .pago-recepcion-panel > .punto-preventa:hover:not(:disabled) { background: #ded2ef; color: #593a80; }
+.sistema-app .pago-recepcion-panel > .punto-preventa:disabled { opacity: 1; background: #eeeaf4; border-color: #d9cfe8; color: #9a8aaf; cursor: not-allowed; }
+.pago-recepcion-panel :is(button, select, input):focus-visible { outline: 3px solid #4c9ec5; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .sistema-app .pago-recepcion-panel .punto-pago-mixto { padding: 14px; }
+  .sistema-app .pago-recepcion-panel .punto-pago-fila :is(input, select) { height: 44px; font-size: 16px; }
+  .sistema-app .pago-recepcion-panel .punto-agregar-pago { min-height: 44px; }
+}
+.sistema-app .pago-recepcion-panel .cliente-tarjeta-seleccionada {
+  padding: 15px;
+  border: 1px solid #cbdfea;
+  border-radius: 13px;
+  background: linear-gradient(130deg, #edf7fc, #e8f2f8 72%, #e4f0f3);
+  box-shadow: 0 3px 12px #254e6c08;
+}
+.pago-recepcion-panel .cliente-tarjeta-seleccionada::before { width: 3px; background: linear-gradient(#2599b8, #357bb5); }
+.pago-recepcion-panel .cliente-tarjeta-seleccionada .cliente-resumen { display: grid; gap: 14px; }
+.sistema-app .pago-recepcion-panel .cliente-tarjeta-seleccionada .cliente-paciente-factura { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; padding-bottom: 13px; border-bottom: 1px solid #cfdfeb; }
+.cliente-tarjeta-identidad { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.cliente-tarjeta-avatar { display: grid; place-items: center; flex: 0 0 36px; height: 38px; border: 1px solid #c2ddea; border-radius: 10px; background: #dceef6; color: #2d80a5; }
+.sistema-app .pago-recepcion-panel .cliente-tarjeta-identidad b { padding-top: 2px; min-width: 0; color: #264c69; font-size: 14px; line-height: 1.5; font-weight: 750; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.sistema-app .pago-recepcion-panel .cliente-tarjeta-seleccionada .cliente-cambiar { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 7px 10px; border: 1px solid #0877ae; border-radius: 8px; color: #fff; background: linear-gradient(110deg, #0877ae, #0b8cad); box-shadow: 0 3px 8px #0877ae24; font-size: 12px; font-weight: 650; cursor: pointer; }
+.sistema-app .pago-recepcion-panel .cliente-tarjeta-seleccionada .cliente-cambiar:hover { border-color: #066491; background: linear-gradient(110deg, #066491, #087991); color: #fff; }
+.pago-recepcion-panel .cliente-tarjeta-seleccionada :is(.cliente-documento-factura, .cliente-razon-social-factura) { display: grid; gap: 7px; }
+.sistema-app .pago-recepcion-panel .cliente-tarjeta-seleccionada label > small { color: #5e7c92; font-size: 12px; font-weight: 650; }
+.sistema-app .pago-recepcion-panel .cliente-tarjeta-seleccionada label > input { height: 42px; padding: 0 12px; border: 1px solid #bfd4e4; border-radius: 9px; color: #28536f; background: #f9fcff; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; box-shadow: inset 0 1px 2px #264c6904; }
+@media (max-width: 600px) {
+  .sistema-app .pago-recepcion-panel .cliente-tarjeta-seleccionada .cliente-cambiar { min-height: 44px; }
+  .sistema-app .pago-recepcion-panel .cliente-tarjeta-seleccionada label > input { min-height: 44px; font-size: 16px; }
+}

@@ -13,6 +13,9 @@ import { notificar } from "../../../radius/componentes/Notificaciones";
 import { apiContableFetch, apiFetch } from "../../../radius/api";
 import "./CajaImagenologiaDemo.css";
 import "./CatalogoTarjetas.css";
+import "./HistorialConsumoPanel.css";
+import "./PagoRecepcionPanel.css";
+import "./ConsultaModalVisual.css";
 import { InternacionModal } from "./InternacionModal";
 import { SolicitudLaboratorioRecepcion } from "./SolicitudLaboratorioRecepcion";
 type Tipo = "Producto" | "Insumo" | "Servicio";
@@ -1306,7 +1309,7 @@ export function CajaRecepcionView({
             <header>
               <div>
                 <span>CONSULTA AMBULATORIA</span>
-                <h3>Agendar consulta</h3>
+                <h3><span className="consulta-modal-emblema" aria-hidden="true"><Icon name="calendar" size={23} /></span>Agendar consulta</h3>
                 <small>
                   Completa los datos de la consulta y registra su cobro.
                 </small>
@@ -1320,8 +1323,9 @@ export function CajaRecepcionView({
                 ×
               </button>
             </header>
+            <div className="consulta-modal-scroll" role="region" aria-label="Datos y cobro de la consulta" tabIndex={0}>
             <fieldset className="punto-consulta-campos" disabled={guardandoConsulta || Boolean(cobroConsultaPendiente)}>
-            <h4>Datos de la consulta</h4>
+            <h4><Icon name="userMedical" size={18} />Datos de la consulta</h4>
             <label className="punto-consulta-ancho">
               Paciente registrado
               <BuscadorConsulta etiqueta="Paciente registrado"
@@ -1369,7 +1373,7 @@ export function CajaRecepcionView({
             </label>
             <button type="button" className="punto-consulta-abrir-calendario" aria-haspopup="dialog" onClick={() => setCalendarioConsultaAbierto(true)}>
               <span><strong>Fecha y hora</strong><br />{fechaConsulta && horaConsulta ? `${fechaConsulta.split("-").reverse().join("/")} · ${horaConsulta}` : "Seleccionar en el calendario"}</span>
-              <span>Abrir calendario →</span>
+              <span className="consulta-modal-calendario-accion"><Icon name="calendar" size={17} /> Abrir calendario</span>
             </button>
             {calendarioConsultaAbierto && <SelectorHorarioConsulta
               valor={{ fecha: fechaConsulta, hora: horaConsulta, medico: medicoConsulta, especialidad: especialidadConsulta, ...lugarConsulta }}
@@ -1378,7 +1382,7 @@ export function CajaRecepcionView({
               onConfirmar={seleccion => { setLugarConsulta(seleccion); setFechaConsulta(seleccion.fecha); setHoraConsulta(seleccion.hora); setMedicoConsulta(seleccion.medico); setEspecialidadConsulta(seleccion.especialidad); setCalendarioConsultaAbierto(false); }}
             />}
             {lugarConsulta.consultorio && <small className="punto-consulta-ayuda">{lugarConsulta.sucursal} · {lugarConsulta.consultorio}</small>}
-            <h4>Datos del cobro</h4>
+            <h4 className="consulta-modal-seccion-cobro"><Icon name="asset" size={18} />Datos del cobro</h4>
             <div className="punto-consulta-pagos">
               {pagosConsulta.map((pago, indice) => (
                 <div className="punto-consulta-pago" key={pago.id}>
@@ -1397,6 +1401,7 @@ export function CajaRecepcionView({
             </div>
             <div className="punto-consulta-total"><div><span>Total a cobrar</span><small>Importe del servicio seleccionado</small></div><strong>{dinero(serviciosConsulta.find((servicio) => servicio.id === servicioConsultaId)?.precio || 0)}</strong></div>
             </fieldset>
+            </div>
             {errorCobroConsulta && <p role="alert">{errorCobroConsulta}{cobroConsultaPendiente && " La cita ya fue registrada. Reintenta el mismo cobro sin volver a agendar."}</p>}
             <footer>
               <button
@@ -1695,7 +1700,7 @@ export function CajaRecepcionView({
         className={`punto-pos-layout ${paciente ? (historialAbierto ? "con-historial" : "historial-plegado") : ""}`}
       >
         {paciente && (
-          <aside className="punto-historial-paciente">
+          <aside className="punto-historial-paciente historial-consumo-panel" aria-label="Historial de consumo del paciente">
             <button
               className="punto-historial-control"
               type="button"
@@ -1714,17 +1719,18 @@ export function CajaRecepcionView({
                 name={historialAbierto ? "chevronLeft" : "chevronRight"}
                 size={16}
               />
-              {historialAbierto && <span>Ocultar</span>}
+              {historialAbierto && <><span>Historial de consumo</span><small>Ocultar</small></>}
             </button>
             {historialAbierto && (
               <div className="punto-historial-contenido punto-historial-nuevo">
                 <header>
+                  <span className="historial-consumo-avatar" aria-hidden="true"><Icon name="patient" size={23} /></span>
                   <div>
-                    <p>HISTORIAL DE CONSUMO</p>
                     <h3>{paciente}</h3>
+                    {ciPaciente && <span className="historial-consumo-documento"><Icon name="userCheck" size={13} /> CI {ciPaciente}</span>}
                   </div>
-                  {ciPaciente && <b>CI {ciPaciente}</b>}
                 </header>
+                <label className="historial-consumo-filtro">
                 <select
                   value={filtroHistorial}
                   onChange={(e) => setFiltroHistorial(e.target.value)}
@@ -1736,9 +1742,10 @@ export function CajaRecepcionView({
                   <option>Anulado</option>
                   <option>Pre venta</option>
                 </select>
+                </label>
                 <div className="punto-historial-lista">
                   {cargandoHistorial && (
-                    <p role="status">Cargando ventas del paciente…</p>
+                    <div className="historial-consumo-mensaje" role="status"><span className="historial-consumo-mensaje-icono"><Icon name="refresh" size={22} /></span><strong>Consultando historial</strong><p>Cargando las ventas del paciente…</p></div>
                   )}
                   {errorHistorial && (
                     <p role="alert">
@@ -1756,10 +1763,11 @@ export function CajaRecepcionView({
                   {!cargandoHistorial &&
                     !errorHistorial &&
                     !clienteSeleccionado?.paciente_id && (
-                      <p>
-                        Selecciona un paciente registrado para consultar sus
-                        ventas.
-                      </p>
+                      <div className="historial-consumo-mensaje">
+                        <span className="historial-consumo-mensaje-icono"><Icon name="fileText" size={24} /></span>
+                        <strong>Historial aún no disponible</strong>
+                        <p>Selecciona un paciente registrado para consultar sus ventas y pagos.</p>
+                      </div>
                     )}
                   {!cargandoHistorial &&
                     !errorHistorial &&
@@ -1768,7 +1776,7 @@ export function CajaRecepcionView({
                       (c) =>
                         filtroHistorial === "Todos" ||
                         c.estado === filtroHistorial,
-                    ) && <p>No hay ventas para mostrar.</p>}
+                    ) && <div className="historial-consumo-mensaje"><span className="historial-consumo-mensaje-icono"><Icon name="fileText" size={24} /></span><strong>{filtroHistorial === "Todos" ? "Sin ventas registradas" : "Sin ventas en este estado"}</strong><p>{filtroHistorial === "Todos" ? "Las ventas del paciente aparecerán aquí cuando se registren." : "Prueba seleccionando otro estado para consultar el historial."}</p></div>}
                   {historialPaciente
                     .filter(
                       (c) =>
@@ -2080,7 +2088,7 @@ export function CajaRecepcionView({
             ))}
           </div>
         </section>
-        <aside className="punto-carrito">
+        <aside className="punto-carrito pago-recepcion-panel">
           <header>
             <div>
               <p>
@@ -2096,7 +2104,7 @@ export function CajaRecepcionView({
             </div>
             <Icon name="asset" size={24} />
           </header>
-          <section className="punto-cliente">
+          <section className={`punto-cliente${clienteSeleccionado ? " cliente-tarjeta-seleccionada" : ""}`}>
             {!clienteSeleccionado && modo === "inicio" && (
               <div className="cliente-acciones">
                 <button
@@ -2264,7 +2272,7 @@ export function CajaRecepcionView({
             {clienteSeleccionado && (
               <div className="cliente-resumen">
                 <div className="cliente-paciente-factura">
-                  <b>{clienteSeleccionado.nombre_razon_social}</b>
+                  <div className="cliente-tarjeta-identidad"><span className="cliente-tarjeta-avatar" aria-hidden="true"><Icon name="patient" size={21} /></span><b>{clienteSeleccionado.nombre_razon_social}</b></div>
                   <button
                     className="cliente-cambiar"
                     type="button"
@@ -2280,7 +2288,7 @@ export function CajaRecepcionView({
                       setCiPaciente("");
                     }}
                   >
-                    Cambiar
+                    <Icon name="refresh" size={13} /> Cambiar
                   </button>
                 </div>
                 <label className="cliente-documento-factura">
@@ -2379,11 +2387,13 @@ export function CajaRecepcionView({
                 <strong>Pago mixto</strong>
                 <small>Agrega métodos hasta completar el total</small>
               </div>
-              <Icon name="asset" size={20} />
+              <span className="pago-recepcion-insignia"><Icon name="asset" size={21} /></span>
             </header>
+            <div className="pago-recepcion-etiquetas" aria-hidden="true"><span>Método de pago</span><span>Monto (Bs)</span></div>
             {pagos.map((p) => (
               <div className="punto-pago-fila" key={p.id}>
                 <select
+                  aria-label="Método de pago"
                   value={p.metodo}
                   onChange={(e) =>
                     setPagos((a) =>
@@ -2399,6 +2409,7 @@ export function CajaRecepcionView({
                   <option>Transferencia</option>
                 </select>
                 <input
+                  aria-label={`Monto en bolivianos: ${p.metodo}`}
                   type="number"
                   min="0"
                   value={p.monto}
@@ -2414,6 +2425,7 @@ export function CajaRecepcionView({
                 {pagos.length > 1 && (
                   <button
                     type="button"
+                    aria-label={`Eliminar pago por ${p.metodo}`}
                     onClick={() =>
                       setPagos((a) => a.filter((x) => x.id !== p.id))
                     }
@@ -2441,10 +2453,10 @@ export function CajaRecepcionView({
               </button>
             )}
             <div className="punto-pago-totales">
-              <span>
+              <span className="pago-recepcion-pagado">
                 Total pagado <b>{dinero(pagado)}</b>
               </span>
-              <span>
+              <span className={`pago-recepcion-saldo${pendiente > 0 ? " con-pendiente" : ""}`}>
                 Saldo pendiente <b>{dinero(pendiente)}</b>
               </span>
               {cambio > 0 && (

@@ -1,0 +1,62 @@
+.sistema-app .historial-consumo-panel {
+  border: 1px solid #d3e3ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 28px -14px #1d4e773d;
+}
+.sistema-app .historial-consumo-panel .punto-historial-control {
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-bottom: 1px solid #0879af;
+  background: linear-gradient(110deg, #0879af, #079fc5);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.historial-consumo-panel .punto-historial-control > span { flex: 1; text-align: left; }
+.historial-consumo-panel .punto-historial-control > small { color: #fff; font-size: 11px; font-weight: 600; }
+.sistema-app .historial-consumo-panel .punto-historial-control:hover { background: linear-gradient(110deg, #066b9b, #078dad); }
+.sistema-app .historial-consumo-panel .punto-historial-contenido { gap: 10px; padding: 8px 14px 14px; }
+.sistema-app .historial-consumo-panel .punto-historial-contenido > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #e7eef5;
+  text-align: left;
+}
+.historial-consumo-panel .historial-consumo-avatar { display: grid; place-items: center; flex: 0 0 28px; height: 30px; border: 1px solid #d9e9f4; border-radius: 8px; color: #2183b4; background: linear-gradient(145deg, #f1f9fe, #e6f2fa); }
+.historial-consumo-panel .historial-consumo-avatar svg { width: 17px; height: 17px; }
+.historial-consumo-panel .punto-historial-contenido > header > div { min-width: 0; }
+.sistema-app .historial-consumo-panel .punto-historial-contenido > header p { margin: 0 0 3px; font-size: 10px; line-height: 1.2; letter-spacing: .06em; color: #7890a2; font-weight: 700; }
+.sistema-app .historial-consumo-panel .punto-historial-contenido > header h3 { margin: 0; color: #244a69; font-size: 14px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.historial-consumo-panel .historial-consumo-documento { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; padding: 1px 5px; border: 1px solid #e1edf5; border-radius: 4px; background: #f3f8fc; color: #63839b; font-size: 11px; line-height: 1.15; font-weight: 600; }
+.historial-consumo-panel .historial-consumo-documento svg { width: 11px; height: 11px; }
+.historial-consumo-panel .historial-consumo-filtro { display: grid; gap: 8px; min-width: 0; }
+.historial-consumo-panel .historial-consumo-filtro > span { color: #5b768c; font-size: 12px; font-weight: 650; }
+.sistema-app .historial-consumo-panel .historial-consumo-filtro select {
+  appearance: none;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 35px 10px 12px;
+  border: 1px solid #d2e0ed;
+  border-radius: 9px;
+  color: #345c7a;
+  background: #fbfdff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2368879e' stroke-width='2'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;
+  font: inherit;
+  font-size: 13px;
+}
+.sistema-app .historial-consumo-panel .punto-historial-lista { gap: 12px; margin: 0; }
+.historial-consumo-panel .historial-consumo-mensaje { display: grid; justify-items: center; gap: 10px; padding: 24px 14px; border: 1px dashed #dae5ee; border-radius: 12px; background: #f9fbfd; text-align: center; }
+.historial-consumo-panel .historial-consumo-mensaje-icono { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 3px; border-radius: 14px; background: #edf3f8; color: #7d9bb2; }
+.sistema-app .historial-consumo-panel .historial-consumo-mensaje > strong { color: #426680; font-size: 13px; font-weight: 700; }
+.sistema-app .historial-consumo-panel .historial-consumo-mensaje > p { margin: 0; max-width: 260px; color: #7a8e9f; font-size: 12px; line-height: 1.75; }
+.sistema-app .historial-consumo-panel .punto-historial-lista > article { padding: 14px; border-radius: 11px; box-shadow: 0 3px 12px #254c7008; }
+.historial-consumo-panel :is(button, select, article[role="button"]):focus-visible { outline: 3px solid #64a9cf; outline-offset: -3px; }
+.sistema-app .historial-plegado .historial-consumo-panel .punto-historial-control { justify-content: center; padding-inline: 0; color: #fff; background: linear-gradient(110deg, #0879af, #079fc5); }
+@media (max-width: 600px) {
+  .sistema-app .historial-consumo-panel .historial-consumo-filtro select { min-height: 44px; font-size: 16px; }
+  .sistema-app .historial-consumo-panel .punto-historial-contenido { padding: 8px 14px 14px; gap: 10px; }
+}

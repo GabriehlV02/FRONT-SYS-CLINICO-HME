@@ -128,6 +128,48 @@ dialog.registro-paciente-fondo:not([open]) {
   background: #fbfdff;
   font: 13px inherit;
 }
+.registro-paciente-grid select:disabled {
+  color: #7b8996;
+  background: #edf1f5;
+  border-color: #d5dde5;
+  cursor: not-allowed;
+  opacity: 1;
+}
+.registro-paciente-grid .registro-paciente-edad {
+  color: #315b7b;
+  background: #eff6fb;
+  border-color: #d5e4ef;
+}
+.registro-paciente-origen { min-width: 0; }
+.registro-origen-titulo { color: #31546f; font-size: 13px; font-weight: 750; }
+.registro-origen-titulo > span { color: #087fc0; }
+.registro-paciente-origen > p { margin: 5px 0 16px; color: #6b8295; font-size: 12px; line-height: 1.6; }
+.registro-origen-opciones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.registro-origen-opciones .registro-origen-opcion { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; min-height: 132px; padding: 16px; border: 1px solid #d7e4ee; border-radius: 12px; background: #fbfdff; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
+.registro-origen-opciones .registro-origen-opcion:hover { border-color: #8ebbd8; background: #f3f9fd; }
+.registro-origen-opciones .registro-origen-opcion.seleccionada { border-color: #1589c2; background: #eef8ff; box-shadow: 0 0 0 1px #1589c220; }
+.registro-origen-opciones .registro-origen-opcion:focus-within { outline: 3px solid #0b91d233; outline-offset: 2px; }
+.registro-paciente-grid .registro-origen-opcion input[type="radio"] { position: absolute; top: 17px; right: 14px; width: 17px; height: 17px; padding: 0; margin: 0; accent-color: #087fc0; cursor: pointer; box-shadow: none; }
+.registro-origen-icono { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #e0eaf2; border-radius: 10px; background: #eff4f9; color: #5a7a95; }
+.seleccionada .registro-origen-icono { border-color: #c2e3f5; background: #dceffc; color: #087fc0; }
+.registro-origen-icono svg { width: 20px; height: 20px; }
+.registro-origen-texto { display: grid; gap: 5px; min-width: 0; }
+.registro-origen-texto strong { color: #284e6a; font-size: 13px; font-weight: 750; line-height: 1.4; }
+.registro-origen-texto > span { color: #6b8295; font-size: 12px; font-weight: 400; line-height: 1.5; }
+.registro-paciente-origen .registro-origen-otro { display: grid; gap: 8px; margin-top: 14px; padding: 14px; border: 1px solid #d5e8f4; border-radius: 10px; background: #f5faff; color: #31546f; font-size: 12px; font-weight: 700; }
+@media (max-width: 900px) {
+  .registro-origen-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .registro-origen-opciones { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .registro-origen-opciones .registro-origen-opcion { flex-direction: row; align-items: center; min-height: 82px; padding: 14px 38px 14px 12px; }
+  .registro-origen-icono { flex-shrink: 0; }
+  .registro-paciente-grid .registro-origen-opcion input[type="radio"] { top: calc(50% - 8px); right: 12px; }
+  .registro-paciente-origen .registro-origen-otro input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .registro-origen-opciones .registro-origen-opcion { transition: none; }
+}
 .registro-paciente-grid textarea {
   height: 66px;
   padding-top: 10px;

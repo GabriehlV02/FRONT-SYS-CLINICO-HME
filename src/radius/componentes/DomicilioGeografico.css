@@ -1,0 +1,3 @@
+.domicilio-geografico-ayuda { color: #688299; font-size: 11px; font-weight: 500; line-height: 1.5; }
+.domicilio-geografico-ayuda button { padding: 0; border: 0; background: transparent; color: #087fc0; font: inherit; text-decoration: underline; cursor: pointer; }
+.registro-paciente-grid input:disabled { background: #edf1f5; border-color: #d5dde5; color: #7b8996; cursor: not-allowed; }

@@ -1,0 +1,69 @@
+.config-mi-usuario { display: grid; gap: 18px; min-width: 0; }
+.config-mi-usuario .config-tarjeta { margin: 0; border: 1px solid #cee1ee; border-radius: 16px; box-shadow: 0 4px 18px #24527406; }
+.config-mi-usuario .config-apariencia { padding: 17px 20px; background: linear-gradient(110deg, #e7f3fc, #f6fbff); gap: 16px; }
+.config-mi-usuario .config-apariencia-icono { width: 43px; height: 43px; border-radius: 13px; color: #087eb0; background: #d6ecf9; border-color: #b9dced; }
+.config-mi-usuario .config-apariencia h3 { font-size: 15px; margin-bottom: 5px; }
+.config-mi-usuario .config-apariencia p { font-size: 12px; line-height: 1.6; }
+.config-mi-usuario .config-switch { flex-shrink: 0; background: #fff; }
+.config-mi-usuario .config-perfil-actual { padding: 0; overflow: hidden; background: #f7fbff; }
+.config-mi-usuario .config-perfil-actual > header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 22px; padding: 27px; border-bottom: 0; background: radial-gradient(ellipse at 100% 0%, #12a7d14d, transparent 60%), linear-gradient(115deg, #076ba0, #087faf 65%, #078bb5); }
+.config-mi-usuario .config-perfil-avatar { display: grid; place-items: center; flex-shrink: 0; width: 66px; height: 66px; border: 1px solid #ffffff60; border-radius: 19px; color: #fff; background: #ffffff1c; box-shadow: 0 5px 15px #064b6d25; font-size: 23px; }
+.config-mi-usuario .config-perfil-identidad { min-width: 0; gap: 17px; }
+.config-mi-usuario .config-perfil-identidad > div { min-width: 0; }
+.config-mi-usuario .config-perfil-identidad p { margin: 0 0 7px; color: #ccefff; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.config-mi-usuario .config-perfil-identidad h3 { margin: 0; color: #fff; font-size: clamp(22px, 2vw, 27px); font-weight: 750; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.config-mi-usuario .config-perfil-nombre { margin-top: 7px; color: #dbf1ff; font-size: 12px; }
+.config-mi-usuario .config-perfil-acciones { gap: 9px; }
+.config-mi-usuario .config-perfil-rol { color: #f0faff; border: 1px solid #ffffff50; background: #ffffff12; font-size: 11px; padding: 8px 12px; }
+.config-mi-usuario .config-perfil-estado { background: #e9faf4; color: #23765e; padding: 8px 12px; font-size: 11px; }
+.config-mi-usuario .config-perfil-acciones > button { display: inline-flex; justify-content: center; min-height: 40px; padding: 10px 14px; border-color: #ffffff70; border-radius: 9px; color: #fff; background: #ffffff20; font-size: 12px; }
+.config-mi-usuario .config-perfil-acciones > button:hover { background: #ffffff30; }
+.config-mi-usuario .config-perfil-resumen { grid-template-columns: minmax(160px, 210px) minmax(120px, 1fr) minmax(160px, 1fr); padding: 18px 24px; gap: 18px; background: #eaf4fc; border-color: #d2e4f1; }
+.config-mi-usuario .config-perfil-resumen strong { font-size: 12px; color: #2a5878; }
+.config-mi-usuario .config-perfil-resumen span, .config-mi-usuario .config-perfil-resumen small { font-size: 11px; color: #6b879d; }
+.config-mi-usuario .config-perfil-progreso { height: 7px; background: #d2e3ef; }
+.config-mi-usuario .config-perfil-progreso > span { background: linear-gradient(90deg, #0b85b7, #2bb8c9); }
+.config-mi-usuario .config-perfil-datos { padding: 22px; gap: 14px; background: #f8fbfe; }
+.config-mi-usuario .config-perfil-datos > article { padding: 18px; gap: 14px; border-color: #d1e2ef; border-radius: 12px; background: #fff; box-shadow: 0 3px 9px #1d4e7304; }
+.config-mi-usuario .config-perfil-datos > article.pendiente { border-style: solid; border-color: #e9dfcd; background: #fffcf6; }
+.config-mi-usuario .config-perfil-dato-icono { width: 43px; height: 43px; border-radius: 12px; color: #0785b7; background: #e7f4fc; }
+.config-mi-usuario .pendiente .config-perfil-dato-icono { color: #aa7a32; background: #fbefd8; }
+.config-mi-usuario .config-perfil-datos article small { color: #6b889f; font-size: 12px; }
+.config-mi-usuario .config-perfil-datos article strong { margin-top: 5px; color: #244e6e; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.config-mi-usuario .config-perfil-datos article em { margin-top: 4px; color: #7c94a6; font-size: 10px; line-height: 1.6; }
+.config-mi-usuario .config-perfil-verificado, .config-mi-usuario .config-perfil-faltante { padding: 6px 8px; font-size: 9px; }
+.config-mi-usuario .config-actividad-reciente { padding: 22px; background: #fff; }
+.config-mi-usuario .config-actividad-reciente > header { padding-bottom: 17px; border-bottom: 1px solid #dbe8f1; margin-bottom: 14px; }
+.config-mi-usuario .config-actividad-reciente h3 { margin: 0 0 7px; color: #234f70; font-size: 18px; }
+.config-mi-usuario .config-actividad-reciente header p { margin: 0; color: #7b93a6; font-size: 12px; }
+.config-mi-usuario .config-actividad-reciente header button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; border-color: #bfdceb; color: #27799c; background: #eaf5fc; font-size: 12px; }
+.config-mi-usuario .config-actividad-reciente > ul { gap: 8px; }
+.config-mi-usuario .config-actividad-reciente li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 15px 17px; border: 1px solid #e0ebf3; border-radius: 11px; background: #f6faff; }
+.config-mi-usuario .config-actividad-reciente li::before { content: ''; display: block; width: 7px; height: 7px; border-radius: 50%; background: #30a7c9; box-shadow: 0 0 0 4px #e0f1f8; }
+.config-mi-usuario .config-actividad-reciente li strong { color: #315c79; font-size: 13px; line-height: 1.5; }
+.config-mi-usuario .config-actividad-reciente li small { color: #7193a9; font-size: 11px; }
+.config-mi-usuario .config-actividad-reciente li time { color: #7891a3; font-size: 11px; }
+.sistema-app[data-theme="dark"] .config-mi-usuario .config-tarjeta { border-color: #365870; background: #112e44; }
+.sistema-app[data-theme="dark"] .config-mi-usuario :is(.config-apariencia, .config-perfil-resumen, .config-perfil-datos, .config-actividad-reciente li) { background: #16364e; border-color: #365870; }
+.sistema-app[data-theme="dark"] .config-mi-usuario .config-perfil-datos > article { background: #1c4059; border-color: #3a5a72; }
+.sistema-app[data-theme="dark"] .config-mi-usuario :is(.config-perfil-datos article strong, .config-perfil-resumen strong, .config-actividad-reciente h3, .config-actividad-reciente li strong, .config-apariencia h3) { color: #e0eef7; }
+.sistema-app[data-theme="dark"] .config-mi-usuario :is(.config-perfil-datos article small, .config-perfil-datos article em, .config-perfil-resumen small, .config-perfil-resumen span, .config-actividad-reciente header p, .config-actividad-reciente li time, .config-apariencia p) { color: #a5bfd2; }
+@media (max-width: 900px) {
+  .config-mi-usuario .config-perfil-resumen { grid-template-columns: minmax(150px, 1fr) minmax(100px, 1fr); }
+  .config-mi-usuario .config-perfil-resumen > small { grid-column: 1 / -1; }
+}
+@media (max-width: 650px) {
+  .config-mi-usuario { gap: 14px; }
+  .config-mi-usuario .config-apariencia { padding: 15px; align-items: flex-start; }
+  .config-mi-usuario .config-perfil-actual > header { padding: 21px 18px; }
+  .config-mi-usuario .config-perfil-avatar { width: 54px; height: 54px; border-radius: 16px; font-size: 19px; }
+  .config-mi-usuario .config-perfil-acciones { justify-content: flex-start; gap: 8px; }
+  .config-mi-usuario .config-perfil-acciones > button { min-height: 44px; }
+  .config-mi-usuario .config-perfil-resumen { padding: 17px 18px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .config-mi-usuario .config-perfil-datos { padding: 15px; grid-template-columns: minmax(0, 1fr); }
+  .config-mi-usuario .config-perfil-datos > article { padding: 15px; grid-template-columns: 40px minmax(0, 1fr); }
+  .config-mi-usuario .config-perfil-verificado, .config-mi-usuario .config-perfil-faltante { grid-column: 2; justify-self: start; }
+  .config-mi-usuario .config-actividad-reciente { padding: 17px; }
+  .config-mi-usuario .config-actividad-reciente li { grid-template-columns: 8px minmax(0, 1fr); gap: 10px 13px; padding: 14px; }
+  .config-mi-usuario .config-actividad-reciente li time { grid-column: 2; }
+}

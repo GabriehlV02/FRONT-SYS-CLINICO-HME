@@ -1,4 +1,54 @@
 .em-insumos-solicitud-modal.em-insumos-uso-modal { width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.em-insumos-almacen { min-width: 0; padding: 18px; border-radius: 12px; }
+.em-insumos-almacen > .em-panel-titulo { margin: 0 0 22px; }
+.em-insumos-almacen > .em-panel-titulo > div { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.em-insumos-almacen > .em-panel-titulo h3 { display: flex; align-items: center; gap: 10px; margin: 0; color: #174b73; font-size: 24px; font-weight: 750; letter-spacing: -.025em; }
+.em-insumos-almacen .em-insumos-actualizar { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 10px 15px; border: 1px solid #bbd9e9; border-radius: 9px; color: #26769d; background: #eaf5fc; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.em-insumos-almacen .em-insumos-actualizar:disabled { opacity: .55; cursor: default; }
+.em-insumos-almacen .em-insumos-enfermeria-herramientas { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; padding: 16px; margin: 0 0 16px; border: 1px solid #d4e5f1; border-radius: 12px; background: #edf6fd; }
+.em-insumos-almacen .em-insumos-buscar-contenedor { flex: 3 1 280px; min-width: 0; }
+.em-insumos-almacen .em-insumos-filtro { flex: 1 1 150px; min-width: 0; }
+.em-insumos-almacen .em-insumos-buscar, .em-insumos-almacen .em-insumos-filtro { display: grid; gap: 8px; color: #486b85; font-size: 12px; font-weight: 650; }
+.em-insumos-almacen .em-insumos-buscar > span { display: flex; align-items: center; gap: 9px; min-height: 43px; padding: 0 12px; border: 1px solid #bed8eb; border-radius: 9px; background: white; color: #2f7ba4; }
+.em-insumos-almacen .em-insumos-buscar input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 41px; padding: 8px 0; border: 0; outline: 0; background: transparent; color: #224e6c; font: inherit; font-size: 13px; font-weight: 400; }
+.em-insumos-almacen .em-insumos-buscar > span:focus-within { border-color: #268bb8; box-shadow: 0 0 0 3px #258eb322; }
+.em-insumos-almacen .em-insumos-filtro select { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid #bed8eb; border-radius: 9px; color: #224e6c; background: white; font: inherit; font-size: 13px; font-weight: 400; }
+.em-insumos-almacen .em-insumos-enfermeria-herramientas > .em-primario { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; margin: 0; padding: 10px 16px; border: 1px solid #0985b4; border-radius: 9px; background: linear-gradient(110deg, #0879af, #0b9ec5); color: white; box-shadow: 0 3px 8px #0879af20; font-size: 13px; font-weight: 650; }
+.em-insumos-almacen .em-insumos-tabla-scroll { margin-top: 20px; }
+.em-insumos-almacen .em-insumos-tabla th { text-align: center; text-transform: uppercase; font-size: 11px; padding-block: 13px; }
+.em-insumos-almacen .em-insumos-tabla td:nth-child(n+2) { text-align: center; }
+.em-insumos-almacen .em-insumos-tabla-vacia { min-height: 190px; align-content: center; }
+.em-insumos-almacen .em-insumos-tabla-vacia > svg { box-sizing: content-box; padding: 14px; border: 1px solid #c4deed; border-radius: 16px; color: #087eae; background: #e6f3fc; }
+.em-insumos-almacen .em-insumos-resumen { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 0; color: #6a88a0; font-size: 12px; }
+@media (max-width: 650px) {
+  .em-insumos-almacen { padding: 14px; }
+  .em-insumos-almacen > .em-panel-titulo h3 { font-size: 21px; }
+  .em-insumos-almacen .em-insumos-enfermeria-herramientas { padding: 12px; }
+  .em-insumos-almacen .em-insumos-buscar-contenedor { flex-basis: 100%; }
+  .em-insumos-almacen .em-insumos-buscar input, .em-insumos-almacen .em-insumos-filtro select { font-size: 16px; }
+  .em-insumos-almacen .em-insumos-enfermeria-herramientas > .em-primario { flex: 1 1 160px; min-height: 44px; }
+  .em-insumos-almacen .em-insumos-tabla-vacia { justify-items: start; text-align: left; min-height: 140px; }
+  .em-insumos-almacen .em-insumos-tabla-vacia strong { max-width: 240px; line-height: 1.6; }
+}
+.em-insumos-tabla-scroll { width: 100%; min-width: 0; margin-top: 18px; overflow-x: auto; border: 1px solid #c9dfed; border-radius: 12px; scrollbar-width: thin; }
+.em-insumos-tabla-scroll:focus-visible { outline: 3px solid #1598c5; outline-offset: 2px; }
+.em-insumos-tabla { width: 100%; min-width: 600px; border-collapse: separate; border-spacing: 0; text-align: left; }
+.em-insumos-tabla-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.em-insumos-tabla thead { background: linear-gradient(110deg, #0879af, #0ba0c5); color: #fff; }
+.em-insumos-tabla th { padding: 15px 18px; font-size: 12px; font-weight: 750; border-right: 1px solid #ffffff20; }
+.em-insumos-tabla th:first-child { width: 42%; }
+.em-insumos-tabla td { padding: 15px 18px; border-bottom: 1px solid #dce9f2; color: #335c79; font-size: 13px; vertical-align: middle; }
+.em-insumos-tabla tbody tr:last-child td { border-bottom: 0; }
+.em-insumos-tabla tbody tr:nth-child(even) { background: #f4f9fe; }
+.em-insumos-tabla td:first-child small { display: block; margin-top: 5px; color: #7c96aa; font-size: 11px; }
+.em-insumos-tabla-cantidad { display: inline-block; padding: 5px 9px; border-radius: 7px; background: #e4f2fa; color: #176a93; font-weight: 700; font-variant-numeric: tabular-nums; }
+.em-insumos-tabla-accion { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 12px; border: 1px solid #b8d6e9; border-radius: 8px; color: #126c96; background: #edf7fd; cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.em-insumos-tabla-accion:hover { background: #dfeffa; }
+.em-insumos-tabla-vacia { display: grid; justify-items: center; gap: 12px; padding: 36px 16px; color: #63869d; text-align: center; }
+.em-insumos-tabla-vacia strong { font-size: 13px; font-weight: 500; }
+.sistema-app[data-theme="dark"] .em-insumos-tabla td { color: #c6deed; border-color: #36566d; }
+.sistema-app[data-theme="dark"] .em-insumos-tabla tbody tr:nth-child(even) { background: #16364e; }
+.sistema-app[data-theme="dark"] .em-insumos-tabla-scroll { border-color: #36566d; }
 :is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados { max-height: min(380px, 55dvh); padding: 6px; border: 1px solid #9db6ca; background: #fff; color: #182b40; box-shadow: 0 12px 30px #183b5626; }
 :is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button { width: 100%; min-height: 76px; gap: 14px; padding: 14px; border-bottom: 1px solid #d4e0ea; background: #fff; color: #182b40; }
 :is(.sistema-app, .sistema-app[data-theme="dark"]) .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados > button > span { gap: 7px; }

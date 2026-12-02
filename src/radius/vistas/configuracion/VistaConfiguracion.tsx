@@ -7,6 +7,7 @@ import VistaUsuariosSistema from "./VistaUsuariosSistema";
 import VistaRolesPermisos from "../usuarios/VistaRolesPermisos";
 import VistaAlmacenesCajas from "./VistaAlmacenesCajas";
 import "./VistaConfiguracion.css";
+import "./MiUsuarioVisual.css";
 
 type Orthanc = {
   conectado: boolean;
@@ -258,7 +259,7 @@ export default function VistaConfiguracion({
       </nav>
 
       {seccion === "usuario" && (
-        <section className="config-contenido">
+        <section className="config-contenido config-mi-usuario">
           <section
             className="config-tarjeta config-apariencia"
             aria-labelledby="config-apariencia-titulo"
@@ -335,6 +336,10 @@ export default function VistaConfiguracion({
               </div>
               <div
                 className="config-perfil-progreso"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={datosPerfil.length}
+                aria-valuenow={datosRegistrados}
                 aria-label={`${datosRegistrados} de ${datosPerfil.length} datos registrados`}
               >
                 <span
@@ -386,6 +391,7 @@ export default function VistaConfiguracion({
                 <p>Últimos accesos y acciones de tu cuenta.</p>
               </div>
               <button type="button" onClick={() => void cargarEventos()} disabled={cargandoEventos}>
+                <Icon name="refresh" size={16} />
                 {cargandoEventos ? "Actualizando…" : "Actualizar"}
               </button>
             </header>

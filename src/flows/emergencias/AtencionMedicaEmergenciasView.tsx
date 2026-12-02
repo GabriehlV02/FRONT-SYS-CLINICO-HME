@@ -28,6 +28,7 @@ import "./AtencionMedicaEmergenciasView.css";
 import "./AtencionMedicaEmergenciasActions.css";
 import "./EmergenciasTablaClinica.css";
 import "./EmergenciasAccionesContraste.css";
+import "./ResumenMedicoVisual.css";
 import { cubiculosEmergencias, nombreCubiculo } from "./cubiculos";
 import {
   PacienteIngresoEmergencia,
@@ -1210,6 +1211,7 @@ function AtencionPaciente({
           <div className="em-resumen-identidad em-ficha-paciente">
             <div className="em-identidad-fila">
               <div className="em-medica-identidad-paciente">
+                <span className="em-resumen-avatar" aria-hidden="true"><Icon name="patient" size={24} /></span>
                 <div className="em-medica-identidad-etiqueta">
                   <small>Paciente</small>
                 </div>

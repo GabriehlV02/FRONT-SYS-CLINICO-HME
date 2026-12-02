@@ -26,6 +26,7 @@ import "./AccionesHistoria.css";
 import "./HistoriasClinicasRefinamiento.css";
 import "./EfectoHojeo.css";
 import "./TapaHistoria.css";
+import "./HistoriaLectura.css";
 import {
   obtenerEpisodios,
   suscribirEpisodios,
@@ -549,6 +550,7 @@ export function HistoriaHojeable({
   const [pagina, setPagina] = useState(0);
   const [direccion, setDireccion] = useState<"adelante" | "atras">("adelante");
   const [libroAbierto, setLibroAbierto] = useState(false);
+  const [vistaHistoria, setVistaHistoria] = useState<"lectura" | "libro">("lectura");
   const episodios = paciente.episodios ?? [];
   const [busquedaLibro, setBusquedaLibro] = useState("");
   const [medicoFiltro, setMedicoFiltro] = useState("");
@@ -623,6 +625,7 @@ export function HistoriaHojeable({
       <div className="libro-identidad">
         <span>HISTORIA CLÍNICA</span>
         <h3>{paciente.nombre}</h3>
+        <small className="historia-identificador">{paciente.numeroHistoria} · CI {paciente.ci}</small>
       </div>
       <div className="libro-filtros">
         <label className="libro-buscar">
@@ -680,6 +683,7 @@ export function HistoriaHojeable({
           </select>
         </label>
       </div>
+      <button className="historia-cambiar-vista" type="button" onClick={() => { setVistaHistoria(v => v === "lectura" ? "libro" : "lectura"); setLibroAbierto(true); setPagina(0); }}><Icon name="fileText" size={16} />{vistaHistoria === "lectura" ? "Vista libro" : "Vista lectura"}</button>
       <button type="button" onClick={onCerrar} aria-label="Cerrar file">
         <Icon name="close" size={18} />
       </button>
@@ -726,7 +730,7 @@ export function HistoriaHojeable({
                     onClick={() => {
                       setDireccion("adelante");
                       setPagina(
-                        Math.floor((paginaEpisodio(indice) - 1) / 2) * 2,
+                        vistaHistoria === "lectura" ? paginaEpisodio(indice) - 1 : Math.floor((paginaEpisodio(indice) - 1) / 2) * 2,
                       );
                     }}
                   >
@@ -930,7 +934,7 @@ export function HistoriaHojeable({
   const paginaActual = pagina < paginas.length ? pagina : 0;
   const izquierda = paginas[paginaActual];
   const derecha = paginas[paginaActual + 1];
-  if (!libroAbierto)
+  if (!libroAbierto && vistaHistoria === "libro")
     return (
       <div className="libro-fondo" onMouseDown={onCerrar}>
         <section
@@ -974,6 +978,25 @@ export function HistoriaHojeable({
       {item.titulo && <h3>{item.titulo}</h3>}
       {item.contenido}
     </article>
+  );
+  if (vistaHistoria === "lectura") return (
+    <div className="libro-fondo" onMouseDown={onCerrar}>
+      <section className="libro-modal historia-lectura" role="dialog" aria-modal="true" aria-label={"Historia clínica de " + paciente.nombre} onMouseDown={e => e.stopPropagation()}>
+        {cabecera}
+        <div className="historia-lectura-distribucion">
+          <nav className="historia-secciones" aria-label="Secciones de la historia">
+            <div className="historia-secciones-titulo"><Icon name="fileText" size={18} /><strong>Contenido del expediente</strong></div>
+            <small>{episodiosFiltrados.length} de {episodios.length} episodios visibles</small>
+            {paginas.map((item, indice) => <button type="button" key={indice} className={paginaActual === indice ? "activa" : ""} aria-current={paginaActual === indice ? "page" : undefined} onClick={() => setPagina(indice)}><span>{String(indice + 1).padStart(2, "0")}</span><strong>{item.titulo || "Documento"}</strong><Icon name="chevronRight" size={15} /></button>)}
+          </nav>
+          <main className="historia-hoja-lectura" key={paginaActual}>
+            <div className="historia-hoja-contexto"><span>EXPEDIENTE CLÍNICO</span><span>{paciente.numeroHistoria}</span></div>
+            {dibujarPagina(izquierda, "izquierda", paginaActual + 1)}
+          </main>
+        </div>
+        <footer className="historia-lectura-pie"><span>Sección {paginaActual + 1} de {paginas.length}</span><div><button type="button" disabled={paginaActual === 0} onClick={() => setPagina(p => Math.max(0, p - 1))}><Icon name="chevronLeft" size={16} />Anterior</button><button type="button" disabled={paginaActual + 1 >= paginas.length} onClick={() => setPagina(p => Math.min(paginas.length - 1, p + 1))}>Siguiente<Icon name="chevronRight" size={16} /></button></div></footer>
+      </section>
+    </div>
   );
   return (
     <div className="libro-fondo" onMouseDown={onCerrar}>

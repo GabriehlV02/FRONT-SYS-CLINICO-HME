@@ -164,10 +164,11 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
     finally { setEnviando(false); }
   };
   return (
-    <section className="em-panel em-insumos-enfermeria" aria-labelledby="em-insumos-enfermeria-titulo">
+    <section className={`em-panel em-insumos-enfermeria ${titulo === "Almacén de insumos" ? "em-insumos-almacen" : ""}`} aria-labelledby="em-insumos-enfermeria-titulo">
       <header className="em-panel-titulo">
         <div>
-          <h3 id="em-insumos-enfermeria-titulo">{titulo}</h3>
+          <h3 id="em-insumos-enfermeria-titulo"><Icon name="package" size={22} />{titulo}</h3>
+          {titulo === "Almacén de insumos" && <button type="button" className="em-insumos-actualizar" disabled={cargando} onClick={() => setVersion(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button>}
         </div>
       </header>
       <div className="em-insumos-enfermeria-herramientas">
@@ -212,6 +213,21 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
       {error && <p role="alert" className="em-error">{error} <button type="button" onClick={() => setVersion((actual) => actual + 1)}>Reintentar</button></p>}
       {!silenciarAlmacenNoAsignado && !cargando && !error && !opciones.almacenes.length && <p className="em-pendiente">No tienes almacenes asignados. Solicita la asignación de tu almacén a Administración.</p>}
       {cargando && <p role="status">Cargando insumos…</p>}
+      <div className="em-insumos-tabla-scroll" role="region" aria-label="Existencias del almacén de insumos" tabIndex={0} aria-busy={cargando}>
+        <table className="em-insumos-tabla">
+          <caption className="em-insumos-tabla-caption">Ítems y cantidades del almacén seleccionado</caption>
+          <thead><tr><th scope="col">Ítem</th><th scope="col">Cantidad</th><th scope="col">Familia</th><th scope="col">Acciones</th></tr></thead>
+          <tbody>
+            {cargando || error || !almacen || !visibles.length ? <tr><td colSpan={4}><div className="em-insumos-tabla-vacia"><Icon name="package" size={30} /><strong>{cargando ? "Cargando insumos…" : error ? "No se pudieron consultar las existencias" : !almacen ? "Selecciona un almacén asignado para consultar sus insumos" : buscarStock.trim() ? "No hay insumos que coincidan con la búsqueda" : "No hay insumos disponibles con este filtro"}</strong></div></td></tr> : visibles.map(item => <tr key={item.id}>
+              <td><strong>{item.nombre}</strong><small>{item.codigo || "Sin código"}</small></td>
+              <td><span className="em-insumos-tabla-cantidad">{Number(item.cantidad).toLocaleString("es-BO", { maximumFractionDigits: 3 })}</span> <small>{item.unidad}</small></td>
+              <td>{item.familia || "Sin familia"}</td>
+              <td><button type="button" className="em-insumos-tabla-accion" onClick={() => agregarSeleccionado(item)}><Icon name={onUtilizar ? "package" : "eye"} size={16} />{onUtilizar ? "Utilizar" : "Ver detalle"}</button></td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+      {titulo === "Almacén de insumos" && <footer className="em-insumos-resumen"><span>{cargando ? "Consultando insumos…" : !almacen ? "Sin almacén seleccionado" : `${visibles.length} ${visibles.length === 1 ? "ítem disponible" : "ítems disponibles"}`}</span>{almacen && <span>{opciones.almacenes.find(a => String(a.id) === almacen)?.nombre}</span>}</footer>}
       <dialog ref={modalUso} className="em-insumos-solicitud-modal em-insumos-uso-modal" aria-labelledby={tituloUso}
         onCancel={(evento) => { if (usoEnCurso.current) evento.preventDefault(); }}
         onClose={() => { setSeleccionado(null); setErrorUso(""); }}>

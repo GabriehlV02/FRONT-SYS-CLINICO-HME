@@ -6145,3 +6145,26 @@
   .sistema-app .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .sistema-app .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button { min-width: 0; min-height: 48px; padding: 9px; font-size: 12px; white-space: normal; text-align: left; justify-content: flex-start; }
 }
+
+.em-activos-tabla-scroll { width: 100%; min-width: 0; margin-top: 20px; overflow-x: auto; border: 1px solid #c7dfee; border-radius: 12px; scrollbar-width: thin; scrollbar-color: #91bdd8 #edf6fd; }
+.em-activos-tabla-scroll:focus-visible { outline: 3px solid #148ec5; outline-offset: 3px; }
+.em-activos-tabla { width: 100%; min-width: 1050px; border-collapse: separate; border-spacing: 0; text-align: left; }
+.em-activos-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.em-activos-tabla thead { background: linear-gradient(100deg, #0879af, #0ba0c5); color: #fff; }
+.em-activos-tabla th { padding: 17px 16px; border-right: 1px solid #ffffff20; font-size: 12px; font-weight: 700; line-height: 1.4; vertical-align: middle; }
+.em-activos-tabla th:first-child { width: 86px; }
+.em-activos-tabla th:nth-child(2) { width: 20%; }
+.em-activos-tabla th:nth-child(8) { width: 24%; }
+.em-activos-tabla th:nth-child(3), .em-activos-tabla th:nth-child(7) { text-align: center; }
+.em-activos-tabla td { padding: 14px 16px; border-bottom: 1px solid #dbe8f1; color: #315775; font-size: 13px; }
+.em-activos-tabla tbody tr:last-child td { border-bottom: 0; }
+.em-activos-vacio { display: grid; justify-items: center; gap: 10px; padding: 38px 16px; color: #386781; text-align: center; }
+.em-activos-vacio-icono { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 2px; border: 1px solid #c4deed; border-radius: 16px; color: #087eae; background: #e6f3fc; }
+.em-activos-vacio p { margin: 0; color: #69869c; font-size: 13px; line-height: 1.6; }
+.sistema-app[data-theme="dark"] .em-activos-tabla-scroll { border-color: #36556d; }
+.sistema-app[data-theme="dark"] .em-activos-vacio { color: #c3dff0; }
+.sistema-app[data-theme="dark"] .em-activos-vacio p { color: #9bb7cb; }
+@media (max-width: 650px) {
+  .em-activos-tabla th { padding: 14px 12px; }
+  .em-activos-vacio { justify-items: start; text-align: left; padding: 24px 4px; }
+}

@@ -1,0 +1,38 @@
+.ia-fotografia { padding: 18px; border: 1px solid #c5dfea; border-radius: 14px; background: linear-gradient(135deg, #e7f3fc, #f7fbff); }
+.ia-foto-encabezado { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.ia-foto-emblema { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border: 1px solid #bedce9; border-radius: 12px; color: #087dab; background: #dcedf8; }
+.ia-foto-encabezado > div { display: grid; gap: 5px; }
+.ia-foto-encabezado strong { color: #265772; font-size: 13px; }
+.ia-foto-encabezado small { font-size: 11px; line-height: 1.5; }
+.ia-foto-opcional { margin-left: auto; color: #7191a6; font-size: 10px; padding: 5px 8px; border: 1px solid #cfdfeb; border-radius: 6px; }
+.ia-foto-botones, .ia-foto-controles { display: flex; gap: 9px; flex-wrap: wrap; }
+.ia-modal .ia-foto-botones button { flex: 1; color: #236888; border-color: #adccdf; background: white; min-height: 44px; }
+.ia-modal .ia-foto-botones button:last-child, .ia-modal .ia-foto-capturar { border-color: #0881b2; background: #0889b7; color: white; }
+.ia-foto-vacia { display: grid; justify-items: center; gap: 8px; padding: 25px 14px; margin-top: 14px; border: 1px dashed #abcbdc; border-radius: 11px; background: #ffffff80; color: #5188a5; }
+.ia-foto-vacia strong { font-size: 12px; color: #3b6e8b; }
+.ia-foto-vacia span { font-size: 11px; color: #7894a7; }
+.ia-foto-seleccionada { display: flex; align-items: center; gap: 18px; padding: 14px; margin-top: 14px; border: 1px solid #c6deea; border-radius: 12px; background: #fff; }
+.ia-foto-seleccionada > img { width: 125px; height: 125px; object-fit: cover; border-radius: 10px; border: 1px solid #d5e5f0; }
+.ia-foto-seleccionada > div { display: grid; justify-items: start; gap: 9px; }
+.ia-foto-seleccionada strong { color: #2b7180; font-size: 13px; }
+.ia-foto-seleccionada span { font-size: 12px; color: #7790a3; line-height: 1.5; }
+.ia-modal .ia-foto-seleccionada button { min-height: 36px; padding: 6px 10px; border-color: #eed1d6; color: #a44c59; background: #fff5f5; font-size: 11px; }
+.ia-foto-camara { margin-top: 14px; }
+.ia-foto-visor { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 0 auto 12px; overflow: hidden; border-radius: 12px; background: #142f44; }
+.ia-foto-visor[hidden] { display: none; }
+.ia-foto-visor video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ia-foto-guia { position: absolute; inset: 10%; border: 1px solid #ffffffb0; border-radius: 10px; pointer-events: none; }
+.ia-foto-controles { justify-content: center; }
+.ia-modal .ia-foto-controles button { font-size: 11px; padding-inline: 10px; }
+.ia-foto-error { padding: 12px; border: 1px solid #eed6ba; border-radius: 10px; color: #8d6035; background: #fff7ed; font-size: 12px; line-height: 1.6; }
+.ia-foto-error p { margin: 6px 0 0; }
+.ia-foto-ayuda { display: block; margin-top: 12px; line-height: 1.6; }
+.ia-modal header small { color: #e1f5ff; }
+.ia-formulario { align-items: start; }
+@media (max-width: 520px) {
+  .ia-fotografia { padding: 14px; }
+  .ia-foto-opcional { display: none; }
+  .ia-foto-botones button { min-width: 115px; }
+  .ia-foto-seleccionada { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .ia-foto-seleccionada > img { width: 100%; height: auto; max-height: 240px; object-fit: contain; }
+}

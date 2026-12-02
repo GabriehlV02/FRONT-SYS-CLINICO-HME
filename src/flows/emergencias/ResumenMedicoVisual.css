@@ -1,0 +1,53 @@
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 20px;
+  height: auto;
+  min-height: 0;
+  padding: 18px !important;
+  border: 1px solid #c9e0ed !important;
+  border-radius: 16px !important;
+  background: linear-gradient(115deg, #fff, #f8fcff) !important;
+  box-shadow: 0 5px 18px #1a55720a !important;
+}
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen > .em-ficha-paciente { align-content: center; align-items: stretch; gap: 15px; padding: 4px; height: auto; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila { gap: 14px; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, .8fr)); }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila > div { flex-direction: column !important; align-items: flex-start !important; gap: 5px !important; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila:first-child > .em-medica-identidad-paciente { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px !important; row-gap: 5px !important; align-content: center; border: 0; padding: 0; }
+.sistema-app .em-medica-resumen .em-resumen-avatar { display: grid; grid-row: 1 / 3; grid-column: 1; place-items: center; width: 48px; height: 52px; border: 1px solid #bcddec; border-radius: 14px; background: linear-gradient(135deg, #dceffb, #eaf7fc); color: #0a84b0; }
+.sistema-app .em-medica-resumen .em-medica-identidad-etiqueta { grid-column: 2; grid-row: 1; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-medica-identidad-paciente > strong { grid-column: 2; grid-row: 2; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.35; color: #194a6b; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila:first-child > div:not(:first-child) { min-height: 66px; padding: 12px 14px; border: 1px solid #cee3ef; border-radius: 11px; background: #edf6fc; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila small { color: #7390a3; font-size: 10px; font-weight: 600; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila strong { font-size: 13px; color: #315b77; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila-familiar { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 13px 15px; border: 1px solid #dce9f2; border-radius: 11px; background: #f4f8fc; gap: 18px; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-cuenta-indicadores { display: flex; padding: 0; gap: 10px; border: 0; background: transparent; }
+.sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-cuenta-indicadores > div { flex-direction: row !important; align-items: center !important; flex-wrap: wrap; gap: 7px !important; padding: 8px 11px; border: 1px solid #c6e2ef; border-radius: 9px; background: #eaf6fc; }
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen > .em-total-acciones { position: static; inset: auto; z-index: auto; width: auto; min-width: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 12px; border: 1px solid #d4e5f1; border-radius: 13px; background: #edf5fc; }
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-consumido { align-self: auto; margin: 0 0 3px; padding: 13px 15px; gap: 5px; border: 1px solid #0879af; border-radius: 10px; color: white; background: linear-gradient(110deg, #0879af, #0b98bf); }
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-consumido small { color: #daf3ff; font-size: 10px; font-weight: 600; }
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-consumido strong { color: #fff; font-size: 24px; line-height: 1.2; }
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-acciones button { min-height: 41px; border-radius: 9px; font-size: 11px !important; padding: 9px 10px; font-weight: 650; }
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-acciones .em-ver-historia { background: #8460c1; border: 1px solid #7953b8; color: #fff; }
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-acciones .em-completar-paciente { background: #0786b8; border: 1px solid #0879ab; color: #fff; }
+.sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-acciones .em-liberar-cubiculo { background: #c64a54; border: 1px solid #b93e4a; color: #fff; }
+.sistema-app[data-theme="dark"] .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen { border-color: #365d77 !important; background: #12334b !important; }
+.sistema-app[data-theme="dark"] .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila-familiar,
+.sistema-app[data-theme="dark"] .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila:first-child > div:not(:first-child),
+.sistema-app[data-theme="dark"] .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen > .em-total-acciones { border-color: #365d77; background: #1b405a; }
+.sistema-app[data-theme="dark"] .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila strong { color: #deedf7; }
+.sistema-app[data-theme="dark"] .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila small { color: #a2bfd2; }
+@media (max-width: 1050px) {
+  .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen > .em-total-acciones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-consumido { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen { padding: 14px !important; }
+  .sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila:first-child > div:first-child { grid-column: 1 / -1; margin-bottom: 4px; }
+  .sistema-app .em-resumen.em-medica-resumen .em-ficha-paciente .em-identidad-fila-familiar { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen > .em-total-acciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-acciones button { min-height: 44px; }
+  .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-resumen.em-medica-resumen .em-total-acciones .em-liberar-cubiculo { grid-column: 1 / -1; }
+}

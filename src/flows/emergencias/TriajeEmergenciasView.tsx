@@ -1,3 +1,4 @@
+import { InventarioActivos } from "./InventarioActivos";
 import { TablaBalancePaginada } from "./TablaBalanceDiario";
 import { FormularioSignosVitales } from "./FormularioSignosVitales";
 import { TablaEvolucionSignos } from "./TablaEvolucionSignos";
@@ -75,7 +76,7 @@ const CLAVE_CONTINUIDAD_TRIAJE = "hme:emergencias:triaje:continuidad:v1";
 type ContinuidadTriaje = {
   cuentaId: string;
   seccion: "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos";
-  subvista: "atencion" | "historial" | "inventario" | "historial-descargos";
+  subvista: "atencion" | "historial" | "inventario" | "activos" | "historial-descargos";
 };
 type BorradorTriaje = {
   valores?: Record<string, string>;
@@ -736,7 +737,7 @@ export function TriajeEmergenciasView({
   const [datosIniciales, setDatosIniciales] = useState<Identidad>({});
   const [mostrarAcompanante, setMostrarAcompanante] = useState(false);
   const [busquedaCuenta, setBusquedaCuenta] = useState(""),
-    [subvista, setSubvista] = useState<"atencion" | "historial" | "inventario" | "historial-descargos">("atencion");
+    [subvista, setSubvista] = useState<"atencion" | "historial" | "inventario" | "activos" | "historial-descargos">("atencion");
   const [modalExportarHistorial, setModalExportarHistorial] = useState(false);
   const [fechaDesdeHistorial, setFechaDesdeHistorial] = useState("");
   const [fechaHastaHistorial, setFechaHastaHistorial] = useState("");
@@ -1753,7 +1754,16 @@ export function TriajeEmergenciasView({
                   onClick={() => setSubvista("inventario")}
                 >
                   <span><Icon name="package" size={16} /></span>
-                  <strong>Inventario</strong>
+                  <strong>Almacén de insumos</strong>
+                </button>
+                <button
+                  type="button"
+                  className={subvista === "activos" ? "activo" : ""}
+                  aria-current={subvista === "activos" ? "page" : undefined}
+                  onClick={() => setSubvista("activos")}
+                >
+                  <span><Icon name="asset" size={16} /></span>
+                  <strong>Inventario de activos</strong>
                 </button>
                 <button
                   type="button"
@@ -1767,7 +1777,7 @@ export function TriajeEmergenciasView({
               </HorizontalSubvistaNav>
             )}
           </div>
-          {!cuenta && subvista !== "inventario" && (
+          {!cuenta && subvista !== "inventario" && subvista !== "activos" && (
             <div className="em-triaje-cabecera-acciones">
               <button
                 className="em-actualizar"
@@ -2263,13 +2273,14 @@ export function TriajeEmergenciasView({
         </div>
       )}
       {!recepcion && subvista === "inventario" && (
-        <section className="em-inventario-general" aria-label="Inventario de Triaje emergencias">
-          <InsumosEnfermeriaPanel />
+        <section className="em-inventario-general" aria-label="Almacén de insumos de Triaje emergencias">
+          <InsumosEnfermeriaPanel titulo="Almacén de insumos" />
         </section>
       )}
+      {!recepcion && subvista === "activos" && <InventarioActivos />}
       {!recepcion && subvista === "historial-descargos" && <HistorialDescargosEmergencias cuentas={cuentas} cargando={cargando} />}
       <div
-        hidden={!recepcion && (subvista === "inventario" || subvista === "historial-descargos")}
+        hidden={!recepcion && (subvista === "inventario" || subvista === "activos" || subvista === "historial-descargos")}
         className={`em-distribucion ${nueva && !recepcion ? "formulario-abierto" : ""} ${cuenta && !recepcion ? "atencion-activa" : ""}`}
       >
         {!cuenta && (

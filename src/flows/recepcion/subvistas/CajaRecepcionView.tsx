@@ -123,6 +123,7 @@ const catalogoEjemplo: Item[] = [
 type Linea = Item & {
   cantidad: number;
   citaId?: number;
+  servicioIdConsulta?: number;
   pacienteIdConsulta?: string;
   estudioImagen?: string;
   piezaImagen?: string;
@@ -789,7 +790,8 @@ export function CajaRecepcionView({
     setFechaConsulta("");
     setHoraConsulta("");
   };
-  const agendarConsulta = async () => {
+  const agendarConsulta = async (accion: "carrito" | "cobrar" = "cobrar") => {
+    if (accion === "carrito" && cobroConsultaPendiente) return;
     if (!consultaParaAgendar || !servicioConsultaId || !fechaConsulta || !horaConsulta)
       return setMensaje(
         "Selecciona especialidad, médico, fecha y hora para continuar.",
@@ -797,10 +799,10 @@ export function CajaRecepcionView({
       );
     const servicioConsulta = serviciosConsulta.find((servicio) => servicio.id === servicioConsultaId);
     if (!servicioConsulta) return setMensaje("Selecciona un servicio de consulta disponible.", "advertencia");
-    if (!asignacionUsuario) return setErrorCobroConsulta(asignacionCargada ? "El usuario debe tener una sola caja y almacén asignados. Solicita revisar sus asignaciones." : "Espera mientras se consultan las asignaciones del usuario.");
+    if (accion === "cobrar" && !asignacionUsuario) return setErrorCobroConsulta(asignacionCargada ? "El usuario debe tener una sola caja y almacén asignados. Solicita revisar sus asignaciones." : "Espera mientras se consultan las asignaciones del usuario.");
     const pagosParaConsulta = pagosConsulta.map((pago) => ({ metodo: pago.metodo, monto: pagosConsulta.length === 1 && pago.monto === "" ? servicioConsulta.precio : Number(pago.monto) }));
     const centavos = (valor: number) => Math.round(valor * 100);
-    if (!cobroConsultaPendiente && (pagosParaConsulta.some((pago) => !Number.isFinite(pago.monto) || pago.monto <= 0 || Math.abs(pago.monto * 100 - centavos(pago.monto)) > 0.000001) || pagosParaConsulta.reduce((suma, pago) => suma + centavos(pago.monto), 0) !== centavos(servicioConsulta.precio))) return setErrorCobroConsulta("Los importes deben ser mayores a cero y sumar exactamente el total de la consulta.");
+    if (accion === "cobrar" && !cobroConsultaPendiente && (pagosParaConsulta.some((pago) => !Number.isFinite(pago.monto) || pago.monto <= 0 || Math.abs(pago.monto * 100 - centavos(pago.monto)) > 0.000001) || pagosParaConsulta.reduce((suma, pago) => suma + centavos(pago.monto), 0) !== centavos(servicioConsulta.precio))) return setErrorCobroConsulta("Los importes deben ser mayores a cero y sumar exactamente el total de la consulta.");
     const ficha = fichasPacientes.find((p) => p.ci === ciPaciente),
       profesional = resolver(medicoConsulta);
     if (!ficha || !profesional)
@@ -841,6 +843,19 @@ export function CajaRecepcionView({
         );
       const citaId = Number(d.data?.id ?? d.id);
       if (!Number.isSafeInteger(citaId) || citaId < 1) throw new Error("La consulta se registro, pero no se recibio su identificador. Revisa las consultas antes de volver a agendar.");
+      if (accion === "carrito") {
+        setLineas((actuales) => [...actuales, {
+          ...servicioConsulta, id: "consulta-" + citaId,
+          nombre: servicioConsulta.nombre + " - " + fechaConsulta + " " + horaConsulta,
+          cantidad: 1, citaId, servicioIdConsulta: Number(servicioConsulta.id.slice(9)),
+          pacienteIdConsulta: String(ficha.id),
+        }]);
+        setErrorCobroConsulta("");
+        setPagosConsulta([pagoNuevo(1)]);
+        setMensaje("Consulta agendada y agregada al carrito. Puedes seguir agregando productos y servicios antes de cobrar.", "exito");
+        setConsultaParaAgendar(null);
+        return;
+      }
       cobro = {
         solicitud_id: solicitudVenta.current, cliente_id: clienteSeleccionado.id,
         usar_asignacion_usuario: true, descuento: 0,
@@ -1061,7 +1076,7 @@ export function CajaRecepcionView({
     if (
       lineas.some(
         (linea) =>
-          !((['Producto', 'Insumo'].includes(linea.tipo) && /^item-\d+$/.test(linea.id)) || (linea.tipo === 'Servicio' && /^servicio-\d+$/.test(linea.id))),
+          !((['Producto', 'Insumo'].includes(linea.tipo) && /^item-\d+$/.test(linea.id)) || (linea.tipo === 'Servicio' && (/^servicio-\d+$/.test(linea.id) || (/^consulta-\d+$/.test(linea.id) && Boolean(linea.citaId) && Number.isSafeInteger(linea.servicioIdConsulta) && Number(linea.servicioIdConsulta) > 0)))),
       )
     ) {
       setMensaje(
@@ -1111,7 +1126,7 @@ export function CajaRecepcionView({
             .filter((pago) => Number(pago.monto) > 0)
             .map((pago) => ({ metodo: pago.metodo, monto: pago.monto })),
           detalles: lineas.map((linea) => ({
-            ...(linea.tipo === 'Servicio' ? { servicio_id: Number(linea.id.slice(9)) } : { item_id: Number(linea.id.slice(5)) }),
+            ...(linea.tipo === 'Servicio' ? { servicio_id: linea.servicioIdConsulta ?? Number(linea.id.slice(9)) } : { item_id: Number(linea.id.slice(5)) }),
             cantidad: linea.cantidad,
             ...(linea.citaId ? { cita_id: linea.citaId } : {}),
             precio_unitario: linea.precio,
@@ -1311,7 +1326,7 @@ export function CajaRecepcionView({
                 <span>CONSULTA AMBULATORIA</span>
                 <h3><span className="consulta-modal-emblema" aria-hidden="true"><Icon name="calendar" size={23} /></span>Agendar consulta</h3>
                 <small>
-                  Completa los datos de la consulta y registra su cobro.
+                  Agenda y agrega al carrito, o agenda y cobra ahora.
                 </small>
               </div>
               <button
@@ -1353,11 +1368,10 @@ export function CajaRecepcionView({
               Solo se muestran pacientes registrados en el sistema.
             </small>
             {errorProfesionales && <p role="alert">{errorProfesionales}</p>}
-            <label className="punto-consulta-ancho">
+            <label className="consulta-servicio-campo">
               Servicio de consulta
               <BuscadorConsulta etiqueta="Servicio de consulta" valor={serviciosConsulta.find((servicio) => servicio.id === servicioConsultaId) ? `${serviciosConsulta.find((servicio) => servicio.id === servicioConsultaId)?.nombre} - ${dinero(serviciosConsulta.find((servicio) => servicio.id === servicioConsultaId)?.precio || 0)}` : ""} opciones={serviciosConsulta.map((servicio) => ({ id: servicio.id, nombre: `${servicio.nombre} - ${dinero(servicio.precio)}` }))} seleccionar={setServicioConsultaId} limpiar={() => setServicioConsultaId("")} />
             </label>
-            {!cargandoCatalogo && serviciosConsulta.length === 0 && <small className="punto-consulta-ayuda">No hay servicios activos de tipo consulta registrados en el contable.</small>}
             <label>
               Especialidad
               <BuscadorConsulta etiqueta="Especialidad" valor={especialidadConsulta} opciones={Object.keys(medicosPorEspecialidad).map((especialidad) => ({ id: especialidad, nombre: especialidad }))}
@@ -1371,6 +1385,7 @@ export function CajaRecepcionView({
               Médico
               <BuscadorConsulta key={especialidadConsulta} etiqueta="Médico" valor={medicos.find((profesional) => profesional.id === medicoConsulta)?.nombre || ""} opciones={(medicosPorEspecialidad[especialidadConsulta] || []).map((id) => ({ id, nombre: medicos.find((profesional) => profesional.id === id)?.nombre || "" }))} seleccionar={setMedicoConsulta} limpiar={() => setMedicoConsulta("")} deshabilitado={!especialidadConsulta} />
             </label>
+            {!cargandoCatalogo && serviciosConsulta.length === 0 && <small className="punto-consulta-ayuda">No hay servicios activos de tipo consulta registrados en el contable.</small>}
             <button type="button" className="punto-consulta-abrir-calendario" aria-haspopup="dialog" onClick={() => setCalendarioConsultaAbierto(true)}>
               <span><strong>Fecha y hora</strong><br />{fechaConsulta && horaConsulta ? `${fechaConsulta.split("-").reverse().join("/")} · ${horaConsulta}` : "Seleccionar en el calendario"}</span>
               <span className="consulta-modal-calendario-accion"><Icon name="calendar" size={17} /> Abrir calendario</span>
@@ -1407,10 +1422,12 @@ export function CajaRecepcionView({
               <button
                 type="button"
                 disabled={guardandoConsulta || Boolean(cobroConsultaPendiente)}
+                className="consulta-cancelar"
                 onClick={() => setConsultaParaAgendar(null)}
               >
                 Cancelar
               </button>
+              <button className="consulta-agendar" type="button" disabled={guardandoConsulta || Boolean(cobroConsultaPendiente)} onClick={() => agendarConsulta("carrito")} title="Agendar y agregar al carrito para pagar al finalizar">Agendar</button>
               <button className="punto-imagen-primario" type="submit" disabled={guardandoConsulta}>
                 <Icon name="check" size={16} /> {guardandoConsulta ? "Procesando..." : cobroConsultaPendiente ? "Reintentar cobro" : "Agendar y cobrar"}
               </button>

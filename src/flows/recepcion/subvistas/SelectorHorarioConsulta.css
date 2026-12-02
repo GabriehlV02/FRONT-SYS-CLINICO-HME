@@ -39,3 +39,68 @@
 
 .selector-horario-scroll td button.fuera-horario { background: #eef1f4; }
 .selector-horario-lugar { margin: 8px 0; padding: 10px; background: #edf7fc; color: #175581; font-size: 13px; }
+
+.selector-horario { border-radius: 20px; border: 1px solid #c4dced; background: #edf5fc; overflow: auto; scrollbar-width: thin; scrollbar-color: #a9c9e2 #edf5fc; }
+.selector-horario::backdrop { background: #102f4f99; backdrop-filter: blur(5px); }
+.selector-horario button { border-radius: 9px; transition: background .15s, box-shadow .15s; }
+.selector-horario-cabecera { padding: 22px 26px; color: #fff; background: linear-gradient(115deg, #0877ab, #0996d2); border-bottom: 0; gap: 16px; }
+.selector-horario-etiqueta { display: block; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; margin-bottom: 8px; color: #d7f2ff; }
+.selector-horario-cabecera h2 { font-size: 24px; letter-spacing: -.6px; margin-bottom: 7px; }
+.selector-horario-cabecera p { color: #e1f3ff; line-height: 1.5; }
+.selector-horario-cabecera > button { width: 40px; height: 40px; padding: 0; flex-shrink: 0; color: white; background: #ffffff16; border-color: #ffffff50; font-size: 22px; }
+.selector-horario-cabecera > button:hover { background: #ffffff30; }
+.selector-horario-cuerpo { padding: 20px; }
+.selector-horario-calendario { background: white; padding: 16px; border: 1px solid #d2e3ef; border-radius: 15px; box-shadow: 0 4px 16px #17456706; }
+.selector-horario-barra { gap: 12px; margin-bottom: 14px; }
+.selector-horario-barra > div[role="group"] { padding: 4px; background: #edf4fa; border-radius: 11px; gap: 3px; }
+.selector-horario-barra button { min-height: 38px; border-color: #d3e3ef; font-weight: 600; }
+.selector-horario-barra > div[role="group"] button { background: transparent; border-color: transparent; }
+.selector-horario-barra button[aria-pressed="true"] { background: #087fb8 !important; color: white; box-shadow: 0 2px 6px #087fb82b; }
+.selector-horario-barra strong { color: #174d72; font-size: 16px; }
+.selector-horario-leyenda { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 0 0 14px; color: #607c91; font-size: 11px; }
+.selector-horario-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.selector-horario-leyenda i { width: 9px; height: 9px; border-radius: 3px; border: 1px solid #c4d9e6; }
+.selector-horario-leyenda .estado-libre { background: #e4f5f2; border-color: #68b8ac; }
+.selector-horario-leyenda .estado-elegido { background: #0789c2; border-color: #0789c2; }
+.selector-horario-leyenda .estado-ocupado { background: #f9dce2; border-color: #dd8d9e; }
+.selector-horario-leyenda .estado-inactivo { background: #edf2f7; }
+.selector-horario-scroll { border-radius: 10px; border-color: #d7e5ee; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a9c9e2 #edf5fc; }
+.selector-horario-scroll thead th { height: 44px; background: #e8f2fa; color: #235878; }
+.selector-horario-scroll thead th.es-hoy { background: #0788bf; color: white; }
+.selector-horario-scroll tbody th { color: #5c7c91; font-weight: 600; font-variant-numeric: tabular-nums; }
+.selector-horario-scroll td button:not(:disabled) { background: #f0faf7; }
+.selector-horario-scroll td button:not(:disabled):hover { background: #ccece5; box-shadow: inset 0 0 0 1px #60b7aa; }
+.selector-horario-scroll td button.seleccionada { background: #0789c2; color: white; font-weight: 700; box-shadow: inset 0 0 0 2px #056d9b; }
+.selector-horario-scroll td button:disabled { opacity: 1; background: #f1f5f9; color: #8598a8; }
+.selector-horario-scroll td button.ocupada { background: #fce9ed; color: #a44c62; }
+.selector-horario > p[role] { margin: 0 20px 16px; padding: 13px 16px; border: 1px solid #bcdcec; border-left: 4px solid #0b8abb; border-radius: 10px; background: #e2f2fc; color: #276181; font-size: 13px; line-height: 1.5; }
+.selector-horario-calendario > p[role] { padding: 12px; background: #edf6fc; border-radius: 9px; font-size: 13px; line-height: 1.5; }
+.selector-horario-pie { padding: 16px 22px; align-items: center; background: #f8fbfe; border-color: #d2e3ef; }
+.selector-horario-resumen { display: grid; gap: 5px; margin-right: auto; }
+.selector-horario-resumen small { color: #68889f; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.selector-horario-resumen strong { color: #205675; font-size: 13px; }
+.selector-horario-pie button { min-height: 44px; padding: 10px 18px; font-size: 13px; font-weight: 700; }
+.selector-horario-pie button:last-child { background: linear-gradient(110deg, #087bb2, #0799cc); border-color: #087fb5; box-shadow: 0 3px 9px #087fb520; }
+.selector-horario-pie button:disabled { opacity: 1; background: #dbe7f0; color: #6a879c; border-color: #d0dfeb; box-shadow: none; }
+.selector-horario-agenda > div { padding: 10px 14px 16px; border: 1px solid #d7e5ee; border-radius: 12px; margin-bottom: 10px; background: #f7fbfe; }
+.selector-horario-agenda button { min-height: 42px; }
+.selector-horario-mes-rejilla { overflow: hidden; border-radius: 10px; }
+@media (max-width: 600px) {
+  .selector-horario { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
+  .selector-horario-cabecera { padding: 18px 16px; }
+  .selector-horario-cabecera h2 { font-size: 21px; }
+  .selector-horario-cuerpo { padding: 10px; }
+  .selector-horario-calendario { padding: 10px; }
+  .selector-horario-barra > div[role="group"] { flex: 1; }
+  .selector-horario-barra > div[role="group"] button { flex: 1; padding-inline: 7px; }
+  .selector-horario-barra > div:last-child { width: 100%; justify-content: flex-end; }
+  .selector-horario-barra button { min-height: 42px; }
+  .selector-horario-scroll table { min-width: 610px; }
+  .selector-horario-scroll table:has(thead th:nth-child(2):last-child) { min-width: 0; }
+  .selector-horario-scroll th:first-child { position: sticky; left: 0; z-index: 2; }
+  .selector-horario-scroll thead th:first-child { z-index: 3; }
+  .selector-horario-leyenda { gap: 8px 12px; }
+  .selector-horario-pie { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 12px; gap: 10px; }
+  .selector-horario-resumen { grid-column: 1 / -1; }
+  .selector-horario > p[role] { margin-inline: 10px; }
+}

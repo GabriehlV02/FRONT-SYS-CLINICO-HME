@@ -1,0 +1,14 @@
+Twemoji Country Flags font
+
+Source: https://github.com/talkjs/country-flag-emoji-polyfill
+Bundled from country-flag-emoji-polyfill 0.1.8 (dist/TwemojiCountryFlags.woff2).
+Subset of Twemoji Mozilla, limited to flag emoji characters by the source project.
+No further modifications to the font.
+
+Twemoji Mozilla: https://github.com/mozilla/twemoji-colr
+Copyright 2016-2018 Mozilla Foundation. Code licensed under Apache License 2.0.
+Emoji artwork: Twemoji, Twitter and other contributors.
+Artwork licensed under Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+
+Upstream license notices are included in Twemoji-LICENSE.txt.

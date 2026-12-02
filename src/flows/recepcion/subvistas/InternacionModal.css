@@ -344,9 +344,9 @@
     background 0.18s;
 }
 .internacion-buscador-control:focus-within {
-  border-color: #087fc0;
+  border-color: #82b4cd;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(8, 127, 192, 0.11);
+  box-shadow: none;
 }
 .internacion-buscador-control input {
   width: 100%;
@@ -358,6 +358,12 @@
   outline: 0;
   background: transparent !important;
   box-shadow: none !important;
+}
+.internacion-buscador-control input:focus,
+.internacion-buscador-control input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0;
 }
 .internacion-buscador-pie {
   display: flex;
@@ -830,6 +836,6 @@
   max-height: 370px;
 }
 .internacion-asistente .internacion-buscador-control:focus-within {
-  border-color: #a253a0;
-  box-shadow: 0 0 0 2px rgba(162, 83, 160, 0.12);
+  border-color: #82b4cd;
+  box-shadow: none;
 }

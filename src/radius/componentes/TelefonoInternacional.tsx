@@ -1,6 +1,11 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import "./TelefonoInternacional.css";
 
+function banderaPais(codigo?: string) {
+  if (!codigo || !/^[A-Z]{2}$/.test(codigo)) return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></svg>;
+  return <img className="telefono-pais-bandera" src={`${import.meta.env.BASE_URL}banderas/${codigo.toLowerCase()}.svg`} alt="" width="26" height="26" />;
+}
+
 const paises = [
   ["BO", "Bolivia", "591"],
   ["AR", "Argentina", "54"], ["BR", "Brasil", "55"],
@@ -129,8 +134,8 @@ export default function TelefonoInternacional({ etiqueta, valor, onChange }: {
           buscador.current?.focus();
         }}
       >
-        <span className="telefono-pais-insignia" aria-hidden="true">{elegido?.[0] || "INT"}</span>
-        <span>+{datos.prefijo || "…"}</span>
+        <span className="telefono-pais-insignia" aria-hidden="true">{banderaPais(elegido?.[0])}</span>
+        <span className="telefono-pais-prefijo">+{datos.prefijo || "…"}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
       </button>
       <div
@@ -150,7 +155,7 @@ export default function TelefonoInternacional({ etiqueta, valor, onChange }: {
         </div>
         <div className="telefono-pais-opciones">
           {opciones.map(([codigo, nombre, prefijo]) => <button key={codigo} type="button" aria-pressed={datos.pais === codigo} onClick={() => seleccionar(codigo)}>
-            <span className="telefono-pais-insignia" aria-hidden="true">{codigo}</span>
+            <span className="telefono-pais-insignia" aria-hidden="true">{banderaPais(codigo)}</span>
             <span className="telefono-pais-nombre">{nombre}</span>
             <span className="telefono-pais-codigo">+{prefijo}</span>
             <span className="telefono-pais-marca" aria-hidden="true">{datos.pais === codigo ? "✓" : ""}</span>

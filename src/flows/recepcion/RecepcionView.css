@@ -2000,6 +2000,18 @@
   color: #1b304a;
   background: transparent;
 }
+.punto-busquedas label {
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.punto-busquedas label:focus-within {
+  border-color: #73b6d5;
+  box-shadow: 0 0 0 3px rgba(8, 127, 183, .08);
+}
+.punto-busquedas input:focus,
+.punto-busquedas input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 .punto-catalogo-filtros {
   display: flex;
   align-items: center;
@@ -2394,22 +2406,24 @@
 .punto-buscador-carrito-resultados {
   position: absolute;
   z-index: 30;
-  top: 48px;
+  top: 49px;
   left: 0;
   width: min(680px, calc(100% - 500px));
   max-height: 380px;
   overflow: auto;
-  border: 1px solid #bfd7e8;
-  border-top: 3px solid #2db4c8;
-  border-radius: 0 0 10px 10px;
+  padding: 6px;
+  box-sizing: border-box;
+  border: 1px solid #dce7ef;
+  border-radius: 12px;
   background: #fff;
-  box-shadow: 0 12px 24px rgba(22, 70, 102, 0.18);
+  box-shadow: 0 8px 24px rgba(22, 70, 102, 0.10);
 }
 .punto-buscador-carrito-resultados > div > strong {
   display: block;
-  padding: 10px 14px 6px;
-  color: #087fb7;
-  font-size: 12px;
+  padding: 8px 10px 6px;
+  color: #6c8396;
+  font-size: 11px;
+  font-weight: 600;
 }
 .punto-buscador-carrito-resultados button {
   display: flex;
@@ -2417,8 +2431,10 @@
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  padding: 9px 14px;
+  padding: 11px 10px;
   border: 0;
+  border-radius: 8px;
+  cursor: pointer;
   color: #174b6b;
   background: #fff;
   text-align: left;
@@ -2433,8 +2449,11 @@
 .punto-buscador-carrito-resultados button small {
   flex: 0 0 auto;
   color: #087fb7;
-  font-size: 11px;
-  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f0f7fb;
+  font-size: 12px;
+  font-weight: 600;
 }
 .punto-buscador-carrito-resultados p {
   margin: 0;

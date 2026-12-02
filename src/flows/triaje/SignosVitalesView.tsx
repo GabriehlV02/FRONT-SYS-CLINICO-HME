@@ -8,7 +8,6 @@ import { guardarSignosVitales } from "./registroSignosVitales";
 import { useServiciosSignosVitales } from "./ServiciosSignosVitales";
 import { camposParaServicio, compararReferencia } from "./camposSignosVitales";
 import { apiFetch } from "../../radius/api";
-import { obtenerCitasAgendaDemo } from "../../radius/datos/agendaDemo";
 
 type PacienteEnEspera = {
   id: string;
@@ -29,14 +28,6 @@ type PacienteAtendido = PacienteEnEspera & {
   valores: Record<string, string>;
   registrado: string;
 };
-const claveColaDemo = "clinico.triaje.cola-demo.v2";
-const claveAtendidosDemo = "clinico.triaje.atendidos-demo.v1";
-const colaInicial: PacienteEnEspera[] = obtenerCitasAgendaDemo().map((cita) => ({
-  ...cita,
-  hora: cita.hora,
-  edad: cita.edad,
-}));
-const atendidosIniciales: PacienteAtendido[] = [];
 
 function AtendidoDesplegable({ paciente, indice, campos, editar }: {
   paciente: PacienteAtendido;
@@ -77,15 +68,6 @@ function AtendidoDesplegable({ paciente, indice, campos, editar }: {
       </dl>}
     </div>}
   </details>;
-}
-
-function leerListaDemo<T>(clave: string, inicial: T[]): T[] {
-  try {
-    const guardada = localStorage.getItem(clave);
-    const lista: unknown = guardada ? JSON.parse(guardada) : null; return Array.isArray(lista) && lista.every(x => x && typeof x === "object") ? lista : inicial;
-  } catch {
-    return inicial;
-  }
 }
 
 const camposVitalesPredeterminados = [

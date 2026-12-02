@@ -10,10 +10,11 @@ type InsumosEnfermeriaPanelProps = {
   onUtilizar?: (item: ItemInsumos, cantidad: number, almacenId: number, solicitudId: string) => Promise<boolean>;
   silenciarAlmacenNoAsignado?: boolean;
   titulo?: string;
+  contexto?: string;
 };
 
-export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado = false, titulo = "Insumos de enfermería" }: InsumosEnfermeriaPanelProps = {}) {
-  const claveAlmacen = `enfermeria:almacen:${leerSesion()?.usuario.id || "local"}`;
+export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado = false, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+  const claveAlmacen = `enfermeria:almacen:${contexto}:${leerSesion()?.usuario.id || "local"}`;
   const [opciones, setOpciones] = useState<OpcionesInsumos>({ almacenes: [], catalogo: [] });
   const [almacen, setAlmacen] = useState(() => sessionStorage.getItem(claveAlmacen) || "");
   const [estado, setEstado] = useState("activos");

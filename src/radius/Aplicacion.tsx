@@ -1,4 +1,5 @@
 import { ErrorAplicacion } from "./componentes/ErrorAplicacion";
+import { InventarioActivos } from "../flows/emergencias/InventarioActivos";
 import React, {
   Suspense,
   lazy,
@@ -46,7 +47,6 @@ import {
   suscribirEpisodios,
 } from "../flows/consultorio/registroHistoria";
 import type { SignoVitalConfig } from "../flows/triaje/ConfiguracionSignosVitalesView";
-import { cargarSignos, guardarSignos } from "../flows/triaje/almacenSignos";
 import { HorizontalSubvistaNav } from "../ui/components/HorizontalSubvistaNav";
 import { InstrumentistaPreparacionView } from "../flows/quirofano/InstrumentistaPreparacionView";
 import { CirculanteAsistenciaView } from "../flows/quirofano/CirculanteAsistenciaView";
@@ -354,9 +354,9 @@ type SubvistaPacientes = "pacientes" | "historias" | "estudios";
 type SubvistaConfiguracion = "usuario" | "sistema" | "usuarios";
 type SubvistaAtencionAgenda = "pacientes" | "cronograma";
 type SubvistaTriajeAmbulatorio =
-  "signos-vitales" | "agenda" | "registro-uso" | "uso-items" | "configuracion";
+  "signos-vitales" | "agenda" | "registro-uso" | "uso-items" | "configuracion" | "almacen" | "activos";
 type SubvistaMedicoInternacion = "internados" | "altas" | "dietas";
-type SubvistaEnfermeraInternacion = "internados" | "altas" | "almacen";
+type SubvistaEnfermeraInternacion = "internados" | "altas" | "almacen" | "activos";
 type TemaSistema = "light" | "dark";
 type CirugiaProgramada = {
   id: string;
@@ -748,10 +748,6 @@ export default function Aplicacion() {
   const [sesion, setSesion] = useState<Sesion | null>(leerSesion);
 
   useEffect(() => {
-    // Durante el desarrollo exclusivo de frontend, Triaje usa la configuración local.
-    setSignosVitalesConfigurados(cargarSignos(signosVitalesIniciales));
-    setEstadoSignos("listo");
-    return;
     if (!sesion?.token) return;
     const controller = new AbortController();
     apiFetch("/api/session", { signal: controller.signal })
@@ -2268,7 +2264,11 @@ export default function Aplicacion() {
                     </span>
                     <strong>Configuración</strong>
                   </button>
+                  <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
+                  <button type="button" aria-current={subvistaTriajeAmbulatorio === "activos" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "activos" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                 </HorizontalSubvistaNav>
+                {subvistaTriajeAmbulatorio === "almacen" && <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="triaje-ambulatorio" />}
+                {subvistaTriajeAmbulatorio === "activos" && <InventarioActivos area="Triaje de consulta ambulatoria" areaId="triaje-ambulatorio" />}
                 {subvistaTriajeAmbulatorio === "signos-vitales" &&
                   estadoSignos === "listo" && (
                     <SignosVitalesView
@@ -2406,11 +2406,14 @@ export default function Aplicacion() {
                     onClick={() => setSubvistaEnfermeraInternacion("almacen")}
                   >
                     <span><Icon name="warehouse" size={17} /></span>
-                    <strong>Almacén de internación</strong>
+                    <strong>Almacén de insumos</strong>
                   </button>
+                  <button type="button" aria-current={subvistaEnfermeraInternacion === "activos" ? "page" : undefined} className={subvistaEnfermeraInternacion === "activos" ? "activo" : ""} onClick={() => setSubvistaEnfermeraInternacion("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                 </HorizontalSubvistaNav>
                 {subvistaEnfermeraInternacion === "almacen" ? (
-                  <InsumosEnfermeriaPanel titulo="Almacén de internación" />
+                  <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="internacion" />
+                ) : subvistaEnfermeraInternacion === "activos" ? (
+                  <InventarioActivos area="Enfermería de internación" areaId="internacion" />
                 ) : (
                   <EnfermeraInternacionView subvista={subvistaEnfermeraInternacion} />
                 )}

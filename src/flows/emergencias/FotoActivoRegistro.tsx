@@ -104,6 +104,5 @@ export function FotoActivoRegistro({ valor, onChange, disabled, onOcupado }: {
       <button type="button" disabled={procesando} onClick={() => setCamaraAbierta(false)}>Cerrar cámara</button></div>
     </div> : preview ? <div className="ia-foto-seleccionada"><img src={preview} alt="Vista previa de la fotografía del activo" /><div><strong>Fotografía lista</strong><span>Se guardará junto con los datos del activo.</span><button type="button" disabled={disabled || procesando} onClick={() => { operacion.current++; onChange(null); setError(""); }}>Quitar imagen</button></div></div> : <div className="ia-foto-vacia"><Icon name="image" size={30} /><strong>{procesando ? "Preparando imagen…" : "Añade una foto del activo"}</strong><span>Centra el equipo dentro del encuadre.</span></div>}
     {error && <p className="ia-foto-error" role="alert">{error}</p>}
-    <small className="ia-foto-ayuda">JPG, PNG o WebP. Se ajusta a formato cuadrado y se optimiza para guardar hasta 2 MB.</small>
   </div>;
 }

@@ -1,4 +1,29 @@
 /* Correcciones verificadas en los módulos internos, después de las capas de tema. */
+.sistema-app .area-trabajo .triaje-ambulatorio-vista {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.sistema-app .area-trabajo .triaje-ambulatorio-vista > .subvistas-carrusel > .recepcion-subvistas {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  gap: 6px !important;
+  padding: 6px !important;
+}
+.sistema-app .area-trabajo .triaje-ambulatorio-vista > .subvistas-carrusel > .recepcion-subvistas > button {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  white-space: normal;
+}
+.sistema-app .area-trabajo .triaje-ambulatorio-vista > .subvistas-carrusel > .subvistas-flecha {
+  display: none;
+}
 .sistema-app .area-trabajo :is(.cocina-tabla-desplazable, .instrumentista-cirugias) {
   min-width: 0;
   max-width: 100%;

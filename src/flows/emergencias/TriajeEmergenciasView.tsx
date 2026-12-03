@@ -1750,8 +1750,8 @@ export function TriajeEmergenciasView({
                 </button>
                 <button
                   type="button"
-                  className={subvista === "inventario" ? "activo" : ""}
-                  aria-current={subvista === "inventario" ? "page" : undefined}
+                  className={subvista === "inventario" || subvista === "historial-descargos" ? "activo" : ""}
+                  aria-current={subvista === "inventario" || subvista === "historial-descargos" ? "page" : undefined}
                   onClick={() => setSubvista("inventario")}
                 >
                   <span><Icon name="package" size={16} /></span>
@@ -1766,20 +1766,12 @@ export function TriajeEmergenciasView({
                   <span><Icon name="asset" size={16} /></span>
                   <strong>Inventario de activos</strong>
                 </button>
-                <button
-                  type="button"
-                  className={subvista === "historial-descargos" ? "activo" : ""}
-                  aria-current={subvista === "historial-descargos" ? "page" : undefined}
-                  onClick={() => setSubvista("historial-descargos")}
-                >
-                  <span><Icon name="fileText" size={16} /></span>
-                  <strong>Historial de descargos</strong>
-                </button>
+
               </HorizontalSubvistaNav>
             )}
           </div>
-          {!cuenta && subvista === "activos" && <div className="internacion-subvistas-acciones em-activos-cabecera-acciones" ref={setAccionesActivos} />}
-          {!cuenta && subvista !== "inventario" && subvista !== "activos" && (
+          {!cuenta && (subvista === "activos" || subvista === "inventario" || subvista === "historial-descargos") && <div className="internacion-subvistas-acciones em-activos-cabecera-acciones" ref={setAccionesActivos}>{subvista === "historial-descargos" && <button type="button" className="ia-reintentar" disabled={cargando} onClick={() => void cargar()}><Icon name="refresh" size={16} />Reintentar</button>}</div>}
+          {!cuenta && subvista !== "inventario" && subvista !== "activos" && subvista !== "historial-descargos" && (
             <div className="em-triaje-cabecera-acciones">
               <button
                 className="em-actualizar"
@@ -2274,9 +2266,13 @@ export function TriajeEmergenciasView({
           </form>
         </div>
       )}
+      {!recepcion && (subvista === "inventario" || subvista === "historial-descargos") && <nav className="triaje-almacen-subvistas" aria-label="Secciones del almacén de insumos de emergencias">
+        <button type="button" aria-current={subvista === "inventario" ? "page" : undefined} onClick={() => setSubvista("inventario")}><Icon name="package" size={16} />Insumos</button>
+        <button type="button" aria-current={subvista === "historial-descargos" ? "page" : undefined} onClick={() => setSubvista("historial-descargos")}><Icon name="fileText" size={16} />Historial de descargos</button>
+      </nav>}
       {!recepcion && subvista === "inventario" && (
         <section className="em-inventario-general" aria-label="Almacén de insumos de Triaje emergencias">
-          <InsumosEnfermeriaPanel titulo="Almacén de insumos" />
+          <InsumosEnfermeriaPanel titulo="Almacén de insumos" ocultarTitulo accionesEn={accionesActivos} />
         </section>
       )}
       {!recepcion && subvista === "activos" && <InventarioActivos ocultarTitulo accionesEn={accionesActivos} />}

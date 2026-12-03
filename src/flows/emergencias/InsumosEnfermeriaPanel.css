@@ -151,3 +151,5 @@
   .sistema-app .em-insumos-internacion .em-insumos-filtro { flex: 1 1 140px; }
   .sistema-app .em-insumos-internacion .em-insumos-subvistas button { padding-inline: 10px; font-size: 13px; }
 }
+.em-activos-cabecera-acciones .em-insumos-actualizar { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 10px 15px; border: 1px solid #bbd9e9; border-radius: 9px; color: #26769d; background: #eaf5fc; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.em-activos-cabecera-acciones .em-insumos-actualizar:disabled { opacity: .55; cursor: default; }

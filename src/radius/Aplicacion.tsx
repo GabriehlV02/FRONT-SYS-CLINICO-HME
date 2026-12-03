@@ -341,7 +341,7 @@ type SubvistaPacientes = "pacientes" | "historias" | "estudios";
 type SubvistaConfiguracion = "usuario" | "sistema" | "usuarios";
 type SubvistaAtencionAgenda = "pacientes" | "cronograma";
 type SubvistaTriajeAmbulatorio =
-  "signos-vitales" | "agenda" | "registro-uso" | "configuracion" | "almacen" | "almacen-uso-items" | "activos";
+  "signos-vitales" | "agenda" | "registro-uso" | "almacen" | "almacen-uso-items" | "activos";
 type SubvistaMedicoInternacion = "internados" | "altas" | "dietas";
 type SubvistaEnfermeraInternacion = "internados" | "altas" | "almacen" | "activos";
 type TemaSistema = "light" | "dark";
@@ -769,7 +769,7 @@ export default function Aplicacion() {
       subvistaPacientes: (inicial.subvistaPacientes || "pacientes") as SubvistaPacientes,
       subvistaConfiguracion: (inicial.subvistaConfiguracion || "usuario") as SubvistaConfiguracion,
       subvistaAtencionAgenda: (inicial.subvistaAtencionAgenda || "pacientes") as SubvistaAtencionAgenda,
-      subvistaTriajeAmbulatorio: (inicial.subvistaTriajeAmbulatorio || "signos-vitales") as SubvistaTriajeAmbulatorio,
+      subvistaTriajeAmbulatorio: (inicial.subvistaTriajeAmbulatorio === "configuracion" ? "signos-vitales" : inicial.subvistaTriajeAmbulatorio || "signos-vitales") as SubvistaTriajeAmbulatorio,
       subvistaMedicoInternacion: (inicial.subvistaMedicoInternacion || "internados") as SubvistaMedicoInternacion,
       subvistaEnfermeraInternacion: (inicial.subvistaEnfermeraInternacion || "internados") as SubvistaEnfermeraInternacion,
       subvistaTerapia: (["monitorizacion", "registros", "inventario", "activos"].includes(inicial.subvistaTerapia)
@@ -2225,27 +2225,7 @@ export default function Aplicacion() {
                     </span>
                     <strong>Registro de atención</strong>
                   </button>
-                  <button
-                    type="button"
-                    aria-current={
-                      subvistaTriajeAmbulatorio === "configuracion"
-                        ? "page"
-                        : undefined
-                    }
-                    className={
-                      subvistaTriajeAmbulatorio === "configuracion"
-                        ? "activo"
-                        : ""
-                    }
-                    onClick={() =>
-                      setSubvistaTriajeAmbulatorio("configuracion")
-                    }
-                  >
-                    <span>
-                      <Icon name="settings" size={17} />
-                    </span>
-                    <strong>Configuración</strong>
-                  </button>
+
                   <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
                   <button type="button" aria-current={subvistaTriajeAmbulatorio === "activos" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "activos" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                 </HorizontalSubvistaNav>
@@ -2275,20 +2255,11 @@ export default function Aplicacion() {
                 {subvistaTriajeAmbulatorio === "registro-uso" && (
                   <RegistroUsoTriajeView />
                 )}
-                {subvistaTriajeAmbulatorio === "configuracion" &&
-                  estadoSignos === "listo" && (
-                    <ConfiguracionSignosVitalesView
-                      signos={signosVitalesConfigurados}
-                      onChange={actualizarSignosVitales}
-                    />
-                  )}
-                {(subvistaTriajeAmbulatorio === "signos-vitales" ||
-                  subvistaTriajeAmbulatorio === "configuracion") &&
+                {subvistaTriajeAmbulatorio === "signos-vitales" &&
                   estadoSignos === "cargando" && (
                     <p>Cargando configuración de signos vitales...</p>
                   )}
-                {(subvistaTriajeAmbulatorio === "signos-vitales" ||
-                  subvistaTriajeAmbulatorio === "configuracion") &&
+                {subvistaTriajeAmbulatorio === "signos-vitales" &&
                   estadoSignos === "error" && (
                     <div role="alert">
                       <p>
@@ -2835,11 +2806,13 @@ export default function Aplicacion() {
                 usuario={sesion.usuario}
               />
             ) : modulo === "enfermera-administradora" ? (
-              <section className="modulo-vacio" aria-labelledby="enfermera-admin-titulo">
-                <span><Icon name="userCheck" size={28} /></span>
-                <p>ADMINISTRACIÓN DE ENFERMERÍA</p>
-                <h2 id="enfermera-admin-titulo">Enfermera administradora</h2>
-                <small>Acceso para la gestión y supervisión de los procesos de enfermería.</small>
+              <section className="triaje-ambulatorio-vista enfermeria-administracion" aria-label="Administración de enfermería">
+                <HorizontalSubvistaNav className="recepcion-subvistas" ariaLabel="Subvistas administrativas de enfermería">
+                  <button type="button" className="activo" aria-current="page"><span><Icon name="settings" size={17} /></span><strong>Configuración de enfermería</strong></button>
+                </HorizontalSubvistaNav>
+                {estadoSignos === "listo" && <ConfiguracionSignosVitalesView signos={signosVitalesConfigurados} onChange={actualizarSignosVitales} />}
+                {estadoSignos === "cargando" && <p role="status">Cargando configuración de enfermería…</p>}
+                {estadoSignos === "error" && <div role="alert" className="enfermeria-admin-error"><p>No se pudo cargar la configuración de enfermería.</p><button type="button" onClick={() => setVersionSignos(version => version + 1)}>Reintentar</button></div>}
               </section>
             ) : modulo === "auditorias" ? (
               <VistaAuditorias sesion={sesion} />

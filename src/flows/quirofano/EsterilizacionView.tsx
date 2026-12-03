@@ -1345,8 +1345,10 @@ export function EsterilizacionView({
         <section className="est-panel est-kits-panel">
           <header>
             <div>
+              <span className="est-cajas-icono"><Icon name="package" size={21} /></span>
               <h3>Cajas quirúrgicas</h3>
             </div>
+            <span className="est-cajas-total">{kitsVisibles.length} {kitsVisibles.length === 1 ? "caja" : "cajas"}</span>
           </header>
           <div className="est-filtros">
             <label>
@@ -1355,7 +1357,7 @@ export function EsterilizacionView({
                 aria-label="Buscar caja"
                 value={busquedaKit}
                 onChange={(e) => setBusquedaKit(e.target.value)}
-                placeholder="Buscar caja quirurgica"
+                placeholder="Buscar caja quirúrgica por nombre"
               />
             </label>
 <select
@@ -1463,8 +1465,8 @@ export function EsterilizacionView({
           ) : (
             <div className="est-vacio">
               <Icon name="package" size={26} />
-              <strong>No hay cajas quirúrgicas con estos filtros</strong>
-              <small>Crea una caja o ajusta la búsqueda.</small>
+              <strong>{datos.kits.length ? "No se encontraron coincidencias" : "Todavía no hay cajas quirúrgicas"}</strong>
+              <small>{datos.kits.length ? "Prueba con otro nombre o cambia el estado seleccionado." : "Crea tu primera caja y organiza sus materiales desde aquí."}</small>
             </div>
           )}
         </section>

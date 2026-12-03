@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import "./TriajeEmergenciasView.css";
 import "./InsumosEnfermeriaPanel.css";
 import Icon from "../../radius/componentes/Icono";
@@ -11,10 +12,11 @@ type InsumosEnfermeriaPanelProps = {
   silenciarAlmacenNoAsignado?: boolean;
   titulo?: string;
   ocultarTitulo?: boolean;
+  accionesEn?: HTMLElement | null;
   contexto?: string;
 };
 
-export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
   const [subvistaAlmacen, setSubvistaAlmacen] = useState<"insumos" | "historial">("insumos");
   const [buscarHistorial, setBuscarHistorial] = useState("");
   const [estadoHistorial, setEstadoHistorial] = useState("");
@@ -178,6 +180,7 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
   };
   return (
     <section className={`em-panel em-insumos-enfermeria ${titulo === "Almacén de insumos" ? "em-insumos-almacen" : ""}`} aria-label={ocultarTitulo || contexto === "internacion" ? titulo : undefined} aria-labelledby={ocultarTitulo || contexto === "internacion" ? undefined : "em-insumos-enfermeria-titulo"}>
+      {accionesEn && createPortal(<button type="button" className="em-insumos-actualizar" disabled={cargando} onClick={() => setVersion(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button>, accionesEn)}
       {!ocultarTitulo && contexto !== "internacion" && <header className="em-panel-titulo">
         <div>
           <h3 id="em-insumos-enfermeria-titulo"><Icon name="package" size={22} />{titulo}</h3>

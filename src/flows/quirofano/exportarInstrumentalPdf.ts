@@ -2,6 +2,68 @@ import { fechaISOEnBolivia } from "../../utils/fechaBolivia";
 import { apiFetch } from '../../radius/api';
 import type { MaterialEsteril } from './almacenEsterilizacion';
 import { ETIQUETAS_ESTADO } from './almacenEsterilizacion';
+import type { jsPDF } from 'jspdf';
+
+export function agregarCierreInventario(
+  pdf: jsPDF,
+  materiales: MaterialEsteril[],
+  dibujarEncabezado: () => void,
+  inicioPagina = 36,
+): void {
+  const ancho = pdf.internal.pageSize.getWidth();
+  const alto = pdf.internal.pageSize.getHeight();
+  const margen = 14;
+  const anchoContenido = ancho - margen * 2;
+  const finalTabla = (pdf as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? inicioPagina;
+  let y = finalTabla + 8;
+  if (y + 86 > alto - 16) {
+    pdf.addPage();
+    dibujarEncabezado();
+    y = inicioPagina;
+  }
+  const total = materiales.reduce((suma, item) => suma + Number(item.cantidad ?? 1), 0);
+  const conLogo = materiales.reduce((suma, item) => suma + (item.cuentaConLogo ? Number(item.cantidad ?? 1) : 0), 0);
+  pdf.setDrawColor(190, 208, 227);
+  pdf.setFillColor(245, 248, 252);
+  pdf.setLineWidth(.25);
+  pdf.roundedRect(margen, y, anchoContenido, 32, 2, 2, 'FD');
+  pdf.setTextColor(29, 57, 110);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(10);
+  pdf.text('RESUMEN DEL INVENTARIO', margen + 5, y + 7);
+  const indicadores = [
+    ['Cantidad de instrumentos', total],
+    ['Cantidad de ítems registrados', materiales.length],
+    ['Cantidad con logo', conLogo],
+    ['Cantidad sin logo', total - conLogo],
+  ] as const;
+  indicadores.forEach(([etiqueta, valor], indice) => {
+    const x = margen + 5 + indice * ((anchoContenido - 10) / 4);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(8);
+    pdf.text(etiqueta, x, y + 16);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(12);
+    pdf.text(valor.toLocaleString('es-BO'), x, y + 25);
+  });
+  const firmas = [
+    'Primera encargada de quirófano y esterilización',
+    'Segunda encargada de quirófano y esterilización',
+    'Encargado de control y verificación administrativa',
+    'Aprobación administrativa del inventario',
+  ];
+  const anchoFirma = (anchoContenido - 24) / 2;
+  firmas.forEach((etiqueta, indice) => {
+    const x = margen + (indice % 2) * (anchoFirma + 24);
+    const lineaY = y + 52 + Math.floor(indice / 2) * 25;
+    pdf.setDrawColor(105, 129, 154);
+    pdf.line(x + 8, lineaY, x + anchoFirma - 8, lineaY);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(8);
+    pdf.setTextColor(29, 57, 110);
+    pdf.text(pdf.splitTextToSize(etiqueta, anchoFirma - 8), x + anchoFirma / 2, lineaY + 5, { align: 'center' });
+  });
+}
 
 async function miniaturaMaterial(material: MaterialEsteril): Promise<string | null> {
   if (!material.imagen && !material.tieneImagen) return null;

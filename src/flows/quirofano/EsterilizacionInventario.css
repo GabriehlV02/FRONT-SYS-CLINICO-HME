@@ -291,6 +291,49 @@
   border-radius: 16px;
 }
 
+/* Ficha de material: proporciones compactas y datos agrupados. */
+.sistema-app .est-seguimiento-modal { width: min(1020px, calc(100% - 40px)); border: 1px solid #cddfea; border-radius: 18px; padding: 0; }
+.sistema-app .est-seguimiento-modal > header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px; padding: 20px 24px; }
+.sistema-app .est-seguimiento-modal > header p { margin: 0 0 5px; font-size: 10px; letter-spacing: .12em; opacity: .85; }
+.sistema-app .est-seguimiento-modal > header h3 { margin: 0; font-size: 21px; line-height: 1.35; }
+.sistema-app .est-seguimiento-modal > header .est-seguimiento-codigo { margin: 0; padding: 7px 11px; border: 1px solid #ffffff45; border-radius: 8px; background: #ffffff12; font-size: 13px; font-weight: 650; }
+.sistema-app .est-seguimiento-modal > header > button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; }
+.sistema-app .est-seguimiento-modal .est-seguimiento-contenido { padding: 20px 24px; }
+.sistema-app .est-seguimiento-modal .est-ficha-material > div { box-sizing: border-box; padding: 0; border: 0; background: transparent; }
+.sistema-app .est-seguimiento-modal .est-ficha-principal { grid-template-columns: minmax(200px, .75fr) minmax(0, 1.4fr); gap: 24px; align-items: stretch; }
+.sistema-app .est-seguimiento-modal .est-ficha-imagen { box-sizing: border-box; aspect-ratio: auto; min-height: 240px; max-height: 320px; border-radius: 12px; background: #f5f9fc; }
+.sistema-app .est-seguimiento-modal .est-ficha-sin-imagen { gap: 12px; font-size: 12px; }
+.sistema-app .est-seguimiento-modal .est-ficha-sin-imagen svg { box-sizing: content-box; padding: 14px; border: 1px solid #dce8f0; border-radius: 16px; color: #6b94b0; background: #fff; }
+.sistema-app .est-seguimiento-modal .est-ficha-datos dl { gap: 0; border: 1px solid #dce8f0; border-radius: 12px; overflow: hidden; background: #fff; }
+.sistema-app .est-seguimiento-modal .est-ficha-datos dl > div { min-width: 0; padding: 12px 16px; border-bottom: 1px solid #e8f0f5; }
+.sistema-app .est-seguimiento-modal .est-ficha-datos dl > div:first-child { background: #f4f9fc; }
+.sistema-app .est-seguimiento-modal .est-ficha-datos dl > div:last-child { border-bottom: 0; background: #edf7fd; }
+.sistema-app .est-seguimiento-modal .est-ficha-datos dt { font-size: 10px; font-weight: 650; }
+.sistema-app .est-seguimiento-modal .est-ficha-datos dd { margin-top: 4px; font-size: 14px; font-weight: 650; }
+.sistema-app .est-seguimiento-modal .est-ficha-datos dl > div:last-child dd { color: #087faf; font-size: 17px; }
+.sistema-app .est-seguimiento-modal .est-ficha-columna-datos .est-ficha-observaciones { margin-top: 14px; padding-top: 0; border: 0; }
+.sistema-app .est-seguimiento-modal .est-ficha-observaciones > span { font-size: 10px; font-weight: 650; }
+.sistema-app .est-seguimiento-modal .est-ficha-observaciones p { margin: 5px 0 0; font-size: 13px; line-height: 1.6; }
+.sistema-app .est-seguimiento-modal .est-ficha-situacion { gap: 12px; margin-top: 20px; }
+.sistema-app .est-seguimiento-modal .est-ficha-situacion > h4 { margin: 0; font-size: 13px; }
+.sistema-app .est-seguimiento-modal .est-ficha-situacion > article { padding: 14px; border: 1px solid #dce8f0; border-radius: 11px; background: #f7fbfe; }
+.sistema-app .est-seguimiento-modal .est-ficha-situacion > article.disponible { border-color: #cde9df; background: #f2fbf6; }
+.sistema-app .est-seguimiento-modal .est-ficha-situacion > .est-ficha-ultimo-uso { padding: 12px 14px; background: #fff !important; }
+.sistema-app .est-seguimiento-modal .est-ficha-situacion strong { font-size: 13px; }
+.sistema-app .est-seguimiento-modal .est-ficha-situacion small { font-size: 12px; line-height: 1.5; }
+.sistema-app .est-seguimiento-modal .est-seguimiento-contenido footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e1ecf3; }
+.sistema-app .est-seguimiento-modal footer button { min-height: 38px; padding: 8px 20px; border: 1px solid #087faf; border-radius: 9px; color: #fff; background: #087faf; }
+@media (max-width: 650px) {
+  .sistema-app .est-seguimiento-modal { width: calc(100% - 20px); }
+  .sistema-app .est-seguimiento-modal > header { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 16px; }
+  .sistema-app .est-seguimiento-modal > header > div { grid-column: 1; }
+  .sistema-app .est-seguimiento-modal > header .est-seguimiento-codigo { grid-column: 1; justify-self: start; }
+  .sistema-app .est-seguimiento-modal > header > button { grid-column: 2; grid-row: 1; }
+  .sistema-app .est-seguimiento-modal .est-seguimiento-contenido { padding: 16px; }
+  .sistema-app .est-seguimiento-modal .est-ficha-principal { grid-template-columns: 1fr; gap: 16px; }
+  .sistema-app .est-seguimiento-modal .est-ficha-imagen { min-height: 150px; max-height: 220px; }
+}
+
 .est-seguimiento-modal > header {
   padding: 22px 30px;
 }

@@ -1,4 +1,4 @@
-import { exportarInstrumentalPdf } from "./exportarInstrumentalPdf";
+import { agregarCierreInventario, exportarInstrumentalPdf } from "./exportarInstrumentalPdf";
 import { mensajeErrorCamara, solicitarCamaraMaterial } from "./camaraMaterial";
 import { apiFetch } from "../../radius/api";
 ﻿import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
@@ -1285,6 +1285,7 @@ export function EsterilizacionView({
                     },
                     didDrawPage: dibujarEncabezado,
                   });
+                  agregarCierreInventario(pdf, materialesVisibles, dibujarEncabezado, filtros ? 54 : 45);
                   const paginas = pdf.getNumberOfPages();
                   for (let pagina = 1; pagina <= paginas; pagina++) {
                     pdf.setPage(pagina);

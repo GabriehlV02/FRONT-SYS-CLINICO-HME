@@ -1632,6 +1632,30 @@ export function AsistenteFarmaciaView() {
             </div>
             <div className="farmacia-ia-conversacion" aria-live="polite">
               <div className="farmacia-ia-mensajes">
+                {mensajes.length === 0 && !pensando && (
+                  <section className="tomi-bienvenida" aria-label="Comenzar una consulta">
+                    <span className="tomi-bienvenida-icono"><Icon name="sparkles" size={28} /></span>
+                    <span className="tomi-bienvenida-etiqueta">TU ASISTENTE DE FARMACIA</span>
+                    <h2>¿En qué te ayudo hoy?</h2>
+                    <p>Consulta el catálogo o prepara tu conteo de inventario.</p>
+                    <div className="tomi-consultas-sugeridas">
+                      {[
+                        { icono: "package" as const, titulo: "Consultar disponibilidad", consulta: "¿Hay paracetamol disponible?" },
+                        { icono: "search" as const, titulo: "Buscar un producto", consulta: "Quiero buscar un producto por nombre o código" },
+                        { icono: "mic" as const, titulo: "Iniciar un conteo", consulta: "Modo inventario" },
+                      ].map((opcion) => (
+                        <button key={opcion.titulo} type="button" onClick={() => {
+                          setMensaje(opcion.consulta);
+                          document.getElementById("farmacia-ia-mensaje")?.focus();
+                        }}>
+                          <Icon name={opcion.icono} size={19} />
+                          <strong>{opcion.titulo}</strong>
+                          <Icon name="arrowRight" size={16} />
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
                 {mensajes.map((item) => (
                   <article
                     key={item.id}

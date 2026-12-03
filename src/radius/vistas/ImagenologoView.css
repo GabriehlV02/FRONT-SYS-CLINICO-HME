@@ -179,6 +179,7 @@
 .imagenologo-subir:hover { background: #086d96; }
 .imagenologo-subir input { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
 .imagenologo-subir:focus-within { outline: 3px solid #72b9d8; outline-offset: 2px; }
+.imagenologo-acciones button:disabled, .imagenologo-subir[aria-disabled="true"] { opacity: .55; cursor: default; }
 @media (max-width: 700px) {
   .imagenologo-vista { padding: 20px 13px 28px; }
   .imagenologo-tabla th, .imagenologo-tabla td { padding: 11px 12px; }

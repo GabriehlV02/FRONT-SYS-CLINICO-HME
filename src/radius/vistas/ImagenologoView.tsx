@@ -104,6 +104,7 @@ export default function ImagenologoView() {
     estudio: EstudioPendiente,
     evento: ChangeEvent<HTMLInputElement>,
   ) => {
+    if (cargando) return;
     const archivo = evento.target.files?.[0];
     evento.target.value = "";
     if (!archivo) return;
@@ -221,14 +222,14 @@ export default function ImagenologoView() {
                 <td><span className={`imagenologo-estado ${subvista}`}>{subvista === "pendientes" ? "Pendiente de informe" : "Informado"}</span></td>
                 <td>
                   <div className="imagenologo-acciones">
-                    <button className="imagenologo-ver" type="button" onClick={() => void abrirEstudio(estudio)}>Ver estudio</button>
+                    <button className="imagenologo-ver" type="button" disabled={Boolean(cargando)} aria-label={`Ver estudio ${estudio.nombre} de ${estudio.nombres} ${estudio.apellido_paterno}`} onClick={() => abrirEstudio(estudio)}>Ver estudio</button>
                     {subvista === "pendientes" ? (
-                      <label className="imagenologo-subir">
+                      <label className="imagenologo-subir" aria-disabled={Boolean(cargando)}>
                         {cargando === estudio.id ? "Guardando…" : "Cargar informe"}
-                        <input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" disabled={cargando === estudio.id} onChange={(evento) => void cargarInforme(estudio, evento)} />
+                        <input type="file" aria-label={`Cargar informe de ${estudio.nombre} para ${estudio.nombres} ${estudio.apellido_paterno}`} accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" disabled={Boolean(cargando)} onChange={(evento) => void cargarInforme(estudio, evento)} />
                       </label>
                     ) : (
-                      <button className="imagenologo-ver-informe" type="button" onClick={() => void abrirInforme(estudio)}>Ver informe</button>
+                      <button className="imagenologo-ver-informe" type="button" aria-label={`Ver informe de ${estudio.nombre} para ${estudio.nombres} ${estudio.apellido_paterno}`} onClick={() => void abrirInforme(estudio)}>Ver informe</button>
                     )}
                   </div>
                 </td>

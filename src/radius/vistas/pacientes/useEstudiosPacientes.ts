@@ -15,7 +15,7 @@ export type EstudioPaciente = {
   solicitado_en: string;
 };
 
-export function useEstudiosPacientes(habilitado = true) {
+export function useEstudiosPacientes(habilitado = true, vista: "agenda" | "biblioteca" = "agenda") {
   const [estudios, setEstudios] = useState<EstudioPaciente[]>([]);
   const [errorEstudios, setError] = useState("");
   useEffect(() => {
@@ -26,7 +26,7 @@ export function useEstudiosPacientes(habilitado = true) {
       controller?.abort();
       controller = new AbortController();
       const signal = controller.signal;
-      void apiFetch("/api/v1/estudios/agenda", {
+      void apiFetch(`/api/v1/estudios/${vista}`, {
         signal,
         headers: { Accept: "application/json" },
       })
@@ -53,6 +53,6 @@ export function useEstudiosPacientes(habilitado = true) {
       window.removeEventListener("focus", cargar);
       window.removeEventListener("pacientes:actualizados", cargar);
     };
-  }, [habilitado]);
+  }, [habilitado, vista]);
   return { estudios, errorEstudios };
 }

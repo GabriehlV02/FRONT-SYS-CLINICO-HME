@@ -13,11 +13,9 @@ import React, {
 import { apiFetch } from "./api";
 import Icon, { type IconName } from "./componentes/Icono";
 import CentroNotificaciones, { confirmar } from "./componentes/Notificaciones";
-import { usePacientes } from "./vistas/pacientes/usePacientes";
-import { obtenerEstudios, obtenerInformes } from "./datos/almacenDemo";
+import { useEstudiosPacientes } from "./vistas/pacientes/useEstudiosPacientes";
 import { obtenerCitasAgendaDemo } from "./datos/agendaDemo";
 import { leerCronograma } from "../flows/quirofano/cronogramaQuirofano";
-import { obtenerSolicitudesImagenologia } from "./datos/solicitudesImagenologiaDemo";
 import {
   apiEmergencias,
   nombrePaciente as nombrePacienteEmergencia,
@@ -236,27 +234,16 @@ const AnestesiologiaView = lazy(() =>
   })),
 );
 const VistaPacientes = lazy(() => import("./vistas/pacientes/VistaPacientes"));
-const VistaEstudiosCobrados = lazy(
-  () => import("./vistas/VistaEstudiosCobrados"),
-);
 const ImagenologoView = lazy(() => import("./vistas/ImagenologoView"));
 const VistaRayosX = lazy(() => import("./vistas/visor-rayos-x/VistaRayosX"));
 const VisorEcografias = lazy(
   () => import("./vistas/visor-ecografias/VisorEcografias"),
-);
-const VistaBaseDatosOrthanc = lazy(
-  () => import("./vistas/base-datos/VistaBaseDatosOrthanc"),
 );
 const VistaConfiguracion = lazy(
   () => import("./vistas/configuracion/VistaConfiguracion"),
 );
 const VistaAuditorias = lazy(
   () => import("./vistas/auditorias/VistaAuditorias"),
-);
-const VistaInformes = lazy(() =>
-  import("./vistas/clinica/Complementos").then((m) => ({
-    default: m.VistaInformes,
-  })),
 );
 
 const signosVitalesIniciales: SignoVitalConfig[] = [
@@ -1303,25 +1290,25 @@ export default function Aplicacion() {
   useEffect(() => {
     if (!sesion) setModulo("");
   }, [sesion]);
-  const { pacientes: fichasPacientes } = usePacientes(Boolean(sesion));
+  const { estudios: bibliotecaImagenologia } = useEstudiosPacientes(Boolean(sesion) && modulo === "imagenologia", "biblioteca");
   useEffect(() => {
     if (!sesion || modulo !== "imagenologia") return;
     const actualizarLocales = () => {
-      const estudios = obtenerEstudios();
+      const estudios = bibliotecaImagenologia;
       const pacientesPorModalidad = (categoria: string) =>
         new Set(
           estudios
-            .filter((estudio) => estudio.categoria === categoria)
-            .map((estudio) => estudio.pacienteId),
+            .filter((estudio) => estudio.tipo === categoria)
+            .map((estudio) => estudio.paciente_id),
         ).size;
       setConteosImagenologia({
-        pacientes: fichasPacientes.length,
-        informes: Object.keys(obtenerInformes()).length,
-        estudios: obtenerSolicitudesImagenologia().length,
-        radiografias: pacientesPorModalidad("Radiografía"),
-        tomografias: pacientesPorModalidad("Tomografía"),
-        ecografias: pacientesPorModalidad("Ecografía"),
-        ecocardiogramas: pacientesPorModalidad("Ecocardiograma"),
+        pacientes: new Set(estudios.map(estudio => estudio.paciente_id)).size,
+        informes: estudios.filter(estudio => ["INFORMADO", "ENTREGADO"].includes(estudio.estado)).length,
+        estudios: estudios.length,
+        radiografias: pacientesPorModalidad("RADIOGRAFIA"),
+        tomografias: pacientesPorModalidad("TOMOGRAFIA"),
+        ecografias: pacientesPorModalidad("ECOGRAFIA"),
+        ecocardiogramas: pacientesPorModalidad("ECOCARDIOGRAMA"),
       });
     };
     actualizarLocales();
@@ -1329,7 +1316,7 @@ export default function Aplicacion() {
     return () => {
       window.removeEventListener("radiuus:datos-demo", actualizarLocales);
     };
-  }, [sesion?.token, modulo, fichasPacientes]);
+  }, [sesion?.token, modulo, bibliotecaImagenologia]);
   useEffect(() => {
     const navegar = (evento: Event) => {
       const id = (evento as CustomEvent<string>).detail;
@@ -2776,22 +2763,22 @@ export default function Aplicacion() {
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "radiografias" &&
               subvistaModalidad === "estudios" ? (
-              <VistaBaseDatosOrthanc />
+              <VistaPacientes modalidad="Radiografía" />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "tomografias" &&
               subvistaModalidad === "estudios" ? (
-              <VistaEstudiosCobrados tipoEstudio="Tomografía" />
+              <VistaPacientes modalidad="Tomografía" />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "ecografias" &&
               subvistaModalidad === "estudios" ? (
-              <VistaEstudiosCobrados tipoEstudio="Ecografía" />
+              <VistaPacientes modalidad="Ecografía" />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "ecocardiogramas" &&
               subvistaModalidad === "estudios" ? (
-              <VistaEstudiosCobrados tipoEstudio="Ecocardiograma" />
+              <VistaPacientes modalidad="Ecocardiograma" />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "informes" ? (
-              <VistaInformes />
+              <VistaPacientes soloInformados />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "ecografias" &&
               subvistaModalidad === "pacientes" ? (

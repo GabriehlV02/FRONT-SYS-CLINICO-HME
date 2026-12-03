@@ -815,8 +815,12 @@
   width: max(100%, 1360px);
   min-width: 1360px;
   grid-template-columns:
-    minmax(210px, 1.2fr) 142px 135px 112px 112px minmax(105px, 0.65fr)
-    minmax(180px, 0.9fr) 112px 148px;
+    minmax(200px, 1.25fr) 120px 120px 70px 85px 110px
+    minmax(180px, 1fr) 170px 145px;
+  column-gap: 16px;
+  min-height: 72px;
+  padding: 12px 16px;
+  box-sizing: border-box;
 }
 
 .pacientes-vista .pacientes-tabla-con-estudios .usuarios-columnas {
@@ -827,12 +831,18 @@
   box-sizing: border-box;
 }
 
+.pacientes-vista .pacientes-tabla.pacientes-tabla-con-estudios .usuarios-fila.usuarios-columnas {
+  min-height: 48px;
+  padding-block: 10px;
+}
+
 .pacientes-vista .pacientes-tabla-con-estudios .usuarios-columnas > span {
   grid-row: 1 !important;
   min-width: 0;
   line-height: 1.2;
   white-space: normal;
   overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .pacientes-vista .pacientes-tabla.pacientes-tabla-con-estudios .usuarios-fila > * {
@@ -864,4 +874,84 @@
   border: 2px solid #edf8fd;
   border-radius: 99px;
   background: #75bfe0;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .usuarios-fila > div {
+  min-width: 0;
+  align-content: center;
+  grid-row: auto !important;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .usuario-identidad strong {
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .radiografia-tipo > span {
+  white-space: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .radiografia-estado > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 5px 10px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .radiografia-estado .estado-en-proceso {
+  color: #155e83;
+  background: #eaf5fc;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .radiografia-estado .estado-informado {
+  color: #216757;
+  background: #e5f4f1;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .radiografia-estado .estado-cancelado {
+  color: #8e4149;
+  background: #fceff0;
+}
+
+.pacientes-vista .pacientes-tabla.pacientes-tabla-con-estudios .usuarios-fila > .acciones-tabla {
+  display: flex !important;
+  justify-content: center;
+  justify-self: stretch;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .acciones-tabla .usuario-accion {
+  width: 132px;
+  min-height: 36px;
+  height: auto;
+  padding: 8px 12px;
+  gap: 7px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.pacientes-vista .pacientes-tabla-con-estudios .acciones-tabla .usuario-accion,
+.pacientes-vista .pacientes-tabla-con-estudios .acciones-tabla .usuario-accion span {
+  color: #fff !important;
+}
+
+@media (max-width: 700px) {
+  .pacientes-vista .pacientes-tabla-con-estudios .acciones-tabla .usuario-accion {
+    min-height: 44px;
+  }
 }

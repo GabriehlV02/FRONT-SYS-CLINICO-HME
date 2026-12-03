@@ -1,5 +1,5 @@
 import { fechaISOEnBolivia } from "../../../utils/fechaBolivia";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import Icon from "../../componentes/Icono";
 import { notificar } from "../../componentes/Notificaciones";
 import { apiFetch } from "../../api";
@@ -8,7 +8,6 @@ import ModalRegistroPaciente, {
 } from "./ModalRegistroPaciente";
 import { listarPacientes, pacienteParaVista } from "./pacientesApi";
 import { useEstudiosPacientes } from "./useEstudiosPacientes";
-import ModalCargaEstudio from "./ModalCargaEstudio";
 import {
   guardarArchivoEstudio,
   guardarPacientes,
@@ -28,6 +27,8 @@ import "./VistaPacientes.css";
 import "./TablaPacientes.css";
 import "./InformesPaciente.css";
 import "./PacientesHistoriaVisual.css";
+
+const VistaRayosX = lazy(() => import("../visor-rayos-x/VistaRayosX"));
 
 const inicial = {
   nombres: "",
@@ -57,281 +58,80 @@ const calcularEdad = (fecha: string) => {
 const nombreCompleto = (p: Paciente) =>
   `${p.nombres} ${p.primerApellido} ${p.segundoApellido}`.trim();
 
-type EstudioInspeccion = {
-  id: string;
-  titulo: string;
-  tipo: string;
-  fecha: string;
-  descripcion: string;
-  origen: "local" | "orthanc";
+const estadosEstudio: Record<string, string> = {
+  SOLICITADO: "Solicitado", EN_PROCESO: "En proceso", REALIZADO: "Pendiente de informe",
+  INFORMADO: "Informado", ENTREGADO: "Entregado", CANCELADO: "Cancelado",
 };
-type ClasificacionEstudio = { id: number; nombre: string };
-const clasificacionesIniciales = [
-  "Ecografía",
-  "Radiografía",
-  "Tomografía",
-  "Electrocardiograma",
-];
 
-function InspeccionPaciente({
-  paciente,
-  estudios,
-  onVolver,
-}: {
+function InspeccionPaciente({ paciente, estudios, solicitudes, onVolver }: {
   paciente: Paciente;
   estudios: EstudioDemo[];
+  solicitudes: { id: string; estado: string }[];
   onVolver: () => void;
 }) {
-  const [orthanc, setOrthanc] = useState<EstudioInspeccion[]>([]);
   const [busqueda, setBusqueda] = useState("");
   const [tipo, setTipo] = useState("todos");
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
-  const [cargando, setCargando] = useState(true);
-  const [clasificaciones, setClasificaciones] = useState<string[]>(
-    clasificacionesIniciales,
-  );
-  useEffect(() => {
-    let activo = true;
-    void apiFetch("/api/v1/estudios/clasificaciones")
-      .then(async (respuesta) => {
-        if (!respuesta.ok) return [];
-        const cuerpo = (await respuesta.json()) as {
-          data?: ClasificacionEstudio[];
-        };
-        return cuerpo.data || [];
-      })
-      .then((datos) => {
-        if (activo && datos.length)
-          setClasificaciones(
-            datos.map((clasificacion) => clasificacion.nombre),
-          );
-      })
-      .catch(() => undefined);
-    return () => {
-      activo = false;
-    };
-  }, []);
-  useEffect(() => {
-    let activo = true;
-    void apiFetch("/api/orthanc/estudios")
-      .then(async (respuesta) => (respuesta.ok ? respuesta.json() : []))
-      .then(
-        (
-          datos: Array<{
-            id: string;
-            pacienteId: string | null;
-            patientIdDicom: string;
-            descripcion: string;
-            fechaEstudio: string;
-            modalidades: string[];
-          }>,
-        ) => {
-          if (!activo) return;
-          setOrthanc(
-            datos
-              .filter(
-                (estudio) =>
-                  estudio.pacienteId === paciente.id ||
-                  estudio.patientIdDicom.trim() ===
-                    paciente.numeroDocumento.trim(),
-              )
-              .map((estudio) => ({
-                id: estudio.id,
-                titulo: estudio.descripcion || "Estudio DICOM",
-                tipo: estudio.modalidades.join(" · ") || "Radiografía",
-                fecha: /^\d{8}$/.test(estudio.fechaEstudio)
-                  ? `${estudio.fechaEstudio.slice(0, 4)}-${estudio.fechaEstudio.slice(4, 6)}-${estudio.fechaEstudio.slice(6, 8)}`
-                  : estudio.fechaEstudio,
-                descripcion: "Servidor Orthanc",
-                origen: "orthanc",
-              })),
-          );
-        },
-      )
-      .catch(() => undefined)
-      .finally(() => {
-        if (activo) setCargando(false);
-      });
-    return () => {
-      activo = false;
-    };
-  }, [paciente.id, paciente.numeroDocumento]);
-  const todos = useMemo<EstudioInspeccion[]>(() => {
-    const locales = estudios
-      .filter((estudio) => estudio.pacienteId === paciente.id)
-      .map((estudio) => ({
-        id: estudio.id,
-        titulo: estudio.titulo,
-        tipo: estudio.categoria,
-        fecha: estudio.creadaEn.slice(0, 10),
-        descripcion: estudio.descripcion || estudio.nombreArchivo,
-        origen: "local" as const,
-      }));
-    return [...locales, ...orthanc].sort((a, b) =>
-      (b.fecha || "").localeCompare(a.fecha || ""),
-    );
-  }, [estudios, orthanc, paciente.id]);
-  const tipos = useMemo(
-    () => [
-      ...new Set([
-        ...clasificaciones,
-        ...todos.map((estudio) => estudio.tipo).filter(Boolean),
-      ]),
-    ],
-    [clasificaciones, todos],
-  );
-  const visibles = useMemo(() => {
-    const termino = busqueda.trim().toLocaleLowerCase("es");
-    return todos.filter(
-      (estudio) =>
-        (!termino ||
-          `${estudio.titulo} ${estudio.tipo} ${estudio.descripcion}`
-            .toLocaleLowerCase("es")
-            .includes(termino)) &&
-        (tipo === "todos" || estudio.tipo === tipo) &&
-        (!desde || estudio.fecha >= desde) &&
-        (!hasta || estudio.fecha <= hasta),
-    );
-  }, [todos, busqueda, tipo, desde, hasta]);
-  const abrir = (estudio: EstudioInspeccion) => {
-    if (estudio.origen === "orthanc") {
-      localStorage.setItem("radiuus_orthanc_estudio", estudio.id);
-      const destino =
-        estudio.tipo === "Tomografía"
-          ? "visor-tomografias"
-          : estudio.tipo === "Ecografía"
-            ? "visor-ecografias"
-            : estudio.tipo === "Ecocardiograma"
-              ? "visor-ecocardiogramas"
-              : "visor-radiografias";
-      window.dispatchEvent(
-        new CustomEvent("radiuus:navegar", { detail: destino }),
-      );
-    } else seleccionarEstudio(estudio.id);
+  const [abierto, setAbierto] = useState<EstudioDemo | null>(null);
+  const [error, setError] = useState("");
+  const [cargandoInforme, setCargandoInforme] = useState(false);
+  const delPaciente = estudios.filter(estudio => estudio.pacienteId === paciente.id);
+  const tipos = [...new Set(delPaciente.map(estudio => estudio.categoria))];
+  const visibles = delPaciente.filter(estudio =>
+    [estudio.titulo, estudio.categoria].join(" ").toLocaleLowerCase("es").includes(busqueda.trim().toLocaleLowerCase("es")) &&
+    (tipo === "todos" || estudio.categoria === tipo) &&
+    (!desde || estudio.creadaEn.slice(0, 10) >= desde) &&
+    (!hasta || estudio.creadaEn.slice(0, 10) <= hasta));
+  const abrirInforme = async (id: string) => {
+    setError("");
+    setCargandoInforme(true);
+    try {
+      const respuesta = await apiFetch("/api/v1/estudios/" + encodeURIComponent(id) + "/informe");
+      if (!respuesta.ok) throw new Error("No se pudo abrir el informe. Verifica tus permisos e intenta nuevamente.");
+      const url = URL.createObjectURL(await respuesta.blob());
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.target = "_blank";
+      enlace.rel = "noopener";
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (causa) {
+      setError(causa instanceof Error ? causa.message : "No se pudo abrir el informe.");
+    } finally {
+      setCargandoInforme(false);
+    }
   };
-  return (
-    <section className="inspeccion-imagenologia">
-      <button type="button" className="inspeccion-volver" onClick={onVolver}>
-        <Icon name="chevronLeft" size={17} /> Volver al listado de pacientes
-      </button>
-      <header className="inspeccion-paciente">
-        <span>
-          <Icon name="patient" size={24} />
-        </span>
-        <div>
-          <small>PACIENTE</small>
-          <h2>{nombreCompleto(paciente)}</h2>
-          <p>
-            {paciente.tipoDocumento} {paciente.numeroDocumento} · {todos.length}{" "}
-            {todos.length === 1 ? "estudio" : "estudios"} de imagenología
-          </p>
-        </div>
-      </header>
-      <section className="inspeccion-filtros" aria-label="Filtros de estudios">
-        <label className="inspeccion-buscar">
-          <Icon name="search" size={17} />
-          <input
-            value={busqueda}
-            onChange={(evento) => setBusqueda(evento.target.value)}
-            placeholder="Buscar estudio, modalidad o descripción"
-          />
-        </label>
-        <label>
-          <span>Tipo de estudio</span>
-          <select
-            value={tipo}
-            onChange={(evento) => setTipo(evento.target.value)}
-          >
-            <option value="todos">Todos los tipos</option>
-            {tipos.map((valor) => (
-              <option key={valor}>{valor}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Desde</span>
-          <input
-            type="date"
-            value={desde}
-            onChange={(evento) => setDesde(evento.target.value)}
-          />
-        </label>
-        <label>
-          <span>Hasta</span>
-          <input
-            type="date"
-            min={desde}
-            value={hasta}
-            onChange={(evento) => setHasta(evento.target.value)}
-          />
-        </label>
-        {(busqueda || tipo !== "todos" || desde || hasta) && (
-          <button
-            type="button"
-            onClick={() => {
-              setBusqueda("");
-              setTipo("todos");
-              setDesde("");
-              setHasta("");
-            }}
-          >
-            Limpiar filtros
-          </button>
-        )}
-      </section>
-      <section className="inspeccion-estudios">
-        <header className="inspeccion-columnas">
-          <span>Estudio</span>
-          <span>Fecha</span>
-          <span>Origen</span>
-          <span>Acciones</span>
-        </header>
-        {cargando && !todos.length ? (
-          <div className="inspeccion-vacio">
-            <span>Cargando estudios…</span>
-          </div>
-        ) : visibles.length ? (
-          <div className="inspeccion-lista">
-            {visibles.map((estudio) => (
-              <article key={`${estudio.origen}-${estudio.id}`}>
-                <span>
-                  <Icon name="image" size={19} />
-                </span>
-                <div>
-                  <strong>{estudio.titulo}</strong>
-                  <small>
-                    {estudio.tipo} · {estudio.descripcion}
-                  </small>
-                </div>
-                <time>
-                  {estudio.fecha
-                    ? new Date(`${estudio.fecha}T00:00:00`).toLocaleDateString(
-                        "es-BO",
-                      )
-                    : "Sin fecha"}
-                </time>
-                <em>{estudio.origen === "orthanc" ? "Orthanc" : "Local"}</em>
-                <button type="button" onClick={() => abrir(estudio)}>
-                  <Icon name="eye" size={16} /> Ver estudio
-                </button>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="inspeccion-vacio">
-            <Icon name="image" size={28} />
-            <strong>No hay estudios que coincidan</strong>
-            <small>
-              {todos.length
-                ? "Cambia la búsqueda o los filtros aplicados."
-                : "Este paciente todavía no tiene estudios de imagenología."}
-            </small>
-          </div>
-        )}
-      </section>
+  if (abierto) return <section className="inspeccion-imagenologia">
+    <button type="button" className="inspeccion-volver" onClick={() => setAbierto(null)}><Icon name="chevronLeft" size={17} /> Volver a los estudios del paciente</button>
+    <Suspense fallback={<p role="status">Abriendo visualizador…</p>}><VistaRayosX estudioAsignado={abierto} /></Suspense>
+  </section>;
+  return <section className="inspeccion-imagenologia">
+    <button type="button" className="inspeccion-volver" onClick={onVolver}><Icon name="chevronLeft" size={17} /> Volver al listado de pacientes</button>
+    <header className="inspeccion-paciente"><span><Icon name="patient" size={24} /></span><div><small>Paciente</small><h2>{nombreCompleto(paciente)}</h2><p>{paciente.tipoDocumento} {paciente.numeroDocumento}</p></div></header>
+    <section className="inspeccion-filtros" aria-label="Filtros de estudios">
+      <label className="inspeccion-buscar"><Icon name="search" size={17} /><input aria-label="Buscar estudio" placeholder="Buscar estudio o modalidad" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} /></label>
+      <label><span>Tipo de estudio</span><select value={tipo} onChange={evento => setTipo(evento.target.value)}><option value="todos">Todos los tipos</option>{tipos.map(valor => <option key={valor}>{valor}</option>)}</select></label>
+      <label><span>Desde</span><input type="date" value={desde} onChange={evento => setDesde(evento.target.value)} /></label>
+      <label><span>Hasta</span><input type="date" min={desde} value={hasta} onChange={evento => setHasta(evento.target.value)} /></label>
+      {(busqueda || tipo !== "todos" || desde || hasta) && <button type="button" onClick={() => { setBusqueda(""); setTipo("todos"); setDesde(""); setHasta(""); }}>Limpiar filtros</button>}
     </section>
-  );
+    {error && <p role="alert">{error}</p>}
+    <section className="inspeccion-estudios">
+      <header className="inspeccion-columnas"><span>Estudio</span><span>Fecha</span><span>Estado</span><span>Acciones</span></header>
+      <div className="inspeccion-lista">{visibles.map(estudio => {
+        const estado = solicitudes.find(item => item.id === estudio.id)?.estado || "SOLICITADO";
+        const disponible = ["REALIZADO", "INFORMADO", "ENTREGADO"].includes(estado);
+        return <article key={estudio.id}>
+          <span><Icon name="image" size={19} /></span><div><strong>{estudio.titulo}</strong><small>{estudio.categoria}</small></div>
+          <time>{new Date(estudio.creadaEn).toLocaleDateString("es-BO", { timeZone: "America/La_Paz" })}</time><em>{estadosEstudio[estado] || estado}</em>
+          <div className="inspeccion-acciones"><button type="button" disabled={!disponible} title={disponible ? "Abrir visualizador" : "El estudio todavía no tiene imágenes cargadas"} onClick={() => setAbierto(estudio)}><Icon name="eye" size={16} /> Ver estudio</button>
+          {["INFORMADO", "ENTREGADO"].includes(estado) && <button type="button" disabled={cargandoInforme} onClick={() => void abrirInforme(estudio.id)}>Ver informe</button>}</div>
+        </article>;
+      })}</div>
+      {!visibles.length && <div className="inspeccion-vacio"><Icon name="image" size={28} /><strong>No hay estudios que coincidan</strong></div>}
+    </section>
+  </section>;
 }
 
 function FichaPacienteCompleta({
@@ -706,14 +506,15 @@ function FichaPacienteCompleta({
 export default function VistaPacientes({
   modalidad,
   soloConEstudio = false,
+  soloInformados = false,
   modoClinico = false,
 }: {
   modalidad?: "Radiografía" | "Tomografía" | "Ecografía" | "Ecocardiograma";
   soloConEstudio?: boolean;
+  soloInformados?: boolean;
   modoClinico?: boolean;
 }) {
-  const { estudios: solicitudesImagen, errorEstudios } = useEstudiosPacientes(!modoClinico);
-  const [cargaEstudioPaciente, setCargaEstudioPaciente] = useState<string | null>(null);
+  const { estudios: solicitudesImagen, errorEstudios } = useEstudiosPacientes(!modoClinico, "biblioteca");
   const [errorListado, setErrorListado] = useState("");
   const [recarga, setRecarga] = useState(0);
   useEffect(() => {
@@ -789,9 +590,9 @@ export default function VistaPacientes({
     () => {
       if (modoClinico) return estudios;
       const modalidades: Record<string, string> = { RADIOGRAFIA: 'Radiografía', TOMOGRAFIA: 'Tomografía', ECOGRAFIA: 'Ecografía', ECOCARDIOGRAMA: 'Ecocardiograma', ELECTROCARDIOGRAMA: 'Electrocardiograma', HOLTER: 'Holter' };
-      return solicitudesImagen.filter((solicitud) => modalidades[solicitud.tipo] && (!modalidad || modalidades[solicitud.tipo] === modalidad)).map((solicitud) => ({ id: solicitud.id, pacienteId: solicitud.paciente_id, paciente: [solicitud.nombres, solicitud.apellido_paterno, solicitud.apellido_materno].filter(Boolean).join(' '), titulo: solicitud.nombre, categoria: modalidades[solicitud.tipo], descripcion: solicitud.indicaciones || '', nombreArchivo: '', mime: '', creadaEn: solicitud.solicitado_en }));
+      return solicitudesImagen.filter((solicitud) => modalidades[solicitud.tipo] && (!modalidad || modalidades[solicitud.tipo] === modalidad) && (!soloInformados || ['INFORMADO', 'ENTREGADO'].includes(solicitud.estado))).map((solicitud) => ({ id: solicitud.id, pacienteId: solicitud.paciente_id, paciente: [solicitud.nombres, solicitud.apellido_paterno, solicitud.apellido_materno].filter(Boolean).join(' '), titulo: solicitud.nombre, categoria: modalidades[solicitud.tipo], descripcion: solicitud.indicaciones || '', nombreArchivo: '', mime: '', creadaEn: solicitud.solicitado_en }));
     },
-    [estudios, modalidad, modoClinico, solicitudesImagen],
+    [estudios, modalidad, modoClinico, solicitudesImagen, soloInformados],
   );
   const pacientesVisibles = useMemo(() => {
     const unicos = [
@@ -1048,6 +849,7 @@ export default function VistaPacientes({
       <InspeccionPaciente
         paciente={viendo}
         estudios={estudiosModalidad}
+        solicitudes={solicitudesImagen}
         onVolver={() => setViendo(null)}
       />
     );
@@ -1071,7 +873,6 @@ export default function VistaPacientes({
       className="usuarios-vista pacientes-vista"
       onPointerDownCapture={replegarSidebar}
     >
-      {cargaEstudioPaciente && <ModalCargaEstudio estudios={solicitudesImagen.filter(item => item.paciente_id === cargaEstudioPaciente && estudiosModalidad.some(estudio => estudio.id === item.id))} onCerrar={() => setCargaEstudioPaciente(null)} onGuardado={() => { setCargaEstudioPaciente(null); notificar("exito", "Estudio cargado", "Estudio guardado y asignado al médico correctamente."); }} />}
       <div className="usuarios-herramientas">
         <label className="pacientes-buscador">
           <Icon name="search" size={18} />
@@ -1207,10 +1008,10 @@ export default function VistaPacientes({
                           <strong className="dato-movil">Estado</strong>
                           <span
                             className={
-                              estudio && solicitudesImagen.find((solicitud) => solicitud.id === estudio.id)?.estado === 'EN_PROCESO' ? "estado-cargado" : "estado-pendiente"
+                              ({ EN_PROCESO: "estado-en-proceso", INFORMADO: "estado-informado", ENTREGADO: "estado-informado", CANCELADO: "estado-cancelado" } as Record<string, string>)[solicitudesImagen.find((solicitud) => solicitud.id === estudio?.id)?.estado || ""] || "estado-pendiente"
                             }
                           >
-                            {estudio && solicitudesImagen.find((solicitud) => solicitud.id === estudio.id)?.estado === 'EN_PROCESO' ? 'En proceso' : 'Solicitado'}
+                            {estadosEstudio[solicitudesImagen.find((solicitud) => solicitud.id === estudio?.id)?.estado || 'SOLICITADO'] || 'Solicitado'}
                           </span>
                         </div>
                       </>
@@ -1231,13 +1032,14 @@ export default function VistaPacientes({
                         <button
                           className="usuario-accion"
                           onClick={() => {
-                            setCargaEstudioPaciente(p.id);
+                            setViendo(p);
                           }}
-                          title="Cargar estudio"
-                          aria-label={`Cargar estudio de ${nombreCompleto(p)}`}
+                          title="Ver estudios"
+                          aria-label={`Ver estudios de ${nombreCompleto(p)}`}
+                          type="button"
                         >
-                          <Icon name="eye" size={16} />
-                          <span>Cargar estudio</span>
+                          <Icon name="image" size={16} />
+                          <span>Ver estudios</span>
                         </button>
                       )}
                     </div>
@@ -1250,7 +1052,7 @@ export default function VistaPacientes({
                   <Icon name="users" size={25} />
                 </span>
                 <strong>No hay pacientes para mostrar</strong>
-                <small>{modoClinico ? 'Registra el primer paciente o cambia los filtros.' : 'No hay solicitudes de imagenología pendientes para los filtros seleccionados.'}</small>
+                <small>{modoClinico ? 'Registra el primer paciente o cambia los filtros.' : 'No hay estudios de imagenología para los filtros seleccionados.'}</small>
               </div>
             )}
             </div>

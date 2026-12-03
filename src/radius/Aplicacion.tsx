@@ -354,7 +354,7 @@ type SubvistaPacientes = "pacientes" | "historias" | "estudios";
 type SubvistaConfiguracion = "usuario" | "sistema" | "usuarios";
 type SubvistaAtencionAgenda = "pacientes" | "cronograma";
 type SubvistaTriajeAmbulatorio =
-  "signos-vitales" | "agenda" | "registro-uso" | "uso-items" | "configuracion" | "almacen" | "activos";
+  "signos-vitales" | "agenda" | "registro-uso" | "configuracion" | "almacen" | "almacen-uso-items" | "activos";
 type SubvistaMedicoInternacion = "internados" | "altas" | "dietas";
 type SubvistaEnfermeraInternacion = "internados" | "altas" | "almacen" | "activos";
 type TemaSistema = "light" | "dark";
@@ -669,6 +669,12 @@ const modulos: Modulo[] = [
   },
   { id: "almacen", nombre: "Almacén", icono: "warehouse", grupo: "ALMACÉN" },
   { id: "dispensar", nombre: "Dispensar de almacén", icono: "pill", grupo: "ALMACÉN" },
+  {
+    id: "enfermera-administradora",
+    nombre: "Enfermera administradora",
+    icono: "userCheck",
+    grupo: "ADMINISTRACIÓN",
+  },
   {
     id: "configuracion",
     nombre: "Configuración",
@@ -1135,6 +1141,7 @@ export default function Aplicacion() {
     const perfil = sesion?.usuario.perfilAtencion;
     if (perfil === "enfermera")
       return [
+        "enfermera-administradora",
         "triaje-ambulatorio",
         "triaje-emergencias",
         "enfermera-internacion",
@@ -2229,23 +2236,6 @@ export default function Aplicacion() {
                   <button
                     type="button"
                     aria-current={
-                      subvistaTriajeAmbulatorio === "uso-items"
-                        ? "page"
-                        : undefined
-                    }
-                    className={
-                      subvistaTriajeAmbulatorio === "uso-items" ? "activo" : ""
-                    }
-                    onClick={() => setSubvistaTriajeAmbulatorio("uso-items")}
-                  >
-                    <span>
-                      <Icon name="package" size={17} />
-                    </span>
-                    <strong>Uso de ítems</strong>
-                  </button>
-                  <button
-                    type="button"
-                    aria-current={
                       subvistaTriajeAmbulatorio === "configuracion"
                         ? "page"
                         : undefined
@@ -2264,10 +2254,17 @@ export default function Aplicacion() {
                     </span>
                     <strong>Configuración</strong>
                   </button>
-                  <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
+                  <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
                   <button type="button" aria-current={subvistaTriajeAmbulatorio === "activos" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "activos" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                 </HorizontalSubvistaNav>
-                {subvistaTriajeAmbulatorio === "almacen" && <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="triaje-ambulatorio" />}
+                {(subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-uso-items") && <>
+                  <nav className="triaje-almacen-subvistas" aria-label="Subvistas de almacén de insumos">
+                    <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><Icon name="package" size={16} /> Almacén de insumos</button>
+                    <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen-uso-items" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen-uso-items" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen-uso-items")}><Icon name="audit" size={16} /> Uso de ítems</button>
+                  </nav>
+                  {subvistaTriajeAmbulatorio === "almacen" && <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="triaje-ambulatorio" />}
+                  {subvistaTriajeAmbulatorio === "almacen-uso-items" && <UsoItemsAmbulatorioView />}
+                </>}
                 {subvistaTriajeAmbulatorio === "activos" && <InventarioActivos area="Triaje de consulta ambulatoria" areaId="triaje-ambulatorio" />}
                 {subvistaTriajeAmbulatorio === "signos-vitales" &&
                   estadoSignos === "listo" && (
@@ -2280,9 +2277,6 @@ export default function Aplicacion() {
                 )}
                 {subvistaTriajeAmbulatorio === "registro-uso" && (
                   <RegistroUsoTriajeView />
-                )}
-                {subvistaTriajeAmbulatorio === "uso-items" && (
-                  <UsoItemsAmbulatorioView />
                 )}
                 {subvistaTriajeAmbulatorio === "configuracion" &&
                   estadoSignos === "listo" && (
@@ -2836,6 +2830,13 @@ export default function Aplicacion() {
                 onCambiarTema={setTema}
                 usuario={sesion.usuario}
               />
+            ) : modulo === "enfermera-administradora" ? (
+              <section className="modulo-vacio" aria-labelledby="enfermera-admin-titulo">
+                <span><Icon name="userCheck" size={28} /></span>
+                <p>ADMINISTRACIÓN DE ENFERMERÍA</p>
+                <h2 id="enfermera-admin-titulo">Enfermera administradora</h2>
+                <small>Acceso para la gestión y supervisión de los procesos de enfermería.</small>
+              </section>
             ) : modulo === "auditorias" ? (
               <VistaAuditorias sesion={sesion} />
             ) : modulo === "medico-terapia-intensiva" ? (

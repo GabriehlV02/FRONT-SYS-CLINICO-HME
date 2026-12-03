@@ -97,3 +97,10 @@
   .ia-modal > form > header, .ia-modal > form > footer { padding: 16px 20px; }
   .ia-modal .ia-columna-foto .ia-foto-botones { grid-template-columns: 1fr; }
 }
+.internacion-subvistas-fila { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.internacion-subvistas-fila > .recepcion-subvistas { flex: 1; min-width: 0; }
+.internacion-subvistas-acciones:empty { display: none; }
+.internacion-subvistas-acciones { margin-left: auto; }
+.internacion-subvistas-acciones .ia-reintentar { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 10px 15px; border: 1px solid #bbd9e9; border-radius: 9px; color: #26769d; background: #eaf5fc; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.internacion-subvistas-acciones .ia-reintentar:disabled { opacity: .55; cursor: default; }
+.ia-panel.ia-sin-cabecera .ia-filtros { margin-top: 0; }

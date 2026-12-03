@@ -5,7 +5,7 @@
   padding: 18px;
   border-bottom: 1px solid #dceaf2;
 }
-.internacion-herramientas label {
+.internacion-herramientas > label {
   width: min(435px, 100%);
   height: 45px;
   padding: 0 14px;
@@ -17,7 +17,7 @@
   color: #087fc0;
   background: #f9fdff;
 }
-.internacion-herramientas input {
+.internacion-herramientas > label input {
   width: 100%;
   border: 0;
   outline: 0;
@@ -26,7 +26,7 @@
   font: inherit;
   font-size: 13px;
 }
-.internacion-herramientas input::placeholder {
+.internacion-herramientas > label input::placeholder {
   color: #758fa4;
 }
 .internacion-herramientas > button,
@@ -202,6 +202,25 @@
   font-weight: 750;
   cursor: pointer;
 }
+.internacion-herramientas-altas {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.internacion-herramientas-altas > label {
+  flex: 0 1 435px;
+  min-width: 220px;
+}
+.internacion-herramientas-altas .internacion-altas-filtros {
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.internacion-herramientas-altas .internacion-altas-filtros :is(input, select, button) {
+  height: 45px;
+}
 .internacion-altas-tabla-scroll {
   width: 100%;
   overflow-x: auto;
@@ -373,10 +392,11 @@
     align-items: stretch;
     flex-direction: column;
   }
-  .internacion-herramientas label,
+  .internacion-herramientas > label,
   .internacion-herramientas > button {
     width: 100%;
   }
+  .internacion-herramientas-altas > label { flex: initial; min-width: 0; }
   .internacion-altas-filtros {
     align-items: stretch;
     flex-wrap: wrap;

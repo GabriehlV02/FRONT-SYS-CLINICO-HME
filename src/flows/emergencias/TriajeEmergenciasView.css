@@ -5040,20 +5040,17 @@
 }
 
 /* Mantiene el contraste del regreso frente a los estilos globales de botones. */
-.sistema-app .area-trabajo .em-triaje-cabecera > button.em-volver-listado {
+.sistema-app .em-triaje-cabecera > button.em-volver-listado {
   color: #fff !important;
   background: #c83232 !important;
   border-color: #b9272d !important;
 }
-.sistema-app
-  .area-trabajo
-  .em-triaje-cabecera
-  > button.em-volver-listado:is(:hover, :active, :focus) {
+.sistema-app .em-triaje-cabecera > button.em-volver-listado:is(:hover, :active, :focus) {
   color: #fff !important;
   background: #a91f29 !important;
   border-color: #981b24 !important;
 }
-.sistema-app .area-trabajo .em-triaje-cabecera > button.em-volver-listado svg {
+.sistema-app .em-triaje-cabecera > button.em-volver-listado svg {
   color: inherit !important;
 }
 

@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { FotoActivoRegistro } from "./FotoActivoRegistro";
 import { notificar } from "../../radius/componentes/Notificaciones";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -33,7 +34,7 @@ function FotoActivo({ activo, base }: { activo: Activo; base: string }) {
   return url ? <a href={url} target="_blank" rel="noreferrer" aria-label={`Ver foto de ${activo.nombre}`}><img className="ia-foto" src={url} alt={activo.nombre} /></a> : <span className="ia-sin-foto" title="Sin foto disponible"><Icon name="asset" size={22} /></span>;
 }
 
-export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias" }: { area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" } = {}) {
+export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", accionesEn }: { accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" } = {}) {
   const base = areaId === "emergencias" ? "/api/v1/emergencias/activos" : `/api/v1/inventario/${areaId}/activos`;
   const [buscar, setBuscar] = useState("");
   const [marca, setMarca] = useState("");
@@ -98,23 +99,24 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
         const lote = await respuesta<Pagina>(await apiFetch(`${base}?${consulta}&page=${p}`));
         filas = [...filas, ...lote.data]; ultima = lote.last_page;
       }
-      const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
-      const doc = new jsPDF({ orientation: "landscape", format: "a4" });
-      doc.setFillColor(8, 121, 175); doc.rect(0, 0, 297, 29, "F");
-      doc.setTextColor(255); doc.setFontSize(17); doc.text("Inventario de activos", 14, 13);
-      doc.setFontSize(10); doc.text(`Hospital Maria Esperanza | ${area}`, 14, 22);
-      doc.setTextColor(45, 75, 95); doc.setFontSize(9);
-      doc.text(`Fecha: ${new Date().toLocaleString("es-BO", { timeZone: "America/La_Paz" })} | Registros: ${filas.length}`, 14, 37);
-      const filtro = `Busqueda: ${buscar || "Todas"} | Tipo: ${tipo || "Todos"} | Marca: ${marca || "Todas"}`;
-      const lineas = doc.splitTextToSize(filtro, 268); doc.text(lineas, 14, 44);
-      autoTable(doc, { startY: 48 + (lineas.length - 1) * 4, head: [columnas], body: filas.map(a => [a.tiene_foto ? "Adjunta" : "Sin foto", a.nombre, a.cantidad, a.marca || "—", a.medidas || "—", a.codigo, a.piezas, a.observaciones || "—"]), theme: "grid", styles: { fontSize: 8, cellPadding: 3, overflow: "linebreak" }, headStyles: { fillColor: [8, 121, 175] }, alternateRowStyles: { fillColor: [240, 247, 253] }, margin: { bottom: 16 }, didDrawPage: () => { doc.setFontSize(8); doc.setTextColor(100); doc.text(`Pagina ${doc.getNumberOfPages()}`, 270, 202); } });
-      doc.save("inventario-activos-emergencias.pdf");
+      const logo = new Image();
+      await new Promise<void>((resolve, reject) => {
+        logo.onload = () => resolve();
+        logo.onerror = () => reject(new Error("No se pudo cargar el logo del hospital para el reporte."));
+        logo.src = "/logo-hospital-reportes.png";
+      });
+      const { crearReporteActivosPdf } = await import("./reporteActivosPdf");
+      const fecha = new Date();
+      const doc = await crearReporteActivosPdf({ activos: filas, servicio: area, logo, buscar, tipo, marca, fecha });
+      const fechaArchivo = fecha.toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+      doc.save(`reporte-activos-fijos-${areaId}-${fechaArchivo}.pdf`);
     } catch (e) { setError((e as Error).message); }
     finally { setExportando(false); }
   };
+  const botonActualizar = <button type="button" className="ia-reintentar" disabled={cargando || exportando} onClick={() => setRevision(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button>;
   const filtrado = Boolean(buscar || marca || tipo);
-  return <section className="em-panel em-inventario-general ia-panel" aria-labelledby="ia-titulo">
-    <header className="ia-cabecera"><div className="ia-titulo-acciones"><h2 id="ia-titulo"><Icon name="asset" size={22} /> Inventario de activos</h2><button type="button" className="ia-reintentar" disabled={cargando || exportando} onClick={() => setRevision(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button></div></header>
+  return <section className={`em-panel em-inventario-general ia-panel ${areaId === "internacion" ? "ia-sin-cabecera" : ""}`} aria-label={areaId === "internacion" ? "Inventario de activos" : undefined} aria-labelledby={areaId === "internacion" ? undefined : "ia-titulo"}>
+    {areaId === "internacion" ? (accionesEn ? createPortal(botonActualizar, accionesEn) : null) : <header className="ia-cabecera"><div className="ia-titulo-acciones"><h2 id="ia-titulo"><Icon name="asset" size={22} /> Inventario de activos</h2>{botonActualizar}</div></header>}
     <div className="ia-filtros">
       <label className="ia-buscar"><span>Buscar activo</span><div><Icon name="search" size={18} /><input type="search" placeholder="Nombre, código, marca u observaciones…" maxLength={180} value={buscar} onChange={e => { setBuscar(e.target.value); setPagina(1); }} /></div></label>
       <label>Tipo<select value={tipo} onChange={e => { setTipo(e.target.value); setPagina(1); }}><option value="">Todos los tipos</option>{datos.tipos.map(t => <option key={t}>{t}</option>)}</select></label>

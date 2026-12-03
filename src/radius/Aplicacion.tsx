@@ -751,6 +751,7 @@ function TablaSubvistaPaciente({ vista }: { vista: "historias" | "estudios" }) {
 
 export default function Aplicacion() {
   useSyncExternalStore(suscribirEpisodios, obtenerEpisodios, obtenerEpisodios);
+  const [accionesActivosInternacion, setAccionesActivosInternacion] = useState<HTMLDivElement | null>(null);
   const [sesion, setSesion] = useState<Sesion | null>(leerSesion);
 
   useEffect(() => {
@@ -2342,13 +2343,14 @@ export default function Aplicacion() {
                   </HorizontalSubvistaNav>
                 </div>
                 <div className="uci-atencion-contenido">
-                  {subvistaTerapia === "registro-enfermeria" ? <><EnfermeraInternacionView subvista="internados" unidad="uci" soloPendientes /><RegistroEnfermeriaTerapiaView /></> : subvistaTerapia === "monitorizacion" ? <TerapiaIntensivaView /> : subvistaTerapia === "inventario" ? <InsumosEnfermeriaPanel silenciarAlmacenNoAsignado /> : <EnfermeraInternacionView subvista="altas" unidad="uci" />}
+                  {subvistaTerapia === "registro-enfermeria" ? <><EnfermeraInternacionView subvista="internados" unidad="uci" soloPendientes /><RegistroEnfermeriaTerapiaView /></> : subvistaTerapia === "monitorizacion" ? <TerapiaIntensivaView /> : subvistaTerapia === "inventario" ? <InsumosEnfermeriaPanel silenciarAlmacenNoAsignado ocultarTitulo /> : <EnfermeraInternacionView subvista="altas" unidad="uci" />}
                 </div>
               </section>
             ) : modulo === "ambulancia" ? (
               <AmbulanciaView />
             ) : modulo === "enfermera-internacion" ? (
               <section className="triaje-ambulatorio-vista">
+                <div className="internacion-subvistas-fila">
                 <HorizontalSubvistaNav
                   className="recepcion-subvistas"
                   ariaLabel="Subvistas de enfermería de internación"
@@ -2404,10 +2406,12 @@ export default function Aplicacion() {
                   </button>
                   <button type="button" aria-current={subvistaEnfermeraInternacion === "activos" ? "page" : undefined} className={subvistaEnfermeraInternacion === "activos" ? "activo" : ""} onClick={() => setSubvistaEnfermeraInternacion("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                 </HorizontalSubvistaNav>
+                <div className="internacion-subvistas-acciones" ref={setAccionesActivosInternacion} />
+                </div>
                 {subvistaEnfermeraInternacion === "almacen" ? (
                   <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="internacion" />
                 ) : subvistaEnfermeraInternacion === "activos" ? (
-                  <InventarioActivos area="Enfermería de internación" areaId="internacion" />
+                  <InventarioActivos area="Enfermería de internación" areaId="internacion" accionesEn={accionesActivosInternacion} />
                 ) : (
                   <EnfermeraInternacionView subvista={subvistaEnfermeraInternacion} />
                 )}

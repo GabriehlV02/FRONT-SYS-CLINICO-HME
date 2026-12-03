@@ -172,7 +172,7 @@ export function EnfermeraInternacionView({ subvista, unidad = "internacion", sol
         </section>
       )}
       <section className={`internacion-listado ${soloPendientes ? "internacion-listado-oculto" : ""}`}>
-        <div className="internacion-herramientas">
+        <div className={`internacion-herramientas ${subvista === "altas" ? "internacion-herramientas-altas" : ""}`}>
           <label>
             <Icon name="search" size={18} />
             <input
@@ -182,24 +182,6 @@ export function EnfermeraInternacionView({ subvista, unidad = "internacion", sol
               aria-label={subvista === "altas" ? "Buscar paciente dado de alta" : "Buscar paciente internado"}
             />
           </label>
-          {subvista === "internados" && (
-            <button
-              type="button"
-              onClick={() => pendientes[0] && setSeleccionada(pendientes[0])}
-            >
-              <Icon name="plus" size={17} /> Internar paciente
-            </button>
-          )}
-        </div>
-        {subvista === "altas" && (
-          <div className="internacion-listado-titulo">
-            <div>
-              <p>ALTAS HOSPITALARIAS</p>
-              <h3>Historial de altas hospitalarias</h3>
-            </div>
-            <small>{altasFiltradas.length} de {altas.length} altas · pacientes fuera de internación</small>
-          </div>
-        )}
         {subvista === "altas" && (
           <div className="internacion-altas-filtros" aria-label="Filtros de altas hospitalarias">
             <label>
@@ -224,6 +206,15 @@ export function EnfermeraInternacionView({ subvista, unidad = "internacion", sol
             )}
           </div>
         )}
+          {subvista === "internados" && (
+            <button
+              type="button"
+              onClick={() => pendientes[0] && setSeleccionada(pendientes[0])}
+            >
+              <Icon name="plus" size={17} /> Internar paciente
+            </button>
+          )}
+        </div>
         {subvista === "internados" && pacientesFiltrados.length > 0 && (
           <div className="internacion-tabla-cabecera">
             <span>SALA</span>

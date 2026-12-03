@@ -79,3 +79,46 @@
   .em-insumos-uso-modal footer > button { flex: 1; }
   .em-insumos-uso-producto strong { font-size: 16px; }
 }
+.em-insumos-enfermeria-herramientas > button.em-primario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #087fc0;
+  border-radius: 8px;
+  background: #087fc0;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.em-insumos-enfermeria-herramientas > button.em-primario svg { color: #fff; }
+.em-insumos-enfermeria-herramientas > button.em-primario:hover { background: #066ba3; border-color: #066ba3; }
+.em-insumos-enfermeria-herramientas > button.em-primario:focus-visible { outline: 2px solid #087fc0; outline-offset: 3px; }
+.em-insumos-subvistas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; padding: 5px; width: fit-content; border: 1px solid #c8e0ef; border-radius: 10px; background: #f2f9fe; }
+.em-insumos-subvistas button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 9px 16px; border: 0; border-radius: 7px; background: transparent; color: #215879; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.em-insumos-subvistas button[aria-current="page"] { background: #087fc0; color: #fff; }
+.em-insumos-subvistas button:focus-visible { outline: 2px solid #087fc0; outline-offset: 2px; }
+.em-insumos-enfermeria .em-historial-buscar { flex: 3 1 280px; min-width: 0; }
+.em-historial-descargos-tabla { min-width: 950px; }
+.em-historial-descargos-tabla td { vertical-align: top; }
+.em-descargo-estado { display: inline-block; padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.em-descargo-pendiente { background: #fff4d8; color: #8a5200; }
+.em-descargo-dispensada { background: #e3f5ec; color: #17633d; }
+.em-descargo-anulada { background: #ffe9e9; color: #a12c2c; }
+.em-insumos-subvistas-fila { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.em-insumos-subvistas-fila .em-insumos-subvistas { margin-bottom: 0; }
+.em-insumos-subvistas-fila > .em-insumos-actualizar { margin-left: auto; }
+.em-insumos-almacen:has(.em-insumos-subvistas-fila) { padding: 14px 18px; gap: 0; }
+.em-insumos-almacen .em-insumos-subvistas-fila { margin-bottom: 12px; }
+.em-insumos-almacen .em-insumos-subvistas { padding: 4px; }
+.em-insumos-almacen .em-insumos-subvistas button { min-height: 36px; padding-block: 7px; }
+.em-insumos-almacen:has(.em-insumos-subvistas-fila) .em-insumos-enfermeria-herramientas { padding: 10px 14px; margin: 0 0 10px; gap: 10px; }
+.em-insumos-almacen:has(.em-insumos-subvistas-fila) .em-insumos-buscar,
+.em-insumos-almacen:has(.em-insumos-subvistas-fila) .em-insumos-filtro { gap: 5px; }
+.em-insumos-almacen:has(.em-insumos-subvistas-fila) > .em-pendiente,
+.em-insumos-almacen:has(.em-insumos-subvistas-fila) > .em-error { margin: 0 0 10px; padding-block: 8px; }
+.em-insumos-almacen:has(.em-insumos-subvistas-fila) .em-insumos-tabla-scroll { margin-top: 0; }

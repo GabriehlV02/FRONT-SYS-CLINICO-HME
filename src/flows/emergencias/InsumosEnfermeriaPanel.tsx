@@ -10,10 +10,15 @@ type InsumosEnfermeriaPanelProps = {
   onUtilizar?: (item: ItemInsumos, cantidad: number, almacenId: number, solicitudId: string) => Promise<boolean>;
   silenciarAlmacenNoAsignado?: boolean;
   titulo?: string;
+  ocultarTitulo?: boolean;
   contexto?: string;
 };
 
-export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado = false, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+  const [subvistaAlmacen, setSubvistaAlmacen] = useState<"insumos" | "historial">("insumos");
+  const [buscarHistorial, setBuscarHistorial] = useState("");
+  const [estadoHistorial, setEstadoHistorial] = useState("");
+  const mostrarHistorial = contexto === "internacion" && subvistaAlmacen === "historial";
   const claveAlmacen = `enfermeria:almacen:${contexto}:${leerSesion()?.usuario.id || "local"}`;
   const [opciones, setOpciones] = useState<OpcionesInsumos>({ almacenes: [], catalogo: [] });
   const [almacen, setAlmacen] = useState(() => sessionStorage.getItem(claveAlmacen) || "");
@@ -55,11 +60,14 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
     void opcionesInsumos().then((datos) => {
       if (!vigente) return;
       setOpciones(datos);
+      if (!silenciarAlmacenNoAsignado && !datos.almacenes.length) {
+        notificar("advertencia", "No tienes almacenes asignados", "Solicita la asignación de tu almacén a Administración.");
+      }
       setAlmacen((actual) => datos.almacenes.some((a) => String(a.id) === actual) ? actual : datos.almacenes.length === 1 ? String(datos.almacenes[0].id) : "");
       setError("");
     }).catch((fallo: Error) => { if (vigente) setError(fallo.message); }).finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
-  }, [version]);
+  }, [version, silenciarAlmacenNoAsignado]);
   useEffect(() => {
     setStock([]);
     setSolicitudes([]);
@@ -100,6 +108,10 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
       ).slice(0, 8)
     : [];
   const pedidosAlmacen = solicitudes.filter((pedido) => Number(pedido.almacen_destino_id) === Number(almacen));
+  const pedidosHistorial = pedidosAlmacen.filter(pedido =>
+    (!estadoHistorial || pedido.estado === estadoHistorial) &&
+    normalizar(`${pedido.servicio || ""} ${pedido.solicitante || ""} ${pedido.detalles.map(detalle => detalle.nombre).join(" ")}`).includes(normalizar(buscarHistorial)),
+  );
   const abrir = () => {
     idSolicitud.current = crypto.randomUUID(); setLineas([]); setObservacion(""); setServicioSolicitud(""); setPacientesSolicitud(""); setBusqueda(""); setErrorSolicitud(""); modal.current?.showModal();
   };
@@ -165,13 +177,18 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
     finally { setEnviando(false); }
   };
   return (
-    <section className={`em-panel em-insumos-enfermeria ${titulo === "Almacén de insumos" ? "em-insumos-almacen" : ""}`} aria-labelledby="em-insumos-enfermeria-titulo">
-      <header className="em-panel-titulo">
+    <section className={`em-panel em-insumos-enfermeria ${titulo === "Almacén de insumos" ? "em-insumos-almacen" : ""}`} aria-label={ocultarTitulo || contexto === "internacion" ? titulo : undefined} aria-labelledby={ocultarTitulo || contexto === "internacion" ? undefined : "em-insumos-enfermeria-titulo"}>
+      {!ocultarTitulo && contexto !== "internacion" && <header className="em-panel-titulo">
         <div>
           <h3 id="em-insumos-enfermeria-titulo"><Icon name="package" size={22} />{titulo}</h3>
           {titulo === "Almacén de insumos" && <button type="button" className="em-insumos-actualizar" disabled={cargando} onClick={() => setVersion(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button>}
         </div>
-      </header>
+      </header>}
+      {contexto === "internacion" && <div className="em-insumos-subvistas-fila"><nav className="em-insumos-subvistas" aria-label="Secciones del almacén de insumos">
+        <button type="button" aria-current={!mostrarHistorial ? "page" : undefined} onClick={() => setSubvistaAlmacen("insumos")}><Icon name="package" size={17} /> Insumos</button>
+        <button type="button" aria-current={mostrarHistorial ? "page" : undefined} onClick={() => setSubvistaAlmacen("historial")}><Icon name="fileText" size={17} /> Historial de descargos</button>
+      </nav><button type="button" className="em-insumos-actualizar" disabled={cargando} onClick={() => setVersion(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button></div>}
+      {!mostrarHistorial && <>
       <div className="em-insumos-enfermeria-herramientas">
         {opciones.almacenes.length > 1 && <label className="em-insumos-filtro">Almacén
           <select value={almacen} onChange={(evento) => setAlmacen(evento.target.value)}>
@@ -212,7 +229,6 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
         </button>
       </div>
       {error && <p role="alert" className="em-error">{error} <button type="button" onClick={() => setVersion((actual) => actual + 1)}>Reintentar</button></p>}
-      {!silenciarAlmacenNoAsignado && !cargando && !error && !opciones.almacenes.length && <p className="em-pendiente">No tienes almacenes asignados. Solicita la asignación de tu almacén a Administración.</p>}
       {cargando && <p role="status">Cargando insumos…</p>}
       <div className="em-insumos-tabla-scroll" role="region" aria-label="Existencias del almacén de insumos" tabIndex={0} aria-busy={cargando}>
         <table className="em-insumos-tabla">
@@ -229,6 +245,32 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
         </table>
       </div>
       {titulo === "Almacén de insumos" && <footer className="em-insumos-resumen"><span>{cargando ? "Consultando insumos…" : !almacen ? "Sin almacén seleccionado" : `${visibles.length} ${visibles.length === 1 ? "ítem disponible" : "ítems disponibles"}`}</span>{almacen && <span>{opciones.almacenes.find(a => String(a.id) === almacen)?.nombre}</span>}</footer>}
+      </>}
+      {mostrarHistorial && <section aria-label="Historial de descargos">
+        <div className="em-insumos-enfermeria-herramientas">
+          {opciones.almacenes.length > 1 && <label className="em-insumos-filtro">Almacén<select value={almacen} onChange={evento => setAlmacen(evento.target.value)}><option value="">Seleccionar almacén</option>{opciones.almacenes.map(opcion => <option key={opcion.id} value={opcion.id}>{opcion.nombre}</option>)}</select></label>}
+          <label className="em-insumos-buscar em-historial-buscar">Buscar descargo<span><Icon name="search" size={16} /><input type="search" value={buscarHistorial} onChange={evento => setBuscarHistorial(evento.target.value)} placeholder="Insumo, servicio o solicitante" /></span></label>
+          <label className="em-insumos-filtro">Estado<select value={estadoHistorial} onChange={evento => setEstadoHistorial(evento.target.value)}><option value="">Todos los estados</option><option value="pendiente">Pendiente</option><option value="dispensada">Dispensada</option><option value="anulada">Anulada</option></select></label>
+        </div>
+        {error && <p role="alert" className="em-error">{error}</p>}
+        <div className="em-insumos-tabla-scroll" role="region" aria-label="Descargos solicitados a Farmacia" tabIndex={0} aria-busy={cargando}>
+          <table className="em-insumos-tabla em-historial-descargos-tabla">
+            <caption className="em-insumos-tabla-caption">Solicitudes de descargo del almacén seleccionado y su estado en Farmacia</caption>
+            <thead><tr><th scope="col">Fecha de solicitud</th><th scope="col">Servicio</th><th scope="col">Solicitante</th><th scope="col">Insumos solicitados</th><th scope="col">Estado</th><th scope="col">Fecha de dispensación</th></tr></thead>
+            <tbody>
+              {cargando || error || !almacen || !pedidosHistorial.length ? <tr><td colSpan={6}><div className="em-insumos-tabla-vacia"><Icon name="fileText" size={28} /><strong>{cargando ? "Cargando historial…" : error ? "No se pudo consultar el historial" : !almacen ? "Selecciona un almacén asignado para consultar sus descargos" : buscarHistorial || estadoHistorial ? "No hay descargos que coincidan con los filtros" : "Todavía no hay solicitudes de descargo en este almacén"}</strong></div></td></tr> : pedidosHistorial.map(pedido => <tr key={pedido.id}>
+                <td>{new Date(pedido.created_at).toLocaleString("es-BO")}</td>
+                <td>{pedido.servicio || "Sin especificar"}</td>
+                <td>{pedido.solicitante || "Sin registro"}</td>
+                <td>{pedido.detalles.map(detalle => <div key={detalle.item_id}><strong>{detalle.nombre}</strong><small>{Number(detalle.cantidad).toLocaleString("es-BO")} {detalle.unidad}</small></div>)}</td>
+                <td><span className={`em-descargo-estado em-descargo-${pedido.estado}`}>{pedido.estado === "pendiente" ? "Pendiente" : pedido.estado === "anulada" ? "Anulada" : "Dispensada"}</span></td>
+                <td>{pedido.dispensado_en ? new Date(pedido.dispensado_en).toLocaleString("es-BO") : "—"}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+        <footer className="em-insumos-resumen"><span>{pedidosHistorial.length} solicitudes{solicitudes.length >= 200 ? " · Últimas 200 solicitudes disponibles" : ""}</span></footer>
+      </section>}
       <dialog ref={modalUso} className="em-insumos-solicitud-modal em-insumos-uso-modal" aria-labelledby={tituloUso}
         onCancel={(evento) => { if (usoEnCurso.current) evento.preventDefault(); }}
         onClose={() => { setSeleccionado(null); setErrorUso(""); }}>
@@ -243,7 +285,7 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
           <footer><button type="button" disabled={utilizando !== null} onClick={() => modalUso.current?.close()}>Cancelar</button><button type="submit" className="em-primario" disabled={utilizando !== null || !onUtilizar || !almacen}>{utilizando !== null ? "Aplicando…" : "Aplicar"}</button></footer>
         </form>}
       </dialog>
-      {!!pedidosAlmacen.length && <details className="em-insumos-solicitudes"><summary>Solicitudes a Farmacia · {pedidosAlmacen.filter((pedido) => pedido.estado === "pendiente").length} pendientes</summary>
+      {contexto !== "internacion" && !!pedidosAlmacen.length && <details className="em-insumos-solicitudes"><summary>Solicitudes a Farmacia · {pedidosAlmacen.filter((pedido) => pedido.estado === "pendiente").length} pendientes</summary>
         {pedidosAlmacen.map((pedido) => <article key={pedido.id}><div><strong>{pedido.detalles.map((detalle) => `${detalle.nombre} (${detalle.cantidad} ${detalle.unidad})`).join(", ")}</strong><small>{new Date(pedido.created_at).toLocaleString("es-BO")}</small></div><span>{pedido.estado === "pendiente" ? "Pendiente de Farmacia" : "Dispensada"}</span></article>)}
       </details>}
       <dialog ref={modal} className="em-insumos-solicitud-modal" onCancel={(evento) => { if (enviando) evento.preventDefault(); }}>

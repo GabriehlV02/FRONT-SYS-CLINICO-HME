@@ -52,3 +52,68 @@
   color: #587b96;
   white-space: nowrap;
 }
+.sistema-app .consultorio-vista .agenda-ambulatoria { gap: 16px; }
+.sistema-app .consultorio-vista .agenda-herramientas {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid #d2e4ef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px #174b7305;
+}
+.sistema-app .consultorio-vista .agenda-herramientas > label {
+  flex: 1 1 280px;
+  width: auto;
+  max-width: 560px;
+  height: 44px;
+  box-sizing: border-box;
+  border-color: #c6deed;
+  background: #fbfdff;
+}
+.sistema-app .consultorio-vista .agenda-herramientas > label input { font-size: 14px; }
+.sistema-app .consultorio-vista .agenda-filtros-fecha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.sistema-app .consultorio-vista .agenda-filtros-fecha > label {
+  display: grid;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #416179;
+  font-size: 13px;
+  font-weight: 650;
+}
+.sistema-app .consultorio-vista .agenda-filtros-fecha input {
+  box-sizing: border-box;
+  width: 160px;
+  height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #c6deed;
+  border-radius: 8px;
+  background: #fbfdff;
+  font-size: 14px;
+  font-weight: 500;
+  color: #234c69;
+}
+.sistema-app .consultorio-vista .agenda-filtros-fecha input:disabled { opacity: .55; background: #f1f5f8; }
+.sistema-app .consultorio-vista .agenda-filtros-fecha button { height: 44px; padding: 0 14px; border: 1px solid #bddaea; border-radius: 8px; color: #087daf; background: #eef8fd; font: inherit; font-size: 13px; cursor: pointer; }
+.sistema-app .consultorio-vista .agenda-herramientas > span { margin-left: auto; margin-bottom: 3px; padding: 10px 13px; border-color: #d7eaf4; border-radius: 20px; background: #f0f9fd; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.sistema-app .consultorio-vista .agenda-cola { border: 1px solid #d0e2ee; border-radius: 12px; box-shadow: 0 4px 16px #174b7305; }
+.sistema-app .consultorio-vista .agenda-cola > header { min-height: 46px; background: #087fac; color: #fff; border-bottom: 0; font-size: 11px; font-weight: 700; letter-spacing: .025em; }
+.sistema-app .consultorio-vista .agenda-cola-vacia { min-height: 220px; box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 30px 20px; background: #fcfeff; }
+.sistema-app .consultorio-vista .agenda-cola-vacia > svg { box-sizing: content-box; padding: 15px; border: 1px solid #dceef7; border-radius: 50%; color: #0784b2; background: #f0f9fd; }
+.sistema-app .consultorio-vista .agenda-cola-vacia > strong { color: #355d78; font-size: 14px; font-weight: 650; }
+.sistema-app .consultorio-vista .agenda-cola-vacia > small { color: #7791a5; font-size: 13px; line-height: 1.6; }
+.sistema-app .consultorio-vista .agenda-herramientas :is(input, button):focus-visible { outline: 2px solid #0792bd; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .sistema-app .consultorio-vista .agenda-herramientas { padding: 14px; }
+  .sistema-app .consultorio-vista .agenda-herramientas > label { flex-basis: 100%; max-width: none; }
+  .sistema-app .consultorio-vista .agenda-filtros-fecha { width: 100%; }
+  .sistema-app .consultorio-vista .agenda-filtros-fecha > label { flex: 1 1 145px; }
+  .sistema-app .consultorio-vista .agenda-filtros-fecha input { width: 100%; font-size: 16px; }
+}

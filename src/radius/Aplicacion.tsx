@@ -346,7 +346,7 @@ type SubvistaImagenologia =
   | "informes"
   | "visor";
 type SubvistaModalidad = "pacientes" | "estudios" | "visor";
-type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "almacen";
+type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "almacen" | "insumos" | "activos";
 type SubvistaAlmacenQuirofano = "quirofano-1" | "quirofano-2";
 type SubvistaRecepcion =
   "caja" | "citas" | "cuentas" | "comprobantes" | "reportes";
@@ -751,6 +751,7 @@ function TablaSubvistaPaciente({ vista }: { vista: "historias" | "estudios" }) {
 
 export default function Aplicacion() {
   useSyncExternalStore(suscribirEpisodios, obtenerEpisodios, obtenerEpisodios);
+  const [accionesActivosServicios, setAccionesActivosServicios] = useState<HTMLDivElement | null>(null);
   const [accionesActivosTriaje, setAccionesActivosTriaje] = useState<HTMLDivElement | null>(null);
   const [accionesAlmacenTriaje, setAccionesAlmacenTriaje] = useState<HTMLDivElement | null>(null);
   const [accionesActivosInternacion, setAccionesActivosInternacion] = useState<HTMLDivElement | null>(null);
@@ -784,9 +785,9 @@ export default function Aplicacion() {
       subvistaTriajeAmbulatorio: (inicial.subvistaTriajeAmbulatorio || "signos-vitales") as SubvistaTriajeAmbulatorio,
       subvistaMedicoInternacion: (inicial.subvistaMedicoInternacion || "internados") as SubvistaMedicoInternacion,
       subvistaEnfermeraInternacion: (inicial.subvistaEnfermeraInternacion || "internados") as SubvistaEnfermeraInternacion,
-      subvistaTerapia: (["monitorizacion", "registros", "inventario"].includes(inicial.subvistaTerapia)
+      subvistaTerapia: (["monitorizacion", "registros", "inventario", "activos"].includes(inicial.subvistaTerapia)
         ? inicial.subvistaTerapia
-        : "registro-enfermeria") as "registro-enfermeria" | "monitorizacion" | "registros" | "inventario",
+        : "registro-enfermeria") as "registro-enfermeria" | "monitorizacion" | "registros" | "inventario" | "activos",
       visorModalidad: (inicial.visorModalidad === "Tomografía" ? "Tomografía" : null) as "Tomografía" | null,
     };
   });
@@ -2334,7 +2335,7 @@ export default function Aplicacion() {
               <MedicoVisitanteEmergenciasView />
             ) : modulo === "enfermera-terapia-intensiva" ? (
               <section className="triaje-ambulatorio-vista">
-                <div className="uci-atencion-barra">
+                <div className="uci-atencion-barra enfermeria-inventario-barra">
                   <HorizontalSubvistaNav className="recepcion-subvistas" ariaLabel="Vistas de atención de terapia intensiva">
                     <button type="button" aria-current={subvistaTerapia === "registro-enfermeria" ? "page" : undefined} className={subvistaTerapia === "registro-enfermeria" ? "activo" : ""} onClick={() => setSubvistaTerapia("registro-enfermeria")}>
                       <span><Icon name="patient" size={17} /></span><strong>Atención UCI</strong>
@@ -2343,15 +2344,17 @@ export default function Aplicacion() {
                       <span><Icon name="fileText" size={17} /></span><strong>Historial de atención</strong>
                     </button>
                     <button type="button" aria-current={subvistaTerapia === "inventario" ? "page" : undefined} className={subvistaTerapia === "inventario" ? "activo" : ""} onClick={() => setSubvistaTerapia("inventario")}>
-                      <span><Icon name="package" size={17} /></span><strong>Inventario UCI</strong>
+                      <span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong>
                     </button>
+                    <button type="button" aria-current={subvistaTerapia === "activos" ? "page" : undefined} className={subvistaTerapia === "activos" ? "activo" : ""} onClick={() => setSubvistaTerapia("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                     <button type="button" aria-current={subvistaTerapia === "monitorizacion" ? "page" : undefined} className={subvistaTerapia === "monitorizacion" ? "activo" : ""} onClick={() => setSubvistaTerapia("monitorizacion")}>
                       <span><Icon name="heartbeat" size={17} /></span><strong>Monitorización</strong>
                     </button>
                   </HorizontalSubvistaNav>
+                  <div className="internacion-subvistas-acciones" ref={setAccionesActivosServicios} />
                 </div>
                 <div className="uci-atencion-contenido">
-                  {subvistaTerapia === "registro-enfermeria" ? <><EnfermeraInternacionView subvista="internados" unidad="uci" soloPendientes /><RegistroEnfermeriaTerapiaView /></> : subvistaTerapia === "monitorizacion" ? <TerapiaIntensivaView /> : subvistaTerapia === "inventario" ? <InsumosEnfermeriaPanel silenciarAlmacenNoAsignado ocultarTitulo /> : <EnfermeraInternacionView subvista="altas" unidad="uci" />}
+                  {subvistaTerapia === "registro-enfermeria" ? <><EnfermeraInternacionView subvista="internados" unidad="uci" soloPendientes /><RegistroEnfermeriaTerapiaView /></> : subvistaTerapia === "monitorizacion" ? <TerapiaIntensivaView /> : subvistaTerapia === "inventario" ? <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="uci" ocultarTitulo accionesEn={accionesActivosServicios} /> : subvistaTerapia === "activos" ? <InventarioActivos area="Enfermería de terapia intensiva" areaId="uci" accionesEn={accionesActivosServicios} /> : <EnfermeraInternacionView subvista="altas" unidad="uci" />}
                 </div>
               </section>
             ) : modulo === "ambulancia" ? (
@@ -2475,7 +2478,7 @@ export default function Aplicacion() {
               <MedicoVisitanteInternacionView area="uci" />
             ) : modulo === "enfermera-quirofano" || modulo === "enfermera-instrumentista" ? (
               <section className="enfermeria-quirofano-vista">
-                {modulo === "enfermera-quirofano" && <nav
+                {modulo === "enfermera-quirofano" && <div className="enfermeria-inventario-barra"><nav
                   className="enfermeria-q-subvistas recepcion-subvistas"
                   aria-label="Funciones de enfermería de quirófano"
                 >
@@ -2506,8 +2509,10 @@ export default function Aplicacion() {
                     </span>
                     <strong>Almacén quirófano</strong>
                   </button>
-                </nav>}
-                <section className="enfermeria-q-panel">
+                  <button type="button" className={rolEnfermeriaQuirofano === "insumos" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "insumos" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("insumos")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
+                  <button type="button" className={rolEnfermeriaQuirofano === "activos" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "activos" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
+                </nav><div className="internacion-subvistas-acciones" ref={setAccionesActivosServicios} /></div>}
+                <section className={`enfermeria-q-panel ${rolEnfermeriaQuirofano === "insumos" || rolEnfermeriaQuirofano === "activos" ? "enfermeria-q-panel-inventario" : ""}`}>
                   {(
                     ["instrumentista", "circulante"] as RolEnfermeriaQuirofano[]
                   ).includes(rolEnfermeriaQuirofano) ? (
@@ -2726,7 +2731,7 @@ export default function Aplicacion() {
                         </div>
                       </div>
                     )
-                  ) : rolEnfermeriaQuirofano === "circulante" ? (
+                  ) : rolEnfermeriaQuirofano === "insumos" ? <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="quirofano" ocultarTitulo accionesEn={accionesActivosServicios} /> : rolEnfermeriaQuirofano === "activos" ? <InventarioActivos area="Enfermería de quirófano" areaId="quirofano" accionesEn={accionesActivosServicios} /> : rolEnfermeriaQuirofano === "circulante" ? (
                     <>
                       <p>ASISTENCIA CIRCULANTE</p>
                       <h3>Enfermera circulante</h3>

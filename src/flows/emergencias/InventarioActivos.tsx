@@ -34,7 +34,7 @@ function FotoActivo({ activo, base }: { activo: Activo; base: string }) {
   return url ? <a href={url} target="_blank" rel="noreferrer" aria-label={`Ver foto de ${activo.nombre}`}><img className="ia-foto" src={url} alt={activo.nombre} /></a> : <span className="ia-sin-foto" title="Sin foto disponible"><Icon name="asset" size={22} /></span>;
 }
 
-export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", accionesEn }: { accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" } = {}) {
+export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", accionesEn, ocultarTitulo = false }: { ocultarTitulo?: boolean; accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" | "uci" | "quirofano" } = {}) {
   const base = areaId === "emergencias" ? "/api/v1/emergencias/activos" : `/api/v1/inventario/${areaId}/activos`;
   const [buscar, setBuscar] = useState("");
   const [marca, setMarca] = useState("");
@@ -115,8 +115,8 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
   };
   const botonActualizar = <button type="button" className="ia-reintentar" disabled={cargando || exportando} onClick={() => setRevision(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button>;
   const filtrado = Boolean(buscar || marca || tipo);
-  return <section className={`em-panel em-inventario-general ia-panel ${areaId !== "emergencias" ? "ia-sin-cabecera" : ""}`} aria-label={areaId !== "emergencias" ? "Inventario de activos" : undefined} aria-labelledby={areaId !== "emergencias" ? undefined : "ia-titulo"}>
-    {areaId !== "emergencias" ? (accionesEn ? createPortal(botonActualizar, accionesEn) : null) : <header className="ia-cabecera"><div className="ia-titulo-acciones"><h2 id="ia-titulo"><Icon name="asset" size={22} /> Inventario de activos</h2>{botonActualizar}</div></header>}
+  return <section className={`em-panel em-inventario-general ia-panel ${(areaId !== "emergencias" || ocultarTitulo) ? "ia-sin-cabecera" : ""}`} aria-label={(areaId !== "emergencias" || ocultarTitulo) ? "Inventario de activos" : undefined} aria-labelledby={(areaId !== "emergencias" || ocultarTitulo) ? undefined : "ia-titulo"}>
+    {(areaId !== "emergencias" || ocultarTitulo) ? (accionesEn ? createPortal(botonActualizar, accionesEn) : null) : <header className="ia-cabecera"><div className="ia-titulo-acciones"><h2 id="ia-titulo"><Icon name="asset" size={22} /> Inventario de activos</h2>{botonActualizar}</div></header>}
     <div className="ia-filtros">
       <label className="ia-buscar"><span>Buscar activo</span><div><Icon name="search" size={18} /><input type="search" placeholder="Nombre, código, marca u observaciones…" maxLength={180} value={buscar} onChange={e => { setBuscar(e.target.value); setPagina(1); }} /></div></label>
       <label>Tipo<select value={tipo} onChange={e => { setTipo(e.target.value); setPagina(1); }}><option value="">Todos los tipos</option>{datos.tipos.map(t => <option key={t}>{t}</option>)}</select></label>

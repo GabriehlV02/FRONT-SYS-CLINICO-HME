@@ -710,6 +710,7 @@ export function TriajeEmergenciasView({
         : [],
     [catalogoSignos.signos, idsEmergencias],
   );
+  const [accionesActivos, setAccionesActivos] = useState<HTMLDivElement | null>(null);
   const [borradorInicial] = useState<BorradorTriaje>(() => ({}));
   const [seccionClinica, setSeccionClinica] = useState<
     "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos"
@@ -1777,6 +1778,7 @@ export function TriajeEmergenciasView({
               </HorizontalSubvistaNav>
             )}
           </div>
+          {!cuenta && subvista === "activos" && <div className="internacion-subvistas-acciones em-activos-cabecera-acciones" ref={setAccionesActivos} />}
           {!cuenta && subvista !== "inventario" && subvista !== "activos" && (
             <div className="em-triaje-cabecera-acciones">
               <button
@@ -2277,7 +2279,7 @@ export function TriajeEmergenciasView({
           <InsumosEnfermeriaPanel titulo="Almacén de insumos" />
         </section>
       )}
-      {!recepcion && subvista === "activos" && <InventarioActivos />}
+      {!recepcion && subvista === "activos" && <InventarioActivos ocultarTitulo accionesEn={accionesActivos} />}
       {!recepcion && subvista === "historial-descargos" && <HistorialDescargosEmergencias cuentas={cuentas} cargando={cargando} />}
       <div
         hidden={!recepcion && (subvista === "inventario" || subvista === "activos" || subvista === "historial-descargos")}

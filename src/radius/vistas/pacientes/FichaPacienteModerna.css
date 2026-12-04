@@ -1,0 +1,38 @@
+.ficha-paciente-completa.ficha-paciente-completa { border: 1px solid #c7deee; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 25px #174b730a; background: #f6faff; }
+.ficha-paciente-completa.ficha-paciente-completa > header { padding: 28px 30px; background: radial-gradient(ellipse at right top, #40b8e340, transparent 60%), linear-gradient(115deg, #194575, #086f9f); border-bottom: 0; }
+.ficha-paciente-completa .ficha-paciente-identidad { gap: 20px; }
+.ficha-paciente-completa .ficha-paciente-identidad .ficha-paciente-avatar { display: grid; place-items: center; flex: 0 0 76px; width: 76px; height: 76px; border: 1px solid #ffffff60; border-radius: 20px; color: #fff; background: #ffffff20; box-shadow: none; font-size: 25px; }
+.ficha-paciente-completa .ficha-paciente-identidad > div > span { color: #b9e5ff; border: 0; background: transparent; padding: 0; font-size: 11px; letter-spacing: .12em; }
+.ficha-paciente-completa .ficha-paciente-identidad h2 { color: #fff; font-size: clamp(21px, 2.2vw, 30px); line-height: 1.3; margin: 9px 0; overflow-wrap: anywhere; }
+.ficha-paciente-completa .ficha-paciente-identidad p { color: #e0f1fc; background: #ffffff12; border: 1px solid #ffffff30; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.ficha-paciente-completa .ficha-paciente-regreso { padding: 18px 25px; margin: 0; border-bottom: 1px solid #d9e7f2; background: #fff; }
+.ficha-paciente-completa .ficha-paciente-regreso > button { color: #24628b; border: 1px solid #c5dfef; background: #eff7fd; border-radius: 9px; min-height: 42px; }
+.ficha-paciente-completa .ficha-paciente-acciones .ficha-accion-editar { color: #fff; border-color: #087fb6; background: #087fb6; border-radius: 9px; min-height: 42px; }
+.ficha-paciente-completa .ficha-paciente-completa-cuerpo { padding: 24px; gap: 24px; align-items: start; }
+.ficha-paciente-completa .ficha-paciente-informacion,
+.ficha-paciente-completa .ficha-paciente-consumos { padding: 22px; border: 1px solid #cfe2f1; border-radius: 14px; background: #fff; box-shadow: 0 4px 15px #174b7305; }
+.ficha-paciente-completa .ficha-paciente-informacion > header,
+.ficha-paciente-completa .ficha-paciente-consumos > header { padding: 0 0 17px; border-bottom: 1px solid #dceaf5; margin-bottom: 18px; }
+.ficha-paciente-completa .ficha-paciente-informacion > header h3,
+.ficha-paciente-completa .ficha-paciente-consumos > header h3 { color: #214c72; font-size: 19px; margin-top: 6px; }
+.ficha-paciente-completa .ficha-grupo-datos { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 12px 0 3px; padding: 9px 12px; border-radius: 7px; color: #1676a7; background: #eaf6fe; font-size: 13px; font-weight: 700; }
+.ficha-paciente-completa .ficha-grupo-datos:first-child { margin-top: 0; }
+.ficha-paciente-completa .ficha-grupo-datos::before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: #279aca; }
+.ficha-paciente-completa .ficha-paciente-informacion > div > article { padding: 13px 14px; border-color: #e0ebf4; border-radius: 9px; background: #fbfdff; min-width: 0; }
+.ficha-paciente-completa .ficha-paciente-informacion > div > article > span { color: #6a8298; font-size: 10px; letter-spacing: .025em; }
+.ficha-paciente-completa .ficha-paciente-informacion > div > article > strong { color: #285272; font-size: 13px; line-height: 1.5; margin-top: 5px; overflow-wrap: anywhere; }
+.ficha-paciente-completa .ficha-paciente-consumos { background: linear-gradient(160deg, #fff, #eff8ff); }
+.ficha-paciente-completa .ficha-paciente-consumos > header small { padding: 7px 10px; border-radius: 20px; color: #1878a9; background: #e4f3ff; }
+@media (max-width: 900px) {
+  .ficha-paciente-completa .ficha-paciente-completa-cuerpo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .ficha-paciente-completa.ficha-paciente-completa > header { padding: 22px 18px; }
+  .ficha-paciente-completa .ficha-paciente-identidad { gap: 13px; align-items: flex-start; }
+  .ficha-paciente-completa .ficha-paciente-identidad .ficha-paciente-avatar { flex-basis: 48px; width: 48px; height: 48px; border-radius: 13px; font-size: 18px; }
+  .ficha-paciente-completa .ficha-paciente-completa-cuerpo { padding: 12px; gap: 14px; }
+  .ficha-paciente-completa .ficha-paciente-informacion,
+  .ficha-paciente-completa .ficha-paciente-consumos { padding: 16px; }
+  .ficha-paciente-completa .ficha-paciente-informacion > div:not(.ficha-paciente-acciones) { grid-template-columns: minmax(0, 1fr); }
+  .ficha-paciente-completa .ficha-paciente-regreso { padding: 14px; flex-wrap: wrap; gap: 10px; }
+}

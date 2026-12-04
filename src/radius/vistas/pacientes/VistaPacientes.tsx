@@ -1,5 +1,6 @@
 import { fechaISOEnBolivia } from "../../../utils/fechaBolivia";
-import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Fragment, lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import "./FichaPacienteModerna.css";
 import Icon from "../../componentes/Icono";
 import { notificar } from "../../componentes/Notificaciones";
 import { apiFetch } from "../../api";
@@ -321,7 +322,9 @@ function FichaPacienteCompleta({
             <small>{paciente.sucursal || "Central"}</small>
           </header>
           <div>
-            {datos.map(([etiqueta, valor]) => (
+            {datos.map(([etiqueta, valor], indice) => (
+              <Fragment key={etiqueta}>
+              {({ 0: 'Identidad y documentación', 9: 'Datos personales', 12: 'Contacto y ubicación', 18: 'Responsable y datos adicionales' } as Record<number, string>)[indice] && <h4 className="ficha-grupo-datos">{({ 0: 'Identidad y documentación', 9: 'Datos personales', 12: 'Contacto y ubicación', 18: 'Responsable y datos adicionales' } as Record<number, string>)[indice]}</h4>}
               <article
                 key={etiqueta}
                 className={etiqueta === "Dirección" ? "ficha-dato-amplio" : ""}
@@ -329,6 +332,7 @@ function FichaPacienteCompleta({
                 <span>{etiqueta}</span>
                 <strong>{valor}</strong>
               </article>
+              </Fragment>
             ))}
           </div>
           <section className="ficha-familiares-vinculados" aria-label="Familiares relacionados">

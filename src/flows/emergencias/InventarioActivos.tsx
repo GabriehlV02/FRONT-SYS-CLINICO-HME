@@ -34,7 +34,7 @@ function FotoActivo({ activo, base }: { activo: Activo; base: string }) {
   return url ? <a href={url} target="_blank" rel="noreferrer" aria-label={`Ver foto de ${activo.nombre}`}><img className="ia-foto" src={url} alt={activo.nombre} /></a> : <span className="ia-sin-foto" title="Sin foto disponible"><Icon name="asset" size={22} /></span>;
 }
 
-export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", accionesEn, ocultarTitulo = false }: { ocultarTitulo?: boolean; accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" | "uci" | "quirofano" } = {}) {
+export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", filasPorPagina = 50, accionesEn, ocultarTitulo = false }: { filasPorPagina?: 10 | 50; ocultarTitulo?: boolean; accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" | "uci" | "quirofano" } = {}) {
   const base = areaId === "emergencias" ? "/api/v1/emergencias/activos" : `/api/v1/inventario/${areaId}/activos`;
   const [buscar, setBuscar] = useState("");
   const [marca, setMarca] = useState("");
@@ -63,12 +63,15 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
     const controller = new AbortController();
     setCargando(true); setError("");
     const timer = window.setTimeout(() => {
-      void apiFetch(`${base}?${consulta}&page=${pagina}`, { signal: controller.signal }).then(respuesta<Pagina>).then(d => {
-        if (!controller.signal.aborted) setDatos(d);
+      void apiFetch(`${base}?${consulta}&page=${Math.ceil(pagina * filasPorPagina / 50)}`, { signal: controller.signal }).then(respuesta<Pagina>).then(d => {
+        if (!controller.signal.aborted) {
+          const inicio = ((pagina - 1) * filasPorPagina) % 50;
+          setDatos({ ...d, data: d.data.slice(inicio, inicio + filasPorPagina), page: pagina, last_page: Math.max(1, Math.ceil(d.total / filasPorPagina)) });
+        }
       }).catch(e => { if (!controller.signal.aborted) setError(e.message); }).finally(() => { if (!controller.signal.aborted) setCargando(false); });
     }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [consulta, pagina, revision, base]);
+  }, [consulta, pagina, revision, base, filasPorPagina]);
   useEffect(() => {
     if (!abierto) return;
     const anterior = document.body.style.overflow;

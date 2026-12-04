@@ -1,0 +1,20 @@
+.inventarios-servicios { padding: 20px; }
+.inventarios-servicios-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.inventarios-servicios-cabecera h2 { margin: 0 0 8px; color: #214f76; font-size: 24px; }
+.inventarios-servicios-cabecera p { margin: 0; color: #607f96; font-size: 14px; line-height: 1.6; }
+.inventarios-servicios-cabecera button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; flex-shrink: 0; min-height: 44px; padding: 12px 18px; border: 1px solid #147db3; border-radius: 10px; color: #fff; background: linear-gradient(110deg, #236598, #0696bf); cursor: pointer; font-weight: 650; }
+.inventarios-servicios-cabecera button:disabled { opacity: .65; cursor: wait; }
+.inventarios-servicios-accesos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+.inventarios-servicios-accesos button { min-height: 40px; padding: 8px 14px; border: 1px solid #bddff3; border-radius: 9px; color: #21678f; background: #fff; cursor: pointer; }
+.inventarios-servicios-accesos button:hover { background: #e3f3ff; border-color: #5eafd9; }
+.inventarios-servicios-lista { display: grid; gap: 24px; }
+.inventario-servicio { min-width: 0; scroll-margin-top: 90px; overflow: hidden; border: 1px solid #c7dfef; border-radius: 15px; background: #fff; }
+.inventario-servicio > header { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #cee4f3; background: linear-gradient(110deg, #e4f3ff, #f7fcff); }
+.inventario-servicio > header > span { padding: 8px; border-radius: 9px; color: #fff; background: #1689bd; font-weight: 700; }
+.inventario-servicio > header h3 { margin: 0; color: #215478; font-size: 19px; }
+.inventarios-servicios .inventario-servicio > .ia-panel { margin: 0; border: 0; border-radius: 0; }
+.inventarios-servicios-error { padding: 12px 15px; border: 1px solid #efccd1; border-radius: 9px; color: #a44051; background: #fff5f6; }
+@media (max-width: 800px) {
+  .inventarios-servicios { padding: 12px; }
+  .inventarios-servicios-cabecera { align-items: stretch; flex-direction: column; }
+}

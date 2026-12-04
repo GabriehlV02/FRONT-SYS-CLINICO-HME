@@ -777,8 +777,9 @@ function EditorSignosVitalesView({
             <div className="config-signos-areas-vacio" />
           </section>
         </dialog>
-        <section className="config-signos-lista">
+        <section className="config-signos-lista config-signos-catalogo-moderno">
           <header>
+            <div className="signos-catalogo-presentacion"><div><h2>Catálogo de signos vitales</h2><p>Administra los parámetros, sus unidades y referencias de registro.</p></div><span>{visibles.length} de {signos.length} signos</span></div>
             <div className="config-signos-herramientas">
               <label>
                 <Icon name="search" size={16} />
@@ -906,6 +907,7 @@ export function ConfiguracionSignosVitalesView({
           className={vistaConfiguracion === "servicios" ? "activa" : ""}
           onClick={() => setVistaConfiguracion("servicios")}
         >
+          <span className="config-subvista-icono"><Icon name="stethoscope" size={19} /></span>
           Servicios de atención
         </button>
         <button
@@ -913,6 +915,7 @@ export function ConfiguracionSignosVitalesView({
           className={vistaConfiguracion === "signos" ? "activa" : ""}
           onClick={() => setVistaConfiguracion("signos")}
         >
+          <span className="config-subvista-icono"><Icon name="heartbeat" size={19} /></span>
           Signos vitales
         </button>
         <button
@@ -920,6 +923,7 @@ export function ConfiguracionSignosVitalesView({
           className={vistaConfiguracion === "unidades" ? "activa" : ""}
           onClick={() => setVistaConfiguracion("unidades")}
         >
+          <span className="config-subvista-icono"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 6v5m5-5v3m5-3v5" /></svg></span>
           Unidades de medida
         </button>
       </nav>

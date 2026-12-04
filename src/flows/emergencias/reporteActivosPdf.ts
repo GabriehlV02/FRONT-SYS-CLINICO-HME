@@ -3,12 +3,12 @@ type ActivoReporte = {
   codigo: string; piezas: number; observaciones: string | null; tiene_foto: number;
 };
 
-export async function crearReporteActivosPdf({ activos, servicio, logo, buscar, tipo, marca, fecha = new Date() }: {
+export async function crearReporteActivosPdf({ activos, servicio, logo, buscar, tipo, marca, fecha = new Date(), documento, numerar = true }: {
   activos: ActivoReporte[]; servicio: string; logo: string | HTMLImageElement;
-  buscar: string; tipo: string; marca: string; fecha?: Date;
+  buscar: string; tipo: string; marca: string; fecha?: Date; documento?: import('jspdf').jsPDF; numerar?: boolean;
 }) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
-  const doc = new jsPDF({ orientation: "landscape", format: "a4" });
+  const doc = documento ?? new jsPDF({ orientation: "landscape", format: "a4" });
   const fechaVisible = fecha.toLocaleString("es-BO", { timeZone: "America/La_Paz", dateStyle: "short", timeStyle: "short" });
   const azul: [number, number, number] = [22, 57, 96];
   const totalActivos = activos.reduce((total, activo) => total + Number(activo.cantidad), 0);
@@ -67,7 +67,7 @@ export async function crearReporteActivosPdf({ activos, servicio, logo, buscar, 
   doc.text("Firma encargada del servicio", 75, firmasY + 6, { align: "center" });
   doc.text("Firma encargado de control y seguimiento", 222, firmasY + 6, { align: "center" });
   const paginas = doc.getNumberOfPages();
-  for (let pagina = 1; pagina <= paginas; pagina++) {
+  for (let pagina = 1; numerar && pagina <= paginas; pagina++) {
     doc.setPage(pagina); doc.setDrawColor(184, 207, 229); doc.line(14, 197, 283, 197);
     doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(83, 109, 136);
     doc.text("Hospital María Esperanza", 14, 202);

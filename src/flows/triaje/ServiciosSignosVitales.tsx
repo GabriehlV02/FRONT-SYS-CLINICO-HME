@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../radius/api';
 import Icon from '../../radius/componentes/Icono';
+import './ServiciosSignosEditor.css';
+import OrdenSignosArrastrable from './OrdenSignosArrastrable';
 import type { SignoVitalConfig } from './ConfiguracionSignosVitalesView';
 
 export type ServicioSignos = { id: string; nombre: string; descripcion: string; signos: string[] };
@@ -132,32 +134,19 @@ export function ServiciosSignosVitales({ signos, catalogo }: { signos: SignoVita
     finally { setGuardando(false); }
   }
 
-  function mover(id: string, cambio: number) {
-    const origen = seleccionados.indexOf(id);
-    const destino = origen + cambio;
-    if (guardando || origen < 0 || destino < 0 || destino >= seleccionados.length) return;
-    const orden = [...seleccionados];
-    [orden[origen], orden[destino]] = [orden[destino], orden[origen]];
-    setSeleccionados(orden);
-    setMensajeOrden(`${signos.find(signo => signo.id === id)?.nombre || 'Signo vital'}: posición ${destino + 1} de ${orden.length}.`);
-  }
-
   if (catalogo.cargando) return <p role="status">Cargando servicios y asignaciones…</p>;
   if (catalogo.error) return <p role="alert">{catalogo.error}</p>;
   if (activo) return <section className="config-signos-asignacion">
     <button type="button" className="config-signos-volver" onClick={() => { setActivo(null); setError(''); }} disabled={guardando}><Icon name="chevronLeft" size={16} /> Volver a servicios</button>
-    <header className="config-signos-datos-servicio"><div><span>Servicio de atención</span><h2>{activo.nombre}</h2><small>{activo.descripcion}</small></div><b>{seleccionados.length} signos seleccionados</b></header>
-    <section className="servicio-signos-editor"><div className="servicio-signos-editor-cabecera"><div><strong>Asigna los signos y su orden de aparición</strong><p>Selecciona los signos y usa las flechas para decidir cómo aparecerán en este servicio.</p></div><button type="button" onClick={() => void guardar()} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar cambios'}</button></div>
-      <div className="servicio-signos-distribucion"><section aria-label="Signos disponibles">
+    <section className="servicio-signos-editor"><div className="servicio-signos-editor-cabecera"><div><strong>Asigna los signos y su orden de aparición</strong><p>Selecciona los signos y arrastra cualquier parte de una fila para elegir su orden.</p></div><button type="button" onClick={() => void guardar()} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar cambios'}</button></div>
+      <div className="servicio-signos-distribucion"><section aria-label="Signos disponibles" className="servicio-signos-catalogo">
+      <header className="servicio-signos-panel-titulo"><Icon name="heartbeat" size={25} /><span>01 · SELECCIÓN</span><h3>Signos disponibles</h3><small className="signos-panel-contador">{seleccionados.length} seleccionados</small><p>Marca los parámetros que se registrarán en este servicio.</p></header>
       <label className="servicio-signos-busqueda"><Icon name="search" size={16} /><input value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar signo vital" aria-label="Buscar signo vital" /></label>
       {error && <p role="alert" className="servicio-signos-error">{error}</p>}
       <div className="servicio-signos-opciones">{visibles.map(signo => <label key={signo.id} className="servicio-signos-opcion"><input type="checkbox" disabled={guardando} checked={seleccionados.includes(signo.id)} onChange={e => { setMensajeOrden(''); setSeleccionados(actual => e.target.checked ? [...actual, signo.id] : actual.filter(id => id !== signo.id)); }} /><span><strong>{signo.nombre}</strong><small>{signo.unidad} · {signo.abreviatura}</small></span></label>)}{!visibles.length && <p>No hay signos que coincidan con la búsqueda.</p>}</div>
-      </section><section className="servicio-signos-orden" aria-labelledby="signos-orden-titulo"><h3 id="signos-orden-titulo">Orden de aparición</h3><p>El primero de la lista se mostrará primero al registrar los signos vitales.</p>
-        <ol>{seleccionados.map((id, indice) => {
-          const signo = signos.find(item => item.id === id);
-          if (!signo) return null;
-          return <li key={id}><b className="servicio-signos-posicion" aria-label={`Posición ${indice + 1}`}>{indice + 1}</b><div><strong>{signo.nombre}</strong><small>{signo.componentes?.length ? `${signo.componentes.length} componentes juntos` : signo.abreviatura}</small></div><div className="servicio-signos-mover"><button type="button" aria-label={`Subir ${signo.nombre}`} disabled={guardando || indice === 0} onClick={() => mover(id, -1)}>↑</button><button type="button" aria-label={`Bajar ${signo.nombre}`} disabled={guardando || indice === seleccionados.length - 1} onClick={() => mover(id, 1)}>↓</button></div></li>;
-        })}</ol>
+      </section><section className="servicio-signos-orden" aria-labelledby="signos-orden-titulo"><header className="servicio-signos-panel-titulo servicio-signos-panel-orden"><Icon name="clipboardMedical" size={25} /><span>02 ? ORDEN</span><h3 id="signos-orden-titulo">Orden de aparición</h3><small className="signos-panel-contador">{seleccionados.length} posiciones</small><p>Define la secuencia del formulario de registro.</p></header>
+        <p id="signos-orden-ayuda">Arrastra cualquier fila a su nueva posición. Mantén cerca del borde para desplazar. <span>Teclado: flechas, Inicio y Fin.</span></p>
+        <OrdenSignosArrastrable signos={signos} orden={seleccionados} onOrden={setSeleccionados} deshabilitado={guardando} onMensaje={setMensajeOrden} />
         {!seleccionados.length && <p>Selecciona los signos que necesita este servicio.</p>}
         <p className="servicio-signos-orden-aviso" role="status">{mensajeOrden}</p>
       </section></div>

@@ -1,3 +1,4 @@
+import EnfermeriaAdministradoraView from '../flows/triaje/EnfermeriaAdministradoraView';
 import { ErrorAplicacion } from "./componentes/ErrorAplicacion";
 import { InventarioActivos } from "../flows/emergencias/InventarioActivos";
 import React, {
@@ -2809,14 +2810,11 @@ export default function Aplicacion() {
                 usuario={sesion.usuario}
               />
             ) : modulo === "enfermera-administradora" ? (
-              <section className="triaje-ambulatorio-vista enfermeria-administracion" aria-label="Administración de enfermería">
-                <HorizontalSubvistaNav className="recepcion-subvistas" ariaLabel="Subvistas administrativas de enfermería">
-                  <button type="button" className="activo" aria-current="page"><span><Icon name="settings" size={17} /></span><strong>Configuración de enfermería</strong></button>
-                </HorizontalSubvistaNav>
+              <EnfermeriaAdministradoraView>
                 {estadoSignos === "listo" && <ConfiguracionSignosVitalesView signos={signosVitalesConfigurados} onChange={actualizarSignosVitales} />}
                 {estadoSignos === "cargando" && <p role="status">Cargando configuración de enfermería…</p>}
                 {estadoSignos === "error" && <div role="alert" className="enfermeria-admin-error"><p>No se pudo cargar la configuración de enfermería.</p><button type="button" onClick={() => setVersionSignos(version => version + 1)}>Reintentar</button></div>}
-              </section>
+              </EnfermeriaAdministradoraView>
             ) : modulo === "auditorias" ? (
               <VistaAuditorias sesion={sesion} />
             ) : modulo === "medico-terapia-intensiva" ? (

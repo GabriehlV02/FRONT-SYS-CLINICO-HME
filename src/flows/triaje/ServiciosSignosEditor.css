@@ -1,0 +1,72 @@
+.config-signos-asignacion .config-signos-datos-servicio {
+  padding: 26px 28px;
+  border: 1px solid #256596;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #174574, #087eae);
+  box-shadow: 0 8px 22px #17457412;
+}
+.config-signos-asignacion .config-signos-datos-servicio span { color: #b9e5ff; font-weight: 700; letter-spacing: .1em; }
+.config-signos-asignacion .config-signos-datos-servicio h2 { color: #fff; font-size: clamp(20px, 2vw, 27px); margin: 9px 0; }
+.config-signos-asignacion .config-signos-datos-servicio small { color: #dbedfa; font-size: 14px; line-height: 1.6; }
+.config-signos-asignacion .config-signos-datos-servicio > b { padding: 12px 16px; border: 1px solid #ffffff55; border-radius: 12px; color: #fff; background: #ffffff18; font-size: 13px; }
+.config-signos-asignacion .servicio-signos-editor { padding: 0; overflow: hidden; border-radius: 16px; border-color: #cce0ef; box-shadow: 0 6px 24px #17457408; }
+.config-signos-asignacion .servicio-signos-editor-cabecera { gap: 20px; padding: 23px 26px; margin: 0; border-bottom: 1px solid #d8e8f3; background: #fff; }
+.config-signos-asignacion .servicio-signos-editor-cabecera strong { font-size: 18px; color: #1c456a; }
+.config-signos-asignacion .servicio-signos-editor-cabecera p { font-size: 14px; line-height: 1.6; margin: 7px 0 0; color: #607d94; }
+.config-signos-asignacion .servicio-signos-editor-cabecera button { min-height: 44px; padding: 12px 20px; border-radius: 10px; background: linear-gradient(110deg, #0879b9, #0599c5); box-shadow: 0 4px 12px #0879b925; }
+.config-signos-asignacion .servicio-signos-distribucion { padding: 22px; gap: 22px; align-items: start; background: #f4f9fd; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.config-signos-asignacion .servicio-signos-catalogo,
+.config-signos-asignacion .servicio-signos-orden { box-sizing: border-box; min-width: 0; padding: 22px; border: 1px solid #d0e3f1; border-radius: 13px; background: #fff; }
+.config-signos-asignacion .servicio-signos-panel-titulo { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 5px 12px; align-items: center; margin: -22px -22px 20px; padding: 22px; border-bottom: 1px solid #cde5f5; border-radius: 13px 13px 0 0; background: linear-gradient(120deg, #e5f4ff, #f6fbff); }
+.config-signos-asignacion .servicio-signos-panel-titulo > svg { grid-row: 1 / 3; grid-column: 1; box-sizing: content-box; padding: 10px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #2475ac, #0e98c4); box-shadow: 0 4px 10px #17639b18; }
+.config-signos-asignacion .servicio-signos-panel-titulo > span { grid-column: 2; }
+.config-signos-asignacion .servicio-signos-panel-titulo > h3 { grid-column: 2; margin: 0; }
+.config-signos-asignacion .servicio-signos-panel-titulo > p { grid-column: 1 / -1; margin: 7px 0 0; }
+.config-signos-asignacion .servicio-signos-panel-titulo > .signos-panel-contador { grid-column: 3; grid-row: 1 / 3; padding: 7px 10px; border-radius: 20px; border: 1px solid #c0dff3; color: #27749e; background: #fff; font-size: 12px; white-space: nowrap; }
+.config-signos-asignacion header.servicio-signos-panel-orden h3::before { display: none; }
+.config-signos-asignacion .servicio-signos-catalogo,
+.config-signos-asignacion .servicio-signos-orden { box-shadow: 0 5px 18px #1c527c08; }
+.config-signos-asignacion .servicio-signos-opcion { box-sizing: border-box; cursor: pointer; }
+.config-signos-asignacion .servicio-signos-opcion:has(input:checked) { background: #f0f9ff; border-color: #b6dcf3; box-shadow: none; }
+.config-signos-asignacion .servicio-signos-opcion:hover { border-color: #1892ca; background: #e6f5ff; }
+.config-signos-asignacion .servicio-signos-opcion input { width: 19px; height: 19px; accent-color: #1588c0; }
+.config-signos-asignacion .signos-orden-arrastrable > li { background: #fff; border-color: #d4e6f3; box-shadow: 0 2px 5px #1c527c05; }
+.config-signos-asignacion .signos-orden-arrastrable > li:hover { background: #eff8ff; border-color: #8cc9ec; }
+.config-signos-asignacion .signos-orden-arrastrable > li > .signos-orden-agarre { display: grid; place-items: center; flex-basis: 30px; height: 34px; border-radius: 8px; background: #eaf5fd; color: #418bb8; font-size: 23px; }
+.config-signos-asignacion #signos-orden-ayuda { border-left: 3px solid #65b9e8; background: #f1f9ff; font-size: 12px; line-height: 1.7; }
+.config-signos-asignacion #signos-orden-ayuda > span { display: block; color: #6a879b; font-size: 11px; }
+.config-signos-asignacion .servicio-signos-panel-titulo > span { color: #1682ba; font-size: 11px; font-weight: 750; letter-spacing: .08em; }
+.config-signos-asignacion .servicio-signos-panel-titulo h3,
+.config-signos-asignacion .servicio-signos-orden h3 { color: #214e76; font-size: 19px; margin: 7px 0; }
+.config-signos-asignacion .servicio-signos-panel-titulo p,
+.config-signos-asignacion .servicio-signos-orden > p { color: #668096; font-size: 13px; line-height: 1.6; }
+.config-signos-asignacion .servicio-signos-orden h3::before { content: '02 · ORDEN'; display: block; margin-bottom: 9px; color: #1682ba; font-size: 11px; font-weight: 750; letter-spacing: .08em; }
+.config-signos-asignacion .servicio-signos-busqueda { min-height: 44px; border-radius: 10px; background: #f8fcff; }
+.config-signos-asignacion .servicio-signos-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 15px; }
+.config-signos-asignacion .servicio-signos-opcion { min-height: 76px; padding: 12px; border-radius: 10px; transition: border-color .15s, background .15s; }
+.config-signos-asignacion .servicio-signos-opcion:has(input:checked) { border-color: #88c9ef; background: linear-gradient(130deg, #e4f4ff, #f3fbff); box-shadow: inset 3px 0 #1297ce; }
+.config-signos-asignacion .servicio-signos-opcion strong { font-size: 13px; line-height: 1.5; }
+.config-signos-asignacion .servicio-signos-opcion small { font-size: 12px; line-height: 1.5; }
+.config-signos-asignacion .servicio-signos-orden li { min-height: 62px; padding: 10px 12px; border-radius: 10px; background: #fbfdff; }
+.config-signos-asignacion .servicio-signos-orden li strong { font-size: 13px; }
+.config-signos-asignacion .servicio-signos-posicion { flex-basis: 32px; height: 32px; border-radius: 9px; color: #fff; background: linear-gradient(135deg, #148cc3, #24659b); }
+.config-signos-asignacion #signos-orden-ayuda { padding: 10px 12px; border-radius: 8px; background: #eaf6ff; color: #30678c; }
+.config-signos-asignacion .signos-orden-arrastrable { touch-action: none; user-select: none; }
+.config-signos-asignacion .signos-orden-arrastrable > li { cursor: grab; touch-action: none; }
+.config-signos-asignacion .signos-orden-arrastrable > li.signo-en-arrastre { cursor: grabbing; border: 2px solid #0787c2; background: #ddf2ff; }
+.config-signos-asignacion .signos-orden-arrastrable > li:focus-visible { outline: 3px solid #7ac9f4; outline-offset: 2px; }
+.signos-orden-agarre { flex: 0 0 36px; text-align: center; color: #1687bc; font-size: 28px; pointer-events: none; }
+@media (max-width: 1000px) {
+  .config-signos-asignacion .servicio-signos-distribucion { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .config-signos-asignacion .servicio-signos-panel-titulo { margin: -16px -16px 16px; padding: 16px; grid-template-columns: 44px minmax(0, 1fr); }
+  .config-signos-asignacion .servicio-signos-panel-titulo > .signos-panel-contador { grid-column: 2; grid-row: auto; justify-self: start; }
+  .config-signos-asignacion .config-signos-datos-servicio { padding: 20px; align-items: flex-start; gap: 16px; flex-direction: column; }
+  .config-signos-asignacion .servicio-signos-editor-cabecera { padding: 20px; }
+  .config-signos-asignacion .servicio-signos-distribucion { padding: 12px; gap: 14px; }
+  .config-signos-asignacion .servicio-signos-catalogo,
+  .config-signos-asignacion .servicio-signos-orden { padding: 16px; }
+  .config-signos-asignacion .servicio-signos-opciones { grid-template-columns: minmax(0, 1fr); }
+  .config-signos-asignacion .servicio-signos-editor-cabecera button { width: 100%; }
+}

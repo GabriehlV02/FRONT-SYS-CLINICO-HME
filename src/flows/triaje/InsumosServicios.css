@@ -1,0 +1,27 @@
+.insumos-servicio > header > label { display: flex; align-items: center; gap: 10px; margin-left: auto; color: #356a8d; font-size: 13px; }
+.insumos-servicio select, .insumos-servicio input { box-sizing: border-box; min-width: 0; min-height: 42px; padding: 9px 12px; border: 1px solid #bcd9ed; border-radius: 8px; color: #285572; background: #fff; font: inherit; }
+.insumos-servicio > header select { max-width: 350px; }
+.insumos-servicio-herramientas { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; padding: 20px; }
+.insumos-servicio-herramientas > label { display: grid; gap: 7px; color: #496e88; font-size: 13px; }
+.insumos-servicio-herramientas > label:first-child { flex: 1; min-width: 220px; }
+.insumos-servicio button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 9px 13px; border: 1px solid #c0ddec; border-radius: 8px; color: #176c9f; background: #edf7fe; cursor: pointer; }
+.insumos-servicio button:disabled { opacity: .5; cursor: default; }
+.insumos-servicio-herramientas > button:last-child { color: #fff; background: #087fb6; border-color: #087fb6; }
+.insumos-servicio-tabla { margin: 0 20px; overflow-x: auto; border: 1px solid #d3e5f1; border-radius: 10px; }
+.insumos-servicio-tabla table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 13px; }
+.insumos-servicio-tabla th { padding: 13px 15px; color: #fff; background: #087fac; text-align: left; }
+.insumos-servicio-tabla td { padding: 15px; border-bottom: 1px solid #e0edf5; color: #426781; }
+.insumos-servicio-tabla tbody tr:nth-child(even) { background: #f4faff; }
+.insumos-servicio-tabla td strong { color: #255271; }
+.insumos-servicio-tabla .insumos-servicio-vacio { height: 110px; text-align: center; color: #718da1; }
+.insumos-servicio-paginacion { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 18px 20px; color: #65839b; font-size: 12px; }
+.insumos-servicio-paginacion > div { display: flex; align-items: center; gap: 12px; }
+@media (max-width: 800px) {
+  .insumos-servicio > header { flex-wrap: wrap; }
+  .insumos-servicio > header > label { width: 100%; margin-left: 0; flex-wrap: wrap; }
+  .insumos-servicio > header select { flex: 1; max-width: 100%; }
+  .insumos-servicio-herramientas { padding: 14px; }
+  .insumos-servicio-tabla { margin-inline: 14px; }
+  .insumos-servicio-paginacion { align-items: flex-start; flex-direction: column; }
+  .insumos-servicio-paginacion > div { flex-wrap: wrap; gap: 8px; }
+}

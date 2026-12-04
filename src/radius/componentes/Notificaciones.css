@@ -38,15 +38,16 @@
   display: block;
   font-size: 13px;
 }
-.aviso p {
+.avisos-contenedor .aviso p {
   margin: 5px 0 0;
   color: #6d7780;
   font-size: 13px;
   line-height: 1.4;
 }
-.aviso > button {
+.avisos-contenedor .aviso > button {
   width: 25px;
   height: 25px;
+  min-height: 25px;
   padding: 0;
   border: 0;
   display: grid;

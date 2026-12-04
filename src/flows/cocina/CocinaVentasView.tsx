@@ -4,6 +4,7 @@ import { HorizontalSubvistaNav } from "../../ui/components/HorizontalSubvistaNav
 import { CajaRecepcionView } from "../recepcion/subvistas/CajaRecepcionView";
 import "../recepcion/RecepcionView.css";
 import "./CocinaVentasView.css";
+import { CuentasCocinaView } from "./CuentasCocinaView";
 
 type Vista = "caja" | "almacen" | "administracion" | "reportes";
 const subvistas: {
@@ -69,7 +70,7 @@ export function CocinaVentasView() {
           <div className="cocina-subvista-cabecera">{navegacion}</div>
           {subvista === "almacen" && <Almacen />}
           {subvista === "administracion" && <Administracion />}
-          {subvista === "reportes" && <Reportes />}
+          {subvista === "reportes" && <><CuentasCocinaView /><Reportes /></>}
         </>
       )}
     </section>

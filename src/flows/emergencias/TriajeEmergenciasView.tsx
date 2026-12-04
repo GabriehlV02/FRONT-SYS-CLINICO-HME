@@ -2422,10 +2422,14 @@ export function TriajeEmergenciasView({
             <>
               <div className="em-panel em-resumen">
                 <div className="em-resumen-identidad em-ficha-paciente">
-                  <div className="em-identidad-fila">
+                  <div className="em-identidad-fila em-identidad-fila-principal">
                     <div>
                       <small>Paciente</small>
                       <strong>{nombrePaciente(cuenta)}</strong>
+                    </div>
+                    <div className="em-identidad-ci">
+                      <small>CI</small>
+                      <strong>{cuenta.identidad?.documento?.trim() || "Sin registrar"}</strong>
                     </div>
                     <div>
                       <small>Edad</small>

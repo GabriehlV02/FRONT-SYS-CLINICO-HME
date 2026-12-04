@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Icon, { type IconName } from "./Icono";
 import "./Notificaciones.css";
 
@@ -33,6 +34,17 @@ const iconos: Record<Tipo, IconName> = {
 };
 
 export default function CentroNotificaciones() {
+  const [dialogoAvisos, setDialogoAvisos] = useState<HTMLDialogElement | null>(null);
+  useEffect(() => {
+    const actualizarDestino = () => {
+      const abiertos = document.querySelectorAll<HTMLDialogElement>("dialog[open]");
+      setDialogoAvisos(abiertos.item(abiertos.length - 1));
+    };
+    actualizarDestino();
+    const observer = new MutationObserver(actualizarDestino);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+    return () => observer.disconnect();
+  }, []);
   const [avisos, setAvisos] = useState<Aviso[]>([]),
     [dialogo, setDialogo] = useState<Confirmacion | null>(null);
   useEffect(() => {
@@ -58,8 +70,7 @@ export default function CentroNotificaciones() {
     dialogo?.resolver(valor);
     setDialogo(null);
   };
-  return (
-    <>
+  const contenidoAvisos = (
       <div className="avisos-contenedor" aria-live="polite">
         {avisos.map((a) => (
           <article key={a.id} className={`aviso aviso-${a.tipo}`}>
@@ -71,6 +82,7 @@ export default function CentroNotificaciones() {
               <p>{a.mensaje}</p>
             </div>
             <button
+              type="button"
               onClick={() =>
                 setAvisos((lista) => lista.filter((item) => item.id !== a.id))
               }
@@ -81,6 +93,10 @@ export default function CentroNotificaciones() {
           </article>
         ))}
       </div>
+  );
+  return (
+    <>
+      {dialogoAvisos ? createPortal(contenidoAvisos, dialogoAvisos) : contenidoAvisos}
       {dialogo && (
         <div
           className={`confirmacion-fondo ${dialogo.variante === "salida" ? "confirmacion-fondo-salida" : ""}`}

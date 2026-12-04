@@ -3232,7 +3232,7 @@
   margin-bottom: 12px;
 }
 .em-signos-panel > .em-panel-titulo small { display:block; margin-top:4px; color:#718a9d; font-size:11px; font-weight:500; }
-.em-signos-columnas {
+.emergencias-vista .em-signos-panel > .em-signos-columnas {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;

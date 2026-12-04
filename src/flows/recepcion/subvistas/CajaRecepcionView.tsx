@@ -1,4 +1,5 @@
 import { usePagosAutomaticos } from "../../../utils/usePagosAutomaticos";
+import { PagoCocina, condicionCocinaInicial } from "../../cocina/PagoCocina";
 import { SelectorHorarioConsulta } from "./SelectorHorarioConsulta";
 import {
   useProfesionales,
@@ -369,6 +370,7 @@ export function CajaRecepcionView({
   cocina?: boolean;
   navegacion?: ReactNode;
 }) {
+  const [condicionCocina, setCondicionCocina] = useState(condicionCocinaInicial);
   const { medicos, resolver, errorProfesionales } = useProfesionales();
   const medicosPorEspecialidad: Record<string, string[]> = Object.fromEntries(
     [...new Set(medicos.flatMap((p) => p.especialidades))].map((e) => [
@@ -726,8 +728,7 @@ export function CajaRecepcionView({
     () =>
       catalogo.filter(
         (i) =>
-          (cocina ||
-            !farmacia ||
+          ((!cocina && !farmacia) ||
             i.tipo === "Producto" ||
             i.tipo === "Insumo") &&
           (tipo === "Todos" || i.tipo === tipo) &&
@@ -1026,7 +1027,7 @@ export function CajaRecepcionView({
       return setMensaje(
         "Agrega al menos un producto o servicio antes de realizar la pre venta.",
       );
-    if (!clienteSeleccionado)
+    if (!clienteSeleccionado && !cocina)
       return setMensaje(
         "Busca o registra un cliente antes de realizar la pre venta.",
       );
@@ -1035,8 +1036,8 @@ export function CajaRecepcionView({
       estado: "Pre venta",
       creadoEn: new Date().toISOString(),
       cliente: {
-        id: clienteSeleccionado.id,
-        nombre: clienteSeleccionado.nombre_razon_social,
+        id: clienteSeleccionado?.id ?? "publico-cocina",
+        nombre: clienteSeleccionado?.nombre_razon_social ?? "Público general - Cocina",
         nitCi: datosFactura.nitCi,
         razonSocial: datosFactura.razonSocial,
       },
@@ -1072,7 +1073,11 @@ export function CajaRecepcionView({
     }
   };
   const cobrar = async () => {
-    if (!lineas.length || pendiente > 0 || verificandoVenta) return;
+    if (!lineas.length || (!cocina && pendiente > 0) || verificandoVenta || cobrando) return;
+    if (cocina && condicionCocina.aCuenta && !condicionCocina.usuarioId) {
+      setMensaje("Selecciona al personal que debe la venta antes de registrarla a cuenta.", "advertencia");
+      return;
+    }
     if (
       lineas.some(
         (linea) =>
@@ -1092,21 +1097,21 @@ export function CajaRecepcionView({
       );
       return;
     }
-    if (!clienteSeleccionado) {
+    if (!clienteSeleccionado && !cocina) {
       setMensaje(
         "Busca o registra un cliente antes de cobrar la venta.",
         "advertencia",
       );
       return;
     }
-    if (lineas.some(linea => linea.tipo === 'Servicio') && !clienteSeleccionado.paciente_id) {
+    if (lineas.some(linea => linea.tipo === 'Servicio') && !clienteSeleccionado?.paciente_id) {
       setMensaje(
         "Selecciona al paciente y verifica su CI antes de cobrar el estudio de imagenología.",
         "advertencia",
       );
       return;
     }
-    if (lineas.some((linea) => linea.pacienteIdConsulta && linea.pacienteIdConsulta !== String(clienteSeleccionado.paciente_id))) {
+    if (lineas.some((linea) => linea.pacienteIdConsulta && linea.pacienteIdConsulta !== String(clienteSeleccionado?.paciente_id))) {
       setMensaje("La consulta pertenece a otro paciente. Selecciona el paciente correspondiente antes de cobrar.", "advertencia");
       return;
     }
@@ -1118,11 +1123,12 @@ export function CajaRecepcionView({
         method: "POST",
         body: JSON.stringify({
           solicitud_id: solicitudVenta.current,
-          cliente_id: clienteSeleccionado.id,
+          cliente_id: clienteSeleccionado?.id,
+          ...(cocina ? { origen: "cocina", a_cuenta: condicionCocina.aCuenta, ...(condicionCocina.aCuenta ? { usuario_deudor_id: condicionCocina.usuarioId } : {}) } : {}),
           caja_id: Number(cajaVentaId),
           almacen_id: Number(almacenVentaId),
           descuento: rebaja,
-          pagos: pagos
+          pagos: cocina ? (condicionCocina.aCuenta ? [] : [{ metodo: condicionCocina.metodo, monto: total.toFixed(2) }]) : pagos
             .filter((pago) => Number(pago.monto) > 0)
             .map((pago) => ({ metodo: pago.metodo, monto: pago.monto })),
           detalles: lineas.map((linea) => ({
@@ -1147,13 +1153,14 @@ export function CajaRecepcionView({
       }
 
       setMensaje(
-        resultado.ordenes_pendientes ? `${resultado.data.codigo || 'Venta'} cobrada. La sincronizacion clinica esta pendiente; no repitas el cobro.` : `${resultado.data.codigo || "Venta"} registrada correctamente.`,
+        cocina && condicionCocina.aCuenta ? `${resultado.data.codigo || "Venta"} registrada a cuenta de ${condicionCocina.nombre}. Deuda: ${dinero(total)}.` : resultado.ordenes_pendientes ? `${resultado.data.codigo || 'Venta'} cobrada. La sincronizacion clinica esta pendiente; no repitas el cobro.` : `${resultado.data.codigo || "Venta"} registrada correctamente.`,
         resultado.ordenes_pendientes ? 'advertencia' : 'exito',
       );
       sessionStorage.removeItem(claveSolicitudVenta);
       solicitudVenta.current = crypto.randomUUID();
       setRecargaCatalogo((valor) => valor + 1);
       setRevisionHistorial((valor) => valor + 1);
+      if (cocina) setCondicionCocina(condicionCocinaInicial);
       setLineas([]);
       setPagos([pagoNuevo(Date.now())]);
       setDescuento("");
@@ -1950,7 +1957,7 @@ export function CajaRecepcionView({
                   </b>
                 )}
               </button>
-              {(farmacia
+              {(farmacia || cocina
                 ? (["Todos", "Producto", "Insumo"] as const)
                 : (["Todos", "Producto", "Insumo", "Servicio"] as const)
               ).map((o) => (
@@ -2121,7 +2128,7 @@ export function CajaRecepcionView({
             </div>
             <Icon name="asset" size={24} />
           </header>
-          <section className={`punto-cliente${clienteSeleccionado ? " cliente-tarjeta-seleccionada" : ""}`}>
+          {!cocina && <section className={`punto-cliente${clienteSeleccionado ? " cliente-tarjeta-seleccionada" : ""}`}>
             {!clienteSeleccionado && modo === "inicio" && (
               <div className="cliente-acciones">
                 <button
@@ -2346,7 +2353,7 @@ export function CajaRecepcionView({
                 )}
               </div>
             )}
-          </section>
+          </section>}
           <div className="punto-carrito-lineas">
             {lineas.length
               ? lineas.map((i) => (
@@ -2398,7 +2405,7 @@ export function CajaRecepcionView({
               />
             </label>
           </section>
-          <section className="punto-pago-mixto">
+          {cocina ? <PagoCocina valor={condicionCocina} onChange={setCondicionCocina} total={total} disabled={cobrando || verificandoVenta} /> : <section className="punto-pago-mixto">
             <header>
               <div>
                 <strong>Pago mixto</strong>
@@ -2482,17 +2489,17 @@ export function CajaRecepcionView({
                 </span>
               )}
             </div>
-          </section>
+          </section>}
           <button
             className="punto-cobrar"
             type="button"
-            disabled={!lineas.length || pendiente > 0 || cobrando}
+            disabled={!lineas.length || (cocina ? (total <= 0 || (condicionCocina.aCuenta && !condicionCocina.usuarioId)) : pendiente > 0) || cobrando || verificandoVenta}
             onClick={() => void cobrar()}
           >
             <Icon name="check" size={17} />{" "}
-            {cobrando ? "Registrando venta..." : "Cobrar venta"}
+            {cobrando ? "Registrando venta..." : cocina ? "Registrar venta" : "Cobrar venta"}
           </button>
-          <button
+          {!cocina && <button
             className="punto-preventa"
             type="button"
             disabled={!lineas.length || cobrando}
@@ -2500,7 +2507,7 @@ export function CajaRecepcionView({
           >
             <Icon name="fileText" size={17} /> Realizar pre venta
             {pendiente > 0 ? ` · Falta ${dinero(pendiente)}` : ""}
-          </button>
+          </button>}
         </aside>
       </div>
     </section>

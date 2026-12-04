@@ -1,0 +1,21 @@
+.cocina-condicion { display: grid; gap: 16px; margin: 0 0 12px; padding: 18px; min-width: 0; border: 1px solid #c6deed; border-radius: 12px; background: #f6fbff; color: #254e6a; }
+.cocina-condicion legend { padding: 0 6px; font-size: 16px; font-weight: 700; }
+.cocina-condicion-opciones { display: flex; gap: 12px; }
+.cocina-condicion-opciones label { display: flex; align-items: center; gap: 8px; flex: 1; padding: 12px; border: 1px solid #bcd9e9; border-radius: 8px; background: #fff; cursor: pointer; }
+.cocina-condicion-opciones input { width: 18px; height: 18px; accent-color: #078bb6; }
+.cocina-condicion > label { display: grid; gap: 8px; font-size: 13px; font-weight: 600; }
+.cocina-condicion :is(input[type=search], select) { width: 100%; min-height: 44px; box-sizing: border-box; padding: 10px; border: 1px solid #bcd9e9; border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+.cocina-condicion p { margin: 0; color: #58778e; font-size: 13px; line-height: 1.5; }
+.cocina-personal-resultados { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
+.cocina-personal-resultados button { display: grid; gap: 5px; text-align: left; padding: 12px; background: #fff; border: 1px solid #bed9e8; border-radius: 8px; color: inherit; cursor: pointer; }
+.cocina-personal-resultados small { color: #58778e; }
+.cocina-personal-seleccionado { display: grid; gap: 10px; }
+.cocina-personal-seleccionado button { min-height: 40px; border: 1px solid #bcd9e9; border-radius: 8px; background: #fff; color: #0874ad; cursor: pointer; }
+.cocina-total { display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid #c6deed; }
+.cocina-total strong { color: #0874ad; }
+.cocina-cuentas { padding: 20px; border: 1px solid #c6deed; border-radius: 12px; background: #fff; }
+.cocina-cuentas header, .cocina-cuentas footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cocina-cuentas button { min-height: 40px; padding: 8px 14px; border: 1px solid #bcd9e9; border-radius: 8px; background: #f6fbff; color: #0874ad; cursor: pointer; }
+.cocina-cuentas article { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 16px 0; border-bottom: 1px solid #e2edf5; }
+.cocina-cuentas article small { grid-column: 1; color: #58778e; }
+.cocina-cuentas article b { grid-column: 2; grid-row: 1 / 3; align-self: center; color: #0874ad; }

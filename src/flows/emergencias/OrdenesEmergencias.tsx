@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   fechaEmergencia,
+  itemSeCobraPorHora,
   tiposOrden,
   type CuentaEmergencia,
   type ItemEmergencia,
@@ -288,6 +289,7 @@ function OrdenTarjeta({
                     .filter(
                       (i) =>
                         (!orden.porHora || i.tipo === "servicio") &&
+                        (!i.modalidadCobro || itemSeCobraPorHora(i) === !!orden.porHora) &&
                         `${i.nombre} ${i.codigo}`
                           .toLowerCase()
                           .includes(busqueda.toLowerCase()),

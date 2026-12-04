@@ -30,6 +30,7 @@ import {
 } from "./balanceEmergencias";
 import {
   apiEmergencias,
+  itemSeCobraPorHora,
   nombrePaciente,
   type CuentaEmergencia,
 } from "./emergenciasApi";
@@ -52,6 +53,8 @@ type Item = {
   unidad: string;
   precio: number;
   categoria?: string;
+  tipoServicio?: string;
+  modalidadCobro?: 'POR_HORA' | 'USO_UNICO' | null;
 };
 type Consumo = Item & {
   registroId: string;
@@ -75,7 +78,7 @@ const CLAVE_TRASLADOS_AMBULANCIA = "hme:emergencias:traslados-ambulancia:v1";
 const CLAVE_CONTINUIDAD_TRIAJE = "hme:emergencias:triaje:continuidad:v1";
 type ContinuidadTriaje = {
   cuentaId: string;
-  seccion: "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos";
+  seccion: "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos" | "equipos";
   subvista: "atencion" | "historial" | "inventario" | "activos" | "historial-descargos";
 };
 type BorradorTriaje = {
@@ -110,6 +113,7 @@ const horaIngreso = (v: string) =>
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
+    timeZone: "America/La_Paz",
   }).format(new Date(v));
 const edadPaciente = (nacimiento?: string) => {
   if (!nacimiento) return "No registrada";
@@ -713,7 +717,7 @@ export function TriajeEmergenciasView({
   const [accionesActivos, setAccionesActivos] = useState<HTMLDivElement | null>(null);
   const [borradorInicial] = useState<BorradorTriaje>(() => ({}));
   const [seccionClinica, setSeccionClinica] = useState<
-    "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos"
+    "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos" | "equipos"
   >("ingreso");
   const [cuentas, setCuentas] = useState<Cuenta[]>([]),
     [activa, setActiva] = useState("");
@@ -795,8 +799,16 @@ export function TriajeEmergenciasView({
   const datosPacienteRef = useRef<HTMLElement>(null);
   const operacionActiva = useRef(false),
     intentoConsumo = useRef<{ clave: string; id: string } | null>(null);
+  const esEquipoMedico = (item: Item) => item.tipo === "servicio" && normalizar(item.tipoServicio || "").trim().replace(/\s+/g, " ") === "equipos medicos";
+  const catalogoVisible = seccionClinica === "equipos" ? catalogo.filter(esEquipoMedico) : catalogo;
   const cuenta = cuentas.find((c) => c.id === activa),
-    item = catalogo.find((i) => i.id === itemId);
+    item = catalogoVisible.find((i) => i.id === itemId);
+  const consumosVisibles = (cuenta?.consumos || []).filter((consumo) => seccionClinica !== "equipos" || esEquipoMedico(consumo) || catalogo.some((i) => i.id === (consumo.itemId || consumo.id) && esEquipoMedico(i)));
+  useEffect(() => {
+    setItemId("");
+    setBusqueda("");
+    setCantidad("1");
+  }, [activa, seccionClinica]);
   const importacionesBalance = useRef(new Set<string>());
   useEffect(() => {
     if (recepcion) return;
@@ -1122,9 +1134,7 @@ export function TriajeEmergenciasView({
     return { ...registro, acumulado: acumuladoBalanceEmergencia, indice };
   });
   const serviciosPorHora = catalogo.filter(
-    (item) =>
-      /^(hora|horas|hr|hrs)$/i.test((item.unidad || "").trim()) ||
-      /\bpor hora\b/i.test(item.unidad || ""),
+    (item) => item.tipo === 'servicio' && itemSeCobraPorHora(item),
   );
   function iniciarServicioHora(item: Item) {
     if (!cuenta) return;
@@ -2420,7 +2430,7 @@ export function TriajeEmergenciasView({
             ) : null
           ) : (
             <>
-              <div className="em-panel em-resumen">
+              <div className="em-panel em-resumen em-resumen-triaje">
                 <div className="em-resumen-identidad em-ficha-paciente">
                   <div className="em-identidad-fila em-identidad-fila-principal">
                     <div>
@@ -2845,6 +2855,15 @@ export function TriajeEmergenciasView({
                       <span className="em-pestana-icono" aria-hidden="true"><Icon name="clipboardMedical" size={17} /></span>
                       Reportes
                     </button>
+                    <button
+                      type="button"
+                      className={seccionClinica === "equipos" ? "activo" : ""}
+                      aria-current={seccionClinica === "equipos" ? "page" : undefined}
+                      onClick={() => setSeccionClinica("equipos")}
+                    >
+                      <span className="em-pestana-icono" aria-hidden="true"><Icon name="asset" size={17} /></span>
+                      Equipos médicos
+                    </button>
                   </nav>
                   {seccionClinica === "reportes" && (
                     <section className="em-panel em-reporte-atencion" aria-label="Reportes de atención e insumos">
@@ -3216,16 +3235,16 @@ export function TriajeEmergenciasView({
               )}
               <div
                 className="em-descargos-consumo"
-                hidden={!recepcion && seccionClinica !== "descargos"}
+                hidden={!recepcion && seccionClinica !== "descargos" && seccionClinica !== "equipos"}
               >
                 {!recepcion && !cuenta.fin && (
                   <section
                     className="em-panel"
-                    hidden={seccionClinica !== "descargos"}
+                    hidden={seccionClinica !== "descargos" && seccionClinica !== "equipos"}
                   >
                     <header className="em-panel-titulo">
-                      <h3>Registrar consumo</h3>
-                      <small>Catálogo de Contabilidad</small>
+                      <h3>{seccionClinica === "equipos" ? "Registrar uso de equipo médico" : "Registrar consumo"}</h3>
+                      <small>{seccionClinica === "equipos" ? "Servicios del tipo EQUIPOS MEDICOS · Catálogo de Contabilidad" : "Catálogo de Contabilidad"}</small>
                     </header>
                     {!cuenta.signos.length && (
                       <p className="em-pendiente">
@@ -3239,8 +3258,8 @@ export function TriajeEmergenciasView({
                       <label className="em-buscar">
                         <Icon name="search" size={16} />
                         <input
-                          placeholder="Buscar servicio, producto o insumo…"
-                          aria-label="Buscar consumo"
+                          placeholder={seccionClinica === "equipos" ? "Buscar equipo médico por nombre o código…" : "Buscar servicio, producto o insumo…"}
+                          aria-label={seccionClinica === "equipos" ? "Buscar equipo médico" : "Buscar consumo"}
                           value={busqueda}
                           onChange={(e) => {
                             setBusqueda(e.target.value);
@@ -3252,31 +3271,27 @@ export function TriajeEmergenciasView({
                         Actualizar catálogo
                       </button>
                     </div>
-                    {!catalogo.length && !errorCatalogo && (
+                    {!catalogoVisible.length && !errorCatalogo && (
                       <p>
-                        No hay ítems activos con precio aprobado. Regístralos en
-                        el catálogo de Contabilidad.
+                        {seccionClinica === "equipos" ? "No hay servicios activos del tipo EQUIPOS MEDICOS. Revisa su configuración en Contabilidad." : "No hay ítems activos con precio aprobado. Regístralos en el catálogo de Contabilidad."}
                       </p>
                     )}
-                    {busqueda && !item && (
+                    {(busqueda || seccionClinica === "equipos") && !item && catalogoVisible.length > 0 && (
                       <div className="em-resultados">
-                        {catalogo
+                        {catalogoVisible
                           .filter((i) =>
                             normalizar(`${i.nombre} ${i.codigo}`).includes(
                               normalizar(busqueda),
                             ),
                           )
-                          .slice(0, 30)
+                          .slice(0, seccionClinica === "equipos" ? 5 : 30)
                           .map((i) => (
                             <button
                               key={i.id}
                               onClick={() => {
                                 setItemId(i.id);
                                 setPorHora(
-                                  i.tipo === "servicio" &&
-                                    ["TIEMPO", "HORA", "HORAS"].includes(
-                                      (i.unidad || "").toUpperCase(),
-                                    ),
+                                  i.tipo === "servicio" && itemSeCobraPorHora(i),
                                 );
                                 setCantidad("1");
                               }}
@@ -3288,13 +3303,13 @@ export function TriajeEmergenciasView({
                                   {i.tipo === "servicio"
                                     ? "Servicio"
                                     : "Producto / insumo"}{" "}
-                                  · {i.unidad}
+                                  · {i.modalidadCobro ? i.modalidadCobro === 'POR_HORA' ? 'Por hora' : 'Uso único' : i.unidad}
                                 </small>
                               </span>
                               <b>{dinero(i.precio)}</b>
                             </button>
                           ))}
-                        {!catalogo.some((i) =>
+                        {!catalogoVisible.some((i) =>
                           normalizar(`${i.nombre} ${i.codigo}`).includes(
                             normalizar(busqueda),
                           ),
@@ -3327,7 +3342,8 @@ export function TriajeEmergenciasView({
                         }}
                       >
                         <strong>{item.nombre}</strong>
-                        {item.tipo === "servicio" && (
+                        {item.modalidadCobro && <p>Modalidad de cobro: <strong>{item.modalidadCobro === 'POR_HORA' ? 'Por hora' : 'Uso único'}</strong></p>}
+                        {item.tipo === "servicio" && !item.modalidadCobro && itemSeCobraPorHora(item) && (
                           <label>
                             Modalidad
                             <select
@@ -3361,7 +3377,7 @@ export function TriajeEmergenciasView({
                         )}
                         <span>
                           {dinero(item.precio)} /{" "}
-                          {porHora ? "hora" : item.unidad}
+                          {porHora ? "hora" : item.modalidadCobro === 'USO_UNICO' ? 'uso' : item.unidad}
                         </span>
                         <button
                           className="em-primario"
@@ -3382,15 +3398,14 @@ export function TriajeEmergenciasView({
                 <section className="em-panel em-tabla-consumos">
                   <header className="em-panel-titulo">
                     <div>
-                      <h3>Consumos registrados</h3>
+                      <h3>{seccionClinica === "equipos" ? "Equipos utilizados por el paciente" : "Consumos registrados"}</h3>
                       <small>
-                        Servicios, productos e insumos cargados a la cuenta del
-                        paciente.
+                        {seccionClinica === "equipos" ? "Uso de equipos médicos cargado a esta atención." : "Servicios, productos e insumos cargados a la cuenta del paciente."}
                       </small>
                     </div>
-                    <b>{dinero(total)}</b>
+                    <b>{dinero(seccionClinica === "equipos" ? consumosVisibles.reduce((s, c) => s + importe(c, ahora), 0) : total)}</b>
                   </header>
-                  {cuenta.consumos.length ? (
+                  {consumosVisibles.length ? (
                     <div className="em-tabla-scroll">
                       <table>
                         <thead>
@@ -3405,7 +3420,7 @@ export function TriajeEmergenciasView({
                           </tr>
                         </thead>
                         <tbody>
-                          {[...cuenta.consumos].reverse().map((c) => (
+                          {[...consumosVisibles].reverse().map((c) => (
                             <tr key={c.registroId}>
                               <td>{fecha(c.inicio)}</td>
                               <td>
@@ -3468,7 +3483,7 @@ export function TriajeEmergenciasView({
                       </table>
                     </div>
                   ) : (
-                    <p className="em-vacio">Aún no hay consumos registrados.</p>
+                    <p className="em-vacio">{seccionClinica === "equipos" ? "Aún no se registró uso de equipos médicos en esta atención." : "Aún no hay consumos registrados."}</p>
                   )}
                 </section>
               </div>

@@ -1,6 +1,8 @@
 import { apiFetch } from "../../radius/api";
 
 export type ItemEmergencia = {
+  tipoServicio?: string;
+  modalidadCobro?: 'POR_HORA' | 'USO_UNICO' | null;
   id: string;
   codigo: string;
   nombre: string;
@@ -10,6 +12,9 @@ export type ItemEmergencia = {
   categoria?: string;
   grupo?: string;
 };
+export function itemSeCobraPorHora(item: { modalidadCobro?: 'POR_HORA' | 'USO_UNICO' | null; unidad?: string | null }): boolean {
+  return item.modalidadCobro ? item.modalidadCobro === 'POR_HORA' : /^(hora|horas|hr|hrs)$/i.test((item.unidad || '').trim());
+}
 export type OrdenEmergencia = {
   id: string;
   revision: number;

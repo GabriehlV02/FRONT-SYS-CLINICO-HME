@@ -7,6 +7,7 @@ import { AntecedentesConsulta, antecedentesConsultaVacios, type DatosAntecedente
 import Icon from "../../radius/componentes/Icono";
 import {
   apiEmergencias,
+  itemSeCobraPorHora,
   camposIdentidad,
   fechaEmergencia,
   nombrePaciente,
@@ -2111,7 +2112,7 @@ function AtencionPaciente({
                             itemId: e.target.value,
                             titulo: orden.titulo || i?.nombre || "",
                             porHora:
-                              i?.tipo === "producto" ? false : orden.porHora,
+                              i?.modalidadCobro ? itemSeCobraPorHora(i) : i?.tipo === "producto" ? false : orden.porHora,
                           });
                         }}
                       >
@@ -2146,6 +2147,7 @@ function AtencionPaciente({
                     <input
                       type="checkbox"
                       disabled={
+                        !!catalogo.find((i) => i.id === orden.itemId)?.modalidadCobro ||
                         catalogo.find((i) => i.id === orden.itemId)?.tipo ===
                         "producto"
                       }

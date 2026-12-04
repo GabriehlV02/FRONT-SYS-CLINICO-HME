@@ -1,10 +1,12 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Icon from "../../radius/componentes/Icono";
 import {
-  obtenerEpisodios,
   suscribirEpisodios,
+  type DocumentoEpisodio,
   type EpisodioClinico,
 } from "../consultorio/registroHistoria";
+import type { CitaConfirmada } from "../consultorio/AgendaAmbulatoriaView";
+import { apiFetch } from "../../radius/api";
 import { crearPdfAtenciones } from "./exportarAtencionesPdf";
 import "./RegistroUsoTriajeView.css";
 import "./RegistroUsoTriajePaginacion.css";
@@ -19,18 +21,89 @@ const fechaVisible = (fecha: string) =>
     ? new Date(`${fecha}T12:00:00`).toLocaleDateString("es-BO")
     : "Sin fecha";
 
+type RegistroAtencion = EpisodioClinico & { puedeVerDetalle: boolean };
+type CitaAtendida = CitaConfirmada & {
+  motivoConsulta: string;
+  atencionIniciadaEn: string | null;
+  puedeVerDetalle: boolean;
+};
+type ContenidoAtencion = {
+  motivo?: string;
+  enfermedadActual?: string;
+  examenFisico?: string;
+  notas?: string;
+  documentos?: Partial<Record<"recetas" | "ordenes" | "resultados" | "reconsultas", DocumentoEpisodio[]>>;
+};
+
+const episodioDelServidor = (cita: CitaAtendida): RegistroAtencion => ({
+  episodioId: `consulta-${cita.id}`, origenId: `consulta:${cita.id}`, correlativo: Number(cita.id),
+  tipo: "Consulta médica", paciente: cita, medico: cita.doctor, fecha: cita.fecha,
+  motivo: cita.motivoConsulta || "", enfermedadActual: "", examenFisico: "", antecedentes: "", notas: "",
+  signosVitales: {}, recetas: [], ordenes: [], resultados: [], reconsultas: [],
+  actualizadoEn: cita.atencionFinalizadaEn || "", atendidaEn: cita.atencionIniciadaEn || undefined,
+  finalizadaEn: cita.atencionFinalizadaEn || undefined, puedeVerDetalle: cita.puedeVerDetalle,
+});
+
 export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: string } = {}) {
-  const episodios = useSyncExternalStore(
-    suscribirEpisodios,
-    obtenerEpisodios,
-    obtenerEpisodios,
-  );
+  const [episodios, setEpisodios] = useState<RegistroAtencion[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState("");
+  const [recarga, setRecarga] = useState(0);
+  const [cargandoDetalle, setCargandoDetalle] = useState(false);
+  const [errorDetalle, setErrorDetalle] = useState("");
+  useEffect(() => {
+    let controller: AbortController | undefined;
+    const actualizar = async () => {
+      controller?.abort();
+      controller = new AbortController();
+      const signal = controller.signal;
+      try {
+        const registros: CitaAtendida[] = [];
+        let paginaServidor = 1;
+        let ultimaPagina = 1;
+        do {
+          const respuesta = await apiFetch(`/api/v1/citas/registro-atencion?page=${paginaServidor}`, { signal });
+          if (!respuesta.ok) throw new Error(respuesta.status === 403 ? "No tienes permiso para consultar el registro de atención." : "No se pudo cargar el historial de atenciones. Intenta nuevamente.");
+          const resultado = await respuesta.json() as { data: CitaAtendida[]; last_page: number };
+          if (!Array.isArray(resultado.data) || !Number.isInteger(resultado.last_page) || resultado.last_page < 1) throw new Error("El servidor devolvió un registro de atención inválido.");
+          registros.push(...resultado.data);
+          ultimaPagina = resultado.last_page;
+          paginaServidor++;
+        } while (paginaServidor <= ultimaPagina);
+        if (!signal.aborted) {
+          setEpisodios(registros.map(episodioDelServidor));
+          setErrorCarga("");
+        }
+      } catch (causa) {
+        if (!signal.aborted) {
+          setEpisodios([]);
+          setErrorCarga(causa instanceof Error ? causa.message : "No se pudo cargar el historial de atenciones.");
+        }
+      } finally {
+        if (!signal.aborted) setCargando(false);
+      }
+    };
+    setCargando(true);
+    void actualizar();
+    const refrescar = () => void actualizar();
+    const desuscribir = suscribirEpisodios(refrescar);
+    const intervalo = window.setInterval(refrescar, 30000);
+    window.addEventListener("focus", refrescar);
+    window.addEventListener("pacientes:actualizados", refrescar);
+    return () => {
+      controller?.abort();
+      desuscribir();
+      window.clearInterval(intervalo);
+      window.removeEventListener("focus", refrescar);
+      window.removeEventListener("pacientes:actualizados", refrescar);
+    };
+  }, [recarga]);
   const [busqueda, setBusqueda] = useState("");
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
   const [medico, setMedico] = useState("");
   const [especialidad, setEspecialidad] = useState("");
-  const [seleccionado, setSeleccionado] = useState<EpisodioClinico | null>(
+  const [seleccionado, setSeleccionado] = useState<RegistroAtencion | null>(
     null,
   );
   const [exportando, setExportando] = useState(false);
@@ -46,14 +119,14 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
           (episodio) =>
             episodio.tipo === "Consulta médica" &&
             Boolean(episodio.finalizadaEn) &&
-            (!medicoForzado || episodio.medico === medicoForzado),
+            (!medicoForzado || episodio.medico.trim().toLocaleUpperCase("es") === medicoForzado.trim().toLocaleUpperCase("es")),
         )
         .sort((a, b) =>
           `${fechaISO(b)} ${b.paciente.hora || ""}`.localeCompare(
             `${fechaISO(a)} ${a.paciente.hora || ""}`,
           ),
         ),
-    [episodios],
+    [episodios, medicoForzado],
   );
   const medicos = [
     ...new Set(atendidos.map((episodio) => episodio.medico || "No registrado")),
@@ -83,6 +156,7 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
     );
   });
   const porPagina = 10;
+  useEffect(() => setPagina(1), [busqueda, desde, hasta, medico, especialidad]);
   const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
   const paginaActual = Math.min(pagina, totalPaginas);
   const visibles = filtrados.slice(
@@ -126,6 +200,30 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
       setErrorExportar("");
     } catch {
       setErrorExportar("No se pudo generar el PDF. Intenta nuevamente.");
+    }
+  };
+
+  const verDetalle = async (episodio: RegistroAtencion) => {
+    setSeleccionado(episodio);
+    setErrorDetalle("");
+    setCargandoDetalle(episodio.puedeVerDetalle);
+    if (!episodio.puedeVerDetalle) return;
+    try {
+      const respuesta = await apiFetch(`/api/v1/citas/${encodeURIComponent(episodio.paciente.id)}/atencion`);
+      if (!respuesta.ok) throw new Error("No se pudo abrir el detalle clínico. Verifica tus permisos e intenta nuevamente.");
+      const resultado = await respuesta.json() as { data: { contenido: ContenidoAtencion } | null };
+      if (!resultado.data) throw new Error("La atención ya no está disponible.");
+      const contenido = resultado.data.contenido;
+      setSeleccionado(actual => actual?.episodioId === episodio.episodioId ? {
+        ...actual, motivo: contenido.motivo || actual.motivo, enfermedadActual: contenido.enfermedadActual || "",
+        examenFisico: contenido.examenFisico || "", notas: contenido.notas || "",
+        recetas: contenido.documentos?.recetas || [], ordenes: contenido.documentos?.ordenes || [],
+        resultados: contenido.documentos?.resultados || [], reconsultas: contenido.documentos?.reconsultas || [],
+      } : actual);
+    } catch (causa) {
+      setErrorDetalle(causa instanceof Error ? causa.message : "No se pudo abrir el detalle clínico.");
+    } finally {
+      setCargandoDetalle(false);
     }
   };
 
@@ -221,7 +319,9 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
           <Icon name="fileText" size={16} /> Exportar en PDF
         </button>
       </div>
-      <div className="registro-atencion-desplazamiento">
+      {cargando && <p role="status">Cargando historial de atenciones de todas las fechas…</p>}
+      {errorCarga && <p role="alert">{errorCarga} <button type="button" onClick={() => setRecarga(valor => valor + 1)}>Reintentar</button></p>}
+      <div className="registro-atencion-desplazamiento" aria-busy={cargando}>
         <table>
           <thead>
             <tr>
@@ -260,7 +360,7 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
                 <td>
                   <button
                     type="button"
-                    onClick={() => setSeleccionado(episodio)}
+                    onClick={() => void verDetalle(episodio)}
                   >
                     <Icon name="eye" size={16} /> Ver
                   </button>
@@ -269,7 +369,7 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
             ))}
           </tbody>
         </table>
-        {!filtrados.length && (
+        {!cargando && !errorCarga && !filtrados.length && (
           <div className="registro-atencion-vacio">
             <Icon name="calendar" size={27} />
             <strong>
@@ -459,7 +559,7 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
                 <dt>Motivo de consulta</dt>
                 <dd>{seleccionado.motivo || "Sin registro"}</dd>
               </div>
-              <div>
+              {!cargandoDetalle && !errorDetalle && seleccionado.puedeVerDetalle && <><div>
                 <dt>Enfermedad actual</dt>
                 <dd>{seleccionado.enfermedadActual || "Sin registro"}</dd>
               </div>
@@ -477,8 +577,11 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
                   {seleccionado.recetas.length + seleccionado.ordenes.length}{" "}
                   registradas
                 </dd>
-              </div>
+              </div></>}
             </dl>
+            {cargandoDetalle && <p role="status">Cargando detalle clínico…</p>}
+            {errorDetalle && <p role="alert">{errorDetalle}</p>}
+            {!seleccionado.puedeVerDetalle && <p>El detalle clínico está reservado al médico asignado y a los administradores.</p>}
             <footer>
               <button type="button" onClick={() => setSeleccionado(null)}>
                 Cerrar

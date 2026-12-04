@@ -8,6 +8,7 @@ import { guardarSignosVitales } from "./registroSignosVitales";
 import { useServiciosSignosVitales } from "./ServiciosSignosVitales";
 import { camposParaServicio, compararReferencia } from "./camposSignosVitales";
 import { apiFetch } from "../../radius/api";
+import { fechaISOEnBolivia } from "../../utils/fechaBolivia";
 
 type PacienteEnEspera = {
   id: string;
@@ -93,6 +94,7 @@ export function SignosVitalesView({
   camposConfigurados?: SignoVitalConfig[];
 }) {
   const catalogoServicios = useServiciosSignosVitales();
+  const [hoy, setHoy] = useState(fechaISOEnBolivia);
 
   const [cola, setCola] = useState<PacienteEnEspera[]>([]);
   const citasVistas = useRef(new Set(cola.map((cita) => cita.id)));
@@ -101,56 +103,60 @@ export function SignosVitalesView({
 
     const controller = new AbortController();
     let cargaInicial = true;
-    const actualizarCitas = () => apiFetch("/api/citas", { signal: controller.signal })
-      .then(async (respuesta) => {
-        if (!respuesta.ok)
-          throw new Error("No se pudieron cargar las consultas.");
-        const citas: PacienteEnEspera[] = (await respuesta.json()).map(
-          (cita: PacienteEnEspera & { motivo?: string; motivoOperativo?: string }) => ({
-            ...cita,
-            motivoConsulta: cita.motivoConsulta || cita.motivo || cita.motivoOperativo || "",
-          }),
-        );
-        const activas = citas.filter(
-          (cita) =>
-            cita.estado === "confirmada" || cita.estado === "por_confirmar",
-        );
-        const nuevas = cargaInicial ? [] : activas.filter((cita) => !citasVistas.current.has(cita.id));
-        activas.forEach((cita) => citasVistas.current.add(cita.id));
-        cargaInicial = false;
-        nuevas.forEach((cita) => notificar(
-          "informacion",
-          "Nueva consulta para triaje",
-          `${cita.paciente} · ${cita.hora}. Enfermería puede registrar sus signos vitales.`,
-        ));
-        setCola((actual) => {
-          const anteriores = new Map(actual.map((cita) => [cita.id, cita]));
-          return activas
-            .filter((cita) => !cita.signosRegistrados)
-            .map((cita) => ({
+    const actualizarCitas = () => {
+      setHoy(fechaISOEnBolivia());
+      return apiFetch("/api/citas", { signal: controller.signal })
+        .then(async (respuesta) => {
+          if (!respuesta.ok)
+            throw new Error("No se pudieron cargar las consultas.");
+          const citas: PacienteEnEspera[] = (await respuesta.json()).map(
+            (cita: PacienteEnEspera & { motivo?: string; motivoOperativo?: string }) => ({
               ...cita,
-              signosRegistrados: anteriores.get(cita.id)?.signosRegistrados,
-            }));
-        });
-        setAtendidos(
-          activas
-            .filter((cita) => cita.signosRegistrados)
-            .map((cita) => ({
-              ...cita,
-              valores: {},
-              registrado: "Registrado",
-            })),
-        );
-        setErrorPacientes("");
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted)
-          setErrorPacientes(
-            error instanceof Error
-              ? error.message
-              : "No se pudieron cargar las consultas.",
+              motivoConsulta: cita.motivoConsulta || cita.motivo || cita.motivoOperativo || "",
+            }),
           );
-      });
+          const activas = citas.filter(
+            (cita) =>
+              cita.fecha === fechaISOEnBolivia() &&
+              (cita.estado === "confirmada" || cita.estado === "por_confirmar"),
+          );
+          const nuevas = cargaInicial ? [] : activas.filter((cita) => !citasVistas.current.has(cita.id));
+          activas.forEach((cita) => citasVistas.current.add(cita.id));
+          cargaInicial = false;
+          nuevas.forEach((cita) => notificar(
+            "informacion",
+            "Nueva consulta para triaje",
+            `${cita.paciente} · ${cita.hora}. Enfermería puede registrar sus signos vitales.`,
+          ));
+          setCola((actual) => {
+            const anteriores = new Map(actual.map((cita) => [cita.id, cita]));
+            return activas
+              .filter((cita) => !cita.signosRegistrados)
+              .map((cita) => ({
+                ...cita,
+                signosRegistrados: anteriores.get(cita.id)?.signosRegistrados,
+              }));
+          });
+          setAtendidos(
+            activas
+              .filter((cita) => cita.signosRegistrados)
+              .map((cita) => ({
+                ...cita,
+                valores: {},
+                registrado: "Registrado",
+              })),
+          );
+          setErrorPacientes("");
+        })
+        .catch((error) => {
+          if (!controller.signal.aborted)
+            setErrorPacientes(
+              error instanceof Error
+                ? error.message
+                : "No se pudieron cargar las consultas.",
+            );
+        });
+    };
     void actualizarCitas();
     const intervalo = window.setInterval(() => void actualizarCitas(), 15000);
     return () => {
@@ -175,12 +181,14 @@ export function SignosVitalesView({
   );
 
 
-  const atendidosVisibles = atendidos.filter((paciente) =>
+  const atendidosHoy = atendidos.filter((paciente) => paciente.fecha === hoy);
+  const atendidosVisibles = atendidosHoy.filter((paciente) =>
     `${paciente.paciente} ${paciente.ci} ${paciente.doctor}`
       .toLocaleLowerCase()
       .includes(busquedaAtendidos.toLocaleLowerCase()),
   );
   const visibles = cola.filter((paciente) =>
+    paciente.fecha === hoy &&
     `${paciente.paciente} ${paciente.ci} ${paciente.doctor}`
       .toLowerCase()
       .includes(busqueda.toLowerCase()),
@@ -587,7 +595,7 @@ export function SignosVitalesView({
         >
           <Icon name="userCheck" size={17} />
           <span>Atendidos</span>
-          <b>{atendidos.length}</b>
+          <b>{atendidosHoy.length}</b>
           <Icon
             name={panelAtendidosAbierto ? "chevronRight" : "chevronLeft"}
             size={16}
@@ -652,7 +660,7 @@ export function SignosVitalesView({
             <p className="signos-vitales-vacio">
               {busqueda
                 ? "No hay pacientes que coincidan con la búsqueda."
-                : "No hay consultas pendientes de atención."}
+                : "No hay consultas pendientes de atención para hoy."}
             </p>
           )}
         </section>
@@ -668,7 +676,7 @@ export function SignosVitalesView({
                 <p>ENFERMERÍA</p>
                 <strong>Signos registrados</strong>
               </div>
-              <b>{atendidos.length}</b>
+              <b>{atendidosHoy.length}</b>
             </header>
             <label className="cola-buscar-atendidos">
               <Icon name="search" size={15} />
@@ -689,12 +697,12 @@ export function SignosVitalesView({
               <div className="cola-vacio">
                 <Icon name="userCheck" size={28} />
                 <strong>
-                  {atendidos.length
+                  {atendidosHoy.length
                     ? "Sin coincidencias"
-                    : "Aún no hay atendidos"}
+                    : "Aún no hay atendidos hoy"}
                 </strong>
                 <p>
-                  {atendidos.length
+                  {atendidosHoy.length
                     ? "Prueba con otro nombre, CI o médico."
                     : "Al guardar los signos vitales, el paciente aparecerá aquí."}
                 </p>

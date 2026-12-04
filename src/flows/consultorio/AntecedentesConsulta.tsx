@@ -85,10 +85,10 @@ export function AntecedentesConsulta({
   const resumen = (campos: { id: keyof DatosAntecedentesConsulta; etiqueta: string }[]) =>
     campos.filter((campo) => value[campo.id]?.trim()).map((campo) => `${campo.etiqueta}: ${value[campo.id]}`).join(" · ") || "Sin datos registrados";
   const selector = (id: keyof DatosAntecedentesConsulta, opciones: readonly string[]) => (
-    <select value={value[id] || ""} disabled={disabled || saving} onChange={(event) => setCampo(id, event.target.value)}>
+    <select value={(value[id] || "").toLocaleUpperCase("es")} disabled={disabled || saving} onChange={(event) => setCampo(id, event.target.value)}>
       <option value="">Sin registrar</option>
-      {value[id] && !opciones.includes(value[id]) && <option value={value[id]}>{value[id]} (registro anterior)</option>}
-      {opciones.map((opcion) => <option key={opcion} value={opcion}>{opcion}</option>)}
+      {value[id] && !opciones.some(opcion => opcion.toLocaleUpperCase("es") === value[id].toLocaleUpperCase("es")) && <option value={value[id].toLocaleUpperCase("es")}>{value[id].toLocaleUpperCase("es")} (registro anterior)</option>}
+      {opciones.map((opcion) => <option key={opcion} value={opcion.toLocaleUpperCase("es")}>{opcion.toLocaleUpperCase("es")}</option>)}
     </select>
   );
 

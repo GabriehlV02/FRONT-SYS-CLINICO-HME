@@ -1205,7 +1205,7 @@ export default function Aplicacion() {
         }
       }
     };
-    const escritorio = window.matchMedia("(min-width: 761px)");
+    const escritorio = window.matchMedia("(min-width: 1101px), (min-width: 761px) and (hover: hover) and (pointer: fine)");
     const cerrarAlAmpliar = () => { if (escritorio.matches) setMenuAbierto(false); };
     escritorio.addEventListener("change", cerrarAlAmpliar);
     window.addEventListener("keydown", teclado);
@@ -1227,7 +1227,7 @@ export default function Aplicacion() {
       evento.pointerType !== "mouse" ||
       !sidebarReplegado ||
       sidebarHoverActivo ||
-      !window.matchMedia("(min-width: 761px)").matches
+      !window.matchMedia("(min-width: 1101px), (min-width: 761px) and (hover: hover) and (pointer: fine)").matches
     ) {
       return;
     }
@@ -1469,6 +1469,8 @@ export default function Aplicacion() {
         </aside>
       )}
       <aside
+        id="sistema-menu"
+        aria-label="Módulos del sistema"
         className={`sistema-sidebar ${menuAbierto ? "sidebar-abierto" : ""} ${sidebarCerradoPorSeleccion ? "sidebar-cerrado-por-seleccion" : ""} ${sidebarHoverActivo ? "sidebar-hover-activo" : ""}`}
         onPointerLeave={(evento) => {
           if (evento.pointerType !== "mouse") return;
@@ -1528,7 +1530,7 @@ export default function Aplicacion() {
                         className={`nav-modulo nav-${item.id}${modulo === item.id ? " activo" : ""}`}
                         onPointerEnter={abrirSidebarDesdeIcono}
                         onClick={(evento) => {
-                          if (window.matchMedia("(min-width: 761px)").matches) {
+                          if (window.matchMedia("(min-width: 1101px), (min-width: 761px) and (hover: hover) and (pointer: fine)").matches) {
                             guardarScrollSidebar();
                           }
                           setModulo(item.id);
@@ -1549,7 +1551,7 @@ export default function Aplicacion() {
                           if (item.id === "triaje-ambulatorio")
                             setSubvistaTriajeAmbulatorio("signos-vitales");
                           setMenuAbierto(false);
-                          if (window.matchMedia("(min-width: 761px)").matches) {
+                          if (window.matchMedia("(min-width: 1101px), (min-width: 761px) and (hover: hover) and (pointer: fine)").matches) {
                             localStorage.setItem(
                               "pulso_sidebar_replegado",
                               "1",
@@ -1621,6 +1623,7 @@ export default function Aplicacion() {
           </button>
           <button
             className="abrir-menu"
+            aria-controls="sistema-menu"
             aria-expanded={menuAbierto}
             onClick={() => setMenuAbierto(true)}
             aria-label="Abrir menú"

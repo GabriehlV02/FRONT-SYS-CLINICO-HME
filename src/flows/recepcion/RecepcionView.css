@@ -1131,6 +1131,9 @@
   gap: 20px;
   margin-bottom: 14px;
 }
+.punto-pos-farmacia .punto-pos-superior {
+  align-items: center;
+}
 .punto-pos-superior > .subvistas-carrusel {
   flex: 1 1 0;
   min-width: 0;

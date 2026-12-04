@@ -169,3 +169,12 @@
     grid-column: 1/-1;
   }
 }
+
+/* Las etiquetas se muestran a la izquierda de cada campo de fecha. */
+.sistema-app .consultorio-vista .agenda-herramientas .agenda-filtros-fecha > label {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}

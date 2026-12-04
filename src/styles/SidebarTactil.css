@@ -1,0 +1,114 @@
+/* El estado compacto del escritorio no debe reducir el cajón táctil al perder foco. */
+@media (max-width: 760px), (max-width: 1100px) and (hover: none) and (pointer: coarse) {
+  .sistema-app #sistema-menu {
+    position: fixed;
+    left: 0;
+    width: min(320px, 88vw) !important;
+    max-width: 88vw;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
+    transform: translateX(-105%) !important;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 180ms ease, visibility 180ms;
+  }
+  .sistema-app #sistema-menu.sidebar-abierto {
+    transform: translateX(0) !important;
+    visibility: visible;
+    pointer-events: auto;
+    box-shadow: 8px 0 28px #173d6026;
+  }
+  .sistema-app #sistema-menu .sistema-marca {
+    display: flex !important;
+    flex: 0 0 92px;
+    height: 92px !important;
+    min-height: 92px;
+    padding: 12px 48px 12px 16px !important;
+    box-sizing: border-box;
+  }
+  .sistema-app #sistema-menu .marca-icono {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 218px;
+    height: 64px !important;
+    margin: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .sistema-app #sistema-menu .marca-icono img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+  }
+  .sistema-app #sistema-menu .marca-texto { display: none !important; }
+  .sistema-app #sistema-menu .sistema-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 8px 12px 16px !important;
+  }
+  .sistema-app #sistema-menu .sistema-nav section p {
+    display: block !important;
+    width: auto !important;
+    opacity: 1 !important;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-align: left;
+  }
+  .sistema-app #sistema-menu .nav-modulo,
+  .sistema-app #sistema-menu .boton-salir {
+    width: 100% !important;
+    min-height: 46px;
+    height: auto;
+    padding: 10px 12px !important;
+    gap: 12px !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box;
+  }
+  .sistema-app #sistema-menu .nav-texto {
+    display: block !important;
+    width: auto !important;
+    min-width: 0;
+    opacity: 1 !important;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .sistema-app #sistema-menu .boton-salir {
+    flex: 0 0 auto;
+    width: calc(100% - 24px) !important;
+    margin: 8px 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .sistema-app #sistema-menu .cerrar-menu {
+    display: grid;
+    position: absolute;
+    top: 12px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+  }
+  .sistema-app .sistema-topbar .abrir-menu { display: grid; }
+  .sistema-app .desplegar-sidebar-escritorio,
+  .sistema-app #sistema-menu .replegar-menu { display: none !important; }
+  .sistema-app .sistema-cuerpo {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+  .sistema-app .menu-fondo {
+    display: block;
+    position: fixed;
+    inset: var(--clinico-topbar) 0 0;
+    z-index: 105;
+    border: 0;
+    background: #102b4666;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sistema-app #sistema-menu { transition: none; }
+}

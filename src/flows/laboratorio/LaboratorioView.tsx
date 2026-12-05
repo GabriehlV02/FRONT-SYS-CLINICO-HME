@@ -18,6 +18,7 @@ import "./EstadoAnulado.css";
 import { EstadoReferenciaLaboratorio } from "./EstadoReferenciaLaboratorio";
 import { leerSesion } from "../../radius/types/sesion";
 import { ModalResultadosLaboratorio } from "./ModalResultadosLaboratorio";
+import { BandejaSolicitudesEstudios } from '../emergencias/BandejaSolicitudesEstudios';
 
 const etiquetas: Record<EstadoLaboratorio, string> = {
   pendiente: "Pendiente",
@@ -102,6 +103,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
       className="laboratorio-vista"
       aria-label={`Laboratorio ${origen === "ambulatorio" ? "ambulatorio" : "de internación"}`}
     >
+      <BandejaSolicitudesEstudios area="laboratorio" />
       <header className="lab-cabecera">
         <div>
           <h2>

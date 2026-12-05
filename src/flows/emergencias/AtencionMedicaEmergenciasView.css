@@ -2234,3 +2234,49 @@
     padding: 0 0 0 24px;
   }
 }
+.em-modal-orden .em-orden-estudio.em-receta-compacta {
+  width: min(680px, 100%);
+  overflow-x: hidden;
+}
+.em-receta-compacta form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.em-receta-compacta .em-receta-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.em-receta-compacta label {
+  min-width: 0;
+}
+.em-receta-compacta label:has(select[hidden]) {
+  display: none;
+}
+.em-medica .em-receta-compacta .em-form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.em-receta-compacta input,
+.em-receta-compacta select,
+.em-receta-compacta textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.em-receta-compacta textarea {
+  min-height: 64px;
+}
+.em-modal-orden .em-receta-compacta > header button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.em-receta-compacta summary {
+  cursor: pointer;
+  color: #0675a4;
+}
+@media (max-width: 480px) {
+  .em-receta-compacta .em-receta-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -8,6 +8,7 @@ import { notificar } from "../../radius/componentes/Notificaciones";
 import { opcionesInsumos, stockInsumos, solicitudesInsumos, enviarSolicitudInsumos, type ItemInsumos, type OpcionesInsumos, type StockInsumos, type SolicitudInsumos } from "./insumosEnfermeriaApi";
 
 type InsumosEnfermeriaPanelProps = {
+  onAlmacenSeleccionado?: (almacen: { id: number; nombre: string } | null) => void;
   soloBuscador?: boolean;
   onUtilizar?: (item: ItemInsumos, cantidad: number, almacenId: number, solicitudId: string) => Promise<boolean>;
   silenciarAlmacenNoAsignado?: boolean;
@@ -17,7 +18,7 @@ type InsumosEnfermeriaPanelProps = {
   contexto?: string;
 };
 
-export function InsumosEnfermeriaPanel({ onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+export function InsumosEnfermeriaPanel({ onAlmacenSeleccionado, onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
   const [subvistaAlmacen, setSubvistaAlmacen] = useState<"insumos" | "historial">("insumos");
   const [buscarHistorial, setBuscarHistorial] = useState("");
   const [estadoHistorial, setEstadoHistorial] = useState("");
@@ -25,6 +26,10 @@ export function InsumosEnfermeriaPanel({ onUtilizar, soloBuscador = false, silen
   const claveAlmacen = `enfermeria:almacen:${contexto}:${leerSesion()?.usuario.id || "local"}`;
   const [opciones, setOpciones] = useState<OpcionesInsumos>({ almacenes: [], catalogo: [] });
   const [almacen, setAlmacen] = useState(() => sessionStorage.getItem(claveAlmacen) || "");
+  useEffect(() => {
+    const elegido = opciones.almacenes.find(item => String(item.id) === almacen);
+    onAlmacenSeleccionado?.(elegido ? { id: elegido.id, nombre: `${elegido.sucursal} · ${elegido.nombre}` } : null);
+  }, [almacen, opciones.almacenes, onAlmacenSeleccionado]);
   const [estado, setEstado] = useState("activos");
   const [buscarStock, setBuscarStock] = useState("");
   const [paginaStock, setPaginaStock] = useState(1);

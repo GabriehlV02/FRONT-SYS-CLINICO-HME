@@ -166,10 +166,11 @@ type EstudioImagen = {
   regiones: string[];
 };
 const estadoEstudio = (orden: OrdenEmergencia) =>
+  orden.areaDestino ? (orden.estadoSolicitud === 'recibida' ? 'Recibida por el área' : 'Solicitud enviada') :
   ({
     pendiente: "Pendiente",
     en_curso: "En proceso",
-    aplicada: "Resultado disponible",
+    aplicada: orden.tipo === 'medicamento' ? 'Administración registrada' : "Aplicación registrada",
     cancelada: "Cancelado",
   })[orden.estado];
 const horaIngreso = (fecha: string) =>
@@ -1131,7 +1132,7 @@ function AtencionPaciente({
           },
     );
     setBuscarItem("");
-    setEstudiosImagen([]);
+    setEstudiosImagen(tipo === 'imagenologia' && item ? [{ id: crypto.randomUUID(), tipo: item.nombre, contraste: 'sin contraste', regiones: [] }] : []);
     setTipoImagen("Rayos X");
     window.setTimeout(
       () =>
@@ -1734,6 +1735,9 @@ function AtencionPaciente({
         >
           {orden?.tipo === "laboratorio" && (
             <HojaLaboratorios
+              soloSolicitud
+              permitirEstudiosLocales={!orden.itemId}
+              seleccionInicial={orden.itemId ? [orden.itemId] : []}
               paciente={nombrePaciente(cuenta)}
               onCerrar={() => setOrden(null)}
               onAceptar={async (items) => {
@@ -1743,6 +1747,7 @@ function AtencionPaciente({
                     `/${cuenta.id}/orden`,
                     {
                       ...orden,
+                      estudios: items.map(item => ({ id: item.id, nombre: item.nombre })),
                       titulo: `Laboratorio: ${items.length} análisis`,
                       indicaciones: detalle,
                     },
@@ -1782,6 +1787,7 @@ function AtencionPaciente({
                       `/${cuenta.id}/orden`,
                       {
                         ...orden,
+                        estudios: estudiosImagen,
                         titulo: `Imagenología: ${estudiosImagen.length} estudio(s)`,
                         indicaciones: detalle,
                       },
@@ -1990,13 +1996,13 @@ function AtencionPaciente({
             !["laboratorio", "imagenologia", "internacion"].includes(
               orden.tipo,
             ) && (
-              <section className="em-panel em-orden-estudio">
+              <section className={`em-panel em-orden-estudio${orden.tipo === "medicamento" ? " em-receta-compacta" : ""}`}>
                 <header className="em-panel-titulo">
                   <div>
                     <h3>
                       {orden.revision
                         ? "Editar indicación pendiente"
-                        : "Nueva receta / orden médica"}
+                        : orden.tipo === "medicamento" ? "Recetar medicamento" : "Nueva receta / orden médica"}
                     </h3>
                     <small>Se enviará a enfermería al guardar</small>
                   </div>
@@ -2019,8 +2025,9 @@ function AtencionPaciente({
                 >
                   <div className="em-form-grid">
                     <label>
-                      Tipo de orden
+                      <span hidden={orden.tipo === "medicamento"}>Tipo de orden</span>
                       <select
+                        hidden={orden.tipo === "medicamento"}
                         value={orden.tipo}
                         onChange={(e) =>
                           setOrden({ ...orden, tipo: e.target.value })
@@ -2034,7 +2041,7 @@ function AtencionPaciente({
                       </select>
                     </label>
                     <label>
-                      Nombre / medicamento / procedimiento
+                      {orden.tipo === "medicamento" ? "Medicamento" : "Nombre / medicamento / procedimiento"}
                       <input
                         required
                         maxLength={200}
@@ -2045,28 +2052,18 @@ function AtencionPaciente({
                       />
                     </label>
                   </div>
-                  <label>
-                    Indicaciones para enfermería
-                    <textarea
-                      required
-                      maxLength={3000}
-                      value={orden.indicaciones}
-                      onChange={(e) =>
-                        setOrden({ ...orden, indicaciones: e.target.value })
-                      }
-                      placeholder="Escribe la prescripción o instrucción que debe seguir enfermería"
-                    />
-                  </label>
-                  <div className="em-form-grid">
+                  <div className={orden.tipo === "medicamento" ? "em-receta-campos" : "em-form-grid"}>
                     {[
-                      ["dosis", "Dosis prescrita y unidad"],
+                      ["dosis", "Dosis y unidad"],
                       ["via", "Vía de administración"],
                       ["frecuencia", "Frecuencia / momento de aplicación"],
-                      ["duracion", "Duración indicada"],
+                      ["duracion", "Duración (opcional)"],
                     ].map(([k, titulo]) => (
                       <label key={k}>
                         {titulo}
                         <input
+                          autoFocus={orden.tipo === "medicamento" && k === "dosis"}
+                          list={orden.tipo === "medicamento" && ["via", "frecuencia"].includes(k) ? `em-receta-${k}` : undefined}
                           maxLength={200}
                           value={String(orden[k as keyof BorradorOrden])}
                           onChange={(e) =>
@@ -2076,9 +2073,24 @@ function AtencionPaciente({
                       </label>
                     ))}
                   </div>
-                  <details open={!!orden.itemId}>
+                  <label>
+                    {orden.tipo === "medicamento" ? "Indicaciones adicionales (opcional)" : "Indicaciones para enfermería"}
+                    <textarea
+                      required={orden.tipo !== "medicamento"}
+                      rows={2}
+                      maxLength={3000}
+                      value={orden.indicaciones}
+                      onChange={(e) =>
+                        setOrden({ ...orden, indicaciones: e.target.value })
+                      }
+                      placeholder="Escribe la prescripción o instrucción que debe seguir enfermería"
+                    />
+                  </label>
+                  <datalist id="em-receta-via">{["ORAL", "INTRAVENOSA", "INTRAMUSCULAR", "SUBCUTÁNEA", "TÓPICA", "INHALATORIA"].map((v) => <option key={v} value={v} />)}</datalist>
+                  <datalist id="em-receta-frecuencia">{["DOSIS ÚNICA", "CADA 6 HORAS", "CADA 8 HORAS", "CADA 12 HORAS", "CADA 24 HORAS"].map((v) => <option key={v} value={v} />)}</datalist>
+                  <details open={orden.tipo === "medicamento" ? undefined : !!orden.itemId}>
                     <summary>
-                      Precargar un producto o servicio del catálogo
+                      {orden.tipo === "medicamento" ? "Cambiar medicamento del catálogo" : "Precargar un producto o servicio del catálogo"}
                     </summary>
                     {errorCatalogo && (
                       <p className="em-error">{errorCatalogo}</p>
@@ -2110,7 +2122,7 @@ function AtencionPaciente({
                           setOrden({
                             ...orden,
                             itemId: e.target.value,
-                            titulo: orden.titulo || i?.nombre || "",
+                            titulo: orden.tipo === "medicamento" ? i?.nombre || orden.titulo : orden.titulo || i?.nombre || "",
                             porHora:
                               i?.modalidadCobro ? itemSeCobraPorHora(i) : i?.tipo === "producto" ? false : orden.porHora,
                           });
@@ -2143,7 +2155,7 @@ function AtencionPaciente({
                       </small>
                     )}
                   </details>
-                  <label className="em-check">
+                  {orden.tipo !== 'medicamento' && <label className="em-check">
                     <input
                       type="checkbox"
                       disabled={
@@ -2158,7 +2170,7 @@ function AtencionPaciente({
                     />{" "}
                     Servicio por hora: enfermería iniciará y finalizará el
                     contador.
-                  </label>
+                  </label>}
                   <div className="em-acciones">
                     <button type="button" onClick={() => setOrden(null)}>
                       Cancelar
@@ -2580,6 +2592,7 @@ function AtencionPaciente({
               <button onClick={() => abrirOrden("internacion")}>
                 Internación
               </button>
+              <button onClick={() => abrirOrden('imagenologia')}>Imagenología</button>
             </nav>
           )}
           {!cuenta.fin && (
@@ -2619,7 +2632,10 @@ function AtencionPaciente({
                       disabled={ocupado}
                       onClick={() =>
                         abrirOrden(
-                          item.tipo === "servicio" ? "servicio" : "medicamento",
+                          item.tipo === 'servicio'
+                            ? /laboratorio/i.test(`${item.tipoServicio || ''} ${item.categoria || ''}`) ? 'laboratorio'
+                              : /imagenolog|radiograf|rayos.?x|tomograf|ecograf|ecocardiog|resonancia|mamograf/i.test(`${item.tipoServicio || ''} ${item.categoria || ''} ${item.nombre}`) ? 'imagenologia' : 'servicio'
+                            : 'medicamento',
                           undefined,
                           item,
                         )
@@ -2694,7 +2710,7 @@ function AtencionPaciente({
         </section>
         <section className="em-panel">
           <h3>Actividad de enfermería</h3>
-          <small>{cuenta.consumos.length} consumo(s) registrado(s)</small>
+          <small>{cuenta.consumos.length} consumos · {(cuenta.registrosEnfermeria || []).filter(registro => registro.tipo === 'medicamento').length} administraciones de medicamentos</small>
           {cuenta.consumos
             .filter((c) => c.porHora && !c.fin)
             .map((c) => (
@@ -2703,6 +2719,7 @@ function AtencionPaciente({
                 <small>En uso desde {fechaEmergencia(c.inicio)}</small>
               </p>
             ))}
+          {(cuenta.registrosEnfermeria || []).filter(registro => registro.tipo === 'medicamento').slice(-5).reverse().map(registro => <p key={registro.id}><strong>{registro.detalle}</strong><small>{fechaEmergencia(registro.fecha)} · {registro.usuario}</small><small>{registro.observacion}</small></p>)}
         </section>
       </aside>
       {historiaClinicaAbierta && (

@@ -21,6 +21,7 @@ import "./AtencionEmergenciasSerena.css";
 import { cubiculosEmergencias, nombreCubiculo } from "./cubiculos";
 import { OrdenesEmergencias } from "./OrdenesEmergencias";
 import { InsumosEnfermeriaPanel } from "./InsumosEnfermeriaPanel";
+import { ProcedimientosPaciente } from "./ProcedimientosPaciente";
 import { HistorialDescargosEmergencias } from "./HistorialDescargosEmergencias";
 import { descargarReporte } from "./descargarReporte";
 import { TratamientoPacienteTabla } from "./TratamientoPacienteTabla";
@@ -717,6 +718,7 @@ export function TriajeEmergenciasView({
     [catalogoSignos.signos, idsEmergencias],
   );
   const [accionesActivos, setAccionesActivos] = useState<HTMLDivElement | null>(null);
+  const [almacenProcedimientos, setAlmacenProcedimientos] = useState<{ id: number; nombre: string } | null>(null);
   const [borradorInicial] = useState<BorradorTriaje>(() => ({}));
   const [seccionClinica, setSeccionClinica] = useState<
     "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos" | "equipos"
@@ -990,7 +992,7 @@ export function TriajeEmergenciasView({
     setAviso("");
     setError("");
   }
-  async function guardar(ruta: string, body: object, mensaje: string) {
+  async function guardar(ruta: string, body: object, mensaje: string, propagarError = false) {
     if (operacionActiva.current) return false;
     operacionActiva.current = true;
     if (ruta.endsWith("/consumos")) {
@@ -1023,6 +1025,7 @@ export function TriajeEmergenciasView({
       return true;
     } catch (e) {
       setError((e as Error).message);
+      if (propagarError) throw e;
       return false;
     } finally {
       operacionActiva.current = false;
@@ -3186,7 +3189,9 @@ export function TriajeEmergenciasView({
                   {seccionClinica === "tratamiento" && (
                     <section className="em-seccion-tratamiento-paciente" aria-label="Tratamiento del paciente">
                       <div className="em-seguimiento-enfermeria">
+                        <div className="em-buscadores-tratamiento">
                         <InsumosEnfermeriaPanel
+                          onAlmacenSeleccionado={setAlmacenProcedimientos}
                           soloBuscador
                           onUtilizar={(item, cantidad, almacenId, solicitudId) =>
                             guardar(
@@ -3205,6 +3210,8 @@ export function TriajeEmergenciasView({
                             )
                           }
                         />
+                        <ProcedimientosPaciente key={`procedimientos-${cuenta.id}`} cuentaId={cuenta.id} almacen={almacenProcedimientos} ocupado={ocupado} onCargar={datos => guardar(`/${cuenta.id}/procedimientos`, datos, 'Procedimiento cargado a la cuenta e insumos descontados del almacén.', true)} />
+                        </div>
                         <OrdenesEmergencias
                           key={`indicaciones-${cuenta.id}`}
                           cuenta={cuenta}

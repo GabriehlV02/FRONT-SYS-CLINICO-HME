@@ -41,6 +41,7 @@ export function reunirTratamiento(cuenta: CuentaEmergencia): { filas: FilaTratam
     agregar({ id: `orden-${orden.id}`, fecha: orden.fecha, categoria, tipo, detalle: orden.titulo, prescripcion,
       responsable: orden.usuario || "No registrado", estado: estadosOrden[orden.estado], observacion: orden.indicaciones || "" });
     for (const aplicacion of orden.aplicaciones || []) {
+      if ((cuenta.registrosEnfermeria || []).some(registro => registro.id === aplicacion.id && registro.ordenId === orden.id)) continue;
       const consumo = aplicacion.consumoId ? cuenta.consumos.find((item) => item.registroId === aplicacion.consumoId) : undefined;
       agregar({ id: `aplicacion-${orden.id}-${aplicacion.id}`, fecha: aplicacion.fecha, categoria: "suministraciones", tipo: "Aplicación registrada", detalle: orden.titulo,
         cantidad: consumo ? (consumo.porHora ? "Por tiempo de uso" : `${consumo.cantidad} ${consumo.unidad}`) : "No registrada",
@@ -48,10 +49,12 @@ export function reunirTratamiento(cuenta: CuentaEmergencia): { filas: FilaTratam
     }
   }
   for (const registro of cuenta.registrosEnfermeria || []) {
-    agregar({ id: `enfermeria-${registro.id}`, fecha: instante(registro.fecha, registro.hora), categoria: registro.tipo === "insumo" ? "suministraciones" : "indicaciones",
-      tipo: registro.tipo === "insumo" ? "Uso de enfermería" : registro.tipo === "procedimiento" ? "Procedimiento de enfermería" : "Cuidado de enfermería",
+    const ordenOrigen = cuenta.ordenes?.find(orden => orden.id === registro.ordenId);
+    agregar({ id: `enfermeria-${registro.id}`, fecha: instante(registro.fecha, registro.hora), categoria: ['insumo', 'medicamento'].includes(registro.tipo) ? "suministraciones" : "indicaciones",
+      tipo: registro.tipo === 'medicamento' ? 'Medicamento administrado' : registro.tipo === "insumo" ? "Uso de enfermería" : registro.tipo === "procedimiento" ? "Procedimiento de enfermería" : "Cuidado de enfermería",
       detalle: registro.detalle, cantidad: registro.cantidad != null ? `${registro.cantidad} ${registro.unidad || ""}`.trim() : "No registrada",
-      responsable: registro.usuario || "No registrado", estado: "Registrado", observacion: registro.observacion || "" });
+      responsable: (registro.tipo === 'medicamento' ? ordenOrigen?.usuario : registro.usuario) || "No registrado", estado: "Registrado",
+      observacion: [registro.observacion || '', registro.tipo === 'medicamento' ? `Administró: ${registro.usuario || 'No registrado'}` : ''].filter(Boolean).join(' · ') });
   }
   for (const [indice, evaluacion] of (cuenta.evaluaciones || []).entries()) {
     registrarMedico(evaluacion.usuario, evaluacion.autorTipo);

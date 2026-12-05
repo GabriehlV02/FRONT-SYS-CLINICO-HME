@@ -4,6 +4,7 @@ import { useEstudiosPacientes } from "./pacientes/useEstudiosPacientes";
 import { apiFetch } from "../api";
 import Icon from "../componentes/Icono";
 import "./AgendaImagenologiaView.css";
+import { BandejaSolicitudesEstudios } from '../../flows/emergencias/BandejaSolicitudesEstudios';
 
 type Modalidad =
   | "Tomografía"
@@ -98,6 +99,7 @@ export default function AgendaImagenologiaView() {
       className="agenda-imagenologia"
       aria-label="Agenda de estudios de imagenología"
     >
+      <BandejaSolicitudesEstudios area="imagenologia" />
       {errorEstudios && <p role="alert">{errorEstudios}</p>}
       {errorAccion && <p className="agenda-imagenologia-error" role="alert">{errorAccion}</p>}
       <header className="agenda-imagenologia-cabecera">

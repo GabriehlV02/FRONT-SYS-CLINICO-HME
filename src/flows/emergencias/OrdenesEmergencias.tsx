@@ -35,6 +35,7 @@ export function OrdenesEmergencias({
   enfermeria?: boolean;
   editar?: (orden: OrdenEmergencia) => void;
 }) {
+  const ordenesVisibles = (cuenta.ordenes || []).filter(orden => !enfermeria || !['laboratorio', 'imagenologia'].includes(orden.tipo));
   return (
     <section className="em-panel em-ordenes-panel">
       <header className="em-panel-titulo">
@@ -50,16 +51,16 @@ export function OrdenesEmergencias({
         </div>
         <b>
           {
-            (cuenta.ordenes || []).filter((o) => o.estado === "pendiente")
+                ordenesVisibles.filter((o) => o.estado === "pendiente")
               .length
           }{" "}
           pendientes
         </b>
       </header>
-      {!cuenta.ordenes?.length && (
+      {!ordenesVisibles.length && (
         <p className="em-vacio">Aún no hay indicaciones médicas.</p>
       )}
-      {[...(cuenta.ordenes || [])].reverse().map((orden) => (
+      {[...ordenesVisibles].reverse().map((orden) => (
         <OrdenTarjeta
           key={orden.id}
           {...{ orden, cuenta, catalogo, guardar, ocupado, enfermeria, editar }}
@@ -218,7 +219,7 @@ function OrdenTarjeta({
                 setFormulario(!formulario);
                 setRevision(orden.revision);
                 setItemId(orden.itemId);
-                setCantidad("");
+                setCantidad(orden.tipo === 'medicamento' ? '1' : '');
                 setObservacion("");
                 solicitud.current = crypto.randomUUID();
               }}
@@ -245,11 +246,10 @@ function OrdenTarjeta({
                   revision,
                   registroId: solicitud.current,
                   itemId,
-                  precio: item?.precio,
                   cantidad: Number(cantidad),
                   observacion,
                 },
-                "Aplicación registrada en la indicación y en la cuenta.",
+                orden.tipo === 'medicamento' ? 'Administración registrada en la orden médica.' : "Aplicación registrada en la indicación y en la cuenta.",
               )
             ) {
               setFormulario(false);
@@ -263,7 +263,7 @@ function OrdenTarjeta({
               actual antes de aplicarla.
             </p>
           )}
-          {!orden.itemId && (
+          {!orden.itemId && orden.tipo !== 'medicamento' && (
             <>
               <label>
                 Buscar ítem utilizado
@@ -310,7 +310,8 @@ function OrdenTarjeta({
                 "No disponible en el catálogo. Actualiza el catálogo antes de aplicar."}
             </p>
           )}
-          {item && (
+          {orden.tipo === 'medicamento' && <p>Registra una administración según la dosis, vía y frecuencia indicadas por el médico.</p>}
+          {item && orden.tipo !== 'medicamento' && (
             <>
               <small>
                 Tarifa: Bs {item.precio.toFixed(2)} /{" "}
@@ -335,7 +336,7 @@ function OrdenTarjeta({
           <label>
             Observación de la aplicación
             <textarea
-              required={!itemId}
+              required={!itemId && orden.tipo !== 'medicamento'}
               value={observacion}
               maxLength={1000}
               onChange={(e) => setObservacion(e.target.value)}
@@ -344,10 +345,10 @@ function OrdenTarjeta({
           <button
             className="em-primario"
             disabled={
-              ocupado || revision !== orden.revision || (!!itemId && !item)
+              ocupado || revision !== orden.revision || (orden.tipo !== 'medicamento' && !!itemId && !item)
             }
           >
-            {orden.porHora ? "Iniciar uso y contador" : "Confirmar aplicación"}
+            {orden.tipo === 'medicamento' ? 'Registrar administración' : orden.porHora ? "Iniciar uso y contador" : "Confirmar aplicación"}
           </button>
         </form>
       )}

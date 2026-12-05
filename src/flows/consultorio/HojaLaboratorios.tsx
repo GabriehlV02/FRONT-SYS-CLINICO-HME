@@ -15,12 +15,14 @@ export function HojaLaboratorios({
   onCerrar,
   onAceptar,
   permitirEstudiosLocales = false,
+  soloSolicitud = false,
   seleccionInicial = [],
 }: {
   paciente: string;
   onCerrar: () => void;
   onAceptar: (items: ItemEmergencia[]) => void | Promise<void>;
   permitirEstudiosLocales?: boolean;
+  soloSolicitud?: boolean;
   seleccionInicial?: string[];
 }) {
   const [catalogo, setCatalogo] = useState<ItemEmergencia[]>([]);
@@ -30,7 +32,10 @@ export function HojaLaboratorios({
   const [guardando, setGuardando] = useState(false);
   useEffect(() => {
     if (permitirEstudiosLocales) {
+      let vigente = true;
+      let centrales: ItemEmergencia[] = [];
       const cargar = () => {
+        if (!vigente) return;
         try {
           const configuracion = leerCatalogoLaboratorio();
           const items: ItemEmergencia[] = tiposLaboratorioActivos(
@@ -47,9 +52,11 @@ export function HojaLaboratorios({
               configuracion.categorias.find((c) => c.id === t.categoriaId)
                 ?.nombre || "Otros laboratorios",
           }));
-          setCatalogo(items);
+          const nombres = new Set(items.map(item => item.nombre.trim().toLocaleUpperCase('es')));
+          const combinados = [...items, ...centrales.filter(item => !nombres.has(item.nombre.trim().toLocaleUpperCase('es')))];
+          setCatalogo(combinados);
           setSeleccion((actual) =>
-            actual.filter((id) => items.some((i) => i.id === id)),
+            actual.filter((id) => combinados.some((i) => i.id === id)),
           );
           setError("");
         } catch (e) {
@@ -58,7 +65,14 @@ export function HojaLaboratorios({
         setCargando(false);
       };
       cargar();
-      return suscribirCatalogoLaboratorio(cargar);
+      const cancelarSuscripcion = suscribirCatalogoLaboratorio(cargar);
+      if (soloSolicitud) {
+        void apiEmergencias<ItemEmergencia[]>('/catalogo').then(items => {
+          centrales = items.filter(item => item.tipo === 'servicio' && /laboratorio/i.test(`${item.categoria || ''} ${item.tipoServicio || ''}`));
+          cargar();
+        }).catch(() => { if (vigente) setError('No se pudo consultar el catálogo compartido. Puedes usar los tipos configurados en este equipo.'); });
+      }
+      return () => { vigente = false; cancelarSuscripcion(); };
     }
     let activo = true;
     apiEmergencias<ItemEmergencia[]>("/catalogo")
@@ -67,7 +81,7 @@ export function HojaLaboratorios({
           setCatalogo(
             items.filter(
               (i) =>
-                i.tipo === "servicio" && /laboratorio/i.test(i.categoria || ""),
+                i.tipo === "servicio" && /laboratorio/i.test(`${i.categoria || ''} ${i.tipoServicio || ''}`),
             ),
           );
       })
@@ -85,7 +99,7 @@ export function HojaLaboratorios({
     return () => {
       activo = false;
     };
-  }, [permitirEstudiosLocales]);
+  }, [permitirEstudiosLocales, soloSolicitud]);
   const elegidos = useMemo(
     () => catalogo.filter((i) => seleccion.includes(i.id)),
     [catalogo, seleccion],
@@ -155,7 +169,7 @@ export function HojaLaboratorios({
                         )
                       }
                     />
-                    {!permitirEstudiosLocales && (
+                    {!permitirEstudiosLocales && !soloSolicitud && (
                       <span className="hoja-lab-precio">
                         {item.precio.toFixed(2)}
                       </span>
@@ -205,12 +219,12 @@ export function HojaLaboratorios({
           </button>
           <div className="hoja-lab-total">
             <small>
-              {permitirEstudiosLocales
+              {permitirEstudiosLocales || soloSolicitud
                 ? "Estudios seleccionados"
                 : "Monto total"}
             </small>
             <strong>
-              {permitirEstudiosLocales
+              {permitirEstudiosLocales || soloSolicitud
                 ? elegidos.length
                 : "Bs. " + total.toFixed(2)}
             </strong>

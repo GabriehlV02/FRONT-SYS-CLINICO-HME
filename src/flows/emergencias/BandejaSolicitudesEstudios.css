@@ -1,0 +1,19 @@
+.solicitudes-em-area { padding: 18px; border: 1px solid #bad9ec; border-radius: 12px; background: #fff; margin-bottom: 20px; color: #123f63; min-width: 0; }
+.solicitudes-em-area h3 { margin: 0 0 6px; font-size: 17px; }
+.solicitudes-em-area small { display: block; color: #53738d; font-size: 12px; margin-top: 4px; }
+.solicitudes-em-area > header, .solicitudes-em-area footer, .solicitudes-em-filtros { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.solicitudes-em-area label { display: grid; gap: 4px; font-size: 12px; }
+.solicitudes-em-area button, .solicitudes-em-area select { border: 1px solid #a9cbdf; border-radius: 7px; padding: 8px 12px; background: #f8fcff; color: #105b87; min-height: 36px; }
+.solicitudes-em-area button { cursor: pointer; white-space: nowrap; }
+.solicitudes-em-area button:disabled { opacity: .5; cursor: default; }
+.solicitudes-em-area button:focus-visible { outline: 2px solid #008ebc; outline-offset: 2px; }
+.solicitudes-em-tabla { overflow-x: auto; margin: 16px 0; border: 1px solid #cfe1ee; border-radius: 8px; }
+.solicitudes-em-area table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.solicitudes-em-area th { background: #0c7da7; color: white; text-align: left; }
+.solicitudes-em-area td, .solicitudes-em-area th { padding: 10px; border-bottom: 1px solid #d7e7f1; }
+.solicitudes-em-area footer { margin-top: 14px; font-size: 12px; }
+.solicitudes-em-area footer > div { display: flex; align-items: center; gap: 10px; }
+.solicitudes-em-area dialog { width: min(580px, calc(100vw - 28px)); box-sizing: border-box; max-height: 85vh; overflow: auto; border: 1px solid #a9cbdf; border-radius: 12px; padding: 22px; }
+.solicitudes-em-area dialog::backdrop { background: rgb(17 47 68 / 55%); }
+.solicitudes-em-area dialog li { margin-bottom: 8px; }
+@media (max-width: 650px) { .solicitudes-em-area { padding: 12px; } .solicitudes-em-area table { min-width: 700px; } .solicitudes-em-area button { min-height: 44px; } }

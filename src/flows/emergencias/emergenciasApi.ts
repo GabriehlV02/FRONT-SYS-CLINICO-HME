@@ -16,6 +16,8 @@ export function itemSeCobraPorHora(item: { modalidadCobro?: 'POR_HORA' | 'USO_UN
   return item.modalidadCobro ? item.modalidadCobro === 'POR_HORA' : /^(hora|horas|hr|hrs)$/i.test((item.unidad || '').trim());
 }
 export type OrdenEmergencia = {
+  areaDestino?: 'laboratorio' | 'imagenologia';
+  estadoSolicitud?: 'pendiente' | 'recibida';
   id: string;
   revision: number;
   fecha: string;
@@ -37,6 +39,7 @@ export type OrdenEmergencia = {
     usuario: string;
     observacion: string;
     consumoId?: string;
+    cantidad?: number;
   }[];
   historial: { fecha: string; usuario: string; detalle: string }[];
 };
@@ -117,7 +120,7 @@ export type RegistroEnfermeria = {
   fecha: string;
   hora?: string;
   usuario: string;
-  tipo: "cuidado" | "procedimiento" | "insumo";
+  tipo: "cuidado" | "procedimiento" | "insumo" | "medicamento";
   ordenId?: string;
   detalle: string;
   cantidad?: number | null;

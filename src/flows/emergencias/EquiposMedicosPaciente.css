@@ -1,0 +1,27 @@
+.em-equipos-paciente { display: grid; gap: 16px; min-width: 0; }
+.em-equipos-paciente button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid #b8d3e5; border-radius: 8px; font: inherit; font-size: 12px; color: #17668e; background: #fff; cursor: pointer; }
+.em-equipos-paciente button:disabled { opacity: .5; cursor: default; }
+.em-equipos-paciente .em-primario { color: #fff; background: #0784b1; border-color: #0784b1; }
+.em-equipos-paciente .em-resultados { display: grid; gap: 8px; margin-top: 14px; }
+.em-equipos-paciente .em-resultados button { justify-content: space-between; width: 100%; text-align: left; padding: 12px; background: #f7fbfe; }
+.em-equipos-paciente .em-resultados button > span { display: grid; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.em-equipos-paciente .em-resultados button > b { flex-shrink: 0; }
+.em-equipos-paciente .em-buscar { display: flex; align-items: center; gap: 12px; }
+.em-equipos-paciente .em-buscar input { box-sizing: border-box; flex: 1; min-width: 0; min-height: 42px; padding: 10px 12px; border: 1px solid #b8d3e5; border-radius: 8px; background: #fff; color: #174c6e; font: inherit; }
+.em-equipos-paciente .em-tabla-scroll { max-width: 100%; overflow-x: auto; }
+.em-equipos-paciente table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 12px; }
+.em-equipos-paciente th { padding: 10px; background: #0784b1; color: #fff; text-align: left; }
+.em-equipos-paciente td { padding: 10px; border-bottom: 1px solid #d5e5ef; }
+.em-equipos-filas { display: grid; gap: 12px; }
+.em-equipo-pendiente { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(320px, 2fr) minmax(100px, .7fr) auto; gap: 14px; align-items: center; padding: 14px; border: 1px solid #c5ddeb; border-radius: 9px; background: #f7fbfe; }
+.em-equipo-identidad, .em-equipo-calculo { display: grid; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.em-equipo-horarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.em-equipo-horarios label { display: grid; gap: 6px; min-width: 0; }
+.em-equipo-horarios input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; border: 1px solid #b8d3e5; border-radius: 7px; padding: 8px; background: #fff; color: #174c6e; }
+.em-equipo-estado { grid-column: 1 / -1; margin: 0; }
+.em-equipos-finalizar { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 18px; padding: 16px; border: 1px solid #bbd9e9; border-radius: 9px; background: #edf7fc; }
+.em-equipos-finalizar h4 { margin: 0; }
+.em-equipos-finalizar p { margin: 7px 0; }
+.em-equipos-paciente button:focus-visible, .em-equipo-horarios input:focus-visible { outline: 2px solid #078bb6; outline-offset: 3px; }
+@media (max-width: 1100px) { .em-equipo-pendiente { grid-template-columns: minmax(0, 1fr) auto; } .em-equipo-horarios { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .em-equipo-horarios { grid-template-columns: minmax(0, 1fr); } .em-equipos-paciente .em-buscar { align-items: stretch; flex-direction: column; } .em-equipos-paciente button { min-height: 44px; } .em-equipos-finalizar > button { width: 100%; } }

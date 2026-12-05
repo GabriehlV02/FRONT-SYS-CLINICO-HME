@@ -1,4 +1,5 @@
 import { InventarioActivos } from "./InventarioActivos";
+import { EquiposMedicosPaciente } from "./EquiposMedicosPaciente";
 import { TablaBalancePaginada } from "./TablaBalanceDiario";
 import { FormularioSignosVitales } from "./FormularioSignosVitales";
 import { TablaEvolucionSignos } from "./TablaEvolucionSignos";
@@ -63,6 +64,7 @@ type Consumo = Item & {
   inicio: string;
   fin: string | null;
   tiempoAcumuladoMs?: number;
+  cobroHorasEnteras?: boolean;
 };
 type PagoCobro = {
   id: string;
@@ -144,7 +146,7 @@ const horasFacturables = (milisegundos: number) =>
 const importe = (c: Consumo, ahora: number) =>
   Math.round(
     c.precio *
-      (c.porHora ? horasFacturables(duracion(c, ahora)) : c.cantidad) *
+      (c.porHora ? c.cobroHorasEnteras ? Math.max(1, Math.ceil(duracion(c, ahora) / 3_600_000)) : horasFacturables(duracion(c, ahora)) : c.cantidad) *
       100,
   ) / 100;
 const reloj = (ms: number) => {
@@ -2490,7 +2492,8 @@ export function TriajeEmergenciasView({
                       type="button"
                       disabled={cuenta.consumos.some(
                         (c) => c.porHora && !c.fin,
-                      )}
+                      ) || !!cuenta.equiposPendientes?.length}
+                      title={cuenta.equiposPendientes?.length ? 'Finaliza los usos de equipos médicos pendientes antes de liberar y cobrar.' : undefined}
                       onClick={abrirCobro}
                     >
                       <Icon name="cash" size={15} /> Liberar y cobrar
@@ -2865,6 +2868,7 @@ export function TriajeEmergenciasView({
                       Equipos médicos
                     </button>
                   </nav>
+                  {seccionClinica === "equipos" && <EquiposMedicosPaciente key={cuenta.id} cuenta={cuenta} catalogo={catalogo} ocupado={ocupado} errorCatalogo={errorCatalogo} actualizarCatalogo={() => void cargarCatalogo()} guardar={guardar} />}
                   {seccionClinica === "reportes" && (
                     <section className="em-panel em-reporte-atencion" aria-label="Reportes de atención e insumos">
                       <section className="em-reporte-bloque" aria-labelledby="em-reporte-atencion-titulo">
@@ -3183,6 +3187,7 @@ export function TriajeEmergenciasView({
                     <section className="em-seccion-tratamiento-paciente" aria-label="Tratamiento del paciente">
                       <div className="em-seguimiento-enfermeria">
                         <InsumosEnfermeriaPanel
+                          soloBuscador
                           onUtilizar={(item, cantidad, almacenId, solicitudId) =>
                             guardar(
                               `/${cuenta.id}/uso-enfermeria`,
@@ -3235,7 +3240,7 @@ export function TriajeEmergenciasView({
               )}
               <div
                 className="em-descargos-consumo"
-                hidden={!recepcion && seccionClinica !== "descargos" && seccionClinica !== "equipos"}
+                hidden={!recepcion && seccionClinica !== "descargos"}
               >
                 {!recepcion && !cuenta.fin && (
                   <section

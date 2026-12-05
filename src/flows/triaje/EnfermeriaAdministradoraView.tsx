@@ -1,12 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import Icon, { type IconName } from '../../radius/componentes/Icono';
 import { HorizontalSubvistaNav } from '../../ui/components/HorizontalSubvistaNav';
 import InventariosServicios from './InventariosServicios';
 import InsumosServicios from './InsumosServicios';
 import HistorialServicios from './HistorialServicios';
 
+const InventarioMateriales = lazy(() => import('../quirofano/EsterilizacionView').then(modulo => ({ default: modulo.EsterilizacionView })));
+
 const vistas: { id: string; nombre: string; icono: IconName }[] = [
   { id: 'configuracion', nombre: 'Configuración de enfermería', icono: 'settings' },
+  { id: 'materiales', nombre: 'Inventario de materiales', icono: 'package' },
   { id: 'activos', nombre: 'Activos fijos', icono: 'asset' },
   { id: 'insumos', nombre: 'Insumos de servicios', icono: 'package' },
   { id: 'historial', nombre: 'Historial de atención', icono: 'clipboardMedical' },
@@ -18,6 +21,7 @@ export default function EnfermeriaAdministradoraView({ children }: { children: R
       {vistas.map(item => <button key={item.id} type="button" className={vista === item.id ? 'activo' : ''} aria-current={vista === item.id ? 'page' : undefined} onClick={() => setVista(item.id)}><span><Icon name={item.icono} size={17} /></span><strong>{item.nombre}</strong></button>)}
     </HorizontalSubvistaNav>
     {vista === 'configuracion' && children}
+    {vista === 'materiales' && <Suspense fallback={<p role="status">Cargando inventario de materiales…</p>}><InventarioMateriales permitirEliminar titulo="Inventario de materiales" subvistasVisibles={['inventario']} /></Suspense>}
     {vista === 'activos' && <InventariosServicios />}
     {vista === 'insumos' && <InsumosServicios />}
     {vista === 'historial' && <HistorialServicios />}

@@ -1,4 +1,5 @@
 import { agregarCierreInventario, exportarInstrumentalPdf } from "./exportarInstrumentalPdf";
+import { fechaISOEnBolivia } from "../../utils/fechaBolivia";
 import { mensajeErrorCamara, solicitarCamaraMaterial } from "./camaraMaterial";
 import { apiFetch } from "../../radius/api";
 ﻿import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
@@ -46,15 +47,6 @@ const normalizarCodigoMaterial = (codigo: string) =>
 const normalizarBusquedaMaterial = (texto: string) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").trim();
 const KIT_VACIO = { nombre: "", descripcion: "" };
-
-const MATERIALES_DEMO: MaterialEsteril[] = [
-  { id: "demo-material-pinza-mosquito", codigo: "DEMO-INS-001", nombre: "Pinza mosquito curva", lote: "LOTE-DEMO-01", medida: "12.5 cm", cantidad: 8, tipo: "Instrumental", marca: "Demostración", serie: "", sector: "Almacén central", descripcion: "Ejemplo local de instrumental quirúrgico.", estado: "limpio", cirugiaId: "", actualizadoEn: new Date().toISOString() },
-  { id: "demo-material-pinza-kelly", codigo: "DEMO-INS-002", nombre: "Pinza Kelly recta", lote: "LOTE-DEMO-01", medida: "14 cm", cantidad: 6, tipo: "Instrumental", marca: "Demostración", serie: "", sector: "Almacén central", descripcion: "Ejemplo local de instrumental quirúrgico.", estado: "limpio", cirugiaId: "", actualizadoEn: new Date().toISOString() },
-  { id: "demo-material-portaagujas", codigo: "DEMO-INS-003", nombre: "Portaagujas Mayo-Hegar", lote: "LOTE-DEMO-02", medida: "16 cm", cantidad: 4, tipo: "Instrumental", marca: "Demostración", serie: "", sector: "Quirófano 1", descripcion: "Ejemplo local para sutura.", estado: "reservado", cirugiaId: "", actualizadoEn: new Date().toISOString() },
-  { id: "demo-material-tijera-mayo", codigo: "DEMO-INS-004", nombre: "Tijera Mayo recta", lote: "LOTE-DEMO-02", medida: "17 cm", cantidad: 5, tipo: "Instrumental", marca: "Demostración", serie: "", sector: "Almacén central", descripcion: "Ejemplo local de instrumental quirúrgico.", estado: "limpio", cirugiaId: "", actualizadoEn: new Date().toISOString() },
-  { id: "demo-material-separador", codigo: "DEMO-INS-005", nombre: "Separador Farabeuf", lote: "LOTE-DEMO-03", medida: "15 cm", cantidad: 3, tipo: "Instrumental", marca: "Demostración", serie: "", sector: "Esterilización", descripcion: "Ejemplo local pendiente de revisión.", estado: "esterilizacion", cirugiaId: "", actualizadoEn: new Date().toISOString() },
-  { id: "demo-material-bisturi", codigo: "DEMO-INS-006", nombre: "Mango de bisturí número 3", lote: "LOTE-DEMO-03", medida: "13 cm", cantidad: 7, tipo: "Instrumental", marca: "Demostración", serie: "", sector: "Almacén central", descripcion: "Ejemplo local de instrumental quirúrgico.", estado: "limpio", cirugiaId: "", actualizadoEn: new Date().toISOString() },
-];
 
 function PaginacionInventario({ pagina, totalPaginas, total, inicio, cantidad, onCambiar }: {
   pagina: number;
@@ -211,14 +203,17 @@ export function EsterilizacionView({
   titulo = "Control de material estéril",
   subvistaInicial = "inventario",
   subvistasVisibles = SUBVISTAS.map((item) => item.id),
+  permitirEliminar = false,
 }: {
   titulo?: string;
   subvistaInicial?: SubvistaEsterilizacion;
   subvistasVisibles?: SubvistaEsterilizacion[];
+  permitirEliminar?: boolean;
 }) {
   const [subvista, setSubvista] =
     useState<SubvistaEsterilizacion>(subvistaInicial);
   const [datos, setDatos] = useState<EstadoEsterilizacion>(leerEsterilizacion);
+  const [eliminandoMaterial, setEliminandoMaterial] = useState<string | null>(null);
   const [cirugias, setCirugias] = useState(leerCirugiasEsterilizacion);
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("");
@@ -272,6 +267,29 @@ export function EsterilizacionView({
   const [aviso, setAviso] = useState("");
   const [error, setError] = useState("");
 
+  const eliminarMaterial = async (material: MaterialEsteril) => {
+    if (!permitirEliminar || eliminandoMaterial || !window.confirm(`¿Eliminar ${material.nombre}? También se quitará del inventario de Esterilización.`)) return;
+    setEliminandoMaterial(material.id);
+    setError('');
+    try {
+      const respuesta = await apiFetch(`/api/v1/instrumental/${material.id}`, { method: 'DELETE' });
+      if (!respuesta.ok) {
+        const resultado = await respuesta.json().catch(() => ({}));
+        throw new Error(resultado.message || 'No se pudo eliminar el material.');
+      }
+      setDatos(actual => {
+        const nuevos = { ...actual, materiales: actual.materiales.filter(item => item.id !== material.id) };
+        guardarEsterilizacion(nuevos);
+        return nuevos;
+      });
+      setAviso('Material eliminado correctamente.');
+    } catch (causa) {
+      setError(causa instanceof Error ? causa.message : 'No se pudo eliminar el material.');
+    } finally {
+      setEliminandoMaterial(null);
+    }
+  };
+
   const detenerCamaraMaterial = () => {
     camaraStreamRef.current?.getTracks().forEach((pista) => pista.stop());
     camaraStreamRef.current = null;
@@ -301,13 +319,6 @@ export function EsterilizacionView({
     useState<MaterialEsteril | null>(null);
 
   useEffect(() => {
-    setDatos(actual => {
-      const materialesReales = actual.materiales.filter(item => !item.id.startsWith("demo-material-"));
-      return { ...actual, materiales: [...materialesReales, ...MATERIALES_DEMO] };
-    });
-  }, []);
-
-  useEffect(() => {
     const controller = new AbortController();
     apiFetch('/api/v1/instrumental', { signal: controller.signal }).then(async respuesta => {
       if (respuesta.status === 401) throw new Error('La sesi?n de demostraci?n no permite acceder al inventario. Cierra sesi?n e ingresa con una cuenta registrada.');
@@ -316,8 +327,7 @@ export function EsterilizacionView({
       const resultado = await respuesta.json() as { data: Array<{ id: string; codigo: string; nombre: string; lote: string | null; medida: string | null; cuenta_con_logo: boolean; imagen_ruta: string | null; cantidad: number; descripcion: string | null; ubicacion: string; estado: EstadoMaterial; updated_at: string }> };
       setDatos(actual => {
         const materiales = resultado.data.map(item => ({ id: item.id, codigo: item.codigo, nombre: item.nombre, lote: item.lote || '', medida: item.medida || '', cuentaConLogo: Boolean(item.cuenta_con_logo), tieneImagen: Boolean(item.imagen_ruta), cantidad: item.cantidad, descripcion: item.descripcion || '', sector: item.ubicacion, estado: item.estado, actualizadoEn: item.updated_at, imagen: '', tipo: 'Instrumento', marca: '', serie: '', cirugiaId: '' }));
-        const ids = new Set(materiales.map(item => item.id));
-        return { ...actual, materiales: [...actual.materiales.filter(item => !ids.has(item.id)), ...materiales] };
+        return { ...actual, materiales };
       });
     }).catch((causa: unknown) => { if (!controller.signal.aborted) setError(causa instanceof Error ? causa.message : 'No se pudo cargar el instrumental del servidor.'); });
     return () => controller.abort();
@@ -1219,60 +1229,55 @@ export function EsterilizacionView({
                   for (let indice = 0; indice < materialesVisibles.length; indice += 4) {
                     await Promise.all(materialesVisibles.slice(indice, indice + 4).map(cargarImagenReporte));
                   }
-                  const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+                  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
                   const azul: [number, number, number] = [29, 57, 110];
                   const gris: [number, number, number] = [93, 111, 134];
                   const generado = new Date();
-                  const fechaReporte = generado.toLocaleString("es-BO", { dateStyle: "short", timeStyle: "short" });
+                  const fechaReporte = generado.toLocaleString("es-BO", { dateStyle: "short", timeStyle: "short", timeZone: "America/La_Paz" });
                   const unidades = materialesVisibles.reduce((total, item) => total + (item.cantidad ?? 1), 0);
                   const filtros = [busqueda.trim() && `Búsqueda: ${busqueda.trim()}`, filtroSector && `Ubicación: ${filtroSector}`, filtroEstado && `Estado: ${ETIQUETAS_ESTADO[filtroEstado as keyof typeof ETIQUETAS_ESTADO]}`].filter(Boolean).join(" | ");
+                  const filtrosLineas = filtros ? pdf.splitTextToSize(filtros, 190) as string[] : [];
+                  const inicioTabla = 32 + filtrosLineas.length * 3;
                   const dibujarEncabezado = () => {
                     pdf.setFillColor(...azul);
-                    pdf.rect(0, 0, 297, 2, "F");
-                    pdf.addImage(logo, "PNG", 14, 5, 45, 15);
+                    pdf.rect(0, 0, 210, 1, "F");
+                    pdf.addImage(logo, "PNG", 10, 5, 32, 11);
                     pdf.setFont("helvetica", "bold");
                     pdf.setTextColor(...azul);
-                    pdf.setFontSize(18);
-                    pdf.text("Inventario de instrumental", 67, 11);
+                    pdf.setFontSize(12);
+                    pdf.text("Inventario de instrumental", 47, 9);
                     pdf.setFont("helvetica", "normal");
                     pdf.setTextColor(...gris);
-                    pdf.setFontSize(9);
-                    pdf.text("Unidad de Esterilización | Control de materiales", 67, 16);
+                    pdf.setFontSize(7);
+                    pdf.text("Unidad de Esterilización | Control de materiales", 47, 14);
+                    pdf.text(`Emitido: ${fechaReporte}`, 200, 20, { align: "right" });
                     pdf.setFontSize(8);
-                    pdf.text(`Emitido: ${fechaReporte}`, 283, 21, { align: "right" });
+                    pdf.text(`Materiales: ${materialesVisibles.length}   |   Unidades: ${unidades.toLocaleString("es-BO")}`, 10, 25);
                     pdf.setDrawColor(214, 224, 237);
-                    pdf.line(14, 24, 283, 24);
-                    const indicadores = [["MATERIALES REGISTRADOS", String(materialesVisibles.length)], ["UNIDADES EN INVENTARIO", unidades.toLocaleString("es-BO")], ["ORIGEN DEL REPORTE", "Ejemplos locales"]];
-                    indicadores.forEach(([etiqueta, valor], indice) => {
-                      const x = 14 + indice * 91;
-                      pdf.setFillColor(241, 245, 250);
-                      pdf.roundedRect(x, 27, 87, 14, 2, 2, "F");
-                      pdf.setFont("helvetica", "normal");
-                      pdf.setTextColor(...gris);
+                    pdf.line(10, 28, 200, 28);
+                    if (filtrosLineas.length) {
                       pdf.setFontSize(7);
-                      pdf.text(etiqueta, x + 4, 32);
-                      pdf.setFont("helvetica", "bold");
-                      pdf.setTextColor(...azul);
-                      pdf.setFontSize(11);
-                      pdf.text(valor, x + 4, 38);
-                    });
-                    pdf.setFont("helvetica", "normal");
-                    pdf.setFontSize(8);
-                    pdf.setTextColor(...gris);
-                    if (filtros) pdf.text(pdf.splitTextToSize(filtros, 266).slice(0, 2), 14, 46);
+                      pdf.text(filtrosLineas, 10, 32);
+                    }
                   };
+                  dibujarEncabezado();
                   autoTable(pdf, {
-                    startY: filtros ? 54 : 45,
-                    margin: { top: filtros ? 54 : 45, right: 14, bottom: 18, left: 14 },
+                    startY: inicioTabla,
+                    margin: { top: 10, right: 10, bottom: 13, left: 10 },
                     head: [["Imagen", "Código", "Nombre del material", "Lote", "Cantidad", "Ubicación", "Estado", "Descripción / observaciones"]],
                     body: materialesVisibles.map(item => [imagenes.has(item.id) ? "" : imagenesFallidas.has(item.id) ? "Imagen no disponible" : "Sin imagen", item.codigo, item.nombre, item.lote || "—", String(item.cantidad ?? 1), ubicacionMaterial(item, cirugias), ETIQUETAS_ESTADO[item.estado], item.descripcion || "—"]),
                     theme: "plain",
                     showHead: "everyPage",
                     rowPageBreak: "avoid",
-                    headStyles: { fillColor: azul, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8, cellPadding: 3.2 },
-                    styles: { font: "helvetica", fontSize: 7.5, cellPadding: 3, overflow: "linebreak", textColor: [54, 72, 96], valign: "middle", lineColor: [224, 232, 241], lineWidth: { bottom: .15 } },
+                    headStyles: { fillColor: azul, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 7, cellPadding: 1.5 },
+                    styles: { font: "helvetica", fontSize: 7, cellPadding: 1.2, overflow: "linebreak", textColor: [54, 72, 96], valign: "middle", lineColor: [224, 232, 241], lineWidth: { bottom: .15 } },
                     alternateRowStyles: { fillColor: [244, 247, 251] },
-                    columnStyles: { 0: { cellWidth: 24, minCellHeight: 23, halign: "center", fontSize: 7, textColor: gris }, 1: { cellWidth: 25 }, 2: { cellWidth: 62, fontStyle: "bold" }, 3: { cellWidth: 20 }, 4: { cellWidth: 17, halign: "center", fontStyle: "bold", textColor: azul }, 5: { cellWidth: 31 }, 6: { cellWidth: 33 }, 7: { cellWidth: 57 } },
+                    columnStyles: { 0: { cellWidth: 15, halign: "center", fontSize: 6, textColor: gris }, 1: { cellWidth: 24 }, 2: { cellWidth: 43, fontStyle: "bold" }, 3: { cellWidth: 15 }, 4: { cellWidth: 12, halign: "center", fontStyle: "bold", textColor: azul }, 5: { cellWidth: 25 }, 6: { cellWidth: 23 }, 7: { cellWidth: 33 } },
+                    didParseCell: (celda) => {
+                      if (celda.section === "body" && celda.column.index === 0 && imagenes.has(materialesVisibles[celda.row.index].id)) {
+                        celda.cell.styles.minCellHeight = 13;
+                      }
+                    },
                     didDrawCell: (celda) => {
                       if (celda.section !== "body" || celda.column.index !== 0) return;
                       const material = materialesVisibles[celda.row.index];
@@ -1283,18 +1288,18 @@ export function EsterilizacionView({
                       const alto = imagen.alto * escala;
                       pdf.addImage(imagen.datos, "JPEG", celda.cell.x + (celda.cell.width - ancho) / 2, celda.cell.y + (celda.cell.height - alto) / 2, ancho, alto, `instrumental-${material.id}`, "FAST");
                     },
-                    didDrawPage: dibujarEncabezado,
+
                   });
-                  agregarCierreInventario(pdf, materialesVisibles, dibujarEncabezado, filtros ? 54 : 45);
+                  agregarCierreInventario(pdf, materialesVisibles, () => {}, 10);
                   const paginas = pdf.getNumberOfPages();
                   for (let pagina = 1; pagina <= paginas; pagina++) {
                     pdf.setPage(pagina);
                     pdf.setFont("helvetica", "normal");
                     pdf.setFontSize(7);
                     pdf.setTextColor(145, 154, 165);
-                    pdf.text(`Página ${pagina} de ${paginas}`, 283, 205, { align: "right" });
+                    pdf.text(`Página ${pagina} de ${paginas}`, 200, 291, { align: "right" });
                   }
-                  pdf.save(`inventario-instrumental-${generado.toLocaleDateString("sv-SE")}.pdf`);
+                  pdf.save(`inventario-instrumental-${fechaISOEnBolivia()}.pdf`);
                   setAviso(imagenesFallidas.size ? `Reporte generado. No se pudieron cargar ${imagenesFallidas.size} imágenes; están identificadas en el PDF.` : "Reporte PDF generado correctamente con las imágenes disponibles.");
                 } catch (causa) {
                   setError(causa instanceof Error ? causa.message : "No se pudo generar el reporte PDF.");
@@ -1320,7 +1325,7 @@ export function EsterilizacionView({
           </div>
           <PaginacionInventario pagina={paginaActualInventario} totalPaginas={totalPaginasInventario} total={materialesVisibles.length} inicio={inicioInventario} cantidad={materialesPagina.length} onCambiar={setPaginaInventario} />
           <div className="est-tabla-scroll">
-            <table className="est-tabla-inventario" aria-label="Inventario de material">
+            <table className={`est-tabla-inventario${permitirEliminar ? ' est-inventario-con-eliminar' : ''}`} aria-label="Inventario de material">
               <thead><tr><th>Código</th><th>Nombre</th><th>Lote</th><th>Cantidad</th><th>Ubicación</th><th>Descripción / observaciones</th><th>Acciones</th></tr></thead>
               <tbody>
                 {materialesPagina.map((item) => (
@@ -1331,7 +1336,7 @@ export function EsterilizacionView({
                     <td>{item.cantidad ?? 1}</td>
                     <td>{ubicacionMaterial(item, cirugias)}</td>
                     <td className="est-descripcion-material">{item.descripcion || "-"}</td>
-                    <td><div className="est-acciones-instrumental"><button className="est-accion-ver" type="button" title="Ver detalle" aria-label={`Ver detalle de ${item.nombre}`} onClick={() => verSeguimiento(item.id)}><Icon name="eye" size={16} /><span>Ver</span></button><button className="est-accion-editar" type="button" title="Editar material" aria-label={`Editar ${item.nombre}`} onClick={() => abrirEdicionMaterial(item)}><Icon name="edit" size={16} /><span>Editar</span></button></div></td>
+                    <td><div className="est-acciones-instrumental"><button className="est-accion-ver" type="button" title="Ver detalle" aria-label={`Ver detalle de ${item.nombre}`} onClick={() => verSeguimiento(item.id)}><Icon name="eye" size={16} /><span>Ver</span></button><button className="est-accion-editar" type="button" title="Editar material" aria-label={`Editar ${item.nombre}`} onClick={() => abrirEdicionMaterial(item)}><Icon name="edit" size={16} /><span>Editar</span></button>{permitirEliminar && <button className="est-accion-eliminar" type="button" aria-label={`Eliminar ${item.nombre}`} disabled={eliminandoMaterial !== null} onClick={() => void eliminarMaterial(item)}><Icon name="trash" size={16} /><span>{eliminandoMaterial === item.id ? "Eliminando…" : "Eliminar"}</span></button>}</div></td>
                   </tr>
                 ))}
                 {!materialesVisibles.length && <tr><td colSpan={7}>No hay materiales que coincidan con la busqueda.</td></tr>}
@@ -1380,7 +1385,7 @@ export function EsterilizacionView({
                   import("jspdf"),
                   import("jspdf-autotable"),
                 ]);
-                const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+                const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
                 pdf.setFontSize(18);
                 pdf.setTextColor(7, 82, 132);
                 pdf.text("Cajas quirúrgicas", 14, 18);

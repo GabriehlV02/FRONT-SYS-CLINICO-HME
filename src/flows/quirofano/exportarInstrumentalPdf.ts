@@ -40,8 +40,8 @@ export function agregarCierreInventario(
   indicadores.forEach(([etiqueta, valor], indice) => {
     const x = margen + 5 + indice * ((anchoContenido - 10) / 4);
     pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(8);
-    pdf.text(etiqueta, x, y + 16);
+    pdf.setFontSize(7);
+    pdf.text(pdf.splitTextToSize(etiqueta, (anchoContenido - 10) / 4 - 3), x, y + 15);
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(12);
     pdf.text(valor.toLocaleString('es-BO'), x, y + 25);

@@ -713,6 +713,9 @@
 }
 
 .est-acciones-instrumental { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.est-tabla-inventario.est-inventario-con-eliminar th:last-child { width: 250px; }
+.est-tabla-inventario .est-acciones-instrumental .est-accion-eliminar { background: #bd2424; color: #fff; border-color: #bd2424; }
+.est-tabla-inventario .est-acciones-instrumental .est-accion-eliminar:disabled { opacity: .6; cursor: wait; }
 .est-cantidad-dialog { width: min(440px, calc(100vw - 32px)); max-height: 90vh; padding: 0; border: 0; border-radius: 12px; }
 .est-cantidad-dialog::backdrop { background: rgb(12 37 55 / 58%); }
 .est-cantidad-dialog form { display: grid; gap: 16px; padding: 20px; }

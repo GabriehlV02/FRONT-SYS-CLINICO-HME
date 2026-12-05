@@ -159,35 +159,10 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
       registro.estado === "alta" && correspondeAlMesActual(registro.fechaAlta),
   );
   const fuente = subvista === "internados" ? internados : altas;
-  if (subvista === "dietas") {
-    const dietasActivas = leerCatalogoDietas().filter((dieta) => dieta.estado === "Activa");
-    return (
-      <section className="internacion-dietas-catalogo" aria-label="Catálogo de dietas">
-        <header>
-          <div>
-            <span>ALIMENTACIÓN DEL PACIENTE INTERNADO</span>
-            <h2>Dietas disponibles</h2>
-            <p>Consulta las dietas activas del catálogo para la atención nutricional durante la internación.</p>
-          </div>
-          <span className="internacion-dietas-conteo">{dietasActivas.length} activas</span>
-        </header>
-        <div className="internacion-dietas-catalogo-grid">
-          {dietasActivas.map((dieta) => (
-            <article key={dieta.id}>
-              <span className="internacion-dietas-icono"><Icon name="utensils" size={19} /></span>
-              <div>
-                <small>{dieta.tipo} · {dieta.consistencia}</small>
-                <h3>{dieta.nombre}</h3>
-                <p>{dieta.descripcion || "Sin descripción adicional."}</p>
-                <span className="internacion-dietas-restriccion">Restricciones: {dieta.restricciones || "Ninguna"}</span>
-              </div>
-            </article>
-          ))}
-        </div>
-        {!dietasActivas.length && <p className="internacion-dietas-catalogo-vacio">No hay dietas activas en el catálogo.</p>}
-      </section>
-    );
-  }
+  const pacienteActual = atencionActiva
+    ? registros.find((registro) => registro.id === atencionActiva.id) || atencionActiva
+    : null;
+  const diasInternacion = useDiasInternacion(pacienteActual?.fechaIngreso || pacienteActual?.fecha || "");
   useEffect(() => {
     if (subvista === "altas") setAtencionActiva(null);
   }, [subvista]);
@@ -261,6 +236,35 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
       !termino || `${dieta.nombre} ${dieta.tipo} ${dieta.consistencia} ${dieta.descripcion} ${dieta.restricciones}`.toLocaleLowerCase("es").includes(termino),
     );
   }, [busquedaOrden]);
+  if (subvista === "dietas") {
+    const dietasActivas = leerCatalogoDietas().filter((dieta) => dieta.estado === "Activa");
+    return (
+      <section className="internacion-dietas-catalogo" aria-label="Catálogo de dietas">
+        <header>
+          <div>
+            <span>ALIMENTACIÓN DEL PACIENTE INTERNADO</span>
+            <h2>Dietas disponibles</h2>
+            <p>Consulta las dietas activas del catálogo para la atención nutricional durante la internación.</p>
+          </div>
+          <span className="internacion-dietas-conteo">{dietasActivas.length} activas</span>
+        </header>
+        <div className="internacion-dietas-catalogo-grid">
+          {dietasActivas.map((dieta) => (
+            <article key={dieta.id}>
+              <span className="internacion-dietas-icono"><Icon name="utensils" size={19} /></span>
+              <div>
+                <small>{dieta.tipo} · {dieta.consistencia}</small>
+                <h3>{dieta.nombre}</h3>
+                <p>{dieta.descripcion || "Sin descripción adicional."}</p>
+                <span className="internacion-dietas-restriccion">Restricciones: {dieta.restricciones || "Ninguna"}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+        {!dietasActivas.length && <p className="internacion-dietas-catalogo-vacio">No hay dietas activas en el catálogo.</p>}
+      </section>
+    );
+  }
   const abrirNuevaOrden = (tipo: TipoOrdenMedica) => {
     setTipoNuevaOrden(tipo);
     setDetalleNuevaOrden("");
@@ -312,11 +316,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     }
   };
 
-  if (atencionActiva && subvista === "internados") {
-    const pacienteActual =
-      registros.find((registro) => registro.id === atencionActiva.id) ||
-      atencionActiva;
-  const diasInternacion = useDiasInternacion(pacienteActual?.fechaIngreso || pacienteActual?.fecha || "");
+  if (pacienteActual && subvista === "internados") {
     const notasPaciente = evolucionesMedicas.filter((nota) => nota.pacienteId === pacienteActual.id);
     const medicosNotas = [...new Set(notasPaciente.map((nota) => nota.medico || "Profesional no registrado"))].sort((a, b) => a.localeCompare(b, "es"));
     const notasFiltradas = notasPaciente.filter((nota) => {

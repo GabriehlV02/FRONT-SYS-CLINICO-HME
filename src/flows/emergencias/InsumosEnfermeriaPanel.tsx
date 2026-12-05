@@ -8,6 +8,7 @@ import { notificar } from "../../radius/componentes/Notificaciones";
 import { opcionesInsumos, stockInsumos, solicitudesInsumos, enviarSolicitudInsumos, type ItemInsumos, type OpcionesInsumos, type StockInsumos, type SolicitudInsumos } from "./insumosEnfermeriaApi";
 
 type InsumosEnfermeriaPanelProps = {
+  soloBuscador?: boolean;
   onUtilizar?: (item: ItemInsumos, cantidad: number, almacenId: number, solicitudId: string) => Promise<boolean>;
   silenciarAlmacenNoAsignado?: boolean;
   titulo?: string;
@@ -16,7 +17,7 @@ type InsumosEnfermeriaPanelProps = {
   contexto?: string;
 };
 
-export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+export function InsumosEnfermeriaPanel({ onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
   const [subvistaAlmacen, setSubvistaAlmacen] = useState<"insumos" | "historial">("insumos");
   const [buscarHistorial, setBuscarHistorial] = useState("");
   const [estadoHistorial, setEstadoHistorial] = useState("");
@@ -234,19 +235,20 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
             <div className="em-insumos-resultados em-insumos-resultados-vacio" role="status"><strong>{cargando ? "Consultando insumos…" : error ? "No se pudo consultar el catálogo" : "No se encontraron coincidencias"}</strong><span>{cargando ? "Espera un momento mientras se cargan los resultados." : error ? "Utiliza Reintentar para volver a consultar los insumos." : <>No hay resultados para “{buscarStock.trim()}”. Prueba otro nombre, código o unidad, o revisa el filtro.</>}</span></div>
           )}
         </div>
-        <label className="em-insumos-filtro">
+        {!soloBuscador && <label className="em-insumos-filtro">
           Filtro
           <select value={estado} onChange={(evento) => setEstado(evento.target.value)}>
             <option value="activos">Activos</option>
             <option value="inactivos">Inactivos</option>
           </select>
-        </label>
-        <button type="button" className="em-primario" onClick={abrir}>
+        </label>}
+        {!soloBuscador && <button type="button" className="em-primario" onClick={abrir}>
           <Icon name="package" size={16} /> Solicitar descargo
-        </button>
+        </button>}
       </div>
       {error && <p role="alert" className="em-error">{error} <button type="button" onClick={() => setVersion((actual) => actual + 1)}>Reintentar</button></p>}
       {cargando && <p role="status">Cargando insumos…</p>}
+      {!soloBuscador && <>
       <div className="em-insumos-tabla-scroll" role="region" aria-label="Existencias del almacén de insumos" tabIndex={0} aria-busy={cargando}>
         <table className="em-insumos-tabla">
           <caption className="em-insumos-tabla-caption">Ítems y cantidades del almacén seleccionado</caption>
@@ -271,6 +273,7 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
         </div>
       </nav>
       {titulo === "Almacén de insumos" && <footer className="em-insumos-resumen"><span>{cargando ? "Consultando insumos…" : !almacen ? "Sin almacén seleccionado" : `${visibles.length} ${visibles.length === 1 ? "ítem disponible" : "ítems disponibles"}`}</span>{almacen && <span>{opciones.almacenes.find(a => String(a.id) === almacen)?.nombre}</span>}</footer>}
+      </>}
       </>}
       {mostrarHistorial && <section aria-label="Historial de descargos">
         <div className="em-insumos-enfermeria-herramientas">
@@ -311,7 +314,7 @@ export function InsumosEnfermeriaPanel({ onUtilizar, silenciarAlmacenNoAsignado 
           <footer><button type="button" disabled={utilizando !== null} onClick={() => modalUso.current?.close()}>Cancelar</button><button type="submit" className="em-primario" disabled={utilizando !== null || !onUtilizar || !almacen}>{utilizando !== null ? "Aplicando…" : "Aplicar"}</button></footer>
         </form>}
       </dialog>
-      {contexto !== "internacion" && !!pedidosAlmacen.length && <details className="em-insumos-solicitudes"><summary>Solicitudes a Farmacia · {pedidosAlmacen.filter((pedido) => pedido.estado === "pendiente").length} pendientes</summary>
+      {!soloBuscador && contexto !== "internacion" && !!pedidosAlmacen.length && <details className="em-insumos-solicitudes"><summary>Solicitudes a Farmacia · {pedidosAlmacen.filter((pedido) => pedido.estado === "pendiente").length} pendientes</summary>
         {pedidosAlmacen.map((pedido) => <article key={pedido.id}><div><strong>{pedido.detalles.map((detalle) => `${detalle.nombre} (${detalle.cantidad} ${detalle.unidad})`).join(", ")}</strong><small>{new Date(pedido.created_at).toLocaleString("es-BO")}</small></div><span>{pedido.estado === "pendiente" ? "Pendiente de Farmacia" : "Dispensada"}</span></article>)}
       </details>}
       <dialog ref={modal} className="em-insumos-solicitud-modal em-insumos-pedido" aria-label="Solicitar descargo a Farmacia" onCancel={(evento) => { if (enviando) evento.preventDefault(); }}>

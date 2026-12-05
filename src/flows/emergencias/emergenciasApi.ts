@@ -41,6 +41,7 @@ export type OrdenEmergencia = {
   historial: { fecha: string; usuario: string; detalle: string }[];
 };
 export type CuentaEmergencia = {
+  equiposPendientes?: EquipoMedicoPendiente[];
   id: string;
   pacienteId?: string | null;
   cubiculo: string;
@@ -69,6 +70,8 @@ export type CuentaEmergencia = {
     fin: string | null;
     tiempoAcumuladoMs?: number;
     ordenId?: string;
+    cobroHorasEnteras?: boolean;
+    equipoUsoFinalizado?: boolean;
   })[];
   evaluaciones?: {
     id?: string;
@@ -99,6 +102,15 @@ export type CuentaEmergencia = {
     fecha: string;
     usuario: string;
   } | null;
+};
+export type EquipoMedicoPendiente = ItemEmergencia & {
+  itemId: string;
+  registroId: string;
+  revision: number;
+  cantidad: number;
+  porHora: boolean;
+  inicio: string;
+  fin: string | null;
 };
 export type RegistroEnfermeria = {
   id: string;

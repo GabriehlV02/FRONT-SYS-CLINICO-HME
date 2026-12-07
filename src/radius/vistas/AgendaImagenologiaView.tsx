@@ -4,6 +4,7 @@ import { useEstudiosPacientes } from "./pacientes/useEstudiosPacientes";
 import { apiFetch } from "../api";
 import Icon from "../componentes/Icono";
 import "./AgendaImagenologiaView.css";
+import "./AgendaImagenologiaVisual.css";
 import { BandejaSolicitudesEstudios } from '../../flows/emergencias/BandejaSolicitudesEstudios';
 
 type Modalidad =

@@ -339,7 +339,7 @@ type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "almacen" | "ins
 type SubvistaAlmacenQuirofano = "quirofano-1" | "quirofano-2";
 type SubvistaRecepcion =
   "caja" | "citas" | "cuentas" | "comprobantes" | "reportes";
-type SubvistaPacientes = "pacientes" | "historias" | "estudios";
+type SubvistaPacientes = "pacientes" | "historias";
 type SubvistaConfiguracion = "usuario" | "sistema" | "usuarios";
 type SubvistaAtencionAgenda = "pacientes" | "cronograma";
 type SubvistaTriajeAmbulatorio =
@@ -458,7 +458,6 @@ const subvistasPacientes: {
 }[] = [
   { id: "pacientes", nombre: "Pacientes", icono: "patient" },
   { id: "historias", nombre: "Historias clínicas", icono: "fileText" },
-  { id: "estudios", nombre: "Estudios del paciente", icono: "image" },
 ];
 
 const modulos: Modulo[] = [
@@ -678,66 +677,6 @@ const modulos: Modulo[] = [
   },
 ];
 
-function TablaSubvistaPaciente({ vista }: { vista: "historias" | "estudios" }) {
-  const esEstudios = vista === "estudios";
-  return (
-    <section
-      className="usuarios-vista pacientes-vista tabla-subvista-paciente"
-      aria-label={esEstudios ? "Estudios del paciente" : "Historias clínicas"}
-    >
-      <div className="usuarios-paginacion">
-        <small>0 resultados</small>
-        <div>
-          <button disabled aria-label="Página anterior">
-            <Icon name="chevronLeft" size={16} />
-          </button>
-          <span>
-            Página <strong>1</strong> de 1
-          </span>
-          <button disabled aria-label="Página siguiente">
-            <Icon name="chevronRight" size={16} />
-          </button>
-        </div>
-      </div>
-      <div className="usuarios-tabla pacientes-tabla tabla-subvista-vacia">
-        <div className="usuarios-fila usuarios-columnas">
-          <span>Paciente</span>
-          <span>Documento</span>
-          <span>Edad / sexo</span>
-          <span>Celular</span>
-          <span>{esEstudios ? "Estudios" : "Historia clínica"}</span>
-          <span>Acciones</span>
-        </div>
-        <div className="usuarios-mensaje">
-          <span>
-            <Icon name={esEstudios ? "image" : "fileText"} size={25} />
-          </span>
-          <strong>No hay pacientes para mostrar</strong>
-          <small>
-            {esEstudios
-              ? "Los estudios del paciente aparecerán aquí."
-              : "Las historias clínicas aparecerán aquí."}
-          </small>
-        </div>
-      </div>
-      <div className="usuarios-paginacion">
-        <small>0 resultados</small>
-        <div>
-          <button disabled aria-label="Página anterior">
-            <Icon name="chevronLeft" size={16} />
-          </button>
-          <span>
-            Página <strong>1</strong> de 1
-          </span>
-          <button disabled aria-label="Página siguiente">
-            <Icon name="chevronRight" size={16} />
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function Aplicacion() {
   useSyncExternalStore(suscribirEpisodios, obtenerEpisodios, obtenerEpisodios);
   const [accionesActivosServicios, setAccionesActivosServicios] = useState<HTMLDivElement | null>(null);
@@ -768,7 +707,7 @@ export default function Aplicacion() {
       subvistaModalidad: (inicial.subvistaModalidad || "pacientes") as SubvistaModalidad,
       subvistaAlmacenQuirofano: (inicial.subvistaAlmacenQuirofano || "quirofano-1") as SubvistaAlmacenQuirofano,
       subvistaRecepcion: (inicial.subvistaRecepcion || "caja") as SubvistaRecepcion,
-      subvistaPacientes: (inicial.subvistaPacientes || "pacientes") as SubvistaPacientes,
+      subvistaPacientes: (inicial.subvistaPacientes === "historias" ? "historias" : "pacientes") as SubvistaPacientes,
       subvistaConfiguracion: (inicial.subvistaConfiguracion || "usuario") as SubvistaConfiguracion,
       subvistaAtencionAgenda: (inicial.subvistaAtencionAgenda || "pacientes") as SubvistaAtencionAgenda,
       subvistaTriajeAmbulatorio: (inicial.subvistaTriajeAmbulatorio === "configuracion" ? "signos-vitales" : inicial.subvistaTriajeAmbulatorio || "signos-vitales") as SubvistaTriajeAmbulatorio,
@@ -2131,13 +2070,7 @@ export default function Aplicacion() {
             ) : modulo === "nutricion" ? (
               <CocinaInternacionView vistaInicial="dietas" soloDietas />
             ) : modulo === "pacientes" ? (
-              subvistaPacientes === "pacientes" ? (
-                <VistaPacientes modoClinico />
-              ) : subvistaPacientes === "historias" ? (
-                <HistoriasClinicasView />
-              ) : (
-                <TablaSubvistaPaciente vista="estudios" />
-              )
+              subvistaPacientes === "historias" ? (<HistoriasClinicasView />) : (<VistaPacientes modoClinico />)
             ) : modulo === "laboratorio-almacen" ? (
               <LaboratorioAlmacenView />
             ) : [

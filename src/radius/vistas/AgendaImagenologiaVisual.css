@@ -1,0 +1,45 @@
+.sistema-app .agenda-imagenologia { gap: 16px; min-width: 0; }
+.sistema-app .agenda-imagenologia .solicitudes-em-area { margin: 0; padding: 20px; border: 1px solid #c6dfef; border-radius: 14px; box-shadow: 0 4px 15px #174b7306; background: #fff; }
+.sistema-app .agenda-imagenologia .solicitudes-em-area > header { gap: 18px; margin-bottom: 17px; }
+.sistema-app .agenda-imagenologia .solicitudes-em-area h3 { display: flex; align-items: center; gap: 10px; color: #285778; font-size: 18px; margin: 0 0 7px; }
+.sistema-app .agenda-imagenologia .solicitudes-em-area h3 > svg { padding: 8px; box-sizing: content-box; color: #168bbd; background: #e8f6ff; border-radius: 10px; }
+.sistema-app .agenda-imagenologia .solicitudes-em-area header small { color: #6a879b; font-size: 12px; line-height: 1.6; }
+.sistema-app .agenda-imagenologia .solicitudes-em-filtros { align-items: flex-end; gap: 10px; }
+.sistema-app .agenda-imagenologia .solicitudes-em-filtros label { color: #57768e; font-size: 12px; }
+.sistema-app .agenda-imagenologia .solicitudes-em-filtros :is(select,button) { min-height: 42px; border-radius: 8px; }
+.sistema-app .agenda-imagenologia .solicitudes-em-vacio { display: flex; align-items: center; gap: 14px; padding: 17px; border: 1px dashed #c4dfef; border-radius: 10px; background: #f5fbff; color: #3f7394; }
+.sistema-app .agenda-imagenologia .solicitudes-em-vacio > svg { flex-shrink: 0; color: #50a6d1; }
+.sistema-app .agenda-imagenologia .solicitudes-em-vacio strong { color: #456d87; font-size: 13px; font-weight: 650; }
+.sistema-app .agenda-imagenologia .solicitudes-em-vacio p { margin: 5px 0 0; color: #7a94a7; font-size: 12px; line-height: 1.6; }
+.sistema-app .agenda-imagenologia .solicitudes-em-area > footer { margin-top: 13px; padding-top: 12px; border-top: 1px solid #edf3f8; color: #6a889e; font-size: 12px; }
+.sistema-app .agenda-imagenologia .solicitudes-em-area > footer button { min-height: 36px; border-radius: 8px; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-cabecera { gap: 24px; padding: 24px; border: 1px solid #c7dfef; border-left: 4px solid #1999cc; border-radius: 14px; background: linear-gradient(110deg, #f7fcff, #e5f5ff); }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-cabecera > div:first-child { min-width: 0; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-cabecera h2 { margin: 9px 0; color: #204f76; font-size: clamp(21px, 2vw, 27px); line-height: 1.3; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-cabecera p { max-width: 800px; margin: 0; color: #6a869b; font-size: 13px; line-height: 1.75; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-resumen { display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)); gap: 10px; flex-shrink: 0; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-resumen > strong { display: grid; align-content: center; gap: 7px; min-width: 0; min-height: 84px; padding: 14px; border: 1px solid #c4e0f2; border-radius: 11px; color: #1685b6; background: #fff; box-shadow: 0 3px 9px #174b7305; font-size: 27px; line-height: 1; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-resumen small { color: #6c8ba0; font-size: 10px; line-height: 1.3; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-filtros { gap: 14px; padding: 0; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-filtros > label { max-width: 550px; min-height: 44px; border-radius: 10px; background: #fff; }
+.sistema-app .agenda-imagenologia .agenda-modalidades button { min-height: 36px; padding: 8px 15px; border: 1px solid #beddeb; border-radius: 9px; color: #367598; background: #fff; font-size: 12px; }
+.sistema-app .agenda-imagenologia .agenda-modalidades button.activo { border-color: #138bbf; color: #fff; background: #138bbf; }
+.sistema-app .agenda-imagenologia .agenda-estudios-lista { border-radius: 13px; overflow-x: auto; box-shadow: 0 4px 15px #174b7305; }
+.sistema-app .agenda-imagenologia .agenda-estudios-lista > header { min-height: 45px; color: #fff; background: linear-gradient(100deg, #1d628e, #0795bc); font-size: 10px; letter-spacing: .025em; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-lateral { overflow: hidden; border: 1px solid #c8e2f2; border-radius: 13px; background: #fff; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-lateral > header { padding: 20px; background: #eaf7ff; border-bottom: 1px solid #d3e8f5; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-lateral > header strong { color: #2c5f80; font-size: 16px; margin-top: 7px; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-lateral > header b { display: grid; place-items: center; width: 32px; height: 32px; color: #167eae; background: #fff; border: 1px solid #c5e1f3; border-radius: 10px; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-lateral > footer { padding: 13px 17px; background: #f6fbff; color: #7690a3; line-height: 1.6; }
+.sistema-app .agenda-imagenologia .agenda-imagenologia-sin-realizados { padding: 27px 16px; color: #7490a4; }
+@media (max-width: 1100px) {
+  .sistema-app .agenda-imagenologia .agenda-imagenologia-cabecera { flex-direction: column; align-items: stretch; }
+  .sistema-app .agenda-imagenologia .agenda-imagenologia-resumen { width: 100%; }
+}
+@media (max-width: 650px) {
+  .sistema-app .agenda-imagenologia .solicitudes-em-area, .sistema-app .agenda-imagenologia .agenda-imagenologia-cabecera { padding: 16px; }
+  .sistema-app .agenda-imagenologia .solicitudes-em-area > header { flex-direction: column; align-items: stretch; }
+  .sistema-app .agenda-imagenologia .solicitudes-em-filtros { flex-wrap: wrap; }
+  .sistema-app .agenda-imagenologia .agenda-imagenologia-resumen { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sistema-app .agenda-imagenologia .agenda-imagenologia-resumen > strong { padding: 12px 7px; font-size: 24px; }
+}

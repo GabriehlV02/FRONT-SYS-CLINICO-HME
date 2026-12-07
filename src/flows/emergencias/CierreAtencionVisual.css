@@ -1,0 +1,37 @@
+.sistema-app .em-medica .em-panel:is(.em-diagnostico-final, .em-cierre-emergencia) {
+  padding: 22px;
+  border: 1px solid #c9e0ef;
+  border-top: 3px solid #1399ca;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 16px #174b7306;
+}
+.sistema-app .em-medica :is(.em-diagnostico-final, .em-cierre-emergencia) > .em-panel-titulo { gap: 16px; margin-bottom: 18px; padding-bottom: 15px; border-bottom: 1px solid #e0edf6; }
+.sistema-app .em-medica :is(.em-diagnostico-final, .em-cierre-emergencia) h3 { display: flex; align-items: center; gap: 10px; color: #245676; font-size: 17px; line-height: 1.4; }
+.sistema-app .em-medica :is(.em-diagnostico-final, .em-cierre-emergencia) h3 > svg { box-sizing: content-box; flex-shrink: 0; padding: 8px; border: 1px solid #c4e5f7; border-radius: 10px; color: #1486ba; background: #eaf7ff; }
+.sistema-app .em-medica .em-cierre-emergencia > header small { display: block; margin-top: 8px; color: #6a8499; font-size: 13px; line-height: 1.6; }
+.sistema-app .em-medica .em-cierre-emergencia > header > button { flex-shrink: 0; min-height: 44px; padding: 11px 18px; border: 1px solid #087eaf; border-radius: 9px; color: #fff; background: linear-gradient(110deg, #196da2, #0898bf); font-weight: 650; box-shadow: 0 3px 9px #087eaf18; }
+.sistema-app .em-medica .em-cierre-emergencia > .em-vacio { min-height: 0; margin: 0; padding: 17px 18px; border: 1px dashed #beddec; border-radius: 10px; color: #638297; background: #f3faff; text-align: left; font-size: 13px; line-height: 1.7; }
+.sistema-app .em-medica .em-diagnosticos-selector { gap: 18px; align-items: start; }
+.sistema-app .em-medica .em-diagnosticos-selector > fieldset { box-sizing: border-box; min-width: 0; margin: 0; padding: 16px; border: 1px solid #cfe3f1; border-radius: 11px; background: #f8fcff; }
+.sistema-app .em-medica .em-diagnosticos-selector > fieldset label { color: #3c6480; font-size: 13px; }
+.sistema-app .em-medica .em-diagnosticos-selector > fieldset input { min-height: 44px; border-radius: 9px; font-size: 14px; }
+.sistema-app .em-medica .em-diagnosticos-lista { padding: 16px; border: 1px solid #cfe3f1; border-radius: 11px; background: linear-gradient(135deg, #eff8ff, #fbfdff); }
+.sistema-app .em-medica .em-diagnosticos-lista > header { align-items: center; color: #376988; font-size: 12px; letter-spacing: 0; font-weight: 650; }
+.sistema-app .em-medica .em-diagnosticos-lista > header b { width: 28px; height: 28px; background: #d8f0ff; color: #167fb3; font-size: 12px; }
+.sistema-app .em-medica .em-diagnosticos-lista > p { margin: 14px 0 2px; color: #6d899c; font-size: 13px; line-height: 1.6; }
+.sistema-app .em-medica .em-diagnosticos-lista article { gap: 12px; padding-block: 12px; font-size: 13px; }
+.sistema-app .em-medica .em-revision-registro { min-width: 0; padding: 0; }
+.sistema-app .em-medica .em-revision-registro > .consulta-revision-sistemas { margin: 0; border: 1px solid #c9e0ef; border-radius: 12px; background: #fff; }
+.sistema-app .em-medica .em-revision-registro > .consulta-revision-sistemas > summary { padding: 17px 18px; color: #246187; background: linear-gradient(100deg, #edf8ff, #fff); border-radius: 12px; }
+.sistema-app .em-medica .em-revision-registro > .em-primario { display: flex; width: fit-content; justify-content: center; min-height: 42px; margin: 10px 0 0 auto; padding: 10px 18px; border: 1px solid #b4d9ed; border-radius: 9px; color: #1b739e; background: #e8f6ff; font-size: 13px; font-weight: 650; }
+@media (max-width: 700px) {
+  .sistema-app .em-medica .em-panel:is(.em-diagnostico-final, .em-cierre-emergencia) { padding: 16px; }
+  .sistema-app .em-medica .em-diagnosticos-selector { grid-template-columns: minmax(0, 1fr); }
+  .sistema-app .em-medica .em-cierre-emergencia > header { align-items: stretch; flex-direction: column; }
+  .sistema-app .em-medica .em-revision-registro > .em-primario { width: 100%; }
+}
+.sistema-app .em-internacion-diagnostico { min-width: 0; padding: 16px; margin-bottom: 16px; border: 1px solid #c7e2f2; border-radius: 11px; background: #f1f9ff; }
+.sistema-app .em-internacion-diagnostico > small { display: block; margin-top: 9px; color: #658297; font-size: 12px; line-height: 1.6; }
+.sistema-app .em-internacion-diagnostico > p { padding: 10px 12px; margin: 12px 0 0; border: 1px solid #cee5f4; border-radius: 8px; background: #fff; color: #356a89; font-size: 13px; overflow-wrap: anywhere; }
+.sistema-app .em-internacion-diagnostico .consulta-diagnostico-resultados { position: static; max-height: 220px; overflow-y: auto; margin-top: 8px; }

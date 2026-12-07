@@ -27,9 +27,9 @@ export function RevisionEmergencia({ cuentaId, cerrada }: { cuentaId: string; ce
     } catch (error) { setMensaje(error instanceof Error ? error.message : "No se pudo guardar la revisión."); }
     finally { setGuardando(false); }
   }
-  return <>
+  return <section className="em-revision-registro">
     {inicial && <RevisionConsulta pacienteId={cuentaId} cerrada={cerrada || guardando} storageKey={`revision-sistemas-demo-${cuentaId}`} registros={inicial} onChange={setRegistros} />}
     {!cerrada && inicial && <button type="button" className="em-primario" disabled={guardando} onClick={() => void guardar()}>{guardando ? "Guardando…" : "Guardar revisión por sistemas"}</button>}
     {mensaje && <p role="status">{mensaje}</p>}
-  </>;
+  </section>;
 }

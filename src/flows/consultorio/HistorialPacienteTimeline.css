@@ -1,0 +1,55 @@
+.sistema-app .vista-paciente { border: 1px solid #c8dfef; border-radius: 16px; overflow: hidden; background: #f6fbff; box-shadow: 0 6px 24px #1b527b0a; }
+.sistema-app .vista-paciente .vista-paciente-cabecera { padding: 24px; border-bottom: 1px solid #cbe3f3; background: linear-gradient(115deg, #f3faff, #e0f2ff); }
+.sistema-app .vista-paciente .vista-paciente-cabecera h2 { color: #204e75; font-size: clamp(21px, 2vw, 28px); line-height: 1.4; margin: 12px 0; overflow-wrap: anywhere; }
+.sistema-app .vista-paciente .vista-paciente-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.sistema-app .vista-paciente .vista-paciente-meta > :is(span,b) { padding: 7px 11px; border: 1px solid #c9e2f4; border-radius: 8px; background: #fff; color: #3c6b8c; font-size: 12px; }
+.sistema-app .vista-paciente .vista-paciente-meta > b { color: #fff; border-color: #138abb; background: #138abb; }
+.sistema-app .vista-paciente .vista-paciente-contenido { padding: 24px; }
+.sistema-app .vista-paciente .vista-paciente-atenciones > header { margin-bottom: 22px; padding-bottom: 16px; border-color: #d8e8f4; }
+.sistema-app .vista-paciente .vista-paciente-atenciones > header h3 { color: #245578; font-size: 21px; }
+.historial-ejemplos-aviso { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 12px 15px; border: 1px solid #bcdff3; border-radius: 9px; color: #356c8c; background: #eaf7ff; font-size: 13px; line-height: 1.6; }
+.sistema-app .vista-paciente .vista-paciente-lista { display: grid; gap: 16px; position: relative; padding-left: 25px; }
+.sistema-app .vista-paciente .vista-paciente-lista::before { content: ''; position: absolute; top: 30px; bottom: 30px; left: 6px; width: 2px; background: linear-gradient(#60b9e9, #cce4f4); }
+.sistema-app .vista-paciente .vista-paciente-lista > article { position: relative; display: grid; grid-template-columns: minmax(200px, .8fr) minmax(0, 1.6fr) auto; align-items: center; gap: 20px; padding: 20px; border: 1px solid #cde2f1; border-radius: 13px; background: #fff; box-shadow: 0 3px 12px #24557806; }
+.sistema-app .vista-paciente .vista-paciente-lista > article::before { content: ''; position: absolute; left: -25px; top: 28px; width: 12px; height: 12px; border: 3px solid #f6fbff; border-radius: 50%; background: #168fc3; box-shadow: 0 0 0 1px #96cfe9; }
+.sistema-app .vista-paciente .vista-paciente-lista > article[data-tipo="Internación"] { border-left: 4px solid #2266a5; background: linear-gradient(110deg, #eff8ff, #fff); }
+.sistema-app .vista-paciente .vista-paciente-capitulo { min-width: 0; padding: 0; border: 0; background: transparent; }
+.sistema-app .vista-paciente .vista-paciente-capitulo > span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #1680b2; font-size: 10px; letter-spacing: .05em; font-weight: 700; }
+.sistema-app .vista-paciente .vista-paciente-capitulo > strong { display: block; margin: 10px 0 7px; color: #245478; font-size: 19px; }
+.sistema-app .vista-paciente .vista-paciente-capitulo > time { color: #69849a; font-size: 12px; line-height: 1.7; }
+.historial-ejemplo-etiqueta { padding: 3px 7px; border-radius: 5px; color: #4c7590; background: #ecf4fa; font-size: 10px; letter-spacing: 0; }
+.sistema-app .vista-paciente .vista-paciente-visita-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; }
+.sistema-app .vista-paciente .vista-paciente-visita-datos > div:last-child { grid-column: 1 / -1; }
+.sistema-app .vista-paciente .vista-paciente-visita-datos span { display: block; margin-bottom: 5px; color: #7891a4; font-size: 11px; }
+.sistema-app .vista-paciente .vista-paciente-visita-datos strong { color: #3b617b; font-size: 13px; font-weight: 550; line-height: 1.6; }
+.sistema-app .vista-paciente .vista-paciente-lista > article > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 104px; min-height: 48px; padding: 12px 20px; font-size: 15px; font-weight: 650; border: 1px solid #bddff2; border-radius: 9px; color: #1c78a5; background: #edf8ff; }
+@media (max-width: 1050px) { .sistema-app .vista-paciente .vista-paciente-lista > article { grid-template-columns: minmax(0, 1fr); gap: 15px; } .sistema-app .vista-paciente .vista-paciente-lista > article > button { justify-self: start; } }
+@media (max-width: 600px) {
+  .sistema-app .vista-paciente .vista-paciente-cabecera, .sistema-app .vista-paciente .vista-paciente-contenido { padding: 16px; }
+  .sistema-app .vista-paciente .vista-paciente-lista { padding-left: 20px; }
+  .sistema-app .vista-paciente .vista-paciente-lista > article { padding: 15px; }
+  .sistema-app .vista-paciente .vista-paciente-lista > article::before { left: -22px; }
+  .sistema-app .vista-paciente .vista-paciente-visita-datos { grid-template-columns: minmax(0, 1fr); }
+}
+
+.sistema-app .vista-paciente .vista-paciente-lista > article > button > svg { width: 18px; height: 18px; }
+.sistema-app .vista-paciente > .historia-cabecera-identidad { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 17px 28px; align-items: center; padding: 22px 26px 25px; background: radial-gradient(ellipse at right, #dbf0ff, transparent 65%), #f8fcff; border-top: 3px solid #1e97c6; }
+.sistema-app .historia-cabecera-identidad > .vista-paciente-volver { grid-column: 1; justify-self: start; margin: 0; min-height: 36px; padding: 7px 11px; border: 1px solid #c3deef; border-radius: 8px; color: #367495; background: #fff; font-size: 12px; }
+.sistema-app .historia-cabecera-identidad .historia-identidad-principal { display: flex; align-items: center; gap: 17px; grid-column: 1; min-width: 0; }
+.sistema-app .historia-cabecera-identidad .historia-identidad-avatar { display: grid; place-items: center; box-sizing: border-box; flex: 0 0 66px; width: 66px; height: 66px; margin: 0; padding: 0; border: 1px solid #94cce9; border-radius: 18px; background: linear-gradient(140deg, #2574a3, #109ccc); color: #fff; box-shadow: 0 5px 14px #1d6c9820; font-size: 22px; font-weight: 750; letter-spacing: 0; }
+.sistema-app .historia-cabecera-identidad .historia-identidad-texto { min-width: 0; }
+.sistema-app .historia-cabecera-identidad .historia-identidad-texto > span { color: #4383a5; font-size: 10px; font-weight: 750; letter-spacing: .1em; }
+.sistema-app .vista-paciente .historia-cabecera-identidad h2 { margin: 7px 0 12px; font-size: clamp(20px, 1.8vw, 26px); color: #204e70; line-height: 1.35; }
+.sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { grid-column: 2; grid-row: 1 / 3; display: flex; align-items: center; gap: 9px; margin: 0; }
+.sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 11px 16px; border-radius: 10px; font-size: 13px; }
+.sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones > .historia-file { border: 1px solid #087fb4; background: #087fb4; color: #fff; box-shadow: 0 3px 9px #087fb418; }
+@media (max-width: 1000px) {
+  .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { grid-row: 3; grid-column: 1; justify-self: start; }
+}
+@media (max-width: 600px) {
+  .sistema-app .vista-paciente > .historia-cabecera-identidad { padding: 17px; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  .sistema-app .historia-cabecera-identidad .historia-identidad-principal { align-items: flex-start; gap: 12px; }
+  .sistema-app .historia-cabecera-identidad .historia-identidad-avatar { flex-basis: 46px; width: 46px; height: 46px; border-radius: 13px; font-size: 17px; }
+  .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { width: 100%; flex-wrap: wrap; }
+  .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones > button { flex: 1; }
+}

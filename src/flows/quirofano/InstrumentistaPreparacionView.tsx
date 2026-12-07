@@ -10,6 +10,7 @@ import {
 } from "./almacenEsterilizacion";
 import { RegistroIntraoperatorio } from "./RegistroIntraoperatorio";
 import "./InstrumentistaPreparacionView.css";
+import "./InstrumentistaVisual.css";
 
 type Cirugia = {
   id: string;
@@ -218,7 +219,7 @@ export function InstrumentistaPreparacionView({
   };
 
   return (
-    <div className="instrumentista-preparacion">
+    <div className="instrumentista-preparacion instrumentista-visual">
       <button
         type="button"
         className="instrumentista-volver"

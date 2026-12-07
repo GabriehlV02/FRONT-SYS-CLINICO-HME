@@ -1,6 +1,7 @@
 import { fechaISOEnBolivia } from "../../../utils/fechaBolivia";
 import { Fragment, lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import "./FichaPacienteModerna.css";
+import "./ListadoPacientesModerno.css";
 import Icon from "../../componentes/Icono";
 import { notificar } from "../../componentes/Notificaciones";
 import { apiFetch } from "../../api";
@@ -874,13 +875,14 @@ export default function VistaPacientes({
     );
   return (
     <div
-      className="usuarios-vista pacientes-vista"
+      className={`usuarios-vista pacientes-vista ${modoClinico ? 'listado-pacientes-moderno' : ''}`}
       onPointerDownCapture={replegarSidebar}
     >
       <div className="usuarios-herramientas">
         <label className="pacientes-buscador">
           <Icon name="search" size={18} />
           <input
+            aria-label="Buscar paciente por nombre, documento, celular o dirección"
             value={busqueda}
             onChange={(e) => filtrar(() => setBusqueda(e.target.value))}
             placeholder="Buscar por nombre, documento, celular o dirección..."
@@ -960,6 +962,7 @@ export default function VistaPacientes({
                     key={p.id}
                   >
                     <div className="usuario-identidad">
+                      {modoClinico && <span className="listado-paciente-avatar" aria-hidden="true">{`${p.nombres[0] || ''}${p.primerApellido[0] || ''}`}</span>}
                       <div>
                         <strong>{nombreCompleto(p)}</strong>
                       </div>

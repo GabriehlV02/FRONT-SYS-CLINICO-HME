@@ -1,0 +1,29 @@
+.sistema-app .pacientes-vista.listado-pacientes-moderno { padding: 20px; border: 1px solid #c8e0ef; border-radius: 15px; background: #fff; box-shadow: 0 5px 20px #1c527c08; }
+.sistema-app .listado-pacientes-moderno > .usuarios-herramientas { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; padding: 16px; border: 1px solid #d0e5f3; border-radius: 12px; background: linear-gradient(110deg, #f4fbff, #eaf6ff); }
+.sistema-app .listado-pacientes-moderno .pacientes-buscador { flex: 1 1 350px; min-width: 200px; box-sizing: border-box; height: 46px; margin: 0; padding: 0 13px; border: 1px solid #bcd9ed; border-radius: 9px; background: #fff; }
+.sistema-app .listado-pacientes-moderno .pacientes-buscador input { font-size: 14px; background: transparent; }
+.sistema-app .listado-pacientes-moderno .pacientes-buscador:focus-within { border-color: #2c9dd2; box-shadow: 0 0 0 3px #2c9dd216; }
+.sistema-app .listado-pacientes-moderno .pacientes-filtro { display: grid; gap: 7px; margin: 0; min-width: 155px; }
+.sistema-app .listado-pacientes-moderno .pacientes-filtro > span { color: #5f819a; font-size: 11px; font-weight: 650; }
+.sistema-app .listado-pacientes-moderno .pacientes-filtro select { box-sizing: border-box; width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid #bcd9ed; border-radius: 9px; color: #3b6380; background: #fff; font-size: 13px; }
+.sistema-app .listado-pacientes-moderno .pacientes-registrar { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 12px 18px; border: 1px solid #087fb8; border-radius: 10px; background: linear-gradient(110deg, #0a78b2, #0b9ac6); color: #fff; box-shadow: 0 4px 10px #087fb818; font-size: 13px; font-weight: 650; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla { border: 1px solid #ccdfef; border-radius: 12px; overflow: hidden; box-shadow: none; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuarios-columnas { min-height: 46px; background: linear-gradient(100deg, #1b658f, #0897bd); color: #fff; font-size: 11px; letter-spacing: .025em; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuarios-fila:not(.usuarios-columnas) { min-height: 82px; padding-block: 14px; background: #fff; border-color: #deecf5; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuarios-fila:not(.usuarios-columnas):nth-child(odd) { background: #f7fbff; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuarios-fila:not(.usuarios-columnas):hover { background: #edf8ff; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuario-identidad { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuario-identidad > div { min-width: 0; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuario-identidad strong { font-size: 14px; line-height: 1.5; font-weight: 650; color: #265675; overflow-wrap: anywhere; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuario-identidad > .listado-paciente-avatar { display: grid; place-items: center; box-sizing: border-box; flex: 0 0 40px; width: 40px; height: 40px; border: 1px solid #bedff3; border-radius: 11px; color: #167eb1; background: #e5f4ff; font-size: 13px; font-weight: 750; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuarios-fila > div > span:not(.listado-paciente-avatar) { color: #58788f; font-size: 13px; font-weight: 500; }
+.sistema-app .listado-pacientes-moderno .pacientes-tabla .usuarios-fila .usuario-accion { width: auto; min-width: 120px; min-height: 42px; height: auto; padding: 10px 14px; border: 1px solid #b2d8ed; border-radius: 9px; background: #e9f6ff; color: #1d78a7; font-size: 12px; box-shadow: none; }
+.sistema-app .listado-pacientes-moderno .usuarios-paginacion { padding: 12px 16px; margin: 0; background: #fbfdff; color: #7690a3; }
+.sistema-app .listado-pacientes-moderno .pacientes-listado > .usuarios-paginacion { margin-top: 9px; border: 1px solid #e2edf5; border-radius: 10px; }
+@media (max-width: 700px) {
+  .sistema-app .pacientes-vista.listado-pacientes-moderno { padding: 12px; }
+  .sistema-app .listado-pacientes-moderno > .usuarios-herramientas { padding: 12px; gap: 12px; }
+  .sistema-app .listado-pacientes-moderno .pacientes-buscador { flex-basis: 100%; min-width: 0; }
+  .sistema-app .listado-pacientes-moderno .pacientes-filtro { flex: 1; min-width: 125px; }
+  .sistema-app .listado-pacientes-moderno .pacientes-registrar { width: 100%; }
+}

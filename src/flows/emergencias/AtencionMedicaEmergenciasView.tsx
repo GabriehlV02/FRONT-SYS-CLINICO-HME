@@ -3,6 +3,8 @@ import { archivarHojaClinica, crearHojaClinicaPdf } from "../../radius/vistas/pa
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import AnamnesisEmergencia from "./AnamnesisEmergencia";
 import { RevisionEmergencia } from "./RevisionEmergencia";
+import { BuscadorDiagnostico } from "../consultorio/BuscadorDiagnostico";
+import "./CierreAtencionVisual.css";
 import { AntecedentesConsulta, antecedentesConsultaVacios, type DatosAntecedentesConsulta } from "../consultorio/AntecedentesConsulta";
 import Icon from "../../radius/componentes/Icono";
 import {
@@ -60,7 +62,7 @@ type BorradorOrden = Pick<
   | "duracion"
   | "itemId"
   | "porHora"
->;
+> & { diagnosticoInternacion?: string };
 const CLAVE_CONTINUIDAD_ATENCION_EMERGENCIAS = "hme:emergencias:atencion-medica:continuidad:v1";
 const CLAVE_BORRADOR_ATENCION_EMERGENCIAS = "hme:emergencias:atencion-medica:borrador:";
 type BorradorAtencionPaciente = {
@@ -1551,7 +1553,7 @@ function AtencionPaciente({
           aria-labelledby="em-diagnostico-final-titulo"
         >
           <header className="em-panel-titulo">
-            <h3 id="em-diagnostico-final-titulo">Diagnóstico Final</h3>
+            <h3 id="em-diagnostico-final-titulo"><Icon name="clipboardMedical" size={20} /> Diagnóstico final</h3>
           </header>
           <DiagnosticosFinalesSelector key={cuenta.id} cuentaId={cuenta.id} cerrada={Boolean(cuenta.fin)}
             inicial={cuenta.evaluaciones?.at(-1)?.campos.diagnostico || ""}
@@ -1560,7 +1562,7 @@ function AtencionPaciente({
         <section className="em-panel em-cierre-emergencia">
           <header className="em-panel-titulo">
             <div>
-              <h3>Cierre de atención de emergencia</h3>
+              <h3><Icon name="shieldCheck" size={20} /> Cierre de atención de emergencia</h3>
               <small>
                 Completa este paso al finalizar. Se registra automáticamente el
                 tiempo de estadía.
@@ -1944,11 +1946,13 @@ function AtencionPaciente({
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
+                  if (!orden.diagnosticoInternacion?.trim()) return;
                   if (
                     await guardar(
                       `/${cuenta.id}/orden`,
                       {
                         ...orden,
+                        indicaciones: `Diagn\u00f3stico de internaci\u00f3n: ${orden.diagnosticoInternacion}\n\n${orden.indicaciones}`,
                         titulo: orden.titulo || "Solicitud de internación",
                       },
                       "Orden de internación registrada.",
@@ -1957,6 +1961,7 @@ function AtencionPaciente({
                     setOrden(null);
                 }}
               >
+                <div className="em-internacion-diagnostico"><BuscadorDiagnostico valor={orden.diagnosticoInternacion || ''} onSeleccionar={valor => setOrden({ ...orden, diagnosticoInternacion: valor })} /><small>Selecciona un diagnóstico del catálogo OMS para justificar la internación.</small>{orden.diagnosticoInternacion && <p><strong>Diagnóstico seleccionado:</strong> {orden.diagnosticoInternacion}</p>}</div>
                 <label>
                   Motivo de internación
                   <input
@@ -1985,7 +1990,7 @@ function AtencionPaciente({
                   <button type="button" onClick={() => setOrden(null)}>
                     Cancelar
                   </button>
-                  <button className="em-primario" disabled={ocupado}>
+                  <button className="em-primario" disabled={ocupado || !orden.diagnosticoInternacion?.trim()}>
                     Registrar internación
                   </button>
                 </div>

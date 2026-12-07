@@ -1,3 +1,5 @@
+import { visitasEjemploPaciente } from './visitasEjemploPaciente';
+import './HistorialPacienteTimeline.css';
 import { usePacientes } from "../../radius/vistas/pacientes/usePacientes";
 import {
   nombrePacienteClinico,
@@ -34,7 +36,8 @@ import {
 } from "./registroHistoria";
 
 type Subvista = "consulta" | "historial-atencion" | "historias" | "favoritos";
-type EpisodioHistoria = {
+export type EpisodioHistoria = {
+  ejemplo?: boolean;
   id: string;
   tipo: string;
   medico: string;
@@ -176,7 +179,7 @@ export function HistoriasClinicasView() {
 
   const conVisitas = (paciente: PacienteHistoria): PacienteHistoria => ({
     ...paciente,
-    episodios: episodios
+    episodios: [...visitasEjemploPaciente(paciente.ci), ...episodios
       .filter((episodio) => episodio.paciente.ci === paciente.ci)
       .sort((a, b) => a.correlativo - b.correlativo)
       .map((episodio) => ({
@@ -196,7 +199,7 @@ export function HistoriasClinicasView() {
         ordenes: episodio.ordenes,
         resultados: episodio.resultados,
         reconsultas: episodio.reconsultas,
-      })),
+      }))].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")),
   });
   const filtrados = pacientes
     .map(conVisitas)
@@ -394,8 +397,7 @@ function VistaPaciente({
       className="vista-paciente"
       aria-label={`Ficha de ${paciente.nombre}`}
     >
-      <header className="vista-paciente-cabecera">
-        <div>
+      <header className="vista-paciente-cabecera historia-cabecera-identidad">
           <button
             type="button"
             className="vista-paciente-volver"
@@ -403,6 +405,9 @@ function VistaPaciente({
           >
             <Icon name="chevronLeft" size={17} /> Volver
           </button>
+        <div className="historia-identidad-principal">
+          <span className="historia-identidad-avatar" aria-hidden="true">{paciente.nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(parte => parte[0]).join('')}</span>
+          <div className="historia-identidad-texto">
           <span>FICHA DEL PACIENTE</span>
           <h2>{paciente.nombre}</h2>
           <div className="vista-paciente-meta">
@@ -413,6 +418,7 @@ function VistaPaciente({
               {episodios.length === 1 ? "capítulo" : "capítulos"}
             </b>
           </div>
+        </div>
         </div>
         <div className="vista-paciente-cabecera-acciones">
           <button type="button" onClick={onAbrirHistoria}>
@@ -425,6 +431,7 @@ function VistaPaciente({
       </header>
       <div className="vista-paciente-contenido">
         <section className="vista-paciente-atenciones">
+          {episodios.some(e => e.ejemplo) && <p className="historial-ejemplos-aviso"><Icon name="fileText" size={17} /> Esta ficha incluye cuatro visitas de ejemplo, identificadas en cada tarjeta.</p>}
           <header>
             <div>
               <span>HISTORIAL DE ATENCIONES</span>
@@ -435,12 +442,12 @@ function VistaPaciente({
           {episodios.length ? (
             <div className="vista-paciente-lista">
               {episodios.map((episodio, indice) => (
-                <article key={episodio.id}>
+                <article key={episodio.id} data-tipo={episodio.tipo}>
                   <div className="vista-paciente-capitulo">
-                    <span>CAPÍTULO {indice + 1}</span>
+                    <span><Icon name={episodio.tipo === 'Internación' ? 'bed' : episodio.tipo === 'Reconsulta' ? 'refresh' : 'stethoscope'} size={18} /> VISITA {indice + 1}{episodio.ejemplo && <b className="historial-ejemplo-etiqueta">Ejemplo</b>}</span>
                     <strong>{tipoAtencion(episodio.tipo)}</strong>
                     <time>
-                      {episodio.fecha || "Fecha no registrada"}
+                      {episodio.fecha?.match(/^\d{4}-\d{2}-\d{2}$/) ? new Date(`${episodio.fecha}T12:00:00`).toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' }) : episodio.fecha || "Fecha no registrada"}
                       {episodio.hora ? ` · ${episodio.hora}` : ""}
                     </time>
                   </div>
@@ -840,7 +847,7 @@ export function HistoriaHojeable({
         titulo: "",
         contenido: (
           <div className="episodio-separador">
-            <span>EPISODIO CLÍNICO</span>
+            <span>{episodio.ejemplo ? 'EPISODIO DE EJEMPLO · DATOS FICTICIOS' : 'EPISODIO CLÍNICO'}</span>
             <strong>{episodio.id}</strong>
             <h3>{episodio.tipo}</h3>
             <p>{episodio.fecha ?? "Fecha no registrada"}</p>
@@ -850,7 +857,7 @@ export function HistoriaHojeable({
       },
       {
         tipo: "interior",
-        titulo: `${episodio.id} · Atención médica`,
+        titulo: `${episodio.ejemplo ? 'EJEMPLO · ' : ''}${episodio.id} · Atención médica`,
         contenido: (
           <>
             <p className="libro-fecha">

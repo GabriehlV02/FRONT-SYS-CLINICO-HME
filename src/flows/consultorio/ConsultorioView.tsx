@@ -1,4 +1,5 @@
 import { visitasEjemploPaciente } from './visitasEjemploPaciente';
+import { letraServicioHistoria, numerarHistoriasPorServicio } from '../../utils/numeroHistoriaClinica';
 import './HistorialPacienteTimeline.css';
 import { usePacientes } from "../../radius/vistas/pacientes/usePacientes";
 import {
@@ -390,6 +391,7 @@ function VistaPaciente({
   onAbrirFile: () => void;
 }) {
   const episodios = paciente.episodios ?? [];
+  const numerosHistoria = numerarHistoriasPorServicio(paciente.ci, episodios);
   const tipoAtencion = (tipo: string) =>
     tipo === "Consulta médica" ? "Consulta ambulatoria" : tipo;
   return (
@@ -442,10 +444,11 @@ function VistaPaciente({
           {episodios.length ? (
             <div className="vista-paciente-lista">
               {episodios.map((episodio, indice) => (
-                <article key={episodio.id} data-tipo={episodio.tipo}>
+                <article key={episodio.id} data-tipo={episodio.tipo} data-servicio={letraServicioHistoria(episodio.tipo) || undefined}>
                   <div className="vista-paciente-capitulo">
                     <span><Icon name={episodio.tipo === 'Internación' ? 'bed' : episodio.tipo === 'Reconsulta' ? 'refresh' : 'stethoscope'} size={18} /> VISITA {indice + 1}{episodio.ejemplo && <b className="historial-ejemplo-etiqueta">Ejemplo</b>}</span>
                     <strong>{tipoAtencion(episodio.tipo)}</strong>
+                    <div className="historia-visita-numero"><span>Historia clínica</span><b>{numerosHistoria.get(episodio.id) || 'Servicio sin identificar'}</b></div>
                     <time>
                       {episodio.fecha?.match(/^\d{4}-\d{2}-\d{2}$/) ? new Date(`${episodio.fecha}T12:00:00`).toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' }) : episodio.fecha || "Fecha no registrada"}
                       {episodio.hora ? ` · ${episodio.hora}` : ""}
@@ -559,6 +562,7 @@ export function HistoriaHojeable({
   const [libroAbierto, setLibroAbierto] = useState(false);
   const [vistaHistoria, setVistaHistoria] = useState<"lectura" | "libro">("lectura");
   const episodios = paciente.episodios ?? [];
+  const numerosHistoria = numerarHistoriasPorServicio(paciente.ci, episodios);
   const [busquedaLibro, setBusquedaLibro] = useState("");
   const [medicoFiltro, setMedicoFiltro] = useState("");
   const [servicioFiltro, setServicioFiltro] = useState("");
@@ -850,6 +854,7 @@ export function HistoriaHojeable({
             <span>{episodio.ejemplo ? 'EPISODIO DE EJEMPLO · DATOS FICTICIOS' : 'EPISODIO CLÍNICO'}</span>
             <strong>{episodio.id}</strong>
             <h3>{episodio.tipo}</h3>
+            <p>Historia clínica: {numerosHistoria.get(episodio.id) || 'Servicio sin identificar'}</p>
             <p>{episodio.fecha ?? "Fecha no registrada"}</p>
             <small>{episodio.medico}</small>
           </div>
@@ -863,6 +868,7 @@ export function HistoriaHojeable({
             <p className="libro-fecha">
               {episodio.fecha ?? "Fecha no registrada"} · {episodio.medico}
             </p>
+            <p><b>Historia clínica:</b> {numerosHistoria.get(episodio.id) || 'Servicio sin identificar'}</p>
             <p>
               <b>Motivo:</b> {episodio.motivo}
             </p>

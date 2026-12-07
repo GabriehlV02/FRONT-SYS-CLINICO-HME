@@ -1,3 +1,4 @@
+import CamposIdentidadRecepcion from './CamposIdentidadRecepcion';
 import { InventarioActivos } from "./InventarioActivos";
 import { EquiposMedicosPaciente } from "./EquiposMedicosPaciente";
 import { TablaBalancePaginada } from "./TablaBalanceDiario";
@@ -2516,10 +2517,8 @@ export function TriajeEmergenciasView({
                       <button
                         className="em-traslado-internacion"
                         type="button"
-                        disabled={ocupado || !cuenta.identidad?.documento?.trim()}
-                        title={!cuenta.identidad?.documento?.trim()
-                          ? "Completa primero el documento del paciente."
-                          : "Trasladar al paciente a Internación."}
+                        disabled={ocupado}
+                        title="Abrir traslado del paciente"
                         onClick={() => setTrasladoModal(true)}
                       >
                         <Icon name="bed" size={15} /> Traslado del paciente
@@ -2675,100 +2674,7 @@ export function TriajeEmergenciasView({
                           } else pacienteSeleccionadoRef.current = null;
                         }}
                       />
-                      {[
-                        {
-                          titulo: "Datos del paciente",
-                          campos: [
-                            ["nombres", "Nombres"],
-                            ["apellidoPaterno", "Apellido paterno"],
-                            ["apellidoMaterno", "Apellido materno"],
-                            ["documento", "CI / documento"],
-                            ["complemento", "Complemento"],
-                            ["expedidoEn", "Expedido en"],
-                            ["nit", "NIT"],
-                            ["razonSocial", "Razón social"],
-                            ["nacimiento", "Fecha de nacimiento"],
-                            ["telefono", "Teléfono"],
-                            ["sexo", "Género"],
-                          ],
-                        },
-                        {
-                          titulo: "Domicilio",
-                          campos: [
-                            ["pais", "País"],
-                            ["departamento", "Departamento"],
-                            ["ciudad", "Ciudad"],
-                            ["zonaBarrio", "Zona / barrio"],
-                            ["direccion", "Dirección"],
-                          ],
-                        },
-                        {
-                          titulo: "Familiar o responsable",
-                          campos: [
-                            ["familiar", "Nombre completo"],
-                            ["documentoFamiliar", "CI del responsable"],
-                            ["telefonoFamiliar", "Teléfono del responsable"],
-                            ["parentesco", "Parentesco"],
-                            ["referenciaFamiliar", "Número de referencia"],
-                          ],
-                        },
-                        {
-                          titulo: "Información adicional",
-                          campos: [
-                            ["comoSeEntero", "¿Cómo se enteró del servicio?"],
-                            ["observaciones", "Observaciones"],
-                          ],
-                        },
-                      ].map((grupo) => (
-                        <fieldset className="em-identidad-grupo" key={grupo.titulo}>
-                          <legend>{grupo.titulo}</legend>
-                          <div className="em-identidad-form-grid">
-                            {grupo.campos.map(([k, titulo]) => (
-                              <label
-                                className={k === "direccion" || k === "observaciones" ? "em-identidad-campo-amplio" : ""}
-                                key={k}
-                              >
-                                {titulo}
-                                {k === "sexo" ? (
-                                  <select
-                                    value={identidad[k] || ""}
-                                    onChange={(e) => setIdentidad({ ...identidad, [k]: e.target.value })}
-                                  >
-                                    <option value="">Seleccionar</option>
-                                    <option value="Femenino">Femenino</option>
-                                    <option value="Masculino">Masculino</option>
-                                    <option value="Otro">Otro</option>
-                                  </select>
-                                ) : k === "observaciones" ? (
-                                  <textarea
-                                    rows={3}
-                                    maxLength={500}
-                                    value={identidad[k] || ""}
-                                    onChange={(e) => setIdentidad({ ...identidad, [k]: e.target.value })}
-                                  />
-                                ) : (
-                                  <input
-                                    type={k === "nacimiento" ? "date" : "text"}
-                                    maxLength={200}
-                                    value={identidad[k] || ""}
-                                    onChange={(e) => setIdentidad({ ...identidad, [k]: e.target.value })}
-                                  />
-                                )}
-                              </label>
-                            ))}
-                            {grupo.titulo === "Datos del paciente" && (
-                              <label className="em-identidad-qr">
-                                <input
-                                  type="checkbox"
-                                  checked={identidad.ciConQr === "true"}
-                                  onChange={(e) => setIdentidad({ ...identidad, ciConQr: String(e.target.checked) })}
-                                />
-                                CI con QR
-                              </label>
-                            )}
-                          </div>
-                        </fieldset>
-                      ))}
+                      <CamposIdentidadRecepcion datos={identidad} onChange={setIdentidad} />
                       {error && <p className="em-error" role="alert">{error}</p>}
                       <div className="em-acciones em-identidad-acciones">
                         <button
@@ -3547,7 +3453,7 @@ export function TriajeEmergenciasView({
               <label>Fecha del traslado<input type="date" value={fechaTraslado} min={new Date().toLocaleDateString("en-CA")} onChange={(evento) => setFechaTraslado(evento.target.value)} required /></label>
               <label>Hora del traslado<input type="time" value={horaTraslado} onChange={(evento) => setHoraTraslado(evento.target.value)} required /></label>
             </div>}
-            {!cuenta.identidad?.documento?.trim() && <p className="em-traslado-modal-error" role="alert">Completa el documento del paciente antes de continuar.</p>}
+            {!cuenta.identidad?.documento?.trim() && <div className="em-traslado-modal-error" role="alert"><p>Completa el documento del paciente antes de confirmar el traslado.</p><button type="button" onClick={() => { setTrasladoModal(false); abrirDatosPaciente(); }}>Completar CI del paciente</button></div>}
             <footer>
               <button type="button" disabled={ocupado} onClick={() => setTrasladoModal(false)}>Cancelar</button>
               <button type="submit" className="em-traslado-confirmar" disabled={ocupado || !cuenta.identidad?.documento?.trim() || ((destinoTraslado === "sala" || destinoTraslado === "uci") && (!fechaTraslado || !horaTraslado || (destinoTraslado === "sala" && !salaTraslado))) || (destinoTraslado === "ambulancia" && (!motivoAmbulancia || !destinoAmbulancia.trim()))}><Icon name={destinoTraslado === "ambulancia" ? "ambulance" : "bed"} size={16} />{ocupado ? "Procesando traslado…" : "Trasladar paciente"}</button>

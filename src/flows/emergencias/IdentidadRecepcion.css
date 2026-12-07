@@ -1,0 +1,20 @@
+.sistema-app .em-campos-recepcion.registro-paciente-contenido { padding: 0; overflow: visible; background: transparent; gap: 18px; }
+.sistema-app .em-identidad-panel .em-campos-recepcion .registro-paciente-grid > label { gap: 6px; color: #5c7488; font-size: 11px; font-weight: 750; }
+.sistema-app .em-identidad-panel .em-campos-recepcion :is(input:not([type="checkbox"]),select) { box-sizing: border-box; width: 100%; min-width: 0; height: 40px; min-height: 40px; padding: 0 11px; border: 1px solid #bdd4e4; border-radius: 7px; color: #183d55; background: #fbfdff; font-size: 13px; box-shadow: none; }
+.sistema-app .em-campos-recepcion :is(input[type="text"],select) { text-transform: uppercase; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal { width: min(1120px, 100%); height: min(88dvh, 860px); border-radius: 14px; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal > .em-panel-titulo { padding: 14px 18px; background: #fff; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .em-identidad-titulo > span { width: 38px; height: 38px; border: 0; border-radius: 10px; color: #d97706; background: #fff1c7; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .em-identidad-titulo h3 { font-size: 16px; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .em-identidad-titulo small { color: #d97706; font-size: 10px; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal > form { padding: 20px 24px 0; gap: 18px; background: #f8fcff; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .em-ingreso-buscador { padding: 14px; border-radius: 10px; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .internacion-buscador-control input,
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .internacion-buscador-pie button { min-height: 40px; height: 40px; font-size: 12px; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .em-identidad-acciones { margin-inline: -24px; padding: 12px 24px; background: #fff; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .em-identidad-acciones button { min-height: 38px; padding: 9px 15px; min-width: 0; font-size: 12px; border-radius: 8px; }
+.sistema-app .em-identidad-panel.em-identidad-panel-modal .em-identidad-acciones .em-primario { color: #fff; background: #f59e0b; border: 1px solid #e9980b; }
+@media (max-width: 600px) {
+  .sistema-app .em-identidad-panel.em-identidad-panel-modal > form { padding: 16px 14px 0; }
+  .sistema-app .em-identidad-panel.em-identidad-panel-modal .em-identidad-acciones { margin-inline: -14px; padding-inline: 14px; }
+}

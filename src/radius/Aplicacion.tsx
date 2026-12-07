@@ -35,6 +35,7 @@ import "./vistas/visor/ResponsividadGlobal.css";
 import "./vistas/visor/PerfilAcceso.css";
 import "./vistas/visor/SidebarHover.css";
 import "./vistas/visor/NotificacionesTopbar.css";
+import "./vistas/visor/AlineacionNavegacion.css";
 
 import type { CitaConfirmada } from "../flows/consultorio/AgendaAmbulatoriaView";
 import {

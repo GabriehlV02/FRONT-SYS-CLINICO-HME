@@ -1,0 +1,35 @@
+/* Los contenedores de página comparten el borde de su navegación.
+   El espacio interior de tarjetas, tablas y diálogos se conserva. */
+.sistema-app .area-trabajo :is(.config-signos-servicios, .config-signos-servicio-editor) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.sistema-app .area-trabajo .config-signos-servicios .config-signos {
+  padding-inline: 0;
+  margin-inline: 0;
+  max-width: none;
+}
+.sistema-app .area-trabajo .signos-vitales-vista {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+.sistema-app .area-trabajo :is(.cocina-vista, .farmacia-admin-vista) > .cocina-subvista {
+  margin-inline: 0;
+}
+/* Las barras secundarias pueden desplazarse en pantallas estrechas
+   sin introducir una sangría distinta a la de su contenido. */
+.sistema-app .area-trabajo :is(.config-signos-subvistas, .instrumentista-subsubvistas, .mve-subsubvistas, .triaje-almacen-subvistas) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+  overflow-x: auto;
+}
+.sistema-app .area-trabajo :is(.config-signos-subvistas, .instrumentista-subsubvistas, .mve-subsubvistas, .triaje-almacen-subvistas) > button {
+  flex-shrink: 0;
+}

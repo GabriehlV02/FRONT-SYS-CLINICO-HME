@@ -1,4 +1,6 @@
 /* La configuración aprovecha el área de trabajo sin quedar pegada a sus bordes. */
+.enfermeria-administracion > .config-signos-servicios { padding: 6px 0 24px; }
+.enfermeria-administracion > .config-signos-servicios .config-signos { padding-inline: 0; }
 .config-signos .config-signos-catalogo-moderno { overflow: hidden; border: 1px solid #c8dfef; border-radius: 16px; box-shadow: 0 7px 25px #1c527c0a; background: #fff; }
 .config-signos .config-signos-catalogo-moderno > header { display: block; padding: 24px; background: linear-gradient(115deg, #f5fbff, #e5f4ff); border-bottom: 1px solid #cce4f4; }
 .config-signos-catalogo-moderno .signos-catalogo-presentacion { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }

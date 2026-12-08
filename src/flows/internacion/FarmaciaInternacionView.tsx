@@ -114,8 +114,8 @@ export function FarmaciaInternacionView({ enfermera }: { enfermera: string }) {
         ? <><button type="button" className="fi-volver-pacientes" onClick={() => setPacienteCi(null)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14" /></svg>Volver a pacientes</button><VistaDescargos enfermera={enfermera} pacienteCi={pacienteCi} /></>
         : <PacientesDescargosView abrir={setPacienteCi} />)}
       {subvista === "historial" && <VistaDescargos enfermera={enfermera} historial />}
-      {subvista === "devoluciones" && <DevolucionesFarmaciaView responsable={enfermera} />}
-      {subvista === "historialDevoluciones" && <DevolucionesFarmaciaView responsable={enfermera} historial />}
+      {subvista === "devoluciones" && <DevolucionesFarmaciaView />}
+      {subvista === "historialDevoluciones" && <DevolucionesFarmaciaView historial />}
     </section>
   );
 }
@@ -433,14 +433,14 @@ function VistaInternados() {
     );
     setError("");
   };
-  const guardarEdicion = (event: React.FormEvent<HTMLFormElement>) => {
+  const guardarEdicion = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editando || !sala.trim() || !cama.trim() || !fechaIngreso) {
       setError("Completa la fecha de ingreso, la sala y la cama.");
       return;
     }
     try {
-      actualizarInternacion(editando.id, {
+      await actualizarInternacion(editando.id, {
         sala: sala.trim(),
         cama: cama.trim(),
         fechaIngreso,

@@ -21,6 +21,7 @@ import "./EditarPacienteEmergencias.css";
 import "./AtencionEmergenciasSerena.css";
 import { cubiculosEmergencias, nombreCubiculo } from "./cubiculos";
 import { OrdenesEmergencias } from "./OrdenesEmergencias";
+import { MedicamentosPaciente } from "./MedicamentosPaciente";
 import { InsumosEnfermeriaPanel } from "./InsumosEnfermeriaPanel";
 import { ProcedimientosPaciente } from "./ProcedimientosPaciente";
 import { HistorialDescargosEmergencias } from "./HistorialDescargosEmergencias";
@@ -38,7 +39,7 @@ import {
   type CuentaEmergencia,
 } from "./emergenciasApi";
 import { camposParaServicio } from "../triaje/camposSignosVitales";
-import { camaDisponible, cancelarPreinternacion, crearPreinternacion, salaDisponibleEnHorario } from "../internacion/registroInternaciones";
+import { camaDisponible, sincronizarInternaciones } from "../internacion/registroInternaciones";
 import {
   useCatalogoSignosVitales,
   useServiciosSignosVitales,
@@ -101,6 +102,7 @@ type BorradorTriaje = {
 function leerContinuidadTriaje(): ContinuidadTriaje | null {
   try {
     const valor = JSON.parse(window.sessionStorage.getItem(CLAVE_CONTINUIDAD_TRIAJE) || "null") as ContinuidadTriaje | null;
+    if (valor && (valor.seccion as string) === "medicamentos") valor.seccion = "tratamiento";
     return valor && typeof valor.cuentaId === "string" ? valor : null;
   } catch { return null; }
 }
@@ -480,7 +482,7 @@ function ModalCobro({
     subtotal,
     Math.max(0, Number(descuento) || 0),
   );
-  const total = Math.max(0, subtotal - descuentoAplicado),
+  const total = Math.max(0, subtotal - (cuenta.resumenCobro?.pagado ?? 0) - (cuenta.resumenCobro?.descuento ?? 0) - descuentoAplicado),
     pagado = pagos.reduce((s, pago) => s + (Number(pago.monto) || 0), 0),
     pendiente = Math.max(0, Math.round((total - pagado) * 100)) / 100,
     cambio = Math.max(0, Math.round((pagado - total) * 100)) / 100;
@@ -720,6 +722,7 @@ export function TriajeEmergenciasView({
   );
   const [accionesActivos, setAccionesActivos] = useState<HTMLDivElement | null>(null);
   const [almacenProcedimientos, setAlmacenProcedimientos] = useState<{ id: number; nombre: string } | null>(null);
+  const [buscarTratamiento, setBuscarTratamiento] = useState("");
   const [borradorInicial] = useState<BorradorTriaje>(() => ({}));
   const [seccionClinica, setSeccionClinica] = useState<
     "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos" | "equipos"
@@ -1665,15 +1668,15 @@ export function TriajeEmergenciasView({
     return true;
   }
 
+  const trasladoSolicitudId = useRef(crypto.randomUUID());
   async function trasladarAInternacion() {
     if (!cuenta || !cuenta.identidad?.documento?.trim()) return;
     if (destinoTraslado === "uci" && !["1", "2"].includes(camaUciTraslado)) return;
-    let preinternacionId = "";
     setOcupado(true);
     setError("");
     setAviso("");
     try {
-      const identidadPaciente = cuenta.identidad;
+
       const nombreDestino = destinoTraslado === "sala" ? "Sala de internación" : destinoTraslado === "uci" ? "UCI · Unidad de Cuidados Intensivos" : `Traslado en ambulancia a ${destinoAmbulancia.trim()}`;
       if (destinoTraslado === "ambulancia") {
         const actualizada = await pedir<Cuenta>(`/${cuenta.id}/traslado-ambulancia`, {
@@ -1692,45 +1695,26 @@ export function TriajeEmergenciasView({
         setAviso(`${nombrePaciente(cuenta)} será trasladado en ambulancia a las ${horaTraslado}.`);
         return;
       }
-        const salaReservada = destinoTraslado === "sala" ? salaTraslado : "UCI";
-        if (destinoTraslado === "uci" && !camaDisponible(salaReservada, camaUciTraslado)) {
-          throw new Error("La cama UCI seleccionada está ocupada. Selecciona otra cama.");
-        }
-        if (!salaDisponibleEnHorario(salaReservada, new Date(`${fechaTraslado}T00:00:00`).toLocaleDateString("es-BO"), horaTraslado, "", destinoTraslado === "uci" ? camaUciTraslado : "")) {
-          throw new Error("Esa sala ya tiene una solicitud para la misma fecha y hora. Elige otro horario o sala.");
-        }
-        const fechaProgramada = new Date(`${fechaTraslado}T00:00:00`).toLocaleDateString("es-BO");
-        const preinternacion = crearPreinternacion({
-          pacienteId: cuenta.pacienteId || undefined,
-          paciente: nombrePaciente(cuenta),
-          ci: identidadPaciente.documento.trim(),
-          medico: "Pendiente de asignación",
-          motivo: cuenta.evaluaciones?.map((evaluacion) => evaluacion.campos.diagnostico?.trim()).find(Boolean) || "Traslado desde Emergencias",
-          fechaIngreso: fechaProgramada,
-          horaIngreso: horaTraslado,
-          sala: salaReservada,
-          ...(destinoTraslado === "uci" ? { cama: camaUciTraslado } : {}),
-          origen: "Emergencias",
-          servicio: destinoTraslado === "uci" ? "UCI · Unidad de Cuidados Intensivos" : "Internación",
-          tipoSala: destinoTraslado === "uci" ? "UCI" : "Sala de internación",
-          observaciones: `Traslado solicitado desde Emergencias para ${fechaProgramada} a las ${horaTraslado}. Sala reservada: ${destinoTraslado === "sala" ? salaTraslado : `UCI, cama ${camaUciTraslado}`}. Pendiente de aprobación de Enfermería.`,
-          datosPaciente: {
-            nacimiento: identidadPaciente.nacimiento || "",
-            sexo: identidadPaciente.sexo || "",
-            responsableNombre: identidadPaciente.familiar || "",
-          },
-        });
-        preinternacionId = preinternacion.id;
-      const actualizada = await pedir<Cuenta>(`/${cuenta.id}/cierre`, {
-        condicionEgreso: "vivo",
-        causaEgreso: "internacion",
-        observacionEgreso: `Traslado del paciente desde Emergencias. Destino programado: ${nombreDestino}.`,
+      if (destinoTraslado === "uci" && !camaDisponible("UCI", camaUciTraslado)) {
+        throw new Error("La cama UCI seleccionada esta ocupada.");
+      }
+      const resultado = await pedir<{ cuenta: Cuenta }>(`/${cuenta.id}/traslado-internacion`, {
+        id: trasladoSolicitudId.current,
+        sala: destinoTraslado === "sala" ? salaTraslado : "UCI",
+        ...(destinoTraslado === "uci" ? { cama: camaUciTraslado } : {}),
+        fechaIngreso: fechaTraslado,
+        horaIngreso: horaTraslado,
+        servicio: destinoTraslado === "uci" ? "UCI" : "Internaci\u00f3n",
+
       });
+      const actualizada = resultado.cuenta;
+      trasladoSolicitudId.current = crypto.randomUUID();
+      void sincronizarInternaciones().catch(() => undefined);
       setCuentas((prev) => [actualizada, ...prev.filter((item) => item.id !== actualizada.id)]);
       setTrasladoModal(false);
       setAviso("Traslado registrado. Enfermería puede confirmar la cama desde Internación.");
     } catch (causa) {
-      if (preinternacionId) cancelarPreinternacion(preinternacionId);
+
       setError((causa as Error).message || "No se pudo completar el traslado a internación.");
     } finally {
       setOcupado(false);
@@ -3113,12 +3097,23 @@ export function TriajeEmergenciasView({
                   )}
                   {seccionClinica === "tratamiento" && (
                     <section className="em-seccion-tratamiento-paciente" aria-label="Tratamiento del paciente">
-                      <div className="em-seguimiento-enfermeria">
-                        <div className="em-buscadores-tratamiento">
+                      <div className="em-seguimiento-enfermeria em-tratamiento-con-indicaciones">
+                        <div className="em-tratamiento-principal">
+                        <section className="em-panel em-buscador-tratamiento-unificado" aria-label="Insumos y procedimientos">
+                        <h3><Icon name="package" size={18} /> Insumos y procedimientos</h3>
+                        <p className="em-tratamiento-ayuda">Registra los materiales o paquetes utilizados en esta atención.</p>
+                        <label className="em-tratamiento-busqueda">Buscar insumo o procedimiento
+                          <input type="search" value={buscarTratamiento} onChange={evento => setBuscarTratamiento(evento.target.value)} placeholder="Escribe el nombre, código o unidad" autoComplete="off" />
+                        </label>
+                        <small>{almacenProcedimientos ? `Almacén: ${almacenProcedimientos.nombre}` : "Selecciona un almacén para registrar consumos."}</small>
+                        <div className="em-tratamiento-resultados-unificados">
                         <InsumosEnfermeriaPanel
+                          requerirMotivoUso
+                          ocultarTitulo
+                          busquedaExterna={buscarTratamiento}
                           onAlmacenSeleccionado={setAlmacenProcedimientos}
                           soloBuscador
-                          onUtilizar={(item, cantidad, almacenId, solicitudId) =>
+                          onUtilizar={(item, cantidad, almacenId, solicitudId, motivo) =>
                             guardar(
                               `/${cuenta.id}/uso-enfermeria`,
                               {
@@ -3129,22 +3124,29 @@ export function TriajeEmergenciasView({
                                 detalle: item.nombre,
                                 cantidad,
                                 unidad: item.unidad,
-                                observacion: item.codigo ? `Código: ${item.codigo}` : undefined,
+                                observacion: motivo ? `Motivo: ${motivo}` : item.codigo ? `Código: ${item.codigo}` : undefined,
                               },
                               `${item.nombre} registrado como insumo utilizado.`,
                             )
                           }
                         />
-                        <ProcedimientosPaciente key={`procedimientos-${cuenta.id}`} cuentaId={cuenta.id} almacen={almacenProcedimientos} ocupado={ocupado} onCargar={datos => guardar(`/${cuenta.id}/procedimientos`, datos, 'Procedimiento cargado a la cuenta e insumos descontados del almacén.', true)} />
+                        <ProcedimientosPaciente busquedaExterna={buscarTratamiento} key={`procedimientos-${cuenta.id}`} cuentaId={cuenta.id} almacen={almacenProcedimientos} ocupado={ocupado} onCargar={datos => guardar(`/${cuenta.id}/procedimientos`, datos, 'Procedimiento cargado a la cuenta e insumos descontados del almacén.', true)} />
                         </div>
+                        </section>
+                        <MedicamentosPaciente key={`medicamentos-${cuenta.id}`} cuenta={cuenta} catalogo={catalogo} ocupado={ocupado} guardar={guardar} almacenInicial={almacenProcedimientos?.id} />
+                        </div>
+                        <aside className="em-indicaciones-lateral" aria-label="Indicaciones del médico" tabIndex={0}>
                         <OrdenesEmergencias
+                          titulo="Indicaciones del médico"
+                          filtrarEstados
                           key={`indicaciones-${cuenta.id}`}
-                          cuenta={cuenta}
+                          cuenta={{ ...cuenta, ordenes: (cuenta.ordenes || []).filter(orden => orden.tipo !== "medicamento") }}
                           catalogo={catalogo}
                           guardar={guardar}
                           ocupado={ocupado}
                           enfermeria
                         />
+                        </aside>
                       </div>
                       <TratamientoPacienteTabla key={`tratamiento-${cuenta.id}`} cuenta={cuenta} />
                     </section>

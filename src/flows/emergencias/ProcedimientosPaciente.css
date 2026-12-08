@@ -16,3 +16,16 @@
 .em-procedimiento-dialogo li { margin-bottom: 8px; }
 .em-procedimiento-dialogo footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 @media (max-width: 760px) { .em-buscadores-tratamiento { grid-template-columns: minmax(0, 1fr); } .em-procedimientos-paciente button { min-height: 44px; } }
+.em-buscador-tratamiento-unificado { min-width: 0; align-self: start; }
+.em-seguimiento-enfermeria > .em-panel.em-buscador-tratamiento-unificado { height: auto; }
+.em-buscador-tratamiento-unificado > h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; }
+.em-tratamiento-busqueda { display: grid; gap: 8px; font-weight: 600; }
+.em-tratamiento-busqueda input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; border: 1px solid #a9cce6; border-radius: 7px; padding: 10px 12px; }
+.em-tratamiento-busqueda input:focus-visible { outline: 2px solid #008aba; outline-offset: 2px; }
+.em-buscador-tratamiento-unificado > small { display: block; margin-top: 8px; color: #56738c; }
+.em-tratamiento-resultados-unificados > .em-panel { border: 0; box-shadow: none; border-radius: 0; padding: 0; margin: 0; min-height: 0; background: transparent; }
+.em-tratamiento-resultados-unificados .em-insumos-enfermeria-herramientas { margin: 0; padding: 0; }
+.em-tratamiento-resultados-unificados .em-insumos-buscar-contenedor { width: 100%; max-width: none; }
+.sistema-app .em-tratamiento-resultados-unificados .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados { position: static; width: 100%; max-height: 250px; margin: 12px 0; box-shadow: none; box-sizing: border-box; }
+.em-tratamiento-resultados-unificados .em-insumos-buscar-contenedor > h4 { margin: 14px 0 8px; font-size: 13px; color: #075f94; }
+.em-tratamiento-resultados-unificados .em-procedimientos-paciente h4 { margin: 14px 0 8px; font-size: 13px; color: #075f94; }

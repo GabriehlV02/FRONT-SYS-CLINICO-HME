@@ -1237,7 +1237,7 @@ export function EsterilizacionView({
                   const unidades = materialesVisibles.reduce((total, item) => total + (item.cantidad ?? 1), 0);
                   const filtros = [busqueda.trim() && `Búsqueda: ${busqueda.trim()}`, filtroSector && `Ubicación: ${filtroSector}`, filtroEstado && `Estado: ${ETIQUETAS_ESTADO[filtroEstado as keyof typeof ETIQUETAS_ESTADO]}`].filter(Boolean).join(" | ");
                   const filtrosLineas = filtros ? pdf.splitTextToSize(filtros, 190) as string[] : [];
-                  const inicioTabla = 32 + filtrosLineas.length * 3;
+                  const inicioTabla = 24 + filtrosLineas.length * 3;
                   const dibujarEncabezado = () => {
                     pdf.setFillColor(...azul);
                     pdf.rect(0, 0, 210, 1, "F");
@@ -1250,14 +1250,14 @@ export function EsterilizacionView({
                     pdf.setTextColor(...gris);
                     pdf.setFontSize(7);
                     pdf.text("Unidad de Esterilización | Control de materiales", 47, 14);
-                    pdf.text(`Emitido: ${fechaReporte}`, 200, 20, { align: "right" });
-                    pdf.setFontSize(8);
-                    pdf.text(`Materiales: ${materialesVisibles.length}   |   Unidades: ${unidades.toLocaleString("es-BO")}`, 10, 25);
+                    pdf.setFontSize(6.5);
+                    pdf.text(`Emitido: ${fechaReporte}`, 200, 8, { align: "right" });
+                    pdf.text(`Materiales: ${materialesVisibles.length}   |   Unidades: ${unidades.toLocaleString("es-BO")}`, 200, 13, { align: "right" });
                     pdf.setDrawColor(214, 224, 237);
-                    pdf.line(10, 28, 200, 28);
+                    pdf.line(10, 20, 200, 20);
                     if (filtrosLineas.length) {
                       pdf.setFontSize(7);
-                      pdf.text(filtrosLineas, 10, 32);
+                      pdf.text(filtrosLineas, 10, 24);
                     }
                   };
                   dibujarEncabezado();
@@ -1266,11 +1266,13 @@ export function EsterilizacionView({
                     margin: { top: 10, right: 10, bottom: 13, left: 10 },
                     head: [["Imagen", "Código", "Nombre del material", "Lote", "Cantidad", "Ubicación", "Estado", "Descripción / observaciones"]],
                     body: materialesVisibles.map(item => [imagenes.has(item.id) ? "" : imagenesFallidas.has(item.id) ? "Imagen no disponible" : "Sin imagen", item.codigo, item.nombre, item.lote || "—", String(item.cantidad ?? 1), ubicacionMaterial(item, cirugias), ETIQUETAS_ESTADO[item.estado], item.descripcion || "—"]),
-                    theme: "plain",
+                    theme: "grid",
+                    tableLineColor: [185, 202, 222],
+                    tableLineWidth: .2,
                     showHead: "everyPage",
                     rowPageBreak: "avoid",
-                    headStyles: { fillColor: azul, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 7, cellPadding: 1.5 },
-                    styles: { font: "helvetica", fontSize: 7, cellPadding: 1.2, overflow: "linebreak", textColor: [54, 72, 96], valign: "middle", lineColor: [224, 232, 241], lineWidth: { bottom: .15 } },
+                    headStyles: { fillColor: azul, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 7, cellPadding: 1.5, lineColor: [74, 101, 145], lineWidth: .15 },
+                    styles: { font: "helvetica", fontSize: 7, cellPadding: 1.2, overflow: "linebreak", textColor: [54, 72, 96], valign: "middle", lineColor: [207, 219, 233], lineWidth: .15 },
                     alternateRowStyles: { fillColor: [244, 247, 251] },
                     columnStyles: { 0: { cellWidth: 15, halign: "center", fontSize: 6, textColor: gris }, 1: { cellWidth: 24 }, 2: { cellWidth: 43, fontStyle: "bold" }, 3: { cellWidth: 15 }, 4: { cellWidth: 12, halign: "center", fontStyle: "bold", textColor: azul }, 5: { cellWidth: 25 }, 6: { cellWidth: 23 }, 7: { cellWidth: 33 } },
                     didParseCell: (celda) => {

@@ -172,17 +172,16 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
         .includes(termino),
     );
   }, [busqueda, fuente]);
-  const darAlta = (registro: RegistroInternacion) => {
+  const darAlta = async (registro: RegistroInternacion) => {
     if (
       !window.confirm(
         `¿Registrar el alta de ${registro.paciente}? El paciente se moverá al listado de altas.`,
       )
     )
       return false;
-    registrarAltaInternacion(registro.id);
-    return true;
+    try { await registrarAltaInternacion(registro.id); return true; } catch (causa) { window.alert(causa instanceof Error ? causa.message : "No se pudo registrar el alta."); return false; }
   };
-  const guardarTraslado = (registro: RegistroInternacion) => {
+  const guardarTraslado = async (registro: RegistroInternacion) => {
     const sala = destinoTraslado.sala.trim();
     const cama = destinoTraslado.cama.trim();
     if (!sala || !cama) {
@@ -194,7 +193,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
       return;
     }
     try {
-      actualizarInternacion(registro.id, {
+      await actualizarInternacion(registro.id, {
         sala,
         cama,
         fechaIngreso: registro.fechaIngreso || registro.fecha,
@@ -388,8 +387,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               <button
                 type="button"
                 className="internacion-accion-alta"
-                onClick={() => {
-                  if (darAlta(pacienteActual)) setAtencionActiva(null);
+                onClick={async () => {
+                  if (await darAlta(pacienteActual)) setAtencionActiva(null);
                 }}
               >
                 <Icon name="check" size={16} /> Dar de alta al paciente
@@ -1809,9 +1808,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 <button
                   type="button"
                   className="internacion-medica-modal-primario"
-                  onClick={() => {
-                    darAlta(pacienteSeleccionado);
-                    setPacienteSeleccionado(null);
+                  onClick={async () => {
+                    if (await darAlta(pacienteSeleccionado)) setPacienteSeleccionado(null);
                   }}
                 >
                   <Icon name="check" size={16} /> Registrar alta

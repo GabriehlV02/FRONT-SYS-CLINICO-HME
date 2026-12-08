@@ -104,11 +104,11 @@ export function EnfermeraInternacionView({ subvista, unidad = "internacion", sol
     setCama(primeraLibre ?? "");
   };
 
-  const confirmar = () => {
+  const confirmar = async () => {
     if (!seleccionada || !sala.trim() || !cama.trim()) return;
     if (!ubicacionDisponible) return;
     try {
-      confirmarInternacion(seleccionada.id, {
+      await confirmarInternacion(seleccionada.id, {
         sala: sala.trim(),
         cama: cama.trim(),
         tipoSala,

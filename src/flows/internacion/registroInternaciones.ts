@@ -1,7 +1,12 @@
+import { apiFetch } from "../../radius/api";
+import { leerSesion } from "../../radius/types/sesion";
+
 export type EstadoInternacion = "preinternacion" | "confirmada" | "alta";
 
 export type RegistroInternacion = {
   id: string;
+  compartida?: boolean;
+  revision?: number;
   pacienteId?: string;
   profesionalId?: string;
   paciente: string;
@@ -105,6 +110,39 @@ function guardar(registros: RegistroInternacion[]) {
   cache = registros;
   window.localStorage.setItem(clave, JSON.stringify(cache));
   window.dispatchEvent(new Event(evento));
+}
+
+let sincronizacion: Promise<void> | null = null;
+export function sincronizarInternaciones(): Promise<void> {
+  if (sincronizacion) return sincronizacion;
+  const token = leerSesion()?.token;
+  if (!token) return Promise.resolve();
+  sincronizacion = (async () => {
+    const respuesta = await apiFetch("/api/internaciones-compartidas", { cache: "no-store" });
+    if (!respuesta.ok) throw new Error("No se pudo actualizar el listado compartido de Internación.");
+    const resultado = await respuesta.json() as { data: RegistroInternacion[] };
+    if (leerSesion()?.token !== token) return;
+    const anteriores = leerInternaciones();
+    const datos = resultado.data.map(registro => {
+      const anterior = anteriores.find(item => item.id === registro.id);
+      return anterior && (anterior.revision ?? 0) > (registro.revision ?? 0) ? anterior : registro;
+    });
+    guardar([...anteriores.filter(item => !item.compartida), ...datos]);
+  })().finally(() => { sincronizacion = null; });
+  return sincronizacion;
+}
+
+async function modificarCompartida(id: string, cambios: Partial<RegistroInternacion>): Promise<boolean> {
+  const registro = leerInternaciones().find(item => item.id === id);
+  if (!registro?.compartida) return false;
+  const respuesta = await apiFetch(`/api/internaciones-compartidas/${id}`, { method: "PATCH", body: JSON.stringify({ ...cambios, revision: registro.revision }) });
+  const resultado = await respuesta.json();
+  if (!respuesta.ok) {
+    void sincronizarInternaciones().catch(() => undefined);
+    throw new Error(resultado.message || "No se pudo guardar la internación.");
+  }
+  guardar(leerInternaciones().map(item => item.id === id ? resultado.data : item));
+  return true;
 }
 
 export function leerEvolucionesEnfermeriaInternacion(
@@ -306,10 +344,11 @@ export function salaDisponibleEnHorario(sala: string, fecha: string, hora: strin
   );
 }
 
-export function confirmarInternacion(
+export async function confirmarInternacion(
   id: string,
   asignacion: Pick<RegistroInternacion, "sala" | "cama" | "tipoSala">,
 ) {
+  if (await modificarCompartida(id, { ...asignacion, estado: "confirmada" })) return;
   const paciente = leerInternaciones().find((item) => item.id === id);
   if (!paciente || !pacienteDisponible(paciente.ci, id))
     throw new Error(
@@ -334,10 +373,11 @@ export function confirmarInternacion(
   );
 }
 
-export function actualizarInternacion(
+export async function actualizarInternacion(
   id: string,
   cambios: Pick<RegistroInternacion, "sala" | "cama" | "fechaIngreso">,
 ) {
+  if (await modificarCompartida(id, cambios)) return;
   if (!camaDisponible(cambios.sala ?? "", cambios.cama ?? "", id))
     throw new Error(
       "La sala y cama seleccionadas ya están ocupadas. Elige una ubicación libre.",
@@ -351,7 +391,8 @@ export function actualizarInternacion(
   );
 }
 
-export function registrarAltaInternacion(id: string) {
+export async function registrarAltaInternacion(id: string) {
+  if (await modificarCompartida(id, { estado: "alta" })) return;
   const fechaAlta = new Date().toLocaleDateString("es-BO");
   guardar(
     leerInternaciones().map((item) =>
@@ -363,11 +404,14 @@ export function registrarAltaInternacion(id: string) {
 }
 
 export function cancelarPreinternacion(id: string) {
+  if (leerInternaciones().find(item => item.id === id)?.compartida) throw new Error("El traslado compartido debe gestionarse desde Internacion.");
   guardar(leerInternaciones().filter((item) => item.id !== id || item.estado !== "preinternacion"));
 }
 
 export function suscribirInternaciones(actualizar: () => void) {
   if (!disponible()) return () => undefined;
+  void sincronizarInternaciones().catch(() => undefined);
+  const intervalo = window.setInterval(() => { void sincronizarInternaciones().catch(() => undefined); }, 10_000);
   const manejar = () => {
     cache = null;
     actualizar();
@@ -375,6 +419,7 @@ export function suscribirInternaciones(actualizar: () => void) {
   window.addEventListener(evento, manejar);
   window.addEventListener("storage", manejar);
   return () => {
+    window.clearInterval(intervalo);
     window.removeEventListener(evento, manejar);
     window.removeEventListener("storage", manejar);
   };

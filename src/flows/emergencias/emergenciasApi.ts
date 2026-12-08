@@ -30,6 +30,7 @@ export type OrdenEmergencia = {
   via: string;
   frecuencia: string;
   duracion: string;
+  totalAdministraciones?: number;
   itemId: string;
   porHora: boolean;
   estado: "pendiente" | "en_curso" | "aplicada" | "cancelada";
@@ -40,10 +41,14 @@ export type OrdenEmergencia = {
     observacion: string;
     consumoId?: string;
     cantidad?: number;
+    cantidadInventario?: number;
+    almacenId?: number;
   }[];
   historial: { fecha: string; usuario: string; detalle: string }[];
 };
 export type CuentaEmergencia = {
+  pagos?: { id: string; importe: number; descuento: number; fecha: string }[];
+  resumenCobro?: { subtotal: number; descuento: number; pagado: number; saldo: number };
   equiposPendientes?: EquipoMedicoPendiente[];
   id: string;
   pacienteId?: string | null;
@@ -246,3 +251,14 @@ export const tiposOrden = [
   ["internacion", "Internación"],
   ["cuidado", "Cuidado / indicación general"],
 ];
+
+export function cantidadFacturableEmergencia(consumo: CuentaEmergencia['consumos'][number], ahora = Date.now()): number {
+  if (!consumo.porHora) return consumo.cantidad;
+  let ms = Math.max(0, consumo.tiempoAcumuladoMs ?? 0);
+  if (!consumo.fin) ms += Math.max(0, ahora - Date.parse(consumo.inicio));
+  else if (consumo.tiempoAcumuladoMs === undefined) ms = Math.max(0, Date.parse(consumo.fin) - Date.parse(consumo.inicio));
+  return consumo.cobroHorasEnteras ? Math.max(1, Math.ceil(ms / 3_600_000)) : Math.max(0.5, Math.ceil(ms / 1_800_000) * 0.5);
+}
+export function importeConsumoEmergencia(consumo: CuentaEmergencia['consumos'][number], ahora = Date.now()): number {
+  return Math.round(consumo.precio * cantidadFacturableEmergencia(consumo, ahora) * 100) / 100;
+}

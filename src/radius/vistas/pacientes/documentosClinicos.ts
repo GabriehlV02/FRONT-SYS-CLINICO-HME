@@ -259,7 +259,7 @@ export async function archivarHojaClinica(datos: {
 
   const ruta = datos.categoriaReferencia === "cita"
     ? `/api/v1/citas/${encodeURIComponent(datos.referenciaId)}/documento-clinico`
-    : `/api/v1/pacientes/${encodeURIComponent(datos.pacienteId)}/documentos-clinicos`;
+    : datos.pacienteId ? `/api/v1/pacientes/${encodeURIComponent(datos.pacienteId)}/documentos-clinicos` : `/api/v1/emergencias/${encodeURIComponent(datos.referenciaId)}/reportes`;
   const respuesta = await apiFetch(ruta, {
     method: "POST",
     body: formulario,

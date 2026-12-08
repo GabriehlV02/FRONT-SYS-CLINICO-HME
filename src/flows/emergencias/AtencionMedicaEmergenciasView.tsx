@@ -2,6 +2,7 @@ import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { archivarHojaClinica, crearHojaClinicaPdf } from "../../radius/vistas/pacientes/documentosClinicos";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import AnamnesisEmergencia from "./AnamnesisEmergencia";
+import { IndicacionesMedicasEmergencia } from "./IndicacionesMedicasEmergencia";
 import { RevisionEmergencia } from "./RevisionEmergencia";
 import { BuscadorDiagnostico } from "../consultorio/BuscadorDiagnostico";
 import "./CierreAtencionVisual.css";
@@ -11,6 +12,8 @@ import CamposIdentidadRecepcion from "./CamposIdentidadRecepcion";
 import "./CompletarDatosMedico.css";
 import {
   apiEmergencias,
+  cantidadFacturableEmergencia,
+  importeConsumoEmergencia,
   itemSeCobraPorHora,
   fechaEmergencia,
   nombrePaciente,
@@ -61,6 +64,7 @@ type BorradorOrden = Pick<
   | "via"
   | "frecuencia"
   | "duracion"
+  | "totalAdministraciones"
   | "itemId"
   | "porHora"
 > & { diagnosticoInternacion?: string };
@@ -996,6 +1000,7 @@ function AtencionPaciente({
   alEditar: (valor: boolean) => void;
 }) {
   const [borradorInicial] = useState(() => leerBorradorAtencionPaciente(cuenta.id));
+  const [hayIndicacionesBorrador, setHayIndicacionesBorrador] = useState(false);
   const catalogoServicios = useServiciosSignosVitales();
   const catalogoSignos = useCatalogoSignosVitales(
     camposConfigurados,
@@ -1069,13 +1074,16 @@ function AtencionPaciente({
     if (!borradorInicial.antecedentes) setAntecedentes(antecedentesPersistidos);
   }, [antecedentesPersistidosKey]);
   const [cobroAbierto, setCobroAbierto] = useState(false),
-    [montoRecibido, setMontoRecibido] = useState(""),
-    [montoPagado, setMontoPagado] = useState(0);
+    [montoRecibido, setMontoRecibido] = useState("");
+  const solicitudCobro = useRef<{ id: string; monto: number } | null>(null);
+  const [ahoraCobro, setAhoraCobro] = useState(Date.now);
+  useEffect(() => { const intervalo = window.setInterval(() => setAhoraCobro(Date.now()), 30_000); return () => window.clearInterval(intervalo); }, []);
+  const montoPagado = cuenta.resumenCobro?.pagado ?? (cuenta.pagos ?? []).reduce((s, pago) => s + pago.importe, 0);
   const [confirmarLiberacion, setConfirmarLiberacion] = useState(false);
   const bloqueo = useRef(false),
     editorOrden = useRef<HTMLDivElement>(null);
   const hayBorrador = Boolean(
-    cierre || orden || identidad || Object.values(valoresSignos).some(Boolean) ||
+    cierre || orden || identidad || hayIndicacionesBorrador || Object.values(valoresSignos).some(Boolean) ||
     observacionSignos.trim() || registroSignosAbierto || buscarItem.trim() ||
     busquedaPrescripcion.trim() || estudiosImagen.length ||
     JSON.stringify(antecedentes) !== JSON.stringify(antecedentesPersistidos),
@@ -1156,10 +1164,10 @@ function AtencionPaciente({
     setRegistroSignosAbierto(true);
   };
   const totalConsumido = cuenta.consumos.reduce(
-    (total, consumo) => total + consumo.precio * consumo.cantidad,
+    (total, consumo) => total + importeConsumoEmergencia(consumo, ahoraCobro),
     0,
   );
-  const saldoPendiente = Math.max(0, totalConsumido - montoPagado);
+  const saldoPendiente = Math.max(0, totalConsumido - montoPagado - (cuenta.resumenCobro?.descuento ?? 0));
   useEffect(() => { if (cobroAbierto) setMontoRecibido(saldoPendiente.toFixed(2)); }, [cobroAbierto, saldoPendiente]);
   const estudios = (cuenta.ordenes || []).filter((ordenActual) =>
     ["laboratorio", "imagenologia"].includes(ordenActual.tipo),
@@ -1327,7 +1335,7 @@ function AtencionPaciente({
                     <span>
                       {consumo.nombre} × {consumo.cantidad}
                     </span>
-                    <b>Bs {(consumo.precio * consumo.cantidad).toFixed(2)}</b>
+                    <b>Bs {importeConsumoEmergencia(consumo, ahoraCobro).toFixed(2)}</b>
                   </p>
                 ))}
                 <p>
@@ -1344,11 +1352,18 @@ function AtencionPaciente({
                 </p>
               </div>
               <form
-                onSubmit={(evento) => {
+                onSubmit={async (evento) => {
                   evento.preventDefault();
+                  if (ocupado) return;
                   const recibido = Number(montoRecibido);
-                  if (recibido > 0) {
-                    setMontoPagado((actual) => actual + recibido);
+                  if (!Number.isFinite(recibido) || recibido <= 0 || recibido > saldoPendiente) return;
+                  if (solicitudCobro.current?.monto !== recibido) solicitudCobro.current = { id: crypto.randomUUID(), monto: recibido };
+                  if (await guardar(
+                    `/${cuenta.id}/pagos`,
+                    { id: solicitudCobro.current.id, pagos: [{ metodo: "Efectivo", monto: recibido, referencia: "" }] },
+                    "Cobro guardado en la cuenta del paciente.",
+                  )) {
+                    solicitudCobro.current = null;
                     setMontoRecibido("");
                     if (recibido >= saldoPendiente) setCobroAbierto(false);
                   }
@@ -1370,7 +1385,7 @@ function AtencionPaciente({
                   <button type="button" onClick={() => setCobroAbierto(false)}>
                     Cancelar
                   </button>
-                  <button className="em-primario">Registrar cobro</button>
+                  <button className="em-primario" disabled={ocupado}>Registrar cobro</button>
                 </div>
               </form>
             </section>
@@ -1543,6 +1558,7 @@ function AtencionPaciente({
           cerrada={Boolean(cuenta.fin)}
           inicial={cuenta.evaluaciones?.at(-1)?.campos.enfermedadActual}
         />
+        <IndicacionesMedicasEmergencia key={`indicaciones-medicas-${cuenta.id}`} cuenta={cuenta} ocupado={ocupado} guardar={guardar} onBorradorChange={setHayIndicacionesBorrador} />
         <RevisionEmergencia
           key={`revision-${cuenta.id}`}
           cuentaId={cuenta.id}
@@ -1592,7 +1608,7 @@ function AtencionPaciente({
                   )
                 )
                   return;
-                const pacienteId = cuenta.pacienteId || cuenta.id;
+                const pacienteId = cuenta.pacienteId || "";
                 const evaluaciones = cuenta.evaluaciones ?? [];
                 const ultimaEvaluacion = evaluaciones.at(-1);
                 const firmaCampos: Record<string, string> = {
@@ -2091,6 +2107,10 @@ function AtencionPaciente({
                       placeholder="Escribe la prescripción o instrucción que debe seguir enfermería"
                     />
                   </label>
+                  {orden.tipo === 'medicamento' && <label>Total de administraciones
+                    <input required type="number" min={Math.max(1, cuenta.ordenes?.find(o => o.id === orden.id)?.aplicaciones.length || 0)} max={1000} step={1} value={orden.totalAdministraciones ?? ''} onChange={e => setOrden({ ...orden, totalAdministraciones: e.target.value ? Number(e.target.value) : undefined })} placeholder="1 para dosis única; 4 para cuatro aplicaciones" />
+                    <small>Enfermería verá las aplicaciones pendientes hasta completar este total.</small>
+                  </label>}
                   <datalist id="em-receta-via">{["ORAL", "INTRAVENOSA", "INTRAMUSCULAR", "SUBCUTÁNEA", "TÓPICA", "INHALATORIA"].map((v) => <option key={v} value={v} />)}</datalist>
                   <datalist id="em-receta-frecuencia">{["DOSIS ÚNICA", "CADA 6 HORAS", "CADA 8 HORAS", "CADA 12 HORAS", "CADA 24 HORAS"].map((v) => <option key={v} value={v} />)}</datalist>
                   <details open={orden.tipo === "medicamento" ? undefined : !!orden.itemId}>
@@ -2704,6 +2724,10 @@ function AtencionPaciente({
                       <em className={`em-estado-estudio ${o.estado}`}>
                         {estadoEstudio(o)}
                       </em>
+                      {o.tipo === 'medicamento' && <>
+                        <small>{o.aplicaciones.length} de {o.totalAdministraciones || (/^dosis\s+(única|unica)$/iu.test((o.frecuencia || '').trim()) ? 1 : 'sin definir')} administraciones</small>
+                        {!cuenta.fin && o.estado !== 'cancelada' && <button type="button" onClick={() => abrirOrden('medicamento', o)}>Editar receta y aplicaciones</button>}
+                      </>}
                     </div>
                   </li>
                 ))}

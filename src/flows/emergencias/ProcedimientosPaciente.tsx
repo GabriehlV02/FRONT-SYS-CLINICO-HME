@@ -9,13 +9,15 @@ type Procedimiento = {
 };
 type Almacen = { id: number; nombre: string };
 type Props = {
+  busquedaExterna?: string;
   cuentaId: string; almacen: Almacen | null; ocupado?: boolean;
   onCargar: (datos: { procedimientoId: number; almacenId: number; solicitudId: string; version: string }) => Promise<boolean>;
 };
 const dinero = (valor: number) => `Bs ${valor.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-export function ProcedimientosPaciente({ cuentaId, almacen, onCargar, ocupado = false }: Props) {
-  const [buscar, setBuscar] = useState('');
+export function ProcedimientosPaciente({ busquedaExterna, cuentaId, almacen, onCargar, ocupado = false }: Props) {
+  const [busquedaLocal, setBuscar] = useState('');
+  const buscar = busquedaExterna ?? busquedaLocal;
   const [resultados, setResultados] = useState<Procedimiento[]>([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
@@ -62,9 +64,9 @@ export function ProcedimientosPaciente({ cuentaId, almacen, onCargar, ocupado = 
     finally { enCurso.current = false; setGuardando(false); }
   };
   return <section className="em-panel em-procedimientos-paciente">
-    <h3><Icon name="clipboardMedical" size={18} /> Procedimientos</h3>
+    {busquedaExterna === undefined ? <><h3><Icon name="clipboardMedical" size={18} /> Procedimientos</h3>
     <label><span>Buscar procedimiento</span><input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Nombre o código del procedimiento" autoComplete="off" /></label>
-    <small>{almacen ? `Almacén: ${almacen.nombre}` : 'Selecciona un almacén en Insumos de enfermería.'}</small>
+    <small>{almacen ? `Almacén: ${almacen.nombre}` : 'Selecciona un almacén en Insumos de enfermería.'}</small></> : buscar.trim().length >= 2 && <h4>Procedimientos</h4>}
     <div aria-live="polite">{cargando ? <p>Buscando…</p> : buscar.trim().length >= 2 && !resultados.length ? <p>No hay procedimientos que coincidan.</p> : null}</div>
     {!seleccion && error && <p role="alert">{error}</p>}
     {!!resultados.length && <ul className="em-procedimientos-resultados">{resultados.map(item => <li key={item.id}><div><strong>{item.nombre}</strong><small>{item.codigo} · {item.insumos.length} insumos · {dinero(item.precio)}</small></div><button type="button" disabled={!almacen || ocupado || !item.insumos.length} onClick={() => { if (almacen) { setError(''); setSeleccion({ procedimiento: item, almacen }); } }}>Cargar</button>{!item.insumos.length && <small>Sin insumos configurados</small>}</li>)}</ul>}

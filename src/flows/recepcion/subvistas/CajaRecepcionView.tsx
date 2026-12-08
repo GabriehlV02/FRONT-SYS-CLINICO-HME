@@ -442,14 +442,21 @@ export function CajaRecepcionView({
     const intervalo = window.setInterval(() => { void recuperar(); }, 30000);
     return () => { controller.abort(); window.clearInterval(intervalo); };
   }, []);
+  const [almacenVentaId, setAlmacenVentaId] = useState("");
+  const [preventaActiva, setPreventaActiva] = useState<{ id: string; revision: number } | null>(null);
+  const solicitudPreventa = useRef(crypto.randomUUID());
+  const [cargandoPreventa, setCargandoPreventa] = useState(false);
+  const preventaEnCurso = useRef(false);
   const [cargandoCatalogo, setCargandoCatalogo] = useState(false);
   const [catalogoSolicitado, setCatalogoSolicitado] = useState(false);
   const [recargaCatalogo, setRecargaCatalogo] = useState(0);
   useEffect(() => {
     if (!catalogoSolicitado) return;
+    if (farmacia && !almacenVentaId) { setCatalogo([]); return; }
     const controller = new AbortController();
     setCargandoCatalogo(true);
-    apiFetch("/api/catalogo", { signal: controller.signal })
+    setCatalogo([]);
+    apiFetch(almacenVentaId ? `/api/catalogo?almacen_id=${encodeURIComponent(almacenVentaId)}&solo_vendibles=1` : "/api/catalogo", { signal: controller.signal })
       .then(async (r) => {
         const respuesta = await r.json();
         if (!r.ok)
@@ -459,7 +466,7 @@ export function CajaRecepcionView({
         return respuesta.data as (Omit<Item, "tipo"> & { tipo: string })[];
       })
       .then((datos) =>
-        setCatalogo([
+        !controller.signal.aborted && setCatalogo([
           ...datos.map((i) => ({
             ...i,
             tipo: (i.tipo === "servicio"
@@ -484,7 +491,7 @@ export function CajaRecepcionView({
         if (!controller.signal.aborted) setCargandoCatalogo(false);
       });
     return () => controller.abort();
-  }, [catalogoSolicitado, recargaCatalogo]);
+  }, [catalogoSolicitado, recargaCatalogo, almacenVentaId, farmacia]);
   const solicitarCatalogo = () => setCatalogoSolicitado(true);
   const [imagenParaAgregar, setImagenParaAgregar] = useState<Item | null>(null);
   const [consultaParaAgendar, setConsultaParaAgendar] = useState<Item | null>(
@@ -508,7 +515,6 @@ export function CajaRecepcionView({
   const [precioConsulta, setPrecioConsulta] = useState(80);
   const [cajasVenta, setCajasVenta] = useState<CajaVenta[]>([]);
   const [cajaVentaId, setCajaVentaId] = useState("");
-  const [almacenVentaId, setAlmacenVentaId] = useState("");
   const claveSolicitudVenta = 'recepcion_solicitud_venta_pendiente';
   const solicitudVenta = useRef(sessionStorage.getItem(claveSolicitudVenta) || crypto.randomUUID());
   const [verificandoVenta, setVerificandoVenta] = useState(Boolean(sessionStorage.getItem(claveSolicitudVenta)));
@@ -967,6 +973,7 @@ export function CajaRecepcionView({
       }
     }
     if (version !== seleccionClienteVersion.current) return;
+    setPreventaActiva(null);
     setClienteSeleccionado(cliente);
     setPaciente(cliente.nombre_razon_social);
     setCiPaciente(cliente.nit_ci || "");
@@ -1022,58 +1029,61 @@ export function CajaRecepcionView({
       setGuardandoCliente(false);
     }
   };
-  const realizarPreVenta = () => {
-    if (!lineas.length)
-      return setMensaje(
-        "Agrega al menos un producto o servicio antes de realizar la pre venta.",
-      );
-    if (!clienteSeleccionado && !cocina)
-      return setMensaje(
-        "Busca o registra un cliente antes de realizar la pre venta.",
-      );
-    const registro = {
-      id: `PV-${Date.now()}`,
-      estado: "Pre venta",
-      creadoEn: new Date().toISOString(),
-      cliente: {
-        id: clienteSeleccionado?.id ?? "publico-cocina",
-        nombre: clienteSeleccionado?.nombre_razon_social ?? "Público general - Cocina",
-        nitCi: datosFactura.nitCi,
-        razonSocial: datosFactura.razonSocial,
-      },
-      detalles: lineas.map((linea) => ({
-        id: linea.id,
-        nombre: linea.nombre,
-        cantidad: linea.cantidad,
-        precio: linea.precio,
-      })),
-      total,
-      pagado,
-      pendiente,
-      descuento: rebaja,
-      pagos: pagos.filter((pago) => Number(pago.monto) > 0),
-    };
+  const realizarPreVenta = async () => {
+    if (preventaEnCurso.current || cobrando || cargandoPreventa || !lineas.length) return;
+    if (!clienteSeleccionado || !cajaVentaId || !almacenVentaId) return setMensaje("Selecciona el paciente, la caja y el almacen antes de guardar la preventa.", "advertencia");
+    preventaEnCurso.current = true;
+    setCargandoPreventa(true);
     try {
-      const actuales = JSON.parse(
-        localStorage.getItem("clinico_preventas_v1") || "[]",
-      ) as unknown[];
-      localStorage.setItem(
-        "clinico_preventas_v1",
-        JSON.stringify([registro, ...actuales]),
-      );
-      setMensaje(
-        `Pre venta ${registro.id} guardada. Saldo pendiente: ${dinero(pendiente)}.`,
-      );
-      setLineas([]);
-      setPagos([pagoNuevo(Date.now())]);
-      setDescuento("");
-      setClienteSeleccionado(null);
-    } catch {
-      setMensaje("No se pudo guardar la pre venta localmente.");
-    }
+      const respuesta = await apiFetch("/api/v1/recepcion/preventas", { method: "POST", body: JSON.stringify({
+        solicitud_id: solicitudPreventa.current,
+        cliente_id: clienteSeleccionado.id,
+        caja_id: Number(cajaVentaId), almacen_id: Number(almacenVentaId), descuento: rebaja,
+        ...(farmacia ? { origen: "farmacia" } : {}),
+        ...(preventaActiva ? { preventa_id: preventaActiva.id, preventa_revision: preventaActiva.revision } : {}),
+        detalles: lineas.map(linea => ({ ...(linea.tipo === 'Servicio' ? { servicio_id: linea.servicioIdConsulta ?? Number(linea.id.slice(9)) } : { item_id: Number(linea.id.slice(5)) }), cantidad: linea.cantidad, precio_unitario: linea.precio, ...(linea.citaId ? { cita_id: linea.citaId } : {}) })),
+        pagos: [],
+      }) });
+      const resultado = await respuesta.json();
+      if (!respuesta.ok || !resultado.data) throw new Error(Object.values(resultado.errors || {}).flat()[0] as string || resultado.message || "No se pudo guardar la preventa.");
+      solicitudPreventa.current = crypto.randomUUID();
+      setPreventaActiva(null);
+      setMensaje(`Preventa ${resultado.data.codigo} guardada. Puedes cargarla desde el historial del paciente en cualquier PC.`);
+      setRevisionHistorial(valor => valor + 1);
+      setLineas([]); setPagos([pagoNuevo(Date.now())]); setDescuento("");
+    } catch (causa) { setMensaje(causa instanceof Error ? causa.message : "No se pudo guardar la preventa.", "error"); }
+    finally { preventaEnCurso.current = false; setCargandoPreventa(false); }
+  };
+  const cargarPreventa = async (id: string) => {
+    if (cargandoPreventa || cobrando) return;
+    if (lineas.length && !window.confirm("El carrito actual se reemplazara con la preventa. Continuar?")) return;
+    setCargandoPreventa(true);
+    try {
+      const respuesta = await apiFetch(`/api/v1/recepcion/preventas/${encodeURIComponent(id)}`);
+      const resultado = await respuesta.json();
+      if (!respuesta.ok || !resultado.data) throw new Error(resultado.message || "No se pudo cargar la preventa.");
+      const borrador = resultado.data as { id: string; revision: number; cliente_id: string; caja_id: number; almacen_id: number; descuento: number; detalles: { item_id?: number; servicio_id?: number; cita_id?: number; cantidad: number; precio_unitario: number }[] };
+      if (borrador.cliente_id !== clienteSeleccionado?.id) throw new Error("Selecciona el paciente de esta preventa.");
+      const catalogoRespuesta = await apiFetch(`/api/catalogo?almacen_id=${borrador.almacen_id}&solo_vendibles=1`);
+      const catalogoDatos = await catalogoRespuesta.json();
+      if (!catalogoRespuesta.ok) throw new Error(catalogoDatos.message || "No se pudo actualizar el stock de la preventa.");
+      const nuevasLineas: Linea[] = borrador.detalles.map(detalle => {
+        const idItem = detalle.servicio_id ? `servicio-${detalle.servicio_id}` : `item-${detalle.item_id}`;
+        const item = (catalogoDatos.data as (Omit<Item, 'tipo'> & { tipo: string })[]).find(item => item.id === idItem);
+        if (!item) throw new Error("Un articulo de la preventa ya no esta disponible en el catalogo.");
+        return { ...item, tipo: item.tipo === "servicio" ? "Servicio" : item.tipo === "insumo" ? "Insumo" : "Producto", cantidad: detalle.cantidad, ...(detalle.cita_id ? { citaId: detalle.cita_id, servicioIdConsulta: detalle.servicio_id, pacienteIdConsulta: clienteSeleccionado.paciente_id ?? undefined } : {}) } as Linea;
+      });
+      setCajaVentaId(String(borrador.caja_id)); setAlmacenVentaId(String(borrador.almacen_id));
+      setPreventaActiva({ id: borrador.id, revision: borrador.revision });
+      solicitudVenta.current = crypto.randomUUID(); solicitudPreventa.current = crypto.randomUUID();
+      setLineas(nuevasLineas); setDescuento(String(borrador.descuento)); setPagos([pagoNuevo(Date.now())]);
+      setConsumoSeleccionado(null); setCarritoAbierto(true); solicitarCatalogo();
+      setMensaje("Preventa cargada con precios y stock actualizados. Revisa el total antes de cobrar.");
+    } catch (causa) { setMensaje(causa instanceof Error ? causa.message : "No se pudo cargar la preventa.", "error"); }
+    finally { setCargandoPreventa(false); }
   };
   const cobrar = async () => {
-    if (!lineas.length || (!cocina && pendiente > 0) || verificandoVenta || cobrando) return;
+    if (!lineas.length || (!cocina && pendiente > 0) || verificandoVenta || cobrando || cargandoPreventa) return;
     if (cocina && condicionCocina.aCuenta && !condicionCocina.usuarioId) {
       setMensaje("Selecciona al personal que debe la venta antes de registrarla a cuenta.", "advertencia");
       return;
@@ -1123,6 +1133,8 @@ export function CajaRecepcionView({
         method: "POST",
         body: JSON.stringify({
           solicitud_id: solicitudVenta.current,
+          ...(farmacia ? { origen: "farmacia" } : {}),
+          ...(preventaActiva ? { preventa_id: preventaActiva.id, preventa_revision: preventaActiva.revision } : {}),
           cliente_id: clienteSeleccionado?.id,
           ...(cocina ? { origen: "cocina", a_cuenta: condicionCocina.aCuenta, ...(condicionCocina.aCuenta ? { usuario_deudor_id: condicionCocina.usuarioId } : {}) } : {}),
           caja_id: Number(cajaVentaId),
@@ -1158,6 +1170,7 @@ export function CajaRecepcionView({
       );
       sessionStorage.removeItem(claveSolicitudVenta);
       solicitudVenta.current = crypto.randomUUID();
+      setPreventaActiva(null);
       setRecargaCatalogo((valor) => valor + 1);
       setRevisionHistorial((valor) => valor + 1);
       if (cocina) setCondicionCocina(condicionCocinaInicial);
@@ -1203,6 +1216,7 @@ export function CajaRecepcionView({
             aria-modal="true"
             aria-labelledby="detalle-consumo-titulo"
           >
+            {consumoSeleccionado.estado === "Pre venta" && <button type="button" className="punto-preventa" disabled={cargandoPreventa || cobrando} onClick={() => void cargarPreventa(consumoSeleccionado.id)}>{cargandoPreventa ? "Cargando..." : "Cargar preventa al carrito"}</button>}
             <header className="punto-detalle-consumo-cabecera">
               <div>
                 <span>DETALLE DE CONSUMO</span>
@@ -1992,7 +2006,7 @@ export function CajaRecepcionView({
             >
               <header>
                 <div>
-                  <strong>Carrito de venta</strong>
+                  <strong>{preventaActiva ? "Carrito de venta - preventa cargada" : "Carrito de venta"}</strong>
                   <small>
                     {lineas.reduce((total, linea) => total + linea.cantidad, 0)}{" "}
                     productos
@@ -2493,7 +2507,7 @@ export function CajaRecepcionView({
           <button
             className="punto-cobrar"
             type="button"
-            disabled={!lineas.length || (cocina ? (total <= 0 || (condicionCocina.aCuenta && !condicionCocina.usuarioId)) : pendiente > 0) || cobrando || verificandoVenta}
+            disabled={!lineas.length || (cocina ? (total <= 0 || (condicionCocina.aCuenta && !condicionCocina.usuarioId)) : pendiente > 0) || cobrando || verificandoVenta || cargandoPreventa}
             onClick={() => void cobrar()}
           >
             <Icon name="check" size={17} />{" "}
@@ -2502,10 +2516,10 @@ export function CajaRecepcionView({
           {!cocina && <button
             className="punto-preventa"
             type="button"
-            disabled={!lineas.length || cobrando}
-            onClick={realizarPreVenta}
+            disabled={!lineas.length || cobrando || cargandoPreventa}
+            onClick={() => void realizarPreVenta()}
           >
-            <Icon name="fileText" size={17} /> Realizar pre venta
+            <Icon name="fileText" size={17} /> {cargandoPreventa ? "Guardando..." : preventaActiva ? "Guardar cambios de preventa" : "Realizar pre venta"}
             {pendiente > 0 ? ` · Falta ${dinero(pendiente)}` : ""}
           </button>}
         </aside>

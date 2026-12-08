@@ -1,0 +1,33 @@
+.historia-doc-fondo { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: #153b5eb3; backdrop-filter: blur(4px); }
+.historia-doc-modal { display: flex; flex-direction: column; width: min(1450px, 100%); height: min(1000px, calc(100dvh - 40px)); min-height: 0; overflow: hidden; border: 1px solid #a8d4ed; border-radius: 17px; background: #f2f8fd; box-shadow: 0 25px 90px #06273c44; font-family: Arial, sans-serif; }
+.historia-doc-modal > header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px; background: linear-gradient(110deg, #106793, #0a97bd); color: #fff; }
+.historia-doc-modal header small { color: #d3f0ff; font-size: 10px; font-weight: 750; letter-spacing: .07em; }
+.historia-doc-modal h2 { margin: 8px 0; font-size: clamp(17px, 1.4vw, 24px); }
+.historia-doc-modal header p { margin: 0; font-size: 12px; color: #e7f8ff; }
+.historia-doc-modal header button { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border: 1px solid #ffffff70; border-radius: 9px; color: #fff; background: #ffffff15; cursor: pointer; }
+.historia-doc-herramientas { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-bottom: 1px solid #c8e1f0; background: #fff; }
+.historia-doc-herramientas label { display: flex; flex: 1 1 250px; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid #bedcee; border-radius: 8px; color: #0786ba; }
+.historia-doc-herramientas input { width: 100%; min-width: 0; min-height: 40px; border: 0; background: transparent; color: #315f7c; font: inherit; font-size: 13px; outline: 0; }
+.historia-doc-herramientas :is(button, a) { display: inline-flex; align-items: center; min-height: 40px; padding: 9px 13px; border: 1px solid #b7d9ed; border-radius: 8px; color: #147aa8; background: #f4fbff; font: 600 12px Arial, sans-serif; text-decoration: none; cursor: pointer; }
+.historia-doc-contenido { display: grid; grid-template-columns: 280px minmax(0, 1fr); flex: 1; gap: 16px; min-height: 0; padding: 16px; }
+.historia-doc-contenido > aside { overflow: auto; min-width: 0; padding: 12px; border: 1px solid #cce3f1; border-radius: 12px; background: #fff; }
+.historia-doc-contenido aside > strong { display: block; color: #29648a; font-size: 14px; }
+.historia-doc-contenido aside > small { display: block; margin: 9px 0 16px; color: #7390a5; font-size: 12px; }
+.historia-doc-contenido aside button { display: flex; align-items: flex-start; gap: 10px; width: 100%; margin: 7px 0; padding: 12px; border: 1px solid #e0edf5; border-radius: 9px; color: #477691; background: #f9fcff; text-align: left; cursor: pointer; }
+.historia-doc-contenido aside button.activa { border-color: #80c9e9; background: #e4f5ff; color: #087caa; }
+.historia-doc-contenido aside button > span { padding: 6px; border-radius: 7px; background: #e6f1f9; font-size: 11px; font-weight: 750; }
+.historia-doc-contenido aside b { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.historia-doc-contenido aside button small { display: block; margin-top: 6px; font-size: 10px; line-height: 1.5; }
+.historia-doc-contenido main { min-width: 0; min-height: 0; overflow: hidden; border: 1px solid #c4deed; border-radius: 12px; background: #fff; }
+.historia-doc-contenido iframe { display: block; width: 100%; height: 100%; border: 0; }
+.historia-doc-vacio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; height: 100%; margin: 0; padding: 30px; color: #7b97aa; text-align: center; font-size: 13px; }
+.historia-doc-vacio h3 { margin: 0; color: #3c7394; font-size: 17px; }
+.historia-doc-vacio p { max-width: 450px; margin: 0; line-height: 1.6; }
+.historia-doc-error { margin: 12px 20px; padding: 12px; border: 1px solid #f0c4cb; border-radius: 8px; color: #b33647; background: #fff5f6; font-size: 13px; }
+@media (max-width: 750px) {
+  .historia-doc-fondo { padding: 8px; }
+  .historia-doc-modal { height: calc(100dvh - 16px); }
+  .historia-doc-modal > header { padding: 15px; }
+  .historia-doc-contenido { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(100px, 23%) minmax(0, 1fr); padding: 10px; gap: 10px; }
+  .historia-doc-herramientas { padding: 10px; }
+}

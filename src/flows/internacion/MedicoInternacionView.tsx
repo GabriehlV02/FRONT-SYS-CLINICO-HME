@@ -1,3 +1,5 @@
+import { EpicrisisInternacionPanel } from "./EpicrisisInternacionPanel";
+import { obtenerHistorialInternaciones } from "./historialInternaciones";
 import { useDiasInternacion } from "./diasInternacion";
 import { useInternacionesVinculadas } from "./useInternacionesVinculadas";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -28,6 +30,7 @@ import "./MedicoInternacionAcciones.css";
 import "./ResumenSignosAcciones.css";
 import "./ResumenBalanceAcciones.css";
 import "./OrdenMedicaDialogo.css";
+import "./MedicoInternacionCabeceraVisual.css";
 
 type Subvista = "internados" | "altas" | "dietas";
 type TipoOrdenMedica = "medicamentos" | "laboratorio" | "imagenologia" | "dieta";
@@ -80,20 +83,6 @@ const nombreTipoOrden: Record<TipoOrdenMedica, string> = {
 };
 
 const fecha = (valor?: string) => valor || "Sin registro";
-const correspondeAlMesActual = (valor?: string) => {
-  if (!valor) return false;
-  const partes = valor.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  const fechaRegistro = partes
-    ? new Date(Number(partes[3]), Number(partes[2]) - 1, Number(partes[1]))
-    : new Date(valor);
-  const hoy = new Date();
-  return (
-    !Number.isNaN(fechaRegistro.getTime()) &&
-    fechaRegistro.getMonth() === hoy.getMonth() &&
-    fechaRegistro.getFullYear() === hoy.getFullYear()
-  );
-};
-
 export function MedicoInternacionView({ subvista, area = "internacion" }: { subvista: Subvista; area?: "internacion" | "uci" }) {
   const registrosVinculados = useInternacionesVinculadas();
   const registros = registrosVinculados.filter((registro) =>
@@ -110,7 +99,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
   const [internandoPaciente, setInternandoPaciente] = useState(false);
   const [historiaClinicaAbierta, setHistoriaClinicaAbierta] = useState(false);
   const [subvistaAtencion, setSubvistaAtencion] = useState<
-    "evolucion" | "atencion" | "resultados" | "historia"
+    "evolucion" | "atencion" | "resultados" | "historia" | "epicrisis"
   >("atencion");
   const [busquedaOrden, setBusquedaOrden] = useState("");
   const [filtroOrden, setFiltroOrden] = useState<"todas" | TipoOrdenMedica>(
@@ -154,11 +143,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
   const internados = registros.filter(
     (registro) => registro.estado === "confirmada",
   );
-  const altas = registros.filter(
-    (registro) =>
-      registro.estado === "alta" && correspondeAlMesActual(registro.fechaAlta),
-  );
-  const fuente = subvista === "internados" ? internados : altas;
+  const historial = obtenerHistorialInternaciones(registros);
+  const fuente = subvista === "internados" ? internados : historial;
   const pacienteActual = atencionActiva
     ? registros.find((registro) => registro.id === atencionActiva.id) || atencionActiva
     : null;
@@ -349,11 +335,11 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
           aria-label="Información de atención del paciente"
         >
           <header className="internacion-atencion-cabecera">
-            <div>
+            <div className="internacion-cabecera-identidad">
+              <small className="internacion-cabecera-etiqueta">Paciente</small>
               <h2>{pacienteActual.paciente}</h2>
-              <span>| HC-{pacienteActual.ci || "S/R"} · Internado</span>
-              <span className="internacion-atencion-diagnostico">Diagnóstico: {pacienteActual.motivo || "Sin registro"}</span>
             </div>
+            <div className="internacion-cabecera-documento"><span>CI</span><strong>{pacienteActual.ci || "Sin registrar"}</strong></div>
             <div className="internacion-atencion-contexto">
               <div className="internacion-atencion-ingreso">
                 <span>Fecha de ingreso</span>
@@ -374,6 +360,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               </div>
             </div>
           </header>
+          <div className="internacion-atencion-diagnostico"><span>Diagnóstico de ingreso</span><strong>{pacienteActual.motivo || "Sin registro"}</strong></div>
           <section className="internacion-atencion-datos">
             <article>
               <span>
@@ -395,7 +382,9 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 <strong>{pacienteActual.medico || "Sin asignar"}</strong>
               </div>
             </article>
-            <article className="internacion-atencion-acciones">
+
+          </section>
+            <aside className="internacion-atencion-acciones" aria-label="Acciones del paciente">
               <button
                 type="button"
                 className="internacion-accion-alta"
@@ -416,8 +405,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               >
                 <Icon name="bed" size={16} /> Traslado del paciente
               </button>
-            </article>
-          </section>
+            </aside>
         </section>
         {trasladoAbierto && (
           <div className="internacion-traslado-fondo" role="presentation" onMouseDown={(evento) => { if (evento.target === evento.currentTarget) setTrasladoAbierto(false); }}>
@@ -469,7 +457,18 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
             >
               <Icon name="fileText" size={16} /> Historia clínica
             </button>
+            <button
+              type="button"
+              className={subvistaAtencion === "epicrisis" ? "activa" : ""}
+              onClick={() => setSubvistaAtencion("epicrisis")}
+              aria-current={subvistaAtencion === "epicrisis" ? "page" : undefined}
+            >
+              <Icon name="clipboardMedical" size={16} /> Epicrisis
+            </button>
           </nav>
+          <div hidden={subvistaAtencion !== "epicrisis"}>
+            <EpicrisisInternacionPanel key={pacienteActual.id} paciente={pacienteActual} />
+          </div>
           {subvistaAtencion === "atencion" && (
             <article
               className="internacion-evolucion-panel"
@@ -1568,7 +1567,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
             <h3>
               {subvista === "internados"
                 ? "Pacientes en sala de internación"
-                : "Pacientes dados de alta este mes"}
+                : "Historial completo de internaciones"}
             </h3>
             <div className="internacion-medica-herramientas">
               <label>
@@ -1671,12 +1670,12 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 </div>
                 {subvista === "altas" && (
                   <div role="cell">
-                    <strong>{fecha(registro.fechaAlta)}</strong>
+                    <strong>{registro.estado === "confirmada" ? "En internación" : fecha(registro.fechaAlta)}</strong>
                   </div>
                 )}
                 <div role="cell">
-                  <em className={subvista === "internados" ? "activo" : "alta"}>
-                    {subvista === "internados"
+                  <em className={registro.estado === "confirmada" ? "activo" : "alta"}>
+                    {registro.estado === "confirmada"
                       ? "Internado"
                       : "Alta registrada"}
                   </em>
@@ -1716,14 +1715,14 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 ? "No hay coincidencias"
                 : subvista === "internados"
                   ? "No hay pacientes internados"
-                  : "No hay altas registradas"}
+                  : "No hay internaciones registradas"}
             </strong>
             <small>
               {busqueda
                 ? "Prueba con otro nombre, CI, sala o cama."
                 : subvista === "internados"
                   ? "Los pacientes aparecerán aquí cuando Enfermería confirme su ingreso y asigne una cama."
-                  : "Las altas registradas desde Pacientes internados aparecerán en este historial."}
+                  : "Aquí se muestran todos los ingresos confirmados, activos y dados de alta, sin límite de mes o año."}
             </small>
           </div>
         )}
@@ -1783,6 +1782,14 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                       pacienteSeleccionado.fecha,
                   )}
                 </dd>
+              </div>
+              <div className="internacion-medica-modal-ancho">
+                <dt>Estado de la internación</dt>
+                <dd>{pacienteSeleccionado.estado === "confirmada" ? "Internado" : "Alta registrada"}</dd>
+              </div>
+              <div className="internacion-medica-modal-ancho">
+                <dt>Fecha de alta</dt>
+                <dd>{pacienteSeleccionado.estado === "confirmada" ? "En internación" : fecha(pacienteSeleccionado.fechaAlta)}</dd>
               </div>
               <div className="internacion-medica-modal-ancho">
                 <dt>Motivo de ingreso</dt>

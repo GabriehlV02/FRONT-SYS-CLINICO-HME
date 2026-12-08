@@ -1,0 +1,100 @@
+.enfermeria-paciente:not(.enfermeria-paciente-uci) {
+  --enf-azul: #164f78;
+  --enf-borde: #cce4f2;
+}
+.enfermeria-paciente .enfermeria-paciente-volver {
+  margin: 12px 0 !important;
+  border: 1px solid #b9dced !important;
+  border-radius: 10px;
+  background: #fff !important;
+  color: #176493 !important;
+  box-shadow: none !important;
+  min-height: 40px;
+}
+.enfermeria-paciente .enfermeria-paciente-resumen {
+  overflow: hidden;
+  border: 1px solid #cce4f2;
+  border-top: 3px solid #139bd2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 22px #164f7809;
+}
+.enfermeria-paciente .enfermeria-paciente-resumen > header {
+  padding: 22px;
+  gap: 24px;
+  background: linear-gradient(110deg, #edf8ff, #fff 75%);
+}
+.enfermeria-paciente .enfermeria-resumen-identidad {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 15px;
+  row-gap: 7px;
+  min-width: 0;
+}
+.enfermeria-paciente .enfermeria-identidad-icono {
+  display: grid; place-items: center;
+  grid-column: 1; grid-row: 1 / 5;
+  width: 56px; height: 62px;
+  border: 1px solid #bce5f7;
+  border-radius: 16px;
+  background: #dff3ff; color: #0786bd;
+}
+.enfermeria-paciente .enfermeria-identidad-etiqueta { grid-column: 2; color: #3984ac; font-size: 10px; letter-spacing: .09em; font-weight: 750; }
+.enfermeria-paciente .enfermeria-resumen-identidad h2 { grid-column: 2; margin: 0; color: #174d73; font-size: clamp(18px, 1.5vw, 25px); line-height: 1.3; overflow-wrap: anywhere; outline: none; }
+.enfermeria-paciente .enfermeria-resumen-identidad > .enfermeria-resumen-ci { grid-column: 2; justify-self: start; width: fit-content; padding: 5px 10px; border: 1px solid #bfdeef; border-radius: 7px; background: #fff; color: #246c96; font-size: 11px; }
+.enfermeria-paciente .enfermeria-resumen-identidad > .enfermeria-resumen-diagnostico { grid-column: 2; max-width: 100%; white-space: normal; line-height: 1.5; color: #607e94; }
+.enfermeria-paciente .enfermeria-resumen-contexto { gap: 8px; border: 0; background: transparent; }
+.enfermeria-paciente .enfermeria-resumen-contexto > div { padding: 13px 15px; border: 1px solid #cce4f2; border-radius: 11px; background: #fff; min-width: 0; }
+.enfermeria-paciente .enfermeria-resumen-contexto strong { display: block; margin-top: 7px; color: #205d87; font-size: 13px; }
+.enfermeria-paciente .enfermeria-resumen-datos { background: #f5faff; border-top: 1px solid #d8eaf4; }
+.enfermeria-paciente .enfermeria-resumen-datos article { padding: 15px 22px; gap: 12px; min-width: 0; }
+.enfermeria-paciente .enfermeria-resumen-datos article > span { width: 36px; height: 36px; border: 1px solid #cde8f5; border-radius: 10px; background: #e7f6ff; color: #0787bd; }
+.enfermeria-paciente .enfermeria-flujo-nav { margin-top: 12px; padding: 7px; gap: 7px; border: 1px solid #cce4f2; border-radius: 12px; background: #fff; }
+.enfermeria-paciente .enfermeria-flujo-nav button { border-radius: 9px; min-height: 46px; }
+.enfermeria-paciente .enfermeria-flujo-nav button.activo { background: linear-gradient(110deg, #087bb8, #099dcd); }
+.enfermeria-paciente .enfermeria-flujo-nav button.activo::after { display: none; }
+.enfermeria-paciente .enfermeria-paciente-subvistas > .enfermeria-evolucion { padding: 0; border: 0; background: transparent; }
+.enfermeria-paciente .enfermeria-evolucion-layout { gap: 18px; align-items: stretch; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); }
+.enfermeria-paciente .enfermeria-evolucion-form { padding: 20px; gap: 16px; border: 1px solid #cce4f2; border-radius: 14px; background: #fff; grid-template-columns: minmax(0, 1fr) minmax(180px, .45fr); }
+.enfermeria-paciente .enfermeria-evolucion-encabezado { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid #e0eef7; }
+.enfermeria-evolucion-encabezado > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: #e8f6ff; color: #0888c0; }
+.enfermeria-evolucion-encabezado small { font-size: 10px; font-weight: 700; letter-spacing: .07em; color: #5485a3; }
+.enfermeria-evolucion-encabezado h3 { margin: 4px 0 0; font-size: 17px; color: #174f77; }
+.enfermeria-paciente .enfermeria-evolucion-texto { grid-row: 2 / 4; }
+.enfermeria-paciente .enfermeria-evolucion-texto textarea { min-height: 170px; margin-top: 10px; background: #fbfdff; border-radius: 10px; line-height: 1.7; }
+.enfermeria-paciente .enfermeria-evolucion-fecha-hora { grid-row: 2; gap: 12px; }
+.enfermeria-paciente .enfermeria-evolucion-fecha-hora input { min-height: 44px; border-radius: 9px; background: #fbfdff; }
+.enfermeria-paciente .enfermeria-evolucion-acciones { grid-row: 3; align-self: end; }
+.enfermeria-paciente .enfermeria-evolucion-guardar { min-height: 42px; border-radius: 9px; padding: 10px 16px; }
+.enfermeria-paciente .enfermeria-evolucion-historial { padding: 20px; border: 1px solid #cce4f2; border-radius: 14px; background: linear-gradient(145deg, #f2faff, #fff); }
+.enfermeria-paciente .enfermeria-evolucion-historial > header { padding-bottom: 16px; }
+.enfermeria-paciente .enfermeria-evolucion-historial > header h3 { color: #17547c; font-size: 17px; }
+.enfermeria-paciente .enfermeria-evolucion-vacia { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; min-height: 180px; margin: 0; padding: 20px; text-align: center; color: #6590aa; }
+.enfermeria-evolucion-vacia svg { box-sizing: content-box; padding: 15px; border-radius: 16px; background: #e5f4ff; color: #2594c4; }
+.enfermeria-evolucion-vacia strong { color: #3d7192; font-size: 14px; }
+.enfermeria-evolucion-vacia p { max-width: 310px; margin: 0; font-size: 13px; line-height: 1.65; }
+.enfermeria-reporte-selector-turno { display: grid; gap: 8px; padding: 16px; margin: 16px 0; border: 1px solid #cce4f2; border-radius: 12px; background: #edf8ff; color: #245c80; font-size: 13px; font-weight: 700; }
+.enfermeria-reporte-selector-turno select { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #beddec; border-radius: 8px; background: #fff; color: #215c82; font: inherit; }
+@media print {
+  .enfermeria-reporte-selector-turno, .enfermeria-reporte-panel > header > button { display: none !important; }
+  .enfermeria-reporte-panel .em-balance-dia-tabla-scroll { overflow: visible; }
+  .enfermeria-reporte-panel .em-balance-tabla-horaria { min-width: 0; width: 100%; font-size: 7px; }
+  .enfermeria-reporte-panel .em-balance-tabla-horaria :is(th, td) { padding: 4px 2px; overflow-wrap: anywhere; }
+  .enfermeria-reporte-panel .em-balance-dia { break-inside: avoid; print-color-adjust: exact; }
+}
+@media (max-width: 1100px) {
+  .enfermeria-paciente .enfermeria-paciente-resumen > header { flex-direction: column; align-items: stretch; }
+  .enfermeria-paciente .enfermeria-resumen-contexto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .enfermeria-paciente .enfermeria-evolucion-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .enfermeria-paciente .enfermeria-paciente-resumen > header { padding: 16px; }
+  .enfermeria-paciente .enfermeria-resumen-identidad { grid-template-columns: 42px minmax(0, 1fr); gap: 8px 11px; }
+  .enfermeria-paciente .enfermeria-identidad-icono { width: 42px; height: 50px; }
+  .enfermeria-paciente .enfermeria-resumen-contexto { grid-template-columns: 1fr; }
+  .enfermeria-paciente .enfermeria-resumen-datos { grid-template-columns: 1fr; }
+  .enfermeria-paciente .enfermeria-evolucion-form { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .enfermeria-paciente .enfermeria-evolucion-texto, .enfermeria-paciente .enfermeria-evolucion-fecha-hora, .enfermeria-paciente .enfermeria-evolucion-acciones { grid-column: 1; grid-row: auto; }
+  .enfermeria-paciente .enfermeria-evolucion-guardar { width: 100%; }
+}

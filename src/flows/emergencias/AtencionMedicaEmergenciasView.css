@@ -6,7 +6,7 @@
 }
 .em-medica-atencion {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 285px;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 26vw, 460px);
   gap: 16px;
   min-width: 0;
   align-items: start;
@@ -417,7 +417,7 @@
     grid-template-columns: 190px minmax(0, 1fr);
   }
   .em-medica-atencion {
-    grid-template-columns: minmax(0, 1fr) 245px;
+    grid-template-columns: minmax(0, 1fr) 340px;
   }
   .em-medica .em-form-grid {
     grid-template-columns: 1fr;
@@ -435,7 +435,7 @@
     overflow: auto;
   }
   .em-medica-atencion {
-    grid-template-columns: minmax(0, 1fr) 260px;
+    grid-template-columns: minmax(0, 1fr) 300px;
   }
 }
 @media (max-width: 760px) {

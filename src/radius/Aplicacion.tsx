@@ -607,7 +607,7 @@ const modulos: Modulo[] = [
   },
   {
     id: "atencion-agenda",
-    nombre: "Atención / Agenda",
+    nombre: "Atención radiólogo",
     icono: "calendar",
     grupo: "IMAGENOLOGÍA",
   },
@@ -647,12 +647,6 @@ const modulos: Modulo[] = [
     id: "cocina-administracion",
     nombre: "Control de Cocina",
     icono: "warehouse",
-    grupo: "COCINA",
-  },
-  {
-    id: "nutricion",
-    nombre: "Nutrición",
-    icono: "utensils",
     grupo: "COCINA",
   },
   { id: "almacen", nombre: "Almacén", icono: "warehouse", grupo: "ALMACÉN" },
@@ -702,7 +696,8 @@ export default function Aplicacion() {
   const [ubicacion, setUbicacion] = useState(() => {
     const inicial = leerUbicacion();
     return {
-      modulo: inicial.modulo === "pruebas-camara-quirofano" ? "recepcion" : inicial.modulo || "",
+      modulo: inicial.modulo === "nutricion" ? "cocina-internacion" : inicial.modulo === "pruebas-camara-quirofano" ? "recepcion" : inicial.modulo || "",
+      subvistaCocinaInternacion: (inicial.modulo === "nutricion" ? "dietas" : ["pacientes", "dietas", "reportes"].includes(inicial.subvistaCocinaInternacion) ? inicial.subvistaCocinaInternacion : "pacientes") as "pacientes" | "dietas" | "reportes",
       subvistaImagenologia: (inicial.subvistaImagenologia || "pacientes") as SubvistaImagenologia,
       subvistaModalidad: (inicial.subvistaModalidad || "pacientes") as SubvistaModalidad,
       subvistaAlmacenQuirofano: (inicial.subvistaAlmacenQuirofano || "quirofano-1") as SubvistaAlmacenQuirofano,
@@ -720,7 +715,7 @@ export default function Aplicacion() {
     };
   });
   const {
-    modulo, subvistaImagenologia, subvistaModalidad, subvistaAlmacenQuirofano,
+    modulo, subvistaCocinaInternacion, subvistaImagenologia, subvistaModalidad, subvistaAlmacenQuirofano,
     subvistaRecepcion, subvistaPacientes, subvistaConfiguracion, subvistaAtencionAgenda,
     subvistaTriajeAmbulatorio, subvistaMedicoInternacion, subvistaEnfermeraInternacion,
     subvistaTerapia, visorModalidad,
@@ -730,6 +725,7 @@ export default function Aplicacion() {
       setUbicacion((actual) => actual[clave] === valor ? actual : { ...actual, [clave]: valor });
     }, []);
   const setModulo = cambiarUbicacion("modulo");
+  const setSubvistaCocinaInternacion = cambiarUbicacion("subvistaCocinaInternacion");
   const setSubvistaImagenologia = cambiarUbicacion("subvistaImagenologia");
   const setSubvistaModalidad = cambiarUbicacion("subvistaModalidad");
   const setSubvistaAlmacenQuirofano = cambiarUbicacion("subvistaAlmacenQuirofano");
@@ -2064,11 +2060,9 @@ export default function Aplicacion() {
             ) : modulo === "cocina" ? (
               <CocinaVentasView />
             ) : modulo === "cocina-internacion" ? (
-              <CocinaInternacionView />
+              <CocinaInternacionView vistaInicial={subvistaCocinaInternacion} onVistaChange={setSubvistaCocinaInternacion} />
             ) : modulo === "cocina-administracion" ? (
               <CocinaAdministracionView />
-            ) : modulo === "nutricion" ? (
-              <CocinaInternacionView vistaInicial="dietas" soloDietas />
             ) : modulo === "pacientes" ? (
               subvistaPacientes === "historias" ? (<HistoriasClinicasView />) : (<VistaPacientes modoClinico />)
             ) : modulo === "laboratorio-almacen" ? (
@@ -2360,10 +2354,10 @@ export default function Aplicacion() {
                     onClick={() => setSubvistaMedicoInternacion("altas")}
                   >
                     <span>
-                      <Icon name="check" size={17} />
+                      <Icon name="fileText" size={17} />
                     </span>
-                    <strong>Pacientes dados de alta</strong>
-                    <small>Historial de internaciones finalizadas.</small>
+                    <strong>Historial de internaciones</strong>
+                    <small>Todos los ingresos, activos y finalizados.</small>
                   </button>
                 </HorizontalSubvistaNav>
                 <MedicoInternacionView subvista={subvistaMedicoInternacion} />

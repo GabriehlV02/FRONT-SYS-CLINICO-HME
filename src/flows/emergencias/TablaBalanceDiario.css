@@ -150,3 +150,35 @@
 @media (max-width: 600px) { .balance-paginacion > div { width: 100%; justify-content: space-between; gap: 6px; } }
 .em-balance-emergencias .em-balance-emergencias-grafica svg .em-balance-emergencias-fecha { fill: #244f6d; font-size: 12px; font-weight: 750; }
 .em-balance-emergencias .em-balance-emergencias-grafica svg .em-balance-emergencias-hora { font-size: 12px; }
+
+.em-balance-emergencias .em-balance-tabla-dias { gap: 24px; }
+.em-balance-emergencias .em-balance-dia {
+  border: 1px solid #9bc9e4;
+  border-top: 4px solid #168fc5;
+  border-radius: 12px;
+  box-shadow: 0 5px 16px #1855780c;
+}
+.em-balance-emergencias .em-balance-dia + .em-balance-dia { margin-top: 24px; }
+.em-balance-emergencias .em-balance-dia > header {
+  padding: 16px 18px;
+  border-bottom: 2px solid #87c7e8;
+  background: linear-gradient(110deg, #174e77, #087eaf);
+}
+.em-balance-emergencias .em-balance-dia > header h5 { color: #fff; font-size: 16px; line-height: 1.4; }
+.em-balance-emergencias .em-balance-dia > header > span {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid #ffffff50;
+  border-radius: 8px;
+  color: #effaff;
+  background: #ffffff17;
+  font-size: 12px;
+}
+.em-balance-bloque-horas { display: block; margin-top: 4px; font-size: 8px; font-weight: 600; }
+.em-balance-tabla .em-balance-total-turno > :is(th, td) { background: #dfedf7; color: #174e77; border-top: 2px solid #64b4d8; font-weight: 800; }
+.balance-paginacion label { min-width: 0; flex-wrap: wrap; }
+.balance-paginacion select { max-width: 100%; }
+@media (max-width: 600px) {
+  .em-balance-emergencias .em-balance-dia > header { align-items: flex-start; flex-direction: column; gap: 8px; padding: 14px; }
+  .em-balance-emergencias .em-balance-dia > header h5 { font-size: 14px; }
+}

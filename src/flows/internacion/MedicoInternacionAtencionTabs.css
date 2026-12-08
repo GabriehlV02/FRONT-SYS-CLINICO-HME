@@ -1843,3 +1843,13 @@
 .internacion-evolucion-modal-grafica g circle {
   stroke: currentColor;
 }
+
+.internacion-epicrisis-identidad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.internacion-epicrisis-identidad > div { padding: 15px; border: 1px solid #cce4f2; border-radius: 10px; background: #f3faff; }
+.internacion-epicrisis-identidad dt { color: #5b829a; font-size: 11px; font-weight: 700; }
+.internacion-epicrisis-identidad dd { margin: 7px 0 0; color: #19567d; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.internacion-epicrisis-vacia { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 38px 20px; border: 1px dashed #bedceb; border-radius: 12px; background: #fbfdff; text-align: center; color: #6a899f; }
+.internacion-epicrisis-vacia svg { box-sizing: content-box; padding: 16px; border-radius: 16px; color: #078bc4; background: #e4f5ff; }
+.internacion-epicrisis-vacia strong { color: #245c80; }
+.internacion-epicrisis-vacia p { margin: 0; font-size: 13px; }
+@media (max-width: 600px) { .internacion-epicrisis-identidad { grid-template-columns: 1fr; } }

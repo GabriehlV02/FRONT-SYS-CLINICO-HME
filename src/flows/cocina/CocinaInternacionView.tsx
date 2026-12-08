@@ -1,8 +1,9 @@
 import { useInternacionesVinculadas } from "../internacion/useInternacionesVinculadas";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Icon from "../../radius/componentes/Icono";
 import { HorizontalSubvistaNav } from "../../ui/components/HorizontalSubvistaNav";
 import "./CocinaInternacionView.css";
+import "./NutricionVisual.css";
 
 type Vista = "pacientes" | "dietas" | "reportes";
 export type Dieta = {
@@ -72,10 +73,14 @@ export const leerCatalogoDietas = (): Dieta[] => {
   return DIETAS_INICIALES;
 };
 
-export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas = false }: { vistaInicial?: Vista; soloDietas?: boolean } = {}) {
+export function CocinaInternacionView({ vistaInicial = "pacientes", onVistaChange }: { vistaInicial?: Vista; onVistaChange?: (vista: Vista) => void } = {}) {
   const [vista, setVista] = useState<Vista>(vistaInicial);
   const [dietas, setDietas] = useState<Dieta[]>(leerCatalogoDietas);
   const [busqueda, setBusqueda] = useState("");
+  const [tipoFiltro, setTipoFiltro] = useState("");
+  const [estadoFiltro, setEstadoFiltro] = useState("");
+  const [errorDieta, setErrorDieta] = useState("");
+  const modalRef = useRef<HTMLFormElement>(null);
   const [creando, setCreando] = useState(false);
   const formularioInicial: Omit<Dieta, "id"> = {
     nombre: "",
@@ -89,38 +94,40 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
     useState<Omit<Dieta, "id">>(formularioInicial);
   const dietasFiltradas = useMemo(() => {
     const termino = busqueda.trim().toLocaleLowerCase("es");
-    if (!termino) return dietas;
     return dietas.filter((dieta) =>
-      [
+      (!tipoFiltro || dieta.tipo === tipoFiltro) && (!estadoFiltro || dieta.estado === estadoFiltro) && [
         dieta.nombre,
         dieta.tipo,
         dieta.descripcion,
         dieta.consistencia,
+        dieta.restricciones,
       ].some((valor) => valor.toLocaleLowerCase("es").includes(termino)),
     );
-  }, [busqueda, dietas]);
+  }, [busqueda, dietas, tipoFiltro, estadoFiltro]);
+  useEffect(() => { setVista(vistaInicial); }, [vistaInicial]);
+  useEffect(() => {
+    if (!creando) return;
+    const previo = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    modalRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+    return () => { document.body.style.overflow = overflow; previo?.focus(); };
+  }, [creando]);
 
   const crearDieta = (event: FormEvent) => {
     event.preventDefault();
-    setDietas((actuales) => {
-      const actualizadas: Dieta[] = [
-        ...actuales,
-        { id: Date.now(), ...nuevaDieta, estado: "Activa" },
-      ];
-      try {
-        window.localStorage.setItem(CLAVE_DIETAS, JSON.stringify(actualizadas));
-      } catch {
-        // La vista sigue funcionando en memoria si el almacenamiento no está disponible.
-      }
-      return actualizadas;
-    });
+    if (!nuevaDieta.nombre.trim()) { setErrorDieta("Escribe el nombre de la dieta."); return; }
+    const actualizadas: Dieta[] = [...dietas, { ...nuevaDieta, nombre: nuevaDieta.nombre.trim(), id: Math.max(0, ...dietas.map(dieta => dieta.id)) + 1, estado: "Activa" }];
+    try { window.localStorage.setItem(CLAVE_DIETAS, JSON.stringify(actualizadas)); }
+    catch { setErrorDieta("No se pudo guardar la dieta en este navegador. Inténtalo nuevamente."); return; }
+    setDietas(actualizadas);
     setNuevaDieta(formularioInicial);
     setCreando(false);
   };
 
   return (
     <section className="cocina-internacion">
-      {!soloDietas && <HorizontalSubvistaNav
+      <HorizontalSubvistaNav
         className="recepcion-subvistas cocina-internacion-subvistas"
         ariaLabel="Subvistas de cocina internación"
       >
@@ -131,6 +138,12 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
               "Pacientes internados",
               "patient",
               "Dietas y entregas del turno",
+            ],
+            [
+              "dietas",
+              "Nutrición",
+              "utensils",
+              "Catálogo y creación de dietas",
             ],
             [
               "reportes",
@@ -144,7 +157,7 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
             key={id}
             type="button"
             className={vista === id ? "activo" : ""}
-            onClick={() => setVista(id)}
+            onClick={() => { setVista(id); onVistaChange?.(id); }}
           >
             <span>
               <Icon name={icono} size={17} />
@@ -153,12 +166,13 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
             <small>{descripcion}</small>
           </button>
         ))}
-      </HorizontalSubvistaNav>}
+      </HorizontalSubvistaNav>
 
       {vista === "pacientes" && <PacientesInternados />}
       {vista === "dietas" && (
         <div className="cocina-internacion-panel dietas-panel">
           <header>
+            <span className="nutricion-cabecera-icono" aria-hidden="true"><Icon name="utensils" size={26} /></span>
             <div>
               <p>CATÁLOGO NUTRICIONAL</p>
               <h3>Dietas disponibles</h3>
@@ -167,10 +181,11 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
                 asignarse a un paciente.
               </small>
             </div>
-            <button type="button" onClick={() => setCreando(true)}>
+            <button type="button" onClick={() => { setErrorDieta(""); setCreando(true); }}>
               <Icon name="plus" size={16} /> Crear dieta
             </button>
           </header>
+          <div className="nutricion-indicadores"><article><span>Dietas registradas</span><strong>{dietas.length}</strong><small>Catálogo nutricional</small></article><article><span>Dietas activas</span><strong>{dietas.filter(dieta => dieta.estado === "Activa").length}</strong><small>Disponibles para indicar</small></article><article><span>Tipos de alimentación</span><strong>{new Set(dietas.map(dieta => dieta.tipo)).size}</strong><small>Según el catálogo registrado</small></article></div>
           <div className="dietas-herramientas">
             <label>
               <Icon name="search" size={17} />
@@ -178,8 +193,11 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
                 value={busqueda}
                 onChange={(event) => setBusqueda(event.target.value)}
                 placeholder="Buscar por nombre, consistencia o indicación"
+                aria-label="Buscar dieta"
               />
             </label>
+            <label className="nutricion-selector"><span>Tipo de dieta</span><select aria-label="Filtrar por tipo de dieta" value={tipoFiltro} onChange={e => setTipoFiltro(e.target.value)}><option value="">Todos los tipos</option>{[...new Set(dietas.map(dieta => dieta.tipo))].map(tipo => <option key={tipo}>{tipo}</option>)}</select></label>
+            <label className="nutricion-selector"><span>Estado</span><select aria-label="Filtrar por estado" value={estadoFiltro} onChange={e => setEstadoFiltro(e.target.value)}><option value="">Todos</option><option>Activa</option><option>Inactiva</option></select></label>
             <span>
               {dietasFiltradas.length} dieta
               {dietasFiltradas.length === 1 ? "" : "s"}
@@ -200,10 +218,10 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
                 {dietasFiltradas.map((dieta) => (
                   <tr key={dieta.id}>
                     <td>
-                      <strong>{dieta.nombre}</strong>
+                      <div className="nutricion-dieta-nombre"><span aria-hidden="true"><Icon name="utensils" size={17} /></span><strong>{dieta.nombre}</strong></div>
                     </td>
-                    <td>{dieta.tipo}</td>
-                    <td>{dieta.descripcion}</td>
+                    <td><span className="nutricion-tipo">{dieta.tipo}</span></td>
+                    <td><span>{dieta.descripcion}</span><small className="nutricion-restricciones"><b>Restricciones:</b> {dieta.restricciones || "Sin registrar"}</small></td>
                     <td>
                       <span className="dieta-consistencia">
                         {dieta.consistencia}
@@ -242,11 +260,18 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
         <div
           className="dieta-modal-fondo"
           role="presentation"
+          onKeyDown={evento => {
+            if (evento.key === "Escape") setCreando(false);
+            if (evento.key === "Tab") { const controles = modalRef.current?.querySelectorAll<HTMLElement>("button,input,select,textarea"); if (!controles?.length) return; if (evento.shiftKey && document.activeElement === controles[0]) { evento.preventDefault(); controles[controles.length - 1].focus(); } else if (!evento.shiftKey && document.activeElement === controles[controles.length - 1]) { evento.preventDefault(); controles[0].focus(); } }
+          }}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setCreando(false);
           }}
         >
           <form
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
             className="dieta-modal"
             onSubmit={crearDieta}
             aria-label="Crear dieta"
@@ -341,6 +366,7 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", soloDietas =
                 />
               </label>
             </div>
+            {errorDieta && <p className="nutricion-error" role="alert">{errorDieta}</p>}
             <footer>
               <button type="button" onClick={() => setCreando(false)}>
                 Cancelar

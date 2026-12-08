@@ -1,4 +1,5 @@
 import { visitasEjemploPaciente } from './visitasEjemploPaciente';
+import { HistoriaDocumentosPaciente } from "./HistoriaDocumentosPaciente";
 import { letraServicioHistoria, numerarHistoriasPorServicio } from '../../utils/numeroHistoriaClinica';
 import './HistorialPacienteTimeline.css';
 import { usePacientes } from "../../radius/vistas/pacientes/usePacientes";
@@ -10,7 +11,6 @@ import {
   useEffect,
   useState,
   useSyncExternalStore,
-  type ReactNode,
 } from "react";
 import Icon, { type IconName } from "../../radius/componentes/Icono";
 import {
@@ -38,6 +38,8 @@ import {
 
 type Subvista = "consulta" | "historial-atencion" | "historias" | "favoritos";
 export type EpisodioHistoria = {
+  origenId?: string;
+  referenciaId?: string;
   ejemplo?: boolean;
   id: string;
   tipo: string;
@@ -57,6 +59,7 @@ export type EpisodioHistoria = {
   reconsultas: DocumentoEpisodio[];
 };
 export type PacienteHistoria = {
+  pacienteId?: string;
   nombre: string;
   ci: string;
   edad: number;
@@ -65,11 +68,6 @@ export type PacienteHistoria = {
   datoRelevante: string;
   estado: "Al día" | "Pendiente";
   episodios?: EpisodioHistoria[];
-};
-type PaginaLibro = {
-  tipo: "presentacion" | "interior" | "separador";
-  titulo: string;
-  contenido: ReactNode;
 };
 
 const subvistas: { id: Subvista; nombre: string; icono: IconName }[] = [
@@ -169,6 +167,7 @@ export function HistoriasClinicasView() {
   );
   const { pacientes: fichasPacientes, errorPacientes } = usePacientes();
   const pacientes: PacienteHistoria[] = fichasPacientes.map((p) => ({
+    pacienteId: p.id,
     nombre: nombrePacienteClinico(p),
     ci: p.ci,
     edad: edadPaciente(p.fecha_nacimiento),
@@ -185,6 +184,8 @@ export function HistoriasClinicasView() {
       .sort((a, b) => a.correlativo - b.correlativo)
       .map((episodio) => ({
         id: episodio.episodioId,
+        origenId: episodio.origenId,
+        referenciaId: episodio.paciente.id,
         tipo: episodio.tipo,
         medico: episodio.medico,
         motivo: episodio.motivo,
@@ -390,6 +391,7 @@ function VistaPaciente({
   onAbrirHistoria: () => void;
   onAbrirFile: () => void;
 }) {
+  const [visitaAbierta, setVisitaAbierta] = useState<string | null>(null);
   const episodios = paciente.episodios ?? [];
   const numerosHistoria = numerarHistoriasPorServicio(paciente.ci, episodios);
   const tipoAtencion = (tipo: string) =>
@@ -480,7 +482,7 @@ function VistaPaciente({
                       </strong>
                     </div>
                   </div>
-                  <button type="button" onClick={onAbrirHistoria}>
+                  <button type="button" onClick={() => setVisitaAbierta(episodio.id)} aria-label={`Ver historia clínica ${numerosHistoria.get(episodio.id) || episodio.tipo}`}>
                     <Icon name="eye" size={15} /> Ver
                   </button>
                 </article>
@@ -498,571 +500,18 @@ function VistaPaciente({
           )}
         </section>
       </div>
-    </section>
-  );
-}
-
-function TapaHistoria({ paciente }: { paciente: PacienteHistoria }) {
-  return (
-    <div className="tapa-historia">
-      <div className="tapa-acento" aria-hidden="true" />
-      <img
-        className="tapa-logo"
-        src="/logo-hospital-original.png"
-        alt="Hospital María Esperanza"
-      />
-      <div className="tapa-titulo">
-        <span>EXPEDIENTE MÉDICO</span>
-        <h2>Historia clínica</h2>
-        <i aria-hidden="true" />
-      </div>
-      <div className="tapa-paciente">
-        <small>PACIENTE</small>
-        <h3>{paciente.nombre}</h3>
-      </div>
-      <dl className="tapa-datos">
-        <div>
-          <dt>CI</dt>
-          <dd>{paciente.ci}</dd>
-        </div>
-        <div>
-          <dt>Edad</dt>
-          <dd>{Number.isFinite(paciente.edad) ? `${paciente.edad} años` : "No registrada"}</dd>
-        </div>
-        <div>
-          <dt>Fecha de nacimiento</dt>
-          <dd>{paciente.fechaNacimiento}</dd>
-        </div>
-        <div>
-          <dt>Número de historia</dt>
-          <dd>{paciente.numeroHistoria}</dd>
-        </div>
-      </dl>
-      <div className="tapa-alerta">
-        <span>Dato relevante</span>
-        <strong>{paciente.datoRelevante}</strong>
-      </div>
-      <footer>
-        <span>Hospital María Esperanza</span>
-        <small>Documento clínico confidencial</small>
-      </footer>
-    </div>
-  );
-}
-
-export function HistoriaHojeable({
-  paciente,
-  onCerrar,
-}: {
-  paciente: PacienteHistoria;
-  onCerrar: () => void;
-}) {
-  const [pagina, setPagina] = useState(0);
-  const [direccion, setDireccion] = useState<"adelante" | "atras">("adelante");
-  const [libroAbierto, setLibroAbierto] = useState(false);
-  const [vistaHistoria, setVistaHistoria] = useState<"lectura" | "libro">("lectura");
-  const episodios = paciente.episodios ?? [];
-  const numerosHistoria = numerarHistoriasPorServicio(paciente.ci, episodios);
-  const [busquedaLibro, setBusquedaLibro] = useState("");
-  const [medicoFiltro, setMedicoFiltro] = useState("");
-  const [servicioFiltro, setServicioFiltro] = useState("");
-  const [estudioFiltro, setEstudioFiltro] = useState("");
-  const tipoEstudio = (texto: string) => {
-    const valor = texto.toLocaleLowerCase("es");
-    if (/laboratorio|hemograma|sangre|orina/.test(valor)) return "Laboratorios";
-    if (/rayo|radiograf/.test(valor)) return "Rayos X";
-    if (/tomograf/.test(valor)) return "Tomografías";
-    if (/ecocard/.test(valor)) return "Ecocardiogramas";
-    return "";
-  };
-  const estudiosDisponibles = [
-    ...new Set(
-      episodios
-        .flatMap((episodio) =>
-          [...episodio.ordenes, ...episodio.resultados].map((documento) =>
-            tipoEstudio(`${documento.tipo} ${documento.detalle}`),
-          ),
-        )
-        .filter(Boolean),
-    ),
-  ];
-  const servicioDe = (tipo: string) =>
-    tipo === "Cirugía" ? "Quirófano" : tipo;
-  const consulta = busquedaLibro.trim().toLocaleLowerCase("es");
-  const episodiosFiltrados = episodios.filter((episodio) => {
-    const documentos = [
-      ...episodio.recetas,
-      ...episodio.ordenes,
-      ...episodio.resultados,
-      ...episodio.reconsultas,
-    ];
-    const coincideTexto =
-      !consulta ||
-      [
-        episodio.id,
-        episodio.tipo,
-        episodio.medico,
-        episodio.motivo,
-        episodio.enfermedadActual,
-        episodio.examenFisico,
-        episodio.notas,
-        ...documentos.flatMap((documento) => [
-          documento.tipo,
-          documento.detalle,
-        ]),
-      ]
-        .join(" ")
-        .toLocaleLowerCase("es")
-        .includes(consulta);
-    const coincideEstudio =
-      !estudioFiltro ||
-      [...episodio.ordenes, ...episodio.resultados].some(
-        (documento) =>
-          tipoEstudio(`${documento.tipo} ${documento.detalle}`) ===
-          estudioFiltro,
-      );
-    return (
-      coincideTexto &&
-      (!medicoFiltro || episodio.medico === medicoFiltro) &&
-      (!servicioFiltro || servicioDe(episodio.tipo) === servicioFiltro) &&
-      coincideEstudio
-    );
-  });
-  useEffect(() => {
-    setPagina(0);
-  }, [busquedaLibro, medicoFiltro, servicioFiltro, estudioFiltro]);
-  const cabecera = (
-    <header className="libro-cabecera">
-      <div className="libro-identidad">
-        <span>HISTORIA CLÍNICA</span>
-        <h3>{paciente.nombre}</h3>
-        <small className="historia-identificador">{paciente.numeroHistoria} · CI {paciente.ci}</small>
-      </div>
-      <div className="libro-filtros">
-        <label className="libro-buscar">
-          <Icon name="search" size={15} />
-          <input
-            value={busquedaLibro}
-            onChange={(evento) => setBusquedaLibro(evento.target.value)}
-            placeholder="Buscar en la historia"
-            aria-label="Buscar en la historia clínica"
-          />
-        </label>
-        <label>
-          <span>Médico</span>
-          <select
-            value={medicoFiltro}
-            onChange={(evento) => setMedicoFiltro(evento.target.value)}
-          >
-            <option value="">Todos</option>
-            {[...new Set(episodios.map((episodio) => episodio.medico))].map(
-              (medico) => (
-                <option key={medico}>{medico}</option>
-              ),
-            )}
-          </select>
-        </label>
-        <label>
-          <span>Servicio</span>
-          <select
-            value={servicioFiltro}
-            onChange={(evento) => setServicioFiltro(evento.target.value)}
-          >
-            <option value="">Todos</option>
-            {[
-              "Consulta médica",
-              "Emergencias",
-              "Internación",
-              "Quirófano",
-              "Terapia intensiva",
-              "Recuperación",
-            ].map((servicio) => (
-              <option key={servicio}>{servicio}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Estudios</span>
-          <select
-            value={estudioFiltro}
-            onChange={(evento) => setEstudioFiltro(evento.target.value)}
-          >
-            <option value="">Todos</option>
-            {estudiosDisponibles.map((estudio) => (
-              <option key={estudio}>{estudio}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <button className="historia-cambiar-vista" type="button" onClick={() => { setVistaHistoria(v => v === "lectura" ? "libro" : "lectura"); setLibroAbierto(true); setPagina(0); }}><Icon name="fileText" size={16} />{vistaHistoria === "lectura" ? "Vista libro" : "Vista lectura"}</button>
-      <button type="button" onClick={onCerrar} aria-label="Cerrar file">
-        <Icon name="close" size={18} />
-      </button>
-    </header>
-  );
-  const paginaEpisodio = (indice: number) => 5 + indice * 3;
-  const listaDocumentos = (
-    titulo: string,
-    documentos: DocumentoEpisodio[],
-    vacio: string,
-  ) => (
-    <section className="episodio-documentos">
-      <h4>{titulo}</h4>
-      {documentos.length ? (
-        documentos.map((documento, indice) => (
-          <article key={`${documento.tipo}-${indice}`}>
-            <strong>{documento.tipo}</strong>
-            <span>{documento.detalle}</span>
-            {documento.estado && <small>{documento.estado}</small>}
-          </article>
-        ))
-      ) : (
-        <p>{vacio}</p>
+      {visitaAbierta && (
+        <HistoriaHojeable
+          key={visitaAbierta}
+          paciente={paciente}
+          episodioId={visitaAbierta}
+          onCerrar={() => setVisitaAbierta(null)}
+        />
       )}
     </section>
   );
-  const paginas: PaginaLibro[] = [
-    {
-      tipo: "presentacion",
-      titulo: "Índice de episodios",
-      contenido: (
-        <>
-          <p className="libro-kicker">HISTORIA CLÍNICA GENERAL</p>
-          <p>
-            {episodiosFiltrados.length} de {episodios.length} episodios
-            visibles.
-          </p>
-          {episodiosFiltrados.length ? (
-            <ol className="libro-indice">
-              {episodiosFiltrados.map((episodio, indice) => (
-                <li key={episodio.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDireccion("adelante");
-                      setPagina(
-                        vistaHistoria === "lectura" ? paginaEpisodio(indice) - 1 : Math.floor((paginaEpisodio(indice) - 1) / 2) * 2,
-                      );
-                    }}
-                  >
-                    <span>
-                      <strong>
-                        {episodio.id} · {episodio.tipo}
-                      </strong>
-                      <small>
-                        {episodio.medico} · Motivo: {episodio.motivo}
-                      </small>
-                    </span>
-                    <span>Pág. {paginaEpisodio(indice)}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <div className="libro-indice-vacio">
-              <Icon name="search" size={28} />
-              <strong>Sin resultados</strong>
-              <span>
-                No hay hojas que coincidan con los filtros seleccionados.
-              </span>
-            </div>
-          )}
-        </>
-      ),
-    },
-    {
-      tipo: "presentacion",
-      titulo: "Archivo clínico",
-      contenido: (
-        <>
-          <p className="libro-kicker">HISTORIA PERSONAL</p>
-          <h4>Información del expediente</h4>
-          <p>
-            Este expediente reúne las atenciones, evoluciones, indicaciones y
-            documentos clínicos del paciente.
-          </p>
-          <dl className="libro-ficha">
-            <div>
-              <dt>Paciente</dt>
-              <dd>{paciente.nombre}</dd>
-            </div>
-            <div>
-              <dt>Número de historia</dt>
-              <dd>{paciente.numeroHistoria}</dd>
-            </div>
-            <div>
-              <dt>Estado del file</dt>
-              <dd>{paciente.estado}</dd>
-            </div>
-            <div>
-              <dt>Dato relevante</dt>
-              <dd>{paciente.datoRelevante}</dd>
-            </div>
-          </dl>
-          <p className="libro-confidencial">
-            Uso exclusivo del personal autorizado.
-          </p>
-        </>
-      ),
-    },
-    {
-      tipo: "interior",
-      titulo: "Datos del paciente",
-      contenido: (
-        <>
-          <p>
-            <b>Paciente:</b> {paciente.nombre}
-          </p>
-          <p>
-            <b>CI:</b> {paciente.ci}
-          </p>
-          <p>
-            <b>Edad:</b> {Number.isFinite(paciente.edad) ? `${paciente.edad} años` : "No registrada"}
-          </p>
-          <p>
-            <b>Fecha de nacimiento:</b> {paciente.fechaNacimiento}
-          </p>
-          <hr />
-          <h4>Resumen clínico</h4>
-          <p>Las atenciones y documentos se incorporarán a este expediente.</p>
-        </>
-      ),
-    },
-    {
-      tipo: "interior",
-      titulo: "Documentos adjuntos",
-      contenido: (
-        <>
-          <p>
-            Las hojas cargadas desde archivos externos aparecerán aquí y se
-            podrán recorrer junto a los registros clínicos generados por el
-            sistema.
-          </p>
-          <div className="libro-documento">
-            <Icon name="fileText" size={24} />
-            <span>Sin documentos adjuntos</span>
-          </div>
-        </>
-      ),
-    },
-    ...episodiosFiltrados.flatMap((episodio): PaginaLibro[] => [
-      {
-        tipo: "separador",
-        titulo: "",
-        contenido: (
-          <div className="episodio-separador">
-            <span>{episodio.ejemplo ? 'EPISODIO DE EJEMPLO · DATOS FICTICIOS' : 'EPISODIO CLÍNICO'}</span>
-            <strong>{episodio.id}</strong>
-            <h3>{episodio.tipo}</h3>
-            <p>Historia clínica: {numerosHistoria.get(episodio.id) || 'Servicio sin identificar'}</p>
-            <p>{episodio.fecha ?? "Fecha no registrada"}</p>
-            <small>{episodio.medico}</small>
-          </div>
-        ),
-      },
-      {
-        tipo: "interior",
-        titulo: `${episodio.ejemplo ? 'EJEMPLO · ' : ''}${episodio.id} · Atención médica`,
-        contenido: (
-          <>
-            <p className="libro-fecha">
-              {episodio.fecha ?? "Fecha no registrada"} · {episodio.medico}
-            </p>
-            <p><b>Historia clínica:</b> {numerosHistoria.get(episodio.id) || 'Servicio sin identificar'}</p>
-            <p>
-              <b>Motivo:</b> {episodio.motivo}
-            </p>
-            <div className="libro-consulta-detalle">
-              {episodio.enfermedadActual && (
-                <p>
-                  <b>Enfermedad actual:</b> {episodio.enfermedadActual}
-                </p>
-              )}
-              {episodio.examenFisico && (
-                <p>
-                  <b>Examen físico:</b> {episodio.examenFisico}
-                </p>
-              )}
-              {episodio.antecedentes && (
-                <p>
-                  <b>Antecedentes:</b> {episodio.antecedentes}
-                </p>
-              )}
-              {episodio.notas && (
-                <p>
-                  <b>Notas médicas:</b> {episodio.notas}
-                </p>
-              )}
-              <h4>Signos vitales</h4>
-              {Object.entries(episodio.signosVitales).filter(
-                ([, valor]) => valor,
-              ).length ? (
-                <dl>
-                  {Object.entries(episodio.signosVitales)
-                    .filter(([, valor]) => valor)
-                    .map(([campo, valor]) => (
-                      <div key={campo}>
-                        <dt>{campo}</dt>
-                        <dd>{valor}</dd>
-                      </div>
-                    ))}
-                </dl>
-              ) : (
-                <p>Sin signos vitales registrados.</p>
-              )}
-            </div>
-          </>
-        ),
-      },
-      {
-        tipo: "interior",
-        titulo: `${episodio.id} · Indicaciones y estudios`,
-        contenido: (
-          <>
-            {listaDocumentos(
-              "Recetas e indicaciones",
-              episodio.recetas,
-              "Sin recetas registradas.",
-            )}
-            {listaDocumentos(
-              "Órdenes de estudios",
-              episodio.ordenes,
-              "Sin órdenes registradas.",
-            )}
-            {listaDocumentos(
-              "Resultados adjuntos",
-              episodio.resultados,
-              "Pendiente de resultados.",
-            )}
-            {listaDocumentos(
-              "Reconsultas del episodio",
-              episodio.reconsultas,
-              "Sin reconsultas registradas.",
-            )}
-          </>
-        ),
-      },
-    ]),
-  ];
-  const paginaActual = pagina < paginas.length ? pagina : 0;
-  const izquierda = paginas[paginaActual];
-  const derecha = paginas[paginaActual + 1];
-  if (!libroAbierto && vistaHistoria === "libro")
-    return (
-      <div className="libro-fondo" onMouseDown={onCerrar}>
-        <section
-          className="libro-modal libro-modal-cerrado"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Historia clínica cerrada de ${paciente.nombre}`}
-          onMouseDown={(event) => event.stopPropagation()}
-        >
-          {cabecera}
-          <div className="libro-vista-previa">
-            <div
-              className="libro-cerrado"
-              aria-label={`Tapa de la historia clínica de ${paciente.nombre}`}
-            >
-              <TapaHistoria paciente={paciente} />
-            </div>
-            <button
-              type="button"
-              className="libro-abrir"
-              onClick={() => {
-                setDireccion("adelante");
-                setPagina(0);
-                setLibroAbierto(true);
-              }}
-            >
-              <strong>Abrir historia clínica</strong>
-              <Icon name="chevronRight" size={20} />
-            </button>
-          </div>
-        </section>
-      </div>
-    );
-  const dibujarPagina = (
-    item: PaginaLibro,
-    lado: "izquierda" | "derecha",
-    numero: number,
-  ) => (
-    <article className={`libro-pagina ${lado} libro-${item.tipo}`}>
-      <span className="libro-numero">{numero}</span>
-      {item.titulo && <h3>{item.titulo}</h3>}
-      {item.contenido}
-    </article>
-  );
-  if (vistaHistoria === "lectura") return (
-    <div className="libro-fondo" onMouseDown={onCerrar}>
-      <section className="libro-modal historia-lectura" role="dialog" aria-modal="true" aria-label={"Historia clínica de " + paciente.nombre} onMouseDown={e => e.stopPropagation()}>
-        {cabecera}
-        <div className="historia-lectura-distribucion">
-          <nav className="historia-secciones" aria-label="Secciones de la historia">
-            <div className="historia-secciones-titulo"><Icon name="fileText" size={18} /><strong>Contenido del expediente</strong></div>
-            <small>{episodiosFiltrados.length} de {episodios.length} episodios visibles</small>
-            {paginas.map((item, indice) => <button type="button" key={indice} className={paginaActual === indice ? "activa" : ""} aria-current={paginaActual === indice ? "page" : undefined} onClick={() => setPagina(indice)}><span>{String(indice + 1).padStart(2, "0")}</span><strong>{item.titulo || "Documento"}</strong><Icon name="chevronRight" size={15} /></button>)}
-          </nav>
-          <main className="historia-hoja-lectura" key={paginaActual}>
-            <div className="historia-hoja-contexto"><span>EXPEDIENTE CLÍNICO</span><span>{paciente.numeroHistoria}</span></div>
-            {dibujarPagina(izquierda, "izquierda", paginaActual + 1)}
-          </main>
-        </div>
-        <footer className="historia-lectura-pie"><span>Sección {paginaActual + 1} de {paginas.length}</span><div><button type="button" disabled={paginaActual === 0} onClick={() => setPagina(p => Math.max(0, p - 1))}><Icon name="chevronLeft" size={16} />Anterior</button><button type="button" disabled={paginaActual + 1 >= paginas.length} onClick={() => setPagina(p => Math.min(paginas.length - 1, p + 1))}>Siguiente<Icon name="chevronRight" size={16} /></button></div></footer>
-      </section>
-    </div>
-  );
-  return (
-    <div className="libro-fondo" onMouseDown={onCerrar}>
-      <section
-        className="libro-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Historia clínica de ${paciente.nombre}`}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        {cabecera}
-        <div className="libro-cuerpo">
-          <button
-            type="button"
-            className="libro-navegar"
-            onClick={() => {
-              setDireccion("atras");
-              if (paginaActual === 0) setLibroAbierto(false);
-              else setPagina(Math.max(0, paginaActual - 2));
-            }}
-            aria-label={
-              paginaActual === 0
-                ? "Cerrar libro y ver tapa"
-                : "Páginas anteriores"
-            }
-          >
-            <Icon name="chevronLeft" size={22} />
-          </button>
-          <div
-            className={`libro ${direccion}`}
-            key={`${paginaActual}-${direccion}`}
-          >
-            {dibujarPagina(izquierda, "izquierda", paginaActual + 1)}
-            {derecha && dibujarPagina(derecha, "derecha", paginaActual + 2)}
-          </div>
-          <button
-            type="button"
-            className="libro-navegar"
-            disabled={!derecha || paginaActual + 2 >= paginas.length}
-            onClick={() => {
-              setDireccion("adelante");
-              setPagina(Math.min(paginas.length - 2, paginaActual + 2));
-            }}
-            aria-label="Páginas siguientes"
-          >
-            <Icon name="chevronRight" size={22} />
-          </button>
-        </div>
-        <footer>
-          Páginas {paginaActual + 1}
-          {derecha ? `–${paginaActual + 2}` : ""} de {paginas.length}
-        </footer>
-      </section>
-    </div>
-  );
+}
+
+export function HistoriaHojeable({ paciente, episodioId, onCerrar }: { paciente: PacienteHistoria; episodioId?: string; onCerrar: () => void }) {
+  return <HistoriaDocumentosPaciente paciente={paciente} episodioId={episodioId} onCerrar={onCerrar} />;
 }

@@ -294,12 +294,13 @@ export function camaDisponible(sala: string, cama: string, exceptoId = "") {
   );
 }
 
-export function salaDisponibleEnHorario(sala: string, fecha: string, hora: string, exceptoId = "") {
+export function salaDisponibleEnHorario(sala: string, fecha: string, hora: string, exceptoId = "", cama = "") {
   const ubicacion = sala.trim().toLocaleLowerCase("es");
   return !leerInternaciones().some((item) =>
     item.id !== exceptoId &&
     item.estado === "preinternacion" &&
     item.sala?.trim().toLocaleLowerCase("es") === ubicacion &&
+    (!cama || !item.cama || item.cama === cama) &&
     item.fechaIngreso === fecha &&
     item.horaIngreso === hora,
   );

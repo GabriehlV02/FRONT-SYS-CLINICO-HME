@@ -1,5 +1,6 @@
 import { controlEstatura } from "./controlEstatura";
-import { TablaBalancePaginada } from "../emergencias/TablaBalanceDiario";
+import { TablaBalanceDiario, TablaBalancePaginada } from "../emergencias/TablaBalanceDiario";
+import { descripcionTurno, registrosDelTurno, turnoDeRegistro } from "../../utils/turnosEnfermeria";
 import { useDiasInternacion } from "./diasInternacion";
 import { FormularioSignosVitales } from "../emergencias/FormularioSignosVitales";
 import { TablaEvolucionSignos } from "../emergencias/TablaEvolucionSignos";
@@ -27,6 +28,7 @@ import {
 } from "../laboratorio/almacenLaboratorio";
 import "./AtencionEnfermeriaInternacion.css";
 import "./BalanceEmergenciasCompartido.css";
+import "./AtencionEnfermeriaVisual.css";
 
 const campos = [["temperatura", "Temperatura", "°C"], ["glicemia", "Glicemia capilar", "mg/dL"], ["frecuenciaCardiaca", "Frecuencia cardíaca", "P/min"], ["frecuenciaRespiratoria", "Frecuencia respiratoria", "Res/min"], ["presionSistolica", "Presión sistólica", "mmHg"], ["presionDiastolica", "Presión diastólica", "mmHg"], ["saturacion", "Saturación ambiente", "%"], ["oxigeno", "Oxígeno", "L"], ["saturacionOxigeno", "Saturación con oxígeno", "%"], ["peso", "Peso", "kg"], ["estatura", "Estatura", "cm"], ["imc", "IMC", "kg/m²"]] as const;
 const camposRegistroSignos = campos.map(([id, etiqueta, unidad]) => ({ id, etiqueta, unidad }));
@@ -74,6 +76,12 @@ export function AtencionEnfermeriaInternacion({
   const [fechaHoraSignos, setFechaHoraSignos] = useState(fechaHoraActual);
   const [observacionSignos, setObservacionSignos] = useState("");
   const [balance, setBalance] = useState<RegistroBalanceInternacion[]>(() => leerBalanceInternacion(paciente.id));
+  const [turnoSeleccionado, setTurnoSeleccionado] = useState(() => turnoDeRegistro(fechaHoraActual()));
+  const turnosDisponibles = [...new Set([turnoSeleccionado, ...balance.map(turnoDeRegistro), ...evoluciones.map(turnoDeRegistro), ...signos.map(turnoDeRegistro)])].sort().reverse();
+  const evolucionesTurno = registrosDelTurno(evoluciones, turnoSeleccionado);
+  const signosTurno = registrosDelTurno(signos, turnoSeleccionado);
+  const balanceTurno = registrosDelTurno(balance, turnoSeleccionado);
+  const balanceNetoTurno = balanceTurno.reduce((suma, registro) => suma + (registro.tipo === "ingreso" ? registro.volumen : -registro.volumen), 0);
   const [formBalance, setFormBalance] = useState({ tipo: "ingreso" as "ingreso" | "egreso", volumen: "", detalle: "", detalleOtro: "", anotacion: "", ...fechaHoraActual() });
   const [errorBalance, setErrorBalance] = useState("");
   const [solicitudesLaboratorio, setSolicitudesLaboratorio] = useState<
@@ -301,7 +309,7 @@ export function AtencionEnfermeriaInternacion({
                         <article><small>Egresos</small><strong>{totalEgresos.toLocaleString("es-BO")} ml</strong></article>
                         <article className={balanceAcumulado < 0 ? "negativo" : "positivo"}><small>Balance acumulado</small><strong>{balanceAcumulado > 0 ? "+ " : ""}{balanceAcumulado.toLocaleString("es-BO")} ml</strong></article>
                       </div>
-                      {vistaBalance === "tabla" ? <TablaBalancePaginada key={paciente.id} registros={balance} /> : <>
+                      {vistaBalance === "tabla" ? <TablaBalancePaginada key={paciente.id} registros={balance} turnoSeleccionado={turnoSeleccionado} onTurnoChange={setTurnoSeleccionado} /> : <>
                       <section className="em-balance-emergencias-grafica" aria-label="Gráfica de ingresos y egresos">
                         <h4>Ingresos y egresos por movimiento</h4>
                         {puntosBalance.length ? (() => {
@@ -357,7 +365,7 @@ export function AtencionEnfermeriaInternacion({
                         {errorBalance && <p role="alert">{errorBalance}</p>}
                         <button type="submit"><Icon name="plus" size={16} /> Registrar balance</button>
                       </form>}
-                      
+
                       </div>
                     </section>
   );
@@ -382,6 +390,8 @@ export function AtencionEnfermeriaInternacion({
       >
         <header>
           <div className="enfermeria-resumen-identidad">
+            <span className="enfermeria-identidad-icono" aria-hidden="true"><Icon name="patient" size={27} /></span>
+            <small className="enfermeria-identidad-etiqueta">ATENCIÓN DE ENFERMERÍA</small>
             <h2 id="enfermeria-paciente-titulo" ref={titulo} tabIndex={-1}>
               {paciente.paciente}
             </h2>
@@ -437,18 +447,20 @@ export function AtencionEnfermeriaInternacion({
         </nav>
         {seccionPaciente === "reportes" && (
           <section className="enfermeria-reporte-panel" aria-labelledby="enfermeria-reporte-titulo">
-            <header><div><span>RESUMEN DE INTERNACIÓN</span><h3 id="enfermeria-reporte-titulo">Reportes de enfermería</h3><strong className="enfermeria-reporte-servicio">SERVICIO DE INTERNACIÓN</strong><p>Registros clínicos asociados a esta internación.</p></div><button type="button" onClick={() => window.print()}><Icon name="fileText" size={16} /> Imprimir reporte</button></header>
+            <header><div><span>REPORTE DEL TURNO · 12 HORAS</span><h3 id="enfermeria-reporte-titulo">Hoja de enfermería</h3><strong className="enfermeria-reporte-servicio">{paciente.paciente} · CI {paciente.ci || "Sin documento"}</strong><p>{descripcionTurno(turnoSeleccionado)}</p></div><button type="button" onClick={() => window.print()}><Icon name="fileText" size={16} /> Imprimir hoja del turno</button></header>
+            <label className="enfermeria-reporte-selector-turno">Turno que se incluirá en el reporte<select value={turnoSeleccionado} onChange={evento => setTurnoSeleccionado(evento.target.value)}>{turnosDisponibles.map(turno => <option key={turno} value={turno}>{descripcionTurno(turno)}</option>)}</select></label>
+            <section className="enfermeria-reporte-seccion em-balance-emergencias"><h4>Balance hídrico del turno</h4>{balanceTurno.length ? <TablaBalanceDiario fecha={turnoSeleccionado.slice(0, 10)} turno={turnoSeleccionado} registros={balanceTurno} /> : <p>Sin movimientos registrados en este turno.</p>}</section>
             <div className="enfermeria-reporte-metricas">
-              <article><small>Evoluciones</small><strong>{evoluciones.length}</strong></article>
-              <article><small>Tomas de signos</small><strong>{signos.length}</strong></article>
-              <article><small>Movimientos de balance</small><strong>{balance.length}</strong></article>
-              <article><small>Indicaciones</small><strong>{indicacionesLaboratorio.length}</strong></article>
-              <article><small>Balance acumulado</small><strong>{balanceAcumulado.toLocaleString("es-BO")} ml</strong></article>
+              <article><small>Evoluciones</small><strong>{evolucionesTurno.length}</strong></article>
+              <article><small>Tomas de signos</small><strong>{signosTurno.length}</strong></article>
+              <article><small>Movimientos de balance</small><strong>{balanceTurno.length}</strong></article>
+
+              <article><small>Balance del turno</small><strong>{balanceNetoTurno.toLocaleString("es-BO")} ml</strong></article>
             </div>
             <section className="enfermeria-reporte-seccion"><h4>Últimos registros de enfermería</h4>
-              {evoluciones.length ? <ol>{evoluciones.slice().reverse().slice(0, 5).map((item) => <li key={item.id}><time>{new Date(`${item.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {item.hora}</time><p>{item.texto}</p></li>)}</ol> : <p className="enfermeria-reporte-vacio">Aún no hay evoluciones registradas para esta internación.</p>}
+              {evolucionesTurno.length ? <ol>{evolucionesTurno.slice().reverse().map((item) => <li key={item.id}><time>{new Date(`${item.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {item.hora}</time><p>{item.texto}</p></li>)}</ol> : <p className="enfermeria-reporte-vacio">Aún no hay evoluciones registradas para esta internación.</p>}
             </section>
-            {signos.length > 0 && <section className="enfermeria-reporte-seccion"><h4>Última toma de signos vitales</h4>{(() => { const toma = signos.at(-1)!; return <div className="enfermeria-reporte-signos"><span>Temperatura <b>{toma.temperatura} °C</b></span><span>Frecuencia cardíaca <b>{toma.frecuenciaCardiaca} lpm</b></span><span>Frecuencia respiratoria <b>{toma.frecuenciaRespiratoria} rpm</b></span><span>Saturación <b>{toma.saturacion}%</b></span><span>Presión arterial <b>{toma.presionSistolica}/{toma.presionDiastolica} mmHg</b></span><time>{new Date(`${toma.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {toma.hora}</time></div>; })()}</section>}
+            {signosTurno.length > 0 && <section className="enfermeria-reporte-seccion"><h4>Última toma de signos vitales</h4>{(() => { const toma = signosTurno.at(-1)!; return <div className="enfermeria-reporte-signos"><span>Temperatura <b>{toma.temperatura} °C</b></span><span>Frecuencia cardíaca <b>{toma.frecuenciaCardiaca} lpm</b></span><span>Frecuencia respiratoria <b>{toma.frecuenciaRespiratoria} rpm</b></span><span>Saturación <b>{toma.saturacion}%</b></span><span>Presión arterial <b>{toma.presionSistolica}/{toma.presionDiastolica} mmHg</b></span><time>{new Date(`${toma.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {toma.hora}</time></div>; })()}</section>}
           </section>
         )}
         {seccionPaciente === "ingreso" && unidad !== "uci" && (
@@ -456,6 +468,7 @@ export function AtencionEnfermeriaInternacion({
           <section className="enfermeria-evolucion">
             <div className="enfermeria-evolucion-layout">
               <form className="enfermeria-evolucion-form" onSubmit={guardarEvolucion}>
+                <header className="enfermeria-evolucion-encabezado"><span aria-hidden="true"><Icon name="fileText" size={21} /></span><div><small>SEGUIMIENTO DEL PACIENTE</small><h3>Registrar evolución</h3></div></header>
                 <label className="enfermeria-evolucion-texto">
                   Evolución de enfermería
                   <textarea
@@ -512,7 +525,7 @@ export function AtencionEnfermeriaInternacion({
                     ))}
                   </div>
                 ) : (
-                  <p className="enfermeria-evolucion-vacia">Todavía no hay anotaciones para esta internación.</p>
+                  <div className="enfermeria-evolucion-vacia"><Icon name="clipboardMedical" size={30} /><strong>Sin evoluciones registradas</strong><p>Las anotaciones que guardes durante esta internación aparecerán aquí.</p></div>
                 )}
               </aside>
             </div>

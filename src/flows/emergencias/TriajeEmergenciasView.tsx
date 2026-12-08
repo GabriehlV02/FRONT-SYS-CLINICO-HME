@@ -38,7 +38,7 @@ import {
   type CuentaEmergencia,
 } from "./emergenciasApi";
 import { camposParaServicio } from "../triaje/camposSignosVitales";
-import { cancelarPreinternacion, crearPreinternacion, salaDisponibleEnHorario } from "../internacion/registroInternaciones";
+import { camaDisponible, cancelarPreinternacion, crearPreinternacion, salaDisponibleEnHorario } from "../internacion/registroInternaciones";
 import {
   useCatalogoSignosVitales,
   useServiciosSignosVitales,
@@ -791,10 +791,12 @@ export function TriajeEmergenciasView({
     [revisionIdentidad, setRevisionIdentidad] = useState(0);
   const pacienteSeleccionadoRef = useRef<{ id: string; datos: Identidad } | null>(null);
   const [trasladoModal, setTrasladoModal] = useState(false);
+  const retornoTrasladoRef = useRef<typeof seccionClinica | null>(null);
   const [destinoTraslado, setDestinoTraslado] = useState<"sala" | "ambulancia" | "uci">("sala");
   const [motivoAmbulancia, setMotivoAmbulancia] = useState("");
   const [destinoAmbulancia, setDestinoAmbulancia] = useState("");
   const [salaTraslado, setSalaTraslado] = useState("105");
+  const [camaUciTraslado, setCamaUciTraslado] = useState("");
   const [fechaTraslado, setFechaTraslado] = useState(() => new Date().toLocaleDateString("en-CA"));
   const [horaTraslado, setHoraTraslado] = useState(() => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5));
   const [cobroModal, setCobroModal] = useState(false),
@@ -958,6 +960,8 @@ export function TriajeEmergenciasView({
     return () => window.removeEventListener("keydown", cerrarConEscape);
   }, [nueva]);
   function seleccionar(id: string) {
+    retornoTrasladoRef.current = null;
+    setTrasladoModal(false);
     setActiva(id);
     setSeccionClinica("ingreso");
     setIdentidad(null);
@@ -976,6 +980,8 @@ export function TriajeEmergenciasView({
     setError("");
   }
   function salirDeAtencion() {
+    retornoTrasladoRef.current = null;
+    setTrasladoModal(false);
     setActiva("");
     setSeccionClinica("ingreso");
     setIdentidad(null);
@@ -1170,6 +1176,14 @@ export function TriajeEmergenciasView({
       { registroId },
       `${nombre}: uso pausado y costo acumulado guardado.`,
     );
+  }
+  function cerrarDatosPaciente() {
+    setIdentidad(null);
+    if (retornoTrasladoRef.current !== null) {
+      setSeccionClinica(retornoTrasladoRef.current);
+      retornoTrasladoRef.current = null;
+      setTrasladoModal(true);
+    }
   }
   function abrirDatosPaciente() {
     if (!cuenta) return;
@@ -1653,6 +1667,7 @@ export function TriajeEmergenciasView({
 
   async function trasladarAInternacion() {
     if (!cuenta || !cuenta.identidad?.documento?.trim()) return;
+    if (destinoTraslado === "uci" && !["1", "2"].includes(camaUciTraslado)) return;
     let preinternacionId = "";
     setOcupado(true);
     setError("");
@@ -1678,7 +1693,10 @@ export function TriajeEmergenciasView({
         return;
       }
         const salaReservada = destinoTraslado === "sala" ? salaTraslado : "UCI";
-        if (!salaDisponibleEnHorario(salaReservada, new Date(`${fechaTraslado}T00:00:00`).toLocaleDateString("es-BO"), horaTraslado)) {
+        if (destinoTraslado === "uci" && !camaDisponible(salaReservada, camaUciTraslado)) {
+          throw new Error("La cama UCI seleccionada está ocupada. Selecciona otra cama.");
+        }
+        if (!salaDisponibleEnHorario(salaReservada, new Date(`${fechaTraslado}T00:00:00`).toLocaleDateString("es-BO"), horaTraslado, "", destinoTraslado === "uci" ? camaUciTraslado : "")) {
           throw new Error("Esa sala ya tiene una solicitud para la misma fecha y hora. Elige otro horario o sala.");
         }
         const fechaProgramada = new Date(`${fechaTraslado}T00:00:00`).toLocaleDateString("es-BO");
@@ -1691,10 +1709,11 @@ export function TriajeEmergenciasView({
           fechaIngreso: fechaProgramada,
           horaIngreso: horaTraslado,
           sala: salaReservada,
+          ...(destinoTraslado === "uci" ? { cama: camaUciTraslado } : {}),
           origen: "Emergencias",
           servicio: destinoTraslado === "uci" ? "UCI · Unidad de Cuidados Intensivos" : "Internación",
           tipoSala: destinoTraslado === "uci" ? "UCI" : "Sala de internación",
-          observaciones: `Traslado solicitado desde Emergencias para ${fechaProgramada} a las ${horaTraslado}. Sala reservada: ${destinoTraslado === "sala" ? salaTraslado : "UCI"}. Pendiente de aprobación de Enfermería.`,
+          observaciones: `Traslado solicitado desde Emergencias para ${fechaProgramada} a las ${horaTraslado}. Sala reservada: ${destinoTraslado === "sala" ? salaTraslado : `UCI, cama ${camaUciTraslado}`}. Pendiente de aprobación de Enfermería.`,
           datosPaciente: {
             nacimiento: identidadPaciente.nacimiento || "",
             sexo: identidadPaciente.sexo || "",
@@ -2554,11 +2573,11 @@ export function TriajeEmergenciasView({
                 <div
                   className={identidad && !recepcion ? "em-identidad-modal-fondo" : "em-identidad-enlinea"}
                   onMouseDown={(evento) => {
-                    if (evento.target === evento.currentTarget) setIdentidad(null);
+                    if (evento.target === evento.currentTarget) cerrarDatosPaciente();
                   }}
                   onKeyDown={(evento) => {
                     if (evento.key === "Escape" && identidad && !recepcion)
-                      setIdentidad(null);
+                      cerrarDatosPaciente();
                   }}
                 >
                 <section
@@ -2587,7 +2606,7 @@ export function TriajeEmergenciasView({
                         type="button"
                         className="em-identidad-modal-cerrar"
                         aria-label="Cerrar edición de datos"
-                        onClick={() => setIdentidad(null)}
+                        onClick={() => cerrarDatosPaciente()}
                       >
                         <Icon name="close" size={19} />
                       </button>
@@ -2619,7 +2638,7 @@ export function TriajeEmergenciasView({
                             "Datos guardados en la cuenta.",
                           )
                         )
-                          setIdentidad(null);
+                          cerrarDatosPaciente();
                       }}
                     >
                       <PacienteIngresoEmergencia
@@ -2679,7 +2698,7 @@ export function TriajeEmergenciasView({
                       <div className="em-acciones em-identidad-acciones">
                         <button
                           type="button"
-                          onClick={() => setIdentidad(null)}
+                          onClick={() => cerrarDatosPaciente()}
                         >
                           Cancelar
                         </button>
@@ -3429,8 +3448,8 @@ export function TriajeEmergenciasView({
               <label className={destinoTraslado === "uci" ? "seleccionado" : ""}><input type="radio" name="destinoTraslado" value="uci" checked={destinoTraslado === "uci"} onChange={() => setDestinoTraslado("uci")} /><Icon name="heartbeat" size={24} /><span><strong>UCI · Unidad de Cuidados Intensivos</strong></span></label>
             </fieldset>
             {(destinoTraslado === "sala" || destinoTraslado === "uci") && <div className="em-traslado-programacion">
-              <label>{destinoTraslado === "uci" ? "Sala UCI" : "Número de sala"}
-                {destinoTraslado === "uci" ? <input value="UCI" readOnly aria-label="Sala UCI" /> : <select value={salaTraslado} onChange={(evento) => setSalaTraslado(evento.target.value)} aria-label="Número de sala"><option value="">Seleccionar sala</option>{[101,102,103,105,106,107,108,109,110,111,112,113].map((numero) => <option key={numero} value={String(numero)}>Sala {numero}</option>)}</select>}
+              <label>{destinoTraslado === "uci" ? "Cama UCI" : "Número de sala"}
+                {destinoTraslado === "uci" ? <select value={camaUciTraslado} onChange={(evento) => setCamaUciTraslado(evento.target.value)} aria-label="Cama UCI" required><option value="">Seleccionar cama</option>{["1", "2"].map((cama) => <option key={cama} value={cama} disabled={!camaDisponible("UCI", cama)}>Cama {cama}{!camaDisponible("UCI", cama) ? " (ocupada)" : ""}</option>)}</select> : <select value={salaTraslado} onChange={(evento) => setSalaTraslado(evento.target.value)} aria-label="Número de sala"><option value="">Seleccionar sala</option>{[101,102,103,105,106,107,108,109,110,111,112,113].map((numero) => <option key={numero} value={String(numero)}>Sala {numero}</option>)}</select>}
               </label>
               <label>Fecha de traslado<input type="date" value={fechaTraslado} min={new Date().toLocaleDateString("en-CA")} onChange={(evento) => setFechaTraslado(evento.target.value)} /></label>
               <label>Hora de traslado<input type="time" value={horaTraslado} onChange={(evento) => setHoraTraslado(evento.target.value)} /></label>
@@ -3453,10 +3472,10 @@ export function TriajeEmergenciasView({
               <label>Fecha del traslado<input type="date" value={fechaTraslado} min={new Date().toLocaleDateString("en-CA")} onChange={(evento) => setFechaTraslado(evento.target.value)} required /></label>
               <label>Hora del traslado<input type="time" value={horaTraslado} onChange={(evento) => setHoraTraslado(evento.target.value)} required /></label>
             </div>}
-            {!cuenta.identidad?.documento?.trim() && <div className="em-traslado-modal-error" role="alert"><p>Completa el documento del paciente antes de confirmar el traslado.</p><button type="button" onClick={() => { setTrasladoModal(false); abrirDatosPaciente(); }}>Completar CI del paciente</button></div>}
+            {!cuenta.identidad?.documento?.trim() && <div className="em-traslado-modal-error" role="alert"><p>Completa el documento del paciente antes de confirmar el traslado.</p><button type="button" onClick={() => { retornoTrasladoRef.current = seccionClinica; setTrasladoModal(false); abrirDatosPaciente(); }}>Completar datos del paciente</button></div>}
             <footer>
               <button type="button" disabled={ocupado} onClick={() => setTrasladoModal(false)}>Cancelar</button>
-              <button type="submit" className="em-traslado-confirmar" disabled={ocupado || !cuenta.identidad?.documento?.trim() || ((destinoTraslado === "sala" || destinoTraslado === "uci") && (!fechaTraslado || !horaTraslado || (destinoTraslado === "sala" && !salaTraslado))) || (destinoTraslado === "ambulancia" && (!motivoAmbulancia || !destinoAmbulancia.trim()))}><Icon name={destinoTraslado === "ambulancia" ? "ambulance" : "bed"} size={16} />{ocupado ? "Procesando traslado…" : "Trasladar paciente"}</button>
+              <button type="submit" className="em-traslado-confirmar" disabled={ocupado || !cuenta.identidad?.documento?.trim() || ((destinoTraslado === "sala" || destinoTraslado === "uci") && (!fechaTraslado || !horaTraslado || (destinoTraslado === "sala" && !salaTraslado) || (destinoTraslado === "uci" && !camaUciTraslado))) || (destinoTraslado === "ambulancia" && (!motivoAmbulancia || !destinoAmbulancia.trim()))}><Icon name={destinoTraslado === "ambulancia" ? "ambulance" : "bed"} size={16} />{ocupado ? "Procesando traslado…" : "Trasladar paciente"}</button>
             </footer>
           </form>
         </div>

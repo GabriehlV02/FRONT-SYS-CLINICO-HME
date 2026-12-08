@@ -1,0 +1,45 @@
+﻿.internacion-atencion-activa .internacion-atencion-info { display:grid; grid-template-columns:minmax(0,1fr) 200px; gap:12px 18px; padding:18px; border:1px solid #8abddc; border-top:3px solid #128dbb; border-radius:13px; background:#f5faff; box-shadow:none; }
+.internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-cabecera { grid-column:1; grid-row:1; display:grid; grid-template-columns:minmax(240px,2.1fr) repeat(4,minmax(110px,1fr)); gap:12px; align-items:stretch; padding:0; border:0; background:transparent; }
+.internacion-atencion-activa .internacion-atencion-cabecera > .internacion-cabecera-identidad { display:flex; flex-wrap:wrap; align-content:center; align-items:center; gap:5px 9px; min-width:0; padding:13px 14px; border:1px solid #9bcbe7; border-left:4px solid #078abf; border-radius:9px; background:#e3f2fb; }
+.internacion-atencion-activa .internacion-cabecera-etiqueta { color:#34749a; font-size:11px; font-weight:500; }
+.internacion-atencion-activa .internacion-cabecera-identidad h2 { margin:0; color:#14557e; font-size:clamp(17px,1.2vw,22px); line-height:1.35; overflow-wrap:anywhere; }
+.internacion-atencion-activa .internacion-atencion-cabecera > .internacion-cabecera-documento,
+.internacion-atencion-activa .internacion-atencion-contexto > div { display:flex; flex-wrap:wrap; align-items:center; align-content:center; gap:6px 8px; min-width:0; padding:12px; border:1px solid #a8cde5; border-radius:9px; background:#edf6fc; }
+.internacion-atencion-activa .internacion-cabecera-documento > span,
+.internacion-atencion-activa .internacion-atencion-contexto > div > span { color:#37769b; font-size:10px; font-weight:500; text-transform:none; letter-spacing:0; }
+.internacion-atencion-activa .internacion-cabecera-documento strong,
+.internacion-atencion-activa .internacion-atencion-contexto strong { color:#245d80; font-size:13px; font-weight:600; white-space:normal; }
+.internacion-atencion-activa .internacion-atencion-cabecera > .internacion-atencion-contexto { display:contents; }
+.internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-datos { grid-column:1; grid-row:2; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:0; border:0; background:transparent; }
+.internacion-atencion-activa .internacion-atencion-info .internacion-atencion-datos > article { display:flex; align-items:center; gap:10px; min-width:0; padding:11px 14px; border:1px solid #b1d9d1; border-left:3px solid #72afa3; border-radius:8px; background:#edf8f4; }
+.internacion-atencion-activa .internacion-atencion-info .internacion-atencion-datos > article + article { border-color:#cabee3; border-left:3px solid #9b87bf; background:#f2eef9; }
+.internacion-atencion-activa .internacion-atencion-datos article > span { display:none; }
+.internacion-atencion-activa .internacion-atencion-datos article > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 9px; min-width:0; }
+.internacion-atencion-activa .internacion-atencion-datos small { color:#34749a; font-size:10px; font-weight:500; text-transform:none; letter-spacing:0; }
+.internacion-atencion-activa .internacion-atencion-datos strong { color:#285f80; font-size:13px; font-weight:500; white-space:normal; overflow-wrap:anywhere; }
+.internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-diagnostico { grid-column:1; grid-row:3; display:flex; align-items:baseline; flex-wrap:wrap; gap:7px 10px; justify-self:start; max-width:100%; padding:9px 13px; border:1px solid #e8d2a4; border-radius:7px; background:#fff7e8; }
+.internacion-atencion-info > .internacion-atencion-diagnostico span { font-size:10px; color:#8a7044; }
+.internacion-atencion-info > .internacion-atencion-diagnostico strong { font-size:13px; color:#596f80; font-weight:500; overflow-wrap:anywhere; }
+.internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-acciones { grid-column:2; grid-row:1 / 4; display:flex; flex-direction:column; justify-content:center; gap:9px; align-self:stretch; padding:12px; border:1px solid #9fc7df; border-left:2px solid #80b5d3; border-radius:11px; background:#eaf3f9; }
+.internacion-atencion-activa .internacion-atencion-acciones button { width:100%; min-height:43px; padding:10px; border-radius:8px; font-size:12px; box-shadow:none; }
+.internacion-atencion-activa .internacion-atencion-acciones .internacion-accion-alta { border:1px solid #087dab; background:#087fab; color:#fff; }
+.internacion-atencion-activa .internacion-atencion-acciones .internacion-accion-traslado { border:1px solid #ea8609; background:#f18c08; color:#fff; }
+.internacion-atencion-activa .internacion-atencion-acciones button:hover { filter:brightness(.95); }
+.internacion-atencion-activa .internacion-atencion-acciones button:focus-visible { outline:3px solid #8bcdf9; outline-offset:3px; }
+.internacion-atencion-activa .internacion-subvistas { margin-top:0; border-radius:0 0 12px 12px; overflow:hidden; }
+.internacion-atencion-activa .internacion-subvistas-tabs { display:flex; gap:6px; padding:6px 12px; background:#edf6fc; overflow-x:auto; }
+.internacion-atencion-activa .internacion-subvistas-tabs button { min-height:44px; border:1px solid #b8d9ee; border-radius:8px; background:#fff; color:#26688f; white-space:nowrap; }
+.internacion-atencion-activa .internacion-subvistas-tabs button.activa { border-color:#087fae; background:linear-gradient(110deg,#087eaf,#0b96b4); color:#fff; }
+@media(max-width:1400px) {
+ .internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-cabecera { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .internacion-atencion-activa .internacion-atencion-cabecera > .internacion-cabecera-identidad { grid-column:1 / -1; }
+}
+@media(max-width:900px) {
+ .internacion-atencion-activa .internacion-atencion-info { grid-template-columns:minmax(0,1fr); padding:14px; }
+ .internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-acciones { grid-column:1; grid-row:4; flex-direction:row; }
+}
+@media(max-width:560px) {
+ .internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-cabecera { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-datos { grid-template-columns:minmax(0,1fr); }
+ .internacion-atencion-activa .internacion-atencion-info > .internacion-atencion-acciones { flex-direction:column; }
+}

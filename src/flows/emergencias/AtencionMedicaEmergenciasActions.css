@@ -83,6 +83,9 @@
 .em-resumen-ordenes .em-panel-titulo small { display: block; margin-top: 4px; line-height: 1.4; }
 .em-resumen-ordenes .em-accesos-orden-panel { gap: 7px; margin-bottom: 16px; }
 .em-resumen-ordenes .em-accesos-orden-panel button { min-height: 40px; border-radius: 8px; font-weight: 700; }
+.sistema-app .em-medica .em-accesos-orden-panel button.em-orden-internacion { color: #fff; border-color: #178367; background: #178367; }
+.sistema-app .em-medica .em-accesos-orden-panel button.em-orden-internacion:hover { color: #fff; border-color: #10664f; background: #10664f; }
+.sistema-app .em-medica .em-accesos-orden-panel button.em-orden-internacion:focus-visible { outline: 3px solid #8bd8bf; outline-offset: 2px; }
 .em-resumen-ordenes .em-prescribir-buscador { gap: 10px; margin: 0; padding-top: 14px; border-top: 1px solid #e3eef5; }
 .em-resumen-ordenes .em-prescribir-entrada > span { font-size: 11px; }
 .em-resumen-ordenes .em-prescribir-entrada > div { background: #fff; }

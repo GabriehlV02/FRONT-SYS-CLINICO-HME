@@ -7,10 +7,11 @@ import { BuscadorDiagnostico } from "../consultorio/BuscadorDiagnostico";
 import "./CierreAtencionVisual.css";
 import { AntecedentesConsulta, antecedentesConsultaVacios, type DatosAntecedentesConsulta } from "../consultorio/AntecedentesConsulta";
 import Icon from "../../radius/componentes/Icono";
+import CamposIdentidadRecepcion from "./CamposIdentidadRecepcion";
+import "./CompletarDatosMedico.css";
 import {
   apiEmergencias,
   itemSeCobraPorHora,
-  camposIdentidad,
   fechaEmergencia,
   nombrePaciente,
   tiposOrden,
@@ -1423,27 +1424,25 @@ function AtencionPaciente({
         )}
         {identidad && (
           <div
-            className="em-modal-orden"
+            className="em-modal-orden em-completar-datos-fondo"
             role="presentation"
             onMouseDown={(evento) => {
               if (evento.target === evento.currentTarget) setIdentidad(null);
             }}
           >
             <section
-              className="em-panel em-orden-estudio"
+              className="em-panel em-orden-estudio em-completar-datos registro-paciente-modal"
               role="dialog"
               aria-modal="true"
               aria-labelledby="em-datos-paciente-titulo"
             >
               <header className="em-panel-titulo">
+                <span className="registro-paciente-titulo-icono"><Icon name="users" size={21} /></span>
                 <div>
+                  <p>DATOS DEL PACIENTE</p>
                   <h3 id="em-datos-paciente-titulo">
                     Completar datos del paciente
                   </h3>
-                  <small>
-                    Revisa lo registrado y completa o corrige la información
-                    conocida.
-                  </small>
                 </div>
                 <button
                   type="button"
@@ -1466,6 +1465,7 @@ function AtencionPaciente({
                     setIdentidad(null);
                 }}
               >
+                <div className="registro-paciente-contenido em-completar-datos-contenido">
                 <PacienteIngresoEmergencia
                   onSeleccionar={(p) => {
                     if (p)
@@ -1476,6 +1476,8 @@ function AtencionPaciente({
                               datos: {
                                 ...actual.datos,
                                 nombres: p.nombres,
+                                apellidoPaterno: p.primerApellido,
+                                apellidoMaterno: p.segundoApellido,
                                 apellidos: [p.primerApellido, p.segundoApellido]
                                   .filter(Boolean)
                                   .join(" "),
@@ -1484,36 +1486,34 @@ function AtencionPaciente({
                                 sexo: p.sexo,
                                 telefono: p.telefono,
                                 direccion: p.direccion,
+                                complemento: p.complementoCi || "",
+                                expedidoEn: p.expedidoEn || "",
+                                ciConQr: String(Boolean(p.ciConQr)),
+                                nit: p.nit || "",
+                                razonSocial: p.razonSocial || "",
+                                pais: p.pais || "Bolivia",
+                                departamento: p.departamento || "Cochabamba",
+                                ciudad: p.ciudad || "",
+                                zonaBarrio: p.zonaBarrio || "",
+                                familiar: p.responsableNombre || "",
+                                documentoFamiliar: p.responsableCi || "",
+                                telefonoFamiliar: p.responsableTelefono || "",
+                                parentesco: p.responsableParentesco || "",
                               },
                             }
                           : actual,
                       );
                   }}
                 />
-                <div className="em-form-grid">
-                  {camposIdentidad.map(([campo, etiqueta]) => (
-                    <label key={campo}>
-                      {etiqueta}
-                      <input
-                        type={campo === "nacimiento" ? "date" : "text"}
-                        maxLength={200}
-                        value={identidad.datos[campo] || ""}
-                        onChange={(evento) =>
-                          setIdentidad((actual) =>
-                            actual
-                              ? {
-                                  ...actual,
-                                  datos: {
-                                    ...actual.datos,
-                                    [campo]: evento.target.value,
-                                  },
-                                }
-                              : actual,
-                          )
-                        }
-                      />
-                    </label>
-                  ))}
+                <CamposIdentidadRecepcion datos={{
+                  ...identidad.datos,
+                  apellidoPaterno: identidad.datos.apellidoPaterno ?? identidad.datos.apellidos ?? "",
+                  apellidoMaterno: identidad.datos.apellidoMaterno || "",
+                }} onChange={datos => setIdentidad(actual => actual ? { ...actual, datos: { ...datos, apellidos: [datos.apellidoPaterno, datos.apellidoMaterno].filter(Boolean).join(" ") } } : actual)} />
+                <fieldset><legend>Información de emergencia</legend><div className="registro-paciente-grid">
+                  {[['procedencia', 'Procedencia'], ['profesion', 'Profesión / ocupación']].map(([campo, etiqueta]) => <label key={campo}>{etiqueta}<input value={identidad.datos[campo] || ""} onChange={e => setIdentidad(actual => actual ? { ...actual, datos: { ...actual.datos, [campo]: e.target.value } } : actual)} /></label>)}
+                </div></fieldset>
+                {error && <p className="em-error" role="alert">{error}</p>}
                 </div>
                 <div className="em-acciones">
                   <button type="button" onClick={() => setIdentidad(null)}>
@@ -2594,10 +2594,9 @@ function AtencionPaciente({
               <button onClick={() => abrirOrden("laboratorio")}>
                 <Icon name="lab" size={15} /> Laboratorio
               </button>
-              <button onClick={() => abrirOrden("internacion")}>
-                Internación
+              <button className="em-orden-internacion" onClick={() => abrirOrden("internacion")}>
+                Orden de internación
               </button>
-              <button onClick={() => abrirOrden('imagenologia')}>Imagenología</button>
             </nav>
           )}
           {!cuenta.fin && (

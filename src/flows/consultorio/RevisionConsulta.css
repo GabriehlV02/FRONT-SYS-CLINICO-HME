@@ -262,3 +262,39 @@
     padding: 10px;
   }
 }
+
+/* Examen físico compacto, con campos definidos y contraste uniforme. */
+.sistema-app .consulta-revision-sistemas{border:1px solid #cbdfea;border-top:3px solid #258bb8;border-radius:13px;box-shadow:0 4px 16px #245b7d09}
+.sistema-app .consulta-revision-sistemas>summary{padding:13px 17px;background:linear-gradient(100deg,#eef7fc,#fbfdff);color:#285c7d;font-size:14px;font-weight:700}
+.sistema-app .consulta-revision-sistemas>summary>svg{padding:4px;box-sizing:content-box;background:#e1eef8;border-radius:7px;color:#387ca2;width:14px;height:14px}
+.sistema-app .consulta-revision-sistemas .consulta-revision-contenido{padding:12px;gap:8px;background:#fff}
+.sistema-app .consulta-revision-sistemas .revision-tabla-contenedor{border:1px solid #d8e5ef;border-radius:9px;overflow:auto}
+.sistema-app .consulta-revision-sistemas .revision-tabla{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px;margin:0}
+.sistema-app .consulta-revision-sistemas .revision-tabla thead th{padding:10px 13px;background:#286b90;color:#fff;border:0;border-right:1px solid #ffffff24;font-size:10px;font-weight:700;letter-spacing:.055em;line-height:1.5;text-align:left}
+.sistema-app .consulta-revision-sistemas .revision-tabla thead th:first-child{width:26%}
+.sistema-app .consulta-revision-sistemas .revision-tabla thead th:nth-child(2){width:76px;text-align:center;white-space:nowrap}
+.sistema-app .consulta-revision-sistemas .revision-tabla tbody :is(th,td){padding:6px 12px;height:auto;border:0;border-bottom:1px solid #e1eaf2;background:#fff;vertical-align:middle;line-height:1.5}
+.sistema-app .consulta-revision-sistemas .revision-tabla tbody tr:nth-child(even) :is(th,td){background:#f7fafd}
+.sistema-app .consulta-revision-sistemas .revision-tabla tbody tr:last-child :is(th,td){border-bottom:0}
+.sistema-app .consulta-revision-sistemas .revision-tabla tbody th{color:#315774;font-size:11px;font-weight:650;text-transform:none;letter-spacing:.01em}
+.sistema-app .consulta-revision-sistemas .revision-tabla tbody tr:hover :is(th,td){background:#eef6fc}
+.sistema-app .consulta-revision-sistemas .revision-tabla tbody tr:has(input:checked) th{box-shadow:inset 3px 0 #4d9ba7}
+.sistema-app .consulta-revision-sistemas .revision-tabla .revision-tabla-normal{text-align:center;border-inline:1px solid #e7eef4}
+.sistema-app .consulta-revision-sistemas .revision-tabla input[type=checkbox]{appearance:none;display:inline-grid;place-content:center;box-sizing:border-box;width:19px;min-width:19px;height:19px;min-height:19px;padding:0;margin:0;border:1.5px solid #a9c4d7;border-radius:5px;background:#fff;cursor:pointer;vertical-align:middle}
+.sistema-app .consulta-revision-sistemas .revision-tabla input[type=checkbox]:checked{background:#277f9e;border-color:#277f9e}
+.sistema-app .consulta-revision-sistemas .revision-tabla input[type=checkbox]:checked::after{content:'';width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.sistema-app .consulta-revision-sistemas .revision-tabla textarea{min-height:34px;height:34px;padding:6px 10px;margin:0;border:1px solid #dce6ee;border-radius:7px;background:#fff;color:#2e526e;font:400 12px/20px Arial,sans-serif;resize:vertical;box-shadow:none}
+.sistema-app .consulta-revision-sistemas .revision-tabla textarea::placeholder{color:#8497a6;font-size:12px}
+.sistema-app .consulta-revision-sistemas .revision-tabla textarea:hover:not(:disabled){border-color:#a9c9de}
+.sistema-app .consulta-revision-sistemas .revision-tabla :is(input,textarea):focus-visible{outline:2px solid #80b8d9;outline-offset:2px}
+.sistema-app .consulta-revision-sistemas .revision-tabla :disabled{opacity:.7;cursor:default}
+@media(max-width:600px){.sistema-app .consulta-revision-sistemas .consulta-revision-contenido{padding:8px}.sistema-app .consulta-revision-sistemas .revision-tabla{min-width:480px}.sistema-app .consulta-revision-sistemas .revision-tabla thead th:first-child{width:30%}.sistema-app .consulta-revision-sistemas .revision-tabla thead th:nth-child(2){width:60px}}
+
+/* Menor altura de filas y campos del examen físico. */
+.sistema-app .consultorio-vista .consulta-revision-sistemas>summary{padding:10px 15px;font-size:13px}
+.sistema-app .consultorio-vista .consulta-revision-sistemas .consulta-revision-contenido{padding:8px 10px}
+.sistema-app .consultorio-vista .consulta-revision-sistemas .revision-tabla thead th{padding:7px 11px;font-size:10px}
+.sistema-app .consultorio-vista .consulta-revision-sistemas .revision-tabla tbody :is(th,td){padding:4px 10px;height:auto;line-height:1.4}
+.sistema-app .consultorio-vista .consulta-revision-sistemas .revision-tabla textarea{height:28px;min-height:28px;padding:4px 8px;line-height:18px;font-size:11px}
+.sistema-app .consultorio-vista .consulta-revision-sistemas .revision-tabla textarea::placeholder{font-size:11px}
+.sistema-app .consultorio-vista .consulta-revision-sistemas .revision-tabla input[type=checkbox]{width:17px;min-width:17px;height:17px;min-height:17px;border-radius:4px}

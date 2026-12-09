@@ -1,5 +1,6 @@
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
+import type { PacienteRegistrado } from '../../radius/vistas/pacientes/ModalRegistroPaciente';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { fechaISOEnBolivia } from "../../utils/fechaBolivia";
@@ -8,7 +9,7 @@ import { HojaLaboratorios } from "./HojaLaboratorios";
 import type { CitaConfirmada } from "./AgendaAmbulatoriaView";
 import "./ConsultaMedicaView.css";
 import "./ConsultaImpresion.css";
-import estilosImpresion from "./ConsultaImpresion.css?inline";
+import { crearPdfDocumentosConsulta } from './pdfDocumentosConsulta';
 import {
   guardarSignosVitales,
   obtenerSignosVitales,
@@ -18,7 +19,7 @@ import { apiFetch } from "../../radius/api";
 import { archivarHojaClinica, crearHojaClinicaPdf } from "../../radius/vistas/pacientes/documentosClinicos";
 import { useServiciosSignosVitales } from "../triaje/ServiciosSignosVitales";
 import { camposParaServicio } from "../triaje/camposSignosVitales";
-import type { SignoVitalConfig } from "../triaje/ConfiguracionSignosVitalesView";
+import { signosVitalesIniciales, type SignoVitalConfig } from "../triaje/ConfiguracionSignosVitalesView";
 import {
   guardarEpisodio,
   obtenerAtencionAmbulatoria,
@@ -73,36 +74,31 @@ const seccionesConsulta: {
 ];
 type ItemCatalogoOrden = { fechaVencimiento?: string | null; id: string; codigo: string; nombre: string; tipo: string; categoria?: string; tipoServicio?: string; generico?: string; presentacion?: string };
 const normalizarBusquedaOrden = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
-async function imprimirDocumentosConsulta(contenido: HTMLElement): Promise<void> {
-  const marco = document.createElement("iframe");
-  marco.setAttribute("aria-hidden", "true");
-  Object.assign(marco.style, { position: "fixed", width: "1px", height: "1px", right: "0", bottom: "0", border: "0", opacity: "0" });
-  document.body.appendChild(marco);
-  const documento = marco.contentDocument;
-  const ventana = marco.contentWindow;
-  if (!documento || !ventana) { marco.remove(); throw new Error("No se pudo preparar el documento de impresión."); }
-  documento.open();
-  documento.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Documentos de consulta</title></head><body></body></html>");
-  documento.close();
-  const estilos = documento.createElement("style");
-  estilos.textContent = `@page { size: letter landscape; margin: 8mm; } ${estilosImpresion}`;
-  documento.head.appendChild(estilos);
-  const fondo = documento.createElement("div");
-  fondo.className = "consulta-impresion-fondo";
-  const modal = documento.createElement("section");
-  modal.className = "consulta-impresion-modal";
-  modal.appendChild(documento.importNode(contenido, true));
-  fondo.appendChild(modal);
-  documento.body.appendChild(fondo);
-  await Promise.all(Array.from(documento.images, (imagen) => imagen.complete ? Promise.resolve() : new Promise<void>((resolve) => {
-    imagen.addEventListener("load", () => resolve(), { once: true });
-    imagen.addEventListener("error", () => resolve(), { once: true });
-    window.setTimeout(resolve, 5000);
-  })));
-  ventana.addEventListener("afterprint", () => marco.remove(), { once: true });
-  ventana.focus();
-  ventana.print();
-  window.setTimeout(() => marco.remove(), 120000);
+function seccionesHistoriaConsulta(contenido: AtencionGuardada['contenido'], signos: Record<string,string>, campos: {id:string;etiqueta:string;unidad:string}[] = []) {
+  const etiquetas: Record<string,string> = { general:'Estado general', cabeza:'Cabeza y cuello', respiratorio:'Sistema respiratorio', cardiovascular:'Sistema cardiovascular', digestivo:'Sistema digestivo', genitourinario:'Sistema genitourinario', neurologico:'Sistema neurológico', musculoesqueletico:'Sistema musculoesquelético', piel:'Piel y anexos' };
+  const revision = Object.entries(contenido.revision || {}).map(([campo,valor]) => {
+    let detalle = valor;
+    try { const r = JSON.parse(valor) as {estados?:string[];detalle?:string}; detalle = [...(r.estados || []).map(e=>e==='Estable'?'Normal':e),r.detalle||''].filter(Boolean).join(' · ') || 'Sin descripción'; } catch { /* Conserva los registros en texto simple. */ }
+    return `${etiquetas[campo] || campo}: ${detalle}`;
+  });
+  const nombresAntecedentes:Record<string,string>={vivienda:'Vivienda',serviciosBasicos:'Servicios básicos',alimentacion:'Alimentación',habitos:'Hábitos',hipertension:'Hipertensión',diabetes:'Diabetes',tuberculosis:'Tuberculosis',chagas:'Chagas',cardiopatia:'Cardiopatía',asma:'Asma',epoc:'EPOC',enfermedadRenal:'Enfermedad renal',otroPatologico:'Otros patológicos',quirurgicos:'Quirúrgicos',alergicos:'Alérgicos',familiares:'Familiares'};
+  const antecedentes=[contenido.antecedentes,...Object.entries(contenido.antecedentesEstructurados||{}).filter(([,v])=>String(v).trim()).map(([k,v])=>`${nombresAntecedentes[k]||k}: ${v}`)].filter(Boolean);
+  return [
+    {titulo:'Motivo de consulta',contenido:contenido.motivo||'Sin registrar'},
+    {titulo:'Enfermedad actual',contenido:contenido.enfermedadActual||'Sin registrar'},
+    {titulo:'Antecedentes',contenido:antecedentes.length?antecedentes:['Sin registrar']},
+    {titulo:'Signos vitales',formato:'ficha' as const,contenido:Object.entries(signos).filter(([,v])=>String(v).trim()).map(([k,v])=>{
+      const configurado=campos.find(c=>c.id===k),fallback=signosVitalesIniciales.find(c=>c.id===k);
+      const nombre=configurado?.etiqueta||fallback?.nombre||k.replace(/([a-z])([A-Z])/g,'$1 $2');
+      const unidad=configurado?.unidad??fallback?.abreviatura??'';
+      return `${nombre}: ${v}${unidad?' '+unidad:''}`;
+    })},
+    {titulo:'Examen físico',contenido:contenido.examenFisico||'Sin registrar'},
+    {titulo:'Revisión por sistemas',contenido:revision.length?revision:['Sin registrar']},
+    {titulo:'Diagnósticos y plan',contenido:contenido.diagnosticos.length?contenido.diagnosticos.map(d=>`${d.diagnostico}${d.planes.length?` — ${d.planes.join('; ')}`:''}`):['Sin registrar']},
+    {titulo:'Órdenes médicas',contenido:[...contenido.ordenes,...(contenido.documentos?.ordenes||[]).map(o=>`${o.tipo}: ${o.detalle}`)]},
+    {titulo:'Notas médicas',contenido:contenido.notas||'Sin registrar'},
+  ];
 }
 const coincideBusquedaOrden = (palabra: string, texto: string) => {
   if (texto.includes(palabra)) return true;
@@ -615,29 +611,37 @@ export function ConsultaMedicaView({
       if (seccionGuardar === "ordenes") setErrorOrdenes(error instanceof Error ? error.message : "No se pudieron guardar las órdenes.");
     }
   };
+  const datosFormatoConsultaExterna = async (alFinalizar = false) => {
+    let ficha:PacienteRegistrado|undefined;
+    if(paciente.pacienteId){
+      const r=await apiFetch(`/api/v1/pacientes/${encodeURIComponent(paciente.pacienteId)}`);
+      if(!r.ok)throw Error('No se pudo cargar la identificación del paciente para la historia clínica. Reintenta.');
+      const j=await r.json() as {data:PacienteRegistrado};
+      if(j.data?.id!==paciente.pacienteId)throw Error('La ficha del paciente no corresponde a esta consulta.');
+      ficha=j.data;
+    }
+    const nacimiento=(ficha?.fecha_nacimiento||paciente.fechaNacimiento||'').slice(0,10);
+    const edad=nacimiento?(()=>{const n=new Date(`${nacimiento}T12:00:00`),f=new Date(`${paciente.fecha}T12:00:00`);const e=f.getFullYear()-n.getFullYear()-(f.getMonth()<n.getMonth()||(f.getMonth()===n.getMonth()&&f.getDate()<n.getDate())?1:0);return Number.isFinite(e)&&e>=0?`${e} años`:'';})():String(paciente.edad||'');
+    const responsable=ficha?.responsables?.[0];
+    return {identificacion:{'Fecha de nacimiento':nacimiento,Edad:edad,Sexo:ficha?.genero||'',Teléfono:ficha?.telefono||'',Dirección:ficha?.direccion_domicilio||paciente.domicilio||'',Ciudad:[ficha?.ciudad,ficha?.zona_barrio].filter(Boolean).join(' · '),Departamento:ficha?.departamento||'',País:ficha?.pais||'',Responsable:responsable?.nombre_completo||'',Parentesco:responsable?.parentesco||'','Teléfono del responsable':responsable?.telefono||'','Complemento CI':ficha?.complemento_ci||'','Expedido en':ficha?.expedido_en||''},fechaCierre:(atencionServidor?.finalizadaEn||alFinalizar)?(atencionServidor?.finalizadaEn?new Date(atencionServidor.finalizadaEn):new Date()).toLocaleString('es-BO',{timeZone:'America/La_Paz',dateStyle:'short',timeStyle:'short'}):''};
+  };
   const finalizarAtencion = async () => {
     if (guardandoAtencionRef.current || finalizandoAtencionRef.current || !paciente) return;
     finalizandoAtencionRef.current = true; setFinalizandoAtencion(true);
     try {
       const contenido = obtenerContenidoAtencion();
       await persistirAtencion(contenido, false, true);
-      const secciones = [
-        { titulo: "Motivo de consulta", contenido: contenido.motivo },
-        { titulo: "Enfermedad actual", contenido: contenido.enfermedadActual },
-        { titulo: "Antecedentes", contenido: contenido.antecedentes },
-        { titulo: "Examen físico", contenido: contenido.examenFisico },
-        { titulo: "Revisión por sistemas", contenido: Object.entries(contenido.revision || {}).map(([campo, valor]) => `${campo}: ${String(valor)}`) },
-        { titulo: "Diagnósticos", contenido: contenido.diagnosticos.map((item) => `${item.diagnostico}${item.planes.length ? ` — ${item.planes.join("; ")}` : ""}`) },
-        { titulo: "Órdenes médicas", contenido: [...contenido.ordenes, ...contenido.documentos.ordenes.map((orden) => `${orden.tipo}: ${orden.detalle}`)] },
-        { titulo: "Notas médicas", contenido: contenido.notas },
-      ];
+      const secciones = seccionesHistoriaConsulta(contenido, datos, campos);
       const pdf = await crearHojaClinicaPdf({
-        titulo: "Hoja de atención ambulatoria",
+        institucional: true,
+        consultaExterna: await datosFormatoConsultaExterna(true),
+        historiaClinica: `HC-${paciente.ci}`,
+        titulo: "Historia clínica de consulta externa",
         servicio: `Consulta ambulatoria · ${paciente.especialidad}`,
         paciente: nombreCompletoPaciente,
         ci: paciente.ci,
         fecha: `${paciente.fecha} ${paciente.hora}`,
-        secciones,
+        secciones: [{ titulo: "Médico tratante", contenido: paciente.doctor || medico }, ...secciones],
       });
       await archivarHojaClinica({
         pacienteId: paciente.pacienteId || "",
@@ -1215,8 +1219,8 @@ export function ConsultaMedicaView({
                         </small>
                       </div>
                       <div className="consulta-cierre-acciones">
-                        {!atencionFinalizada && <button type="button" disabled={guardandoAtencion || finalizandoAtencion} onClick={() => void guardarDatosConsulta("atencion")}>Guardar atención</button>}
                         <button type="button" className="consulta-reconsulta-boton" onClick={() => { setErrorReconsulta(""); setFechaReconsulta(""); setHoraReconsulta(""); reconsultaDialog.current?.showModal(); }}>Agendar reconsulta</button>
+                        {atencionFinalizada && <button type="button" onClick={()=>setVistaImpresionAbierta(true)}>Ver documentos de atención</button>}
                         {!atencionFinalizada && <button type="button" disabled={guardandoAtencion || finalizandoAtencion} onClick={() => void finalizarAtencion()}>{finalizandoAtencion ? "Finalizando..." : guardandoAtencion ? "Guardando..." : "Finalizar atención"}</button>}
                       </div>
                     </header>
@@ -1479,19 +1483,19 @@ export function ConsultaMedicaView({
         )}
         {vistaImpresionAbierta && createPortal(
           <div className="consulta-impresion-fondo" role="presentation">
-            <style media="print">{"@page { size: letter landscape; margin: 8mm; }"}</style>
+            <style media="print">{"@page { size: A4 portrait; margin: 12mm; }"}</style>
             <section
               className="consulta-impresion-modal"
               role="dialog"
               aria-modal="true"
-              aria-label="Vista previa de receta y órdenes"
+              aria-label="Vista previa de historia clínica, receta y órdenes"
             >
               <header>
                 <div>
                   <p>DOCUMENTOS DE LA CONSULTA</p>
                   <h3>Vista previa de impresión</h3>
                   <small>
-                    Carta horizontal, dividida en dos medias cartas: receta y órdenes de estudios.
+                    Historia clínica de atención y documentos complementarios de la consulta.
                   </small>
                 </div>
                 <button
@@ -1503,8 +1507,15 @@ export function ConsultaMedicaView({
                 </button>
               </header>
               <div className="consulta-hojas" ref={hojasImpresionRef}>
+                <article className="consulta-hoja consulta-hoja-historia">
+                  <header className="consulta-documento-cabecera"><img src="/logo-hospital-reportes.png" alt="Hospital María Esperanza"/><div><span>Consulta ambulatoria</span><h2>Historia clínica de consulta externa</h2></div></header>
+                  <div className="consulta-documento-paciente"><p><strong>Paciente</strong>{nombreCompletoPaciente}</p><p><strong>CI / Historia clínica</strong>{paciente.ci} · HC-{paciente.ci}</p><p><strong>Fecha y hora</strong>{paciente.fecha.split('-').reverse().join('/')} · {paciente.hora}</p><p><strong>Médico / especialidad</strong>{paciente.doctor || medico} · {paciente.especialidad}</p></div>
+                  {seccionesHistoriaConsulta(obtenerContenidoAtencion(), datos, campos).map((seccion,i)=><section className={`consulta-historia-seccion ${seccion.formato === 'ficha' ? 'consulta-historia-ficha' : seccion.titulo === 'Revisión por sistemas' ? 'consulta-historia-revision' : ''}`} key={seccion.titulo}><h4><span>{String(i+1).padStart(2,'0')}</span>{seccion.titulo}</h4>{(Array.isArray(seccion.contenido)?seccion.contenido:[seccion.contenido]).filter(Boolean).map((texto,j)=><p key={j}>{texto}</p>)}{Array.isArray(seccion.contenido)&&!seccion.contenido.length&&<p>Sin registrar.</p>}</section>)}
+                  <div className="consulta-hoja-firma">Firma y sello del médico</div>
+                </article>
+                <div className="consulta-documentos-complementarios">
                 <article className="consulta-hoja consulta-hoja-receta">
-                  <header className="consulta-documento-cabecera"><img src="/logo-hospital-original.png" alt="Hospital María Esperanza" /><div><span>Consulta médica</span><h2>Receta médica</h2></div></header>
+                  <header className="consulta-documento-cabecera"><img src="/logo-hospital-reportes.png" alt="Hospital María Esperanza" /><div><span>Consulta médica</span><h2>Receta médica</h2></div></header>
                   <div className="consulta-documento-paciente"><p><strong>Paciente</strong>{paciente.paciente}</p><p><strong>CI</strong>{paciente.ci}</p><p><strong>Fecha</strong>{paciente.fecha.split("-").reverse().join("/")}</p><p><strong>Médico</strong>{paciente.doctor || medico}</p></div>
                   <h4>Medicamentos e indicaciones</h4>
                   {medicamentosImpresion.length || recetasDocumento.length ? <ul>
@@ -1514,7 +1525,7 @@ export function ConsultaMedicaView({
                   <div className="consulta-hoja-firma">Firma y sello del médico</div>
                 </article>
                 <article className="consulta-hoja consulta-hoja-estudios">
-                  <header className="consulta-documento-cabecera"><img src="/logo-hospital-original.png" alt="Hospital María Esperanza" /><div><span>Consulta médica</span><h2>Órdenes de estudios</h2></div></header>
+                  <header className="consulta-documento-cabecera"><img src="/logo-hospital-reportes.png" alt="Hospital María Esperanza" /><div><span>Consulta médica</span><h2>Órdenes de estudios</h2></div></header>
                   <div className="consulta-documento-paciente"><p><strong>Paciente</strong>{paciente.paciente}</p><p><strong>CI</strong>{paciente.ci}</p><p><strong>Fecha</strong>{paciente.fecha.split("-").reverse().join("/")}</p><p><strong>Médico</strong>{paciente.doctor || medico}</p></div>
                   <div className="consulta-hoja-doble">
                     <div><h4>Laboratorio</h4>{laboratoriosImpresion.length || laboratoriosDocumento.length ? <ul>{laboratoriosImpresion.map((orden) => <li key={orden.detalle}>{orden.detalle}</li>)}{laboratoriosDocumento.map((detalle) => <li key={detalle}>{detalle}</li>)}</ul> : <p>Sin laboratorios registrados.</p>}</div>
@@ -1523,6 +1534,7 @@ export function ConsultaMedicaView({
                   {ordenesSinClasificar.length > 0 && <div className="consulta-hoja-sin-clasificar"><h4>Órdenes por clasificar</h4><p>Verifica el tipo de estas órdenes antes de emitirlas:</p><ul>{ordenesSinClasificar.map((orden) => <li key={orden.detalle}>{orden.detalle}</li>)}</ul></div>}
                   <div className="consulta-hoja-firma">Firma y sello del médico</div>
                 </article>
+                </div>
               </div>
               <footer>
                 {errorImpresion && <small role="alert">{errorImpresion}</small>}
@@ -1532,8 +1544,10 @@ export function ConsultaMedicaView({
                 >
                   Cerrar
                 </button>
-                <button type="button" onClick={() => { setErrorImpresion(""); if (hojasImpresionRef.current) void imprimirDocumentosConsulta(hojasImpresionRef.current).catch(() => setErrorImpresion("No se pudo preparar la impresión. Intenta nuevamente.")); }}>
-                  <Icon name="fileText" size={16} /> Imprimir documentos
+                <button type="button" onClick={() => { setErrorImpresion(""); const ventana=window.open('','_blank');if(!ventana){setErrorImpresion('Permite abrir ventanas para ver e imprimir el PDF.');return;}ventana.opener=null;ventana.document.title='Preparando documentos de consulta';ventana.document.body.textContent='Preparando PDF…';void (async()=>{try{const historia=await crearHojaClinicaPdf({institucional:true,consultaExterna:await datosFormatoConsultaExterna(),titulo:'Historia clínica de consulta externa',servicio:`Consulta ambulatoria · ${paciente.especialidad}`,paciente:nombreCompletoPaciente,ci:paciente.ci,historiaClinica:`HC-${paciente.ci}`,fecha:`${paciente.fecha} ${paciente.hora}`,secciones:[{titulo:'Médico tratante',contenido:paciente.doctor||medico},...seccionesHistoriaConsulta(obtenerContenidoAtencion(),datos,campos)]});const blob=await crearPdfDocumentosConsulta(historia,{paciente:nombreCompletoPaciente,ci:paciente.ci,fecha:`${paciente.fecha.split('-').reverse().join('/')} ${paciente.hora}`,medico:paciente.doctor||medico,receta:[...medicamentosImpresion.map(o=>o.detalle),...recetasDocumento.flatMap(d=>(d.receta?.medicamentos||[]).map(m=>`${m.nombre}
+Dosis: ${m.dosis}; vía: ${m.via}; frecuencia: ${m.frecuencia}; duración: ${m.duracion}; cantidad: ${m.cantidad}.
+${m.indicaciones||''}`)),...recetasDocumento.map(d=>d.receta?.indicaciones||'').filter(Boolean)],laboratorio:[...laboratoriosImpresion.map(o=>o.detalle),...laboratoriosDocumento],imagenologia:imagenesImpresion.map(o=>o.detalle),sinClasificar:ordenesSinClasificar.map(o=>o.detalle)});const url=URL.createObjectURL(blob);if(!ventana.closed)ventana.location.replace(url);setTimeout(()=>URL.revokeObjectURL(url),600000);}catch(causa){ventana.close();setErrorImpresion(causa instanceof Error?causa.message:'No se pudo preparar el PDF. Intenta nuevamente.');}})(); }}>
+                  <Icon name="fileText" size={16} /> Ver PDF / imprimir
                 </button>
               </footer>
             </section>

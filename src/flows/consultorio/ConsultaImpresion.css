@@ -166,3 +166,78 @@
   }
   .consulta-hoja + .consulta-hoja { border-left: 1px solid #bcddec; border-top: 1px dashed #aac9d9; }
 }
+
+/* Formato institucional: historia completa y documentos complementarios. */
+.consulta-impresion-modal .consulta-hojas{display:block;padding:24px;background:#e9eef3}
+.consulta-impresion-modal .consulta-documentos-complementarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:25px;box-shadow:0 4px 15px #142f4e0f}
+.consulta-impresion-modal .consulta-hoja{border-color:#cdd8e2;border-top:3px solid #183b69;color:#283c51;background:#fff}
+.consulta-impresion-modal .consulta-hoja-historia{max-width:794px;margin:0 auto;padding:32px 38px;box-shadow:0 5px 20px #183b6914}
+.consulta-impresion-modal .consulta-documento-cabecera{border-bottom:2px solid #183b69;justify-content:space-between;gap:22px}
+.consulta-impresion-modal .consulta-documento-cabecera img{width:145px;height:58px}
+.consulta-impresion-modal .consulta-documento-cabecera span{color:#647588}
+.consulta-impresion-modal .consulta-documento-cabecera h2,.consulta-impresion-modal .consulta-hoja h4{color:#183b69}
+.consulta-impresion-modal .consulta-documento-paciente{background:#f4f6f9;border-color:#dbe2eb;padding:13px;gap:12px 18px}
+.consulta-impresion-modal .consulta-documento-paciente strong{color:#677c92}
+.consulta-impresion-modal .consulta-hoja p{color:#30485f;white-space:pre-wrap;overflow-wrap:anywhere}
+.consulta-impresion-modal .consulta-historia-seccion{margin:17px 0;break-inside:auto}
+.consulta-impresion-modal .consulta-historia-seccion h4{display:flex;gap:9px;align-items:center;margin:0 0 9px;padding:8px 10px;background:#edf1f7;border:0;border-radius:5px;font-size:12px;break-after:avoid}
+.consulta-impresion-modal .consulta-historia-seccion h4 span{font-size:9px;font-weight:700;color:#6a7f96}
+.consulta-impresion-modal .consulta-historia-seccion p{padding-inline:4px;margin:4px 0;font-size:12px;line-height:1.75}
+.consulta-impresion-modal .consulta-hoja-firma{color:#53677f;border-color:#71839b}
+.consulta-impresion-modal .consulta-documentos-complementarios .consulta-hoja+.consulta-hoja{border-left:1px dashed #bdcad7}
+@media(max-width:640px){.consulta-impresion-modal .consulta-hojas{padding:12px}.consulta-impresion-modal .consulta-hoja-historia{padding:20px 16px}.consulta-impresion-modal .consulta-documentos-complementarios{grid-template-columns:1fr}.consulta-impresion-modal .consulta-documento-cabecera img{width:112px}}
+@media print{
+  @page historia-consulta{size:A4 portrait;margin:12mm}
+  @page ordenes-consulta{size:letter landscape;margin:8mm}
+  body:has(.consulta-impresion-fondo) .consulta-impresion-modal .consulta-hojas{display:block;padding:0;background:#fff}
+  body:has(.consulta-impresion-fondo) .consulta-impresion-modal .consulta-hoja-historia{page:historia-consulta;display:block;min-height:0;max-width:none;margin:0;padding:0;border:0;box-shadow:none}
+  body:has(.consulta-impresion-fondo) .consulta-impresion-modal .consulta-documentos-complementarios{page:ordenes-consulta;break-before:page;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;box-shadow:none}
+  body:has(.consulta-impresion-fondo) .consulta-impresion-modal .consulta-historia-seccion p{font-size:10pt;line-height:1.5}
+  body:has(.consulta-impresion-fondo) .consulta-impresion-modal .consulta-hoja-historia .consulta-hoja-firma{margin-top:25px;break-inside:avoid}
+}
+.consulta-impresion-modal{font-family:Arial,sans-serif}
+@media print{
+  body:has(.consulta-impresion-fondo) .consulta-impresion-modal .consulta-documentos-complementarios{display:block;page:ordenes-consulta;break-before:page;font-size:0}
+  body:has(.consulta-impresion-fondo) .consulta-impresion-modal .consulta-documentos-complementarios>.consulta-hoja{display:inline-block;width:50%;vertical-align:top;min-height:190mm}
+}
+
+/* Hojas institucionales, con proporciones y campos clínicos consistentes. */
+.consulta-impresion-modal .consulta-hoja-historia{padding:30px 34px;border-top:4px solid #183b69}
+.consulta-impresion-modal .consulta-documento-cabecera{align-items:center;min-height:64px;padding-bottom:17px;gap:18px}
+.consulta-impresion-modal .consulta-documento-cabecera img{width:154px;height:auto;max-height:62px;object-fit:contain;flex-shrink:0}
+.consulta-impresion-modal .consulta-documento-cabecera div{text-align:right}
+.consulta-impresion-modal .consulta-documento-cabecera h2{font-size:19px;line-height:1.35;letter-spacing:-.02em}
+.consulta-impresion-modal .consulta-documento-cabecera span{font-size:9px;letter-spacing:.11em}
+.consulta-impresion-modal .consulta-documento-paciente{margin:17px 0 19px;padding:15px 16px;border-radius:7px;grid-template-columns:1.2fr 1fr;gap:15px 20px}
+.consulta-impresion-modal .consulta-documento-paciente strong{font-size:8px;margin-bottom:4px;letter-spacing:.07em}
+.consulta-impresion-modal .consulta-documento-paciente p{font-size:12px;line-height:1.6;font-weight:500}
+.consulta-impresion-modal .consulta-historia-seccion{margin:15px 0}
+.consulta-impresion-modal .consulta-historia-seccion h4{border-radius:5px;font-size:12px;padding:8px 10px;border-left:3px solid #8ba9c4;background:#eff3f8}
+.consulta-impresion-modal .consulta-historia-seccion p{font-size:12px;line-height:1.65;margin:6px 0;color:#354c61}
+.consulta-impresion-modal .consulta-historia-ficha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+.consulta-impresion-modal .consulta-historia-ficha h4{grid-column:1/-1;margin-bottom:2px}
+.consulta-impresion-modal .consulta-historia-ficha p{margin:0;padding:8px 10px;background:#f7f9fc;border:1px solid #e1e8f0;border-radius:5px;font-size:11px;line-height:1.6}
+.consulta-impresion-modal .consulta-documentos-complementarios .consulta-documento-cabecera{display:block;min-height:0}
+.consulta-impresion-modal .consulta-documentos-complementarios .consulta-documento-cabecera div{text-align:left;margin-top:14px}
+.consulta-impresion-modal .consulta-documentos-complementarios .consulta-documento-cabecera img{width:140px;height:auto;max-height:55px}
+.consulta-impresion-modal .consulta-documentos-complementarios .consulta-documento-cabecera h2{font-size:18px}
+.consulta-impresion-modal .consulta-documentos-complementarios .consulta-documento-paciente{grid-template-columns:1fr;gap:11px;padding:13px}
+.consulta-impresion-modal .consulta-documentos-complementarios .consulta-hoja-doble{grid-template-columns:1fr}
+.consulta-impresion-modal .consulta-documentos-complementarios .consulta-hoja-doble>div{padding:0;border:0}
+@media(max-width:600px){.consulta-impresion-modal .consulta-hoja-historia{padding:19px 15px}.consulta-impresion-modal .consulta-documento-cabecera{flex-wrap:wrap}.consulta-impresion-modal .consulta-documento-cabecera div{text-align:left}.consulta-impresion-modal .consulta-documento-paciente{grid-template-columns:1fr}.consulta-impresion-modal .consulta-historia-ficha{grid-template-columns:1fr}}
+
+/* Vista previa compacta de la historia clínica. */
+.consulta-impresion-modal .consulta-hoja-historia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;padding:22px 25px}
+.consulta-impresion-modal .consulta-hoja-historia>.consulta-documento-cabecera,.consulta-impresion-modal .consulta-hoja-historia>.consulta-documento-paciente,.consulta-impresion-modal .consulta-hoja-historia>.consulta-hoja-firma{grid-column:1/-1}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-documento-cabecera{min-height:45px;padding-bottom:10px}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-documento-cabecera img{width:135px;max-height:46px}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-documento-cabecera h2{font-size:17px}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-documento-paciente{margin:12px 0;padding:10px 12px;gap:9px 16px}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-historia-seccion{margin:7px 0;min-width:0}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-historia-seccion h4{padding:6px 8px;font-size:11px;margin-bottom:5px}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-historia-seccion p{font-size:11px;line-height:1.5;margin:4px 0}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-historia-ficha{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-historia-ficha p{padding:6px 7px;font-size:10px;margin:0}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-historia-revision{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
+.consulta-impresion-modal .consulta-hoja-historia .consulta-historia-revision h4{grid-column:1/-1}
+@media(max-width:600px){.consulta-impresion-modal .consulta-hoja-historia{display:block;padding:17px}.consulta-impresion-modal .consulta-hoja-historia .consulta-historia-ficha{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -7,6 +7,8 @@ export type SeccionHojaClinica = {
 };
 
 export type HojaClinicaPdf = {
+  institucional?: boolean;
+  consultaExterna?: { identificacion: Record<string,string>; fechaCierre?: string };
   titulo: string;
   servicio: string;
   paciente: string;
@@ -18,6 +20,14 @@ export type HojaClinicaPdf = {
 };
 
 export async function crearHojaClinicaPdf(datos: HojaClinicaPdf): Promise<Blob> {
+  if (datos.consultaExterna) {
+    const { crearHistoriaConsultaExternaPdf } = await import("./historiaConsultaExternaPdf");
+    return crearHistoriaConsultaExternaPdf(datos);
+  }
+  if (datos.institucional && !datos.membrete) {
+    const { crearHojaClinicaCompacta } = await import("./hojaClinicaCompacta");
+    return crearHojaClinicaCompacta(datos);
+  }
   const { jsPDF } = await import("jspdf");
   const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const ancho = pdf.internal.pageSize.getWidth();
@@ -26,7 +36,7 @@ export async function crearHojaClinicaPdf(datos: HojaClinicaPdf): Promise<Blob> 
   const anchoTexto = ancho - margen * 2;
   let y = 17;
   let logo: string | null = null;
-  if (datos.membrete) {
+  if (datos.membrete || datos.institucional) {
     const imagen = new Image();
     await new Promise<void>((resolve, reject) => {
       imagen.onload = () => resolve();
@@ -105,6 +115,24 @@ export async function crearHojaClinicaPdf(datos: HojaClinicaPdf): Promise<Blob> 
       y = inicioFicha + altoFicha + 8;
       return;
     }
+    if (datos.institucional && logo) {
+      const medidas = pdf.getImageProperties(logo);
+      const escala = Math.min(48 / medidas.width, 20 / medidas.height);
+      pdf.addImage(logo, 'PNG', margen, 9, medidas.width * escala, medidas.height * escala);
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(13); pdf.setTextColor(24, 59, 105);
+      const titulo = pdf.splitTextToSize(datos.titulo, anchoTexto - 58) as string[];
+      pdf.text(titulo, margen + 58, 15);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8);
+      const servicio = pdf.splitTextToSize(datos.servicio, anchoTexto - 58) as string[];
+      pdf.text(servicio, margen + 58, 15 + titulo.length * 6);
+      y = Math.max(33, 19 + titulo.length * 6 + servicio.length * 4);
+      pdf.setDrawColor(24, 59, 105); pdf.setLineWidth(.6); pdf.line(margen, y, ancho - margen, y);
+      y += 8; pdf.setFontSize(9); pdf.setTextColor(35, 65, 91);
+      for (const dato of [`Paciente: ${datos.paciente}`, `CI: ${datos.ci}    Historia: ${datos.historiaClinica || 'Sin registrar'}`, `Fecha y hora: ${datos.fecha}`]) {
+        const lineas = pdf.splitTextToSize(dato, anchoTexto) as string[]; pdf.text(lineas, margen, y); y += lineas.length * 4.5 + 2;
+      }
+      y += 4; return;
+    }
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(10);
     pdf.setTextColor(18, 56, 98);
@@ -151,7 +179,7 @@ export async function crearHojaClinicaPdf(datos: HojaClinicaPdf): Promise<Blob> 
       .map((linea) => linea.trim())
       .filter(Boolean);
     if (!contenido.length) continue;
-    if (datos.membrete) {
+    if (datos.membrete || datos.institucional) {
       numeroSeccion++;
       const dibujarTitulo = (continuacion = false) => {
         pdf.setFont("helvetica", "bold");
@@ -231,7 +259,7 @@ export async function crearHojaClinicaPdf(datos: HojaClinicaPdf): Promise<Blob> 
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(7);
     pdf.setTextColor(103, 128, 147);
-    if (datos.membrete) {
+    if (datos.membrete || datos.institucional) {
       pdf.setDrawColor(202, 223, 238); pdf.line(margen, alto - 13, ancho - margen, alto - 13);
       pdf.text(`${datos.titulo} · ${datos.historiaClinica || datos.ci}`, margen, alto - 8);
     }

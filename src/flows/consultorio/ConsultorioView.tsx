@@ -1,3 +1,4 @@
+import { LibroHistoriaPaciente } from './LibroHistoriaPaciente';
 import { visitasEjemploPaciente } from './visitasEjemploPaciente';
 import { HistoriaDocumentosPaciente } from "./HistoriaDocumentosPaciente";
 import { letraServicioHistoria, numerarHistoriasPorServicio } from '../../utils/numeroHistoriaClinica';
@@ -155,6 +156,7 @@ export function HistoriasClinicasView() {
   const [busqueda, setBusqueda] = useState("");
   const [estado, setEstado] = useState("Todos");
   const [edad, setEdad] = useState("Todas");
+  const [modoFile, setModoFile] = useState<'libro' | 'historia'>('libro');
   const [fileAbierto, setFileAbierto] = useState<PacienteHistoria | null>(null);
   const [historiaAbierta, setHistoriaAbierta] =
     useState<PacienteHistoria | null>(null);
@@ -270,11 +272,11 @@ export function HistoriasClinicasView() {
         <VistaPaciente
           paciente={historiaAbierta}
           onVolver={() => setHistoriaAbierta(null)}
-          onAbrirHistoria={() => setFileAbierto(historiaAbierta)}
-          onAbrirFile={() => setFileAbierto(historiaAbierta)}
+          onAbrirHistoria={() => { setModoFile('historia'); setFileAbierto(historiaAbierta); }}
+          onAbrirFile={() => { setModoFile('libro'); setFileAbierto(historiaAbierta); }}
         />
         {fileAbierto && (
-          <HistoriaHojeable
+          <VisorFilePaciente modo={modoFile}
             paciente={fileAbierto}
             onCerrar={() => setFileAbierto(null)}
           />
@@ -371,7 +373,7 @@ export function HistoriasClinicasView() {
         <Paginacion />
       </div>
       {fileAbierto && (
-        <HistoriaHojeable
+        <VisorFilePaciente modo={modoFile}
           paciente={fileAbierto}
           onCerrar={() => setFileAbierto(null)}
         />
@@ -425,11 +427,11 @@ function VistaPaciente({
         </div>
         </div>
         <div className="vista-paciente-cabecera-acciones">
-          <button type="button" onClick={onAbrirHistoria}>
-            <Icon name="eye" size={16} /> Ver historia
-          </button>
           <button type="button" className="historia-file" onClick={onAbrirFile}>
             <Icon name="fileText" size={16} /> Ver file
+          </button>
+          <button type="button" onClick={onAbrirHistoria}>
+            <Icon name="eye" size={16} /> Ver historia
           </button>
         </div>
       </header>
@@ -515,3 +517,5 @@ function VistaPaciente({
 export function HistoriaHojeable({ paciente, episodioId, onCerrar }: { paciente: PacienteHistoria; episodioId?: string; onCerrar: () => void }) {
   return <HistoriaDocumentosPaciente paciente={paciente} episodioId={episodioId} onCerrar={onCerrar} />;
 }
+
+function VisorFilePaciente({ modo, paciente, onCerrar }: { modo: 'libro' | 'historia'; paciente: PacienteHistoria; onCerrar: () => void }) { return modo === 'libro' ? <LibroHistoriaPaciente paciente={paciente} onCerrar={onCerrar} /> : <HistoriaHojeable paciente={paciente} onCerrar={onCerrar} />; }

@@ -249,11 +249,9 @@ export function AgendaAmbulatoriaView({
                   {cita.tipo === "reconsulta" && <small>Reconsulta</small>}
                   {cita.estado === "por_confirmar" && <small>Por confirmar</small>}
                 </time>
-                <div>
-                  <strong>{cita.paciente}</strong>
-                </div>
+                <div className="agenda-identidad"><span className="agenda-avatar" aria-hidden="true">{cita.paciente.split(/\s+/).slice(0,2).map(p=>p[0]).join('')}</span><div><strong>{cita.paciente}</strong><small>CI {cita.ci}</small></div></div>
                 <div className="agenda-medico">
-                  <strong>{cita.especialidad || "Consulta ambulatoria"}</strong>
+                  <strong>{cita.especialidad || "Consulta ambulatoria"}</strong><small>{cita.tipo === "reconsulta" ? "Reconsulta" : "Consulta médica"}</small>
                 </div>
                 <div className="agenda-motivo">
                   <strong title={cita.motivoOperativo || "Sin motivo registrado"}>

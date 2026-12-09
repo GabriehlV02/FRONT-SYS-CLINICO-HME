@@ -1,5 +1,6 @@
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
+import { EpicrisisEmergenciaModal } from './EpicrisisEmergenciaModal';
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { archivarHojaClinica, crearHojaClinicaPdf } from "../../radius/vistas/pacientes/documentosClinicos";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -1001,6 +1002,7 @@ function AtencionPaciente({
   ejecutar: (ruta: string, body: object) => Promise<void>;
   alEditar: (valor: boolean) => void;
 }) {
+  const [epicrisisAbierta,setEpicrisisAbierta] = useState(false);
   const [borradorInicial] = useState(() => leerBorradorAtencionPaciente(cuenta.id));
   const [hayIndicacionesBorrador, setHayIndicacionesBorrador] = useState(false);
   const catalogoServicios = useServiciosSignosVitales();
@@ -1577,6 +1579,7 @@ function AtencionPaciente({
             inicial={cuenta.evaluaciones?.at(-1)?.campos.diagnostico || ""}
           />
         </section>
+        {epicrisisAbierta&&<EpicrisisEmergenciaModal key={cuenta.id} cuenta={cuenta} onCerrar={()=>setEpicrisisAbierta(false)}/>}
         <section className="em-panel em-cierre-emergencia">
           <header className="em-panel-titulo">
             <div>
@@ -1586,6 +1589,7 @@ function AtencionPaciente({
                 tiempo de estadía.
               </small>
             </div>
+            <div className="em-cierre-botones"><button type="button" className="em-realizar-epicrisis" onClick={()=>setEpicrisisAbierta(true)}><Icon name="fileText" size={21}/><span>Realizar epicrisis<small>Resumen clínico e indicaciones de egreso</small></span></button>
             {!cuenta.fin && !cierre && (
               <button
                 onClick={() =>
@@ -1599,6 +1603,7 @@ function AtencionPaciente({
                 Finalizar atención
               </button>
             )}
+            </div>
           </header>
           {cierre ? (
             <form

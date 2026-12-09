@@ -1,0 +1,34 @@
+﻿.libro-paciente-fondo{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:#18374fb8;backdrop-filter:blur(5px)}
+.libro-paciente{display:flex;flex-direction:column;width:min(1560px,100%);height:calc(100dvh - 36px);min-height:0;border:1px solid #a9ccdf;border-radius:18px;background:#f2f6fa;overflow:hidden;box-shadow:0 24px 90px #102e4c60;font-family:Arial,sans-serif}
+.libro-paciente>header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:21px 25px;background:linear-gradient(110deg,#215d83,#168ab0);color:#fff}
+.libro-paciente header small{font-size:10px;font-weight:700;letter-spacing:.12em;color:#d1ebf9}
+.libro-paciente h2{margin:8px 0;font-size:21px}
+.libro-paciente header p{margin:0;color:#e0f2fc;font-size:12px}
+.libro-paciente button,.libro-paciente a{padding:9px 13px;min-height:36px;border:1px solid #bdd3e4;border-radius:8px;background:#fff;color:#2b668c;font:600 12px Arial,sans-serif;text-decoration:none;cursor:pointer}
+.libro-paciente>header>button{background:#ffffff15;color:#fff;border-color:#ffffff60;font-size:22px;padding:3px 11px}
+.libro-paciente button:disabled{opacity:.4;cursor:default}
+.libro-paciente :is(button,a,iframe):focus-visible{outline:3px solid #79b9e0;outline-offset:2px}
+.libro-barra{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 22px;background:#fff;border-bottom:1px solid #d2e1ec}
+.libro-barra>span{display:grid;gap:5px;flex:1;color:#315a76;font-size:13px}
+.libro-barra small{color:#70899b;font-size:11px}
+.libro-barra a{background:#236f98;color:#fff;border-color:#236f98}
+.libro-cuerpo{display:grid;grid-template-columns:270px minmax(0,1fr);flex:1;min-height:0}
+.libro-cuerpo aside{padding:19px 14px;overflow:auto;background:#f8fbfe;border-right:1px solid #cddfea}
+.libro-cuerpo aside h3{margin:0 0 7px;color:#315f7e;font-size:14px}
+.libro-cuerpo aside>p{margin:0 0 20px;color:#718a9c;font-size:11px}
+.libro-cuerpo aside button{display:flex;align-items:flex-start;gap:10px;width:100%;margin:8px 0;padding:12px 10px;text-align:left;background:#fff;border-color:#dce6ee}
+.libro-cuerpo aside button.activo{background:#e4f1fb;border-color:#8cbada}
+.libro-cuerpo aside button>span{font-size:11px;padding:5px;background:#eaf2f8;border-radius:5px;color:#457a9b}
+.libro-cuerpo aside b{display:block;font-size:12px;line-height:1.5;color:#335c79;overflow-wrap:anywhere}
+.libro-cuerpo aside small{display:block;margin-top:5px;color:#728a9c;font-size:10px}
+.libro-cuerpo main{min-width:0;min-height:0;display:flex;background:linear-gradient(90deg,#b8c5d1,#d9e1e8 4%,#d9e1e8 96%,#b8c5d1);padding:17px 24px}
+.libro-hojas{position:relative;flex:1;min-width:0;border:1px solid #9daeba;border-left:7px solid #56738a;box-shadow:4px 4px 0 #a7b4bf,7px 7px 0 #d4dce3,10px 12px 18px #18314836;background:#fff;border-radius:3px;overflow:hidden}
+.libro-hojas iframe{display:block;border:0;width:100%;height:100%}
+.libro-mensaje{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;width:100%;padding:28px;color:#45647c;font-size:14px;line-height:1.8}
+.libro-error{color:#994459;background:#fff5f6;border-radius:12px}
+.libro-mensaje h3{margin:0;font-size:19px}
+.libro-mensaje p{max-width:440px;margin:0}
+.libro-paciente>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;background:#fff;border-top:1px solid #ccdfea;color:#71899b;font-size:11px}
+.libro-paciente footer nav{display:flex;align-items:center;gap:14px}
+.libro-paciente footer b{color:#355f7b;font-size:12px}
+@media(max-width:760px){.libro-paciente-fondo{padding:7px}.libro-paciente{height:calc(100dvh - 14px)}.libro-paciente>header{padding:16px}.libro-paciente h2{font-size:17px}.libro-barra{padding:10px}.libro-cuerpo{grid-template-columns:1fr;grid-template-rows:145px minmax(0,1fr)}.libro-cuerpo aside{padding:10px;display:flex;gap:8px;overflow:auto;border-bottom:1px solid #cddfea}.libro-cuerpo aside>h3,.libro-cuerpo aside>p{display:none}.libro-cuerpo aside button{width:205px;flex-shrink:0;margin:0}.libro-cuerpo main{padding:12px}.libro-paciente>footer{padding:10px;justify-content:center}.libro-paciente footer>span{display:none}.libro-paciente footer nav{gap:9px}}

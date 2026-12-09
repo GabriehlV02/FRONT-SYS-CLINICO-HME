@@ -1,0 +1,35 @@
+﻿/* Registro de signos: tarjetas adaptables, unidades persistentes y referencias configuradas. */
+.sistema-app .consulta-signos .sv-consulta{display:block;min-width:0;margin-top:12px;padding:0;border:0;background:transparent}
+.sistema-app .consulta-signos .sv-consulta-resumen{display:flex;align-items:center;flex-wrap:wrap;gap:10px 15px;margin-bottom:14px;padding:10px 13px;border:1px solid #dce8f1;border-radius:9px;background:#f4f9fd;color:#628096;font-size:11px}
+.sistema-app .consulta-signos .sv-consulta-resumen b{color:#286587}
+.sistema-app .consulta-signos .sv-consulta-resumen small{margin-left:auto;color:#8094a3;font-size:10px}
+.sistema-app .consulta-signos .sv-consulta-avisos{padding:4px 7px;border:1px solid #ebd7af;background:#fff6e7;color:#8c642d;border-radius:6px;font-size:10px}
+.sistema-app .consulta-signos .sv-consulta-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;min-width:0;width:100%;overflow:visible}
+.sistema-app .consulta-signos .sv-consulta-campo{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px;border:1px solid #dae6f0;border-radius:11px;background:#fbfdff;box-shadow:0 2px 5px #1e5b8004}
+.sistema-app .consulta-signos .sv-consulta-campo>label{display:block;min-width:0;margin:0;color:#365e7b;font-size:11px;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.sistema-app .consulta-signos .sv-consulta-entrada{display:flex;align-items:center;min-width:0;height:42px;box-sizing:border-box;border:1px solid #c5dbe9;border-radius:8px;background:#fff;overflow:hidden}
+.sistema-app .consulta-signos .sv-consulta-entrada input{flex:1;box-sizing:border-box;width:100%;min-width:0;min-height:0;height:40px;margin:0;padding:8px 10px;border:0;border-radius:0;background:transparent;color:#244e6c;font:600 15px/1.4 Arial,sans-serif;box-shadow:none;outline:none}
+.sistema-app .consulta-signos .sv-consulta-entrada input::placeholder{font-size:11px;font-weight:400;color:#98a9b6}
+.sistema-app .consulta-signos .sv-consulta-entrada>span{flex-shrink:0;padding:5px 9px;color:#66859a;font-size:10px;font-weight:600;border-left:1px solid #e5edf4;white-space:nowrap}
+.sistema-app .consulta-signos .sv-consulta-entrada:focus-within{border-color:#499bc6;box-shadow:0 0 0 3px #8fc8e42e}
+.sistema-app .consulta-signos .sv-consulta-fuera{border-color:#e6cfaa;background:#fffbf3}
+.sistema-app .consulta-signos .sv-consulta-fuera .sv-consulta-entrada{border-color:#dbbd85}
+.sistema-app .consulta-signos .sv-consulta-alerta{display:inline-flex;align-items:center;gap:5px;color:#98703b;font-size:10px;font-weight:600;line-height:1.5}
+.sistema-app .consulta-signos .sv-consulta-alerta::before{content:'';width:5px;height:5px;border-radius:50%;background:#c9994f}
+.sistema-app .consulta-signos .sv-consulta-referencia{margin-top:auto;padding:0;border:0;background:transparent;color:#7890a2;font-size:10px;line-height:1.5}
+.sistema-app .consulta-signos .sv-consulta-referencia summary{padding:0;border:0;min-height:0;cursor:pointer;color:#638298;font:inherit;background:transparent;letter-spacing:normal}
+.sistema-app .consulta-signos .sv-consulta-referencia>div{padding:9px;margin-top:7px;border:1px solid #dbe7f0;border-radius:7px;background:#fff}
+.sistema-app .consulta-signos .sv-consulta-referencia p{font-size:10px;font-weight:400;letter-spacing:normal;color:#688196;margin:5px 0;line-height:1.6}
+.sistema-app .consulta-signos .sv-consulta-referencia a{color:#27789f;text-underline-offset:3px}
+.sistema-app .consulta-signos .sv-consulta-valor{display:flex;align-items:baseline;gap:7px;min-width:0;color:#6e8798}
+.sistema-app .consulta-signos .sv-consulta-valor strong{font-size:21px;font-weight:650;color:#295572;line-height:1.5;overflow-wrap:anywhere}
+.sistema-app .consulta-signos .sv-consulta-valor>span{font-size:11px}
+.sistema-app .consulta-signos .sv-consulta-acciones{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:17px;padding:15px 0 0;border-top:1px solid #dce8f1;background:transparent}
+.sistema-app .consulta-signos .sv-consulta-acciones p{flex:1;margin:0;color:#6e879b;font-size:11px;line-height:1.6;font-weight:400;letter-spacing:normal}
+.sistema-app .consulta-signos .sv-consulta-acciones button{min-height:39px;padding:9px 15px;border:1px solid #c7ddeb;border-radius:8px;background:#fff;color:#3f6b87;font-size:12px;font-weight:600;cursor:pointer}
+.sistema-app .consulta-signos .sv-consulta-acciones button[type=submit]{background:#2279a5;border-color:#2279a5;color:#fff;box-shadow:0 3px 7px #2279a51c}
+.sistema-app .consulta-signos .sv-consulta-acciones button[type=submit]:hover:not(:disabled){background:#1a6087;border-color:#1a6087}
+.sistema-app .consulta-signos .sv-consulta :disabled{opacity:.55;cursor:default}
+.sistema-app .consulta-signos .sv-consulta :is(button,a,summary):focus-visible{outline:2px solid #76b5d7;outline-offset:3px}
+@media(max-width:600px){.sistema-app .consulta-signos .sv-consulta-campos{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sistema-app .consulta-signos .sv-consulta-campo{padding:10px}.sistema-app .consulta-signos .sv-consulta-acciones p{flex-basis:100%}.sistema-app .consulta-signos .sv-consulta-acciones button{flex:1}.sistema-app .consulta-signos .sv-consulta-resumen small{display:none}.sistema-app .consulta-signos .sv-consulta-entrada input{font-size:16px;padding-inline:7px}.sistema-app .consulta-signos .sv-consulta-entrada>span{padding-inline:5px;font-size:9px}}
+@media(max-width:350px){.sistema-app .consulta-signos .sv-consulta-campos{grid-template-columns:1fr}}

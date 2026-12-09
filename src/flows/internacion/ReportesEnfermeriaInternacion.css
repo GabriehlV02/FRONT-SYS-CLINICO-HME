@@ -1,0 +1,11 @@
+﻿.sistema-app .enfermeria-paciente-flujo > .enfermeria-reportes { display:grid; margin-top:18px; padding:22px; }
+.sistema-app .enfermeria-reportes .enfermeria-reportes-datos { grid-template-columns:minmax(0,1fr) repeat(3,minmax(100px,145px)); }
+.sistema-app .enfermeria-reportes .em-reportes-toolbar { border:0; border-bottom:1px solid #e4edf4; background:transparent; padding:0 0 18px; border-radius:0; }
+@media(max-width:700px) { .sistema-app .enfermeria-reportes .enfermeria-reportes-datos { grid-template-columns:repeat(3,minmax(0,1fr)); } .sistema-app .enfermeria-reportes .em-reportes-paciente { grid-column:1 / -1; } .sistema-app .enfermeria-reportes .em-reportes-metrica { padding:12px 6px; } .sistema-app .enfermeria-reportes .em-reportes-metrica > span { text-align:center; font-size:10px; } }
+.sistema-app .enfermeria-paciente-flujo .enfermeria-reportes .em-reporte-seccion { display:grid; gap:12px; min-width:0; }
+.sistema-app .enfermeria-paciente-flujo .enfermeria-reportes .em-reporte-seccion > header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0; border:0; background:transparent; }
+.sistema-app .enfermeria-paciente-flujo .enfermeria-reportes .em-reporte-seccion h4 { margin:0; }
+.sistema-app .enfermeria-paciente-flujo .enfermeria-reportes .em-reportes-contador { flex:0 0 auto; width:auto; }
+.sistema-app .enfermeria-paciente-flujo .enfermeria-reportes .em-reporte-tabla { overflow:auto; border:1px solid #d7e7f1; border-radius:10px; }
+.sistema-app .enfermeria-paciente-flujo .enfermeria-reportes .em-reporte-tabla table { width:100%; border-collapse:collapse; text-align:left; }
+.sistema-app .enfermeria-paciente-flujo .enfermeria-reportes .em-reporte-tabla :is(th,td) { text-align:left; border-bottom:1px solid #e4edf4; }

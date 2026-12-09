@@ -1,4 +1,5 @@
-import { controlEstatura } from "./controlEstatura";
+import { ReportesEnfermeriaInternacion } from "./ReportesEnfermeriaInternacion";
+﻿import { controlEstatura } from "./controlEstatura";
 import { TablaBalanceDiario, TablaBalancePaginada } from "../emergencias/TablaBalanceDiario";
 import { descripcionTurno, registrosDelTurno, turnoDeRegistro } from "../../utils/turnosEnfermeria";
 import { useDiasInternacion } from "./diasInternacion";
@@ -29,6 +30,7 @@ import {
 import "./AtencionEnfermeriaInternacion.css";
 import "./BalanceEmergenciasCompartido.css";
 import "./AtencionEnfermeriaVisual.css";
+import "./EnfermeriaEvolucionDiseno.css";
 
 const campos = [["temperatura", "Temperatura", "°C"], ["glicemia", "Glicemia capilar", "mg/dL"], ["frecuenciaCardiaca", "Frecuencia cardíaca", "P/min"], ["frecuenciaRespiratoria", "Frecuencia respiratoria", "Res/min"], ["presionSistolica", "Presión sistólica", "mmHg"], ["presionDiastolica", "Presión diastólica", "mmHg"], ["saturacion", "Saturación ambiente", "%"], ["oxigeno", "Oxígeno", "L"], ["saturacionOxigeno", "Saturación con oxígeno", "%"], ["peso", "Peso", "kg"], ["estatura", "Estatura", "cm"], ["imc", "IMC", "kg/m²"]] as const;
 const camposRegistroSignos = campos.map(([id, etiqueta, unidad]) => ({ id, etiqueta, unidad }));
@@ -373,7 +375,7 @@ export function AtencionEnfermeriaInternacion({
 
   return (
     <section
-      className={`enfermeria-paciente${unidad === "uci" ? " enfermeria-paciente-uci" : ""}`}
+      className={`enfermeria-paciente${unidad === "uci" ? " enfermeria-paciente-uci" : " enfermeria-vista-serena"}`}
       aria-labelledby="enfermeria-paciente-titulo"
     >
       <button
@@ -391,7 +393,7 @@ export function AtencionEnfermeriaInternacion({
         <header>
           <div className="enfermeria-resumen-identidad">
             <span className="enfermeria-identidad-icono" aria-hidden="true"><Icon name="patient" size={27} /></span>
-            <small className="enfermeria-identidad-etiqueta">ATENCIÓN DE ENFERMERÍA</small>
+            <small className="enfermeria-identidad-etiqueta">Atención de enfermería</small>
             <h2 id="enfermeria-paciente-titulo" ref={titulo} tabIndex={-1}>
               {paciente.paciente}
             </h2>
@@ -445,54 +447,38 @@ export function AtencionEnfermeriaInternacion({
           <button type="button" className={seccionPaciente === "reportes" ? "activo" : ""} aria-current={seccionPaciente === "reportes" ? "page" : undefined} onClick={() => setSeccionPaciente("reportes")}><span aria-hidden="true"><Icon name="clipboardMedical" size={17} /></span>Reportes</button>
           {unidad !== "uci" && <button type="button" className="enfermeria-resumen-trasladar"><Icon name="bed" size={16} /> Trasladar paciente</button>}
         </nav>
-        {seccionPaciente === "reportes" && (
-          <section className="enfermeria-reporte-panel" aria-labelledby="enfermeria-reporte-titulo">
-            <header><div><span>REPORTE DEL TURNO · 12 HORAS</span><h3 id="enfermeria-reporte-titulo">Hoja de enfermería</h3><strong className="enfermeria-reporte-servicio">{paciente.paciente} · CI {paciente.ci || "Sin documento"}</strong><p>{descripcionTurno(turnoSeleccionado)}</p></div><button type="button" onClick={() => window.print()}><Icon name="fileText" size={16} /> Imprimir hoja del turno</button></header>
-            <label className="enfermeria-reporte-selector-turno">Turno que se incluirá en el reporte<select value={turnoSeleccionado} onChange={evento => setTurnoSeleccionado(evento.target.value)}>{turnosDisponibles.map(turno => <option key={turno} value={turno}>{descripcionTurno(turno)}</option>)}</select></label>
-            <section className="enfermeria-reporte-seccion em-balance-emergencias"><h4>Balance hídrico del turno</h4>{balanceTurno.length ? <TablaBalanceDiario fecha={turnoSeleccionado.slice(0, 10)} turno={turnoSeleccionado} registros={balanceTurno} /> : <p>Sin movimientos registrados en este turno.</p>}</section>
-            <div className="enfermeria-reporte-metricas">
-              <article><small>Evoluciones</small><strong>{evolucionesTurno.length}</strong></article>
-              <article><small>Tomas de signos</small><strong>{signosTurno.length}</strong></article>
-              <article><small>Movimientos de balance</small><strong>{balanceTurno.length}</strong></article>
-
-              <article><small>Balance del turno</small><strong>{balanceNetoTurno.toLocaleString("es-BO")} ml</strong></article>
-            </div>
-            <section className="enfermeria-reporte-seccion"><h4>Últimos registros de enfermería</h4>
-              {evolucionesTurno.length ? <ol>{evolucionesTurno.slice().reverse().map((item) => <li key={item.id}><time>{new Date(`${item.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {item.hora}</time><p>{item.texto}</p></li>)}</ol> : <p className="enfermeria-reporte-vacio">Aún no hay evoluciones registradas para esta internación.</p>}
-            </section>
-            {signosTurno.length > 0 && <section className="enfermeria-reporte-seccion"><h4>Última toma de signos vitales</h4>{(() => { const toma = signosTurno.at(-1)!; return <div className="enfermeria-reporte-signos"><span>Temperatura <b>{toma.temperatura} °C</b></span><span>Frecuencia cardíaca <b>{toma.frecuenciaCardiaca} lpm</b></span><span>Frecuencia respiratoria <b>{toma.frecuenciaRespiratoria} rpm</b></span><span>Saturación <b>{toma.saturacion}%</b></span><span>Presión arterial <b>{toma.presionSistolica}/{toma.presionDiastolica} mmHg</b></span><time>{new Date(`${toma.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {toma.hora}</time></div>; })()}</section>}
-          </section>
-        )}
+        {seccionPaciente === "reportes" && <ReportesEnfermeriaInternacion key={paciente.id} paciente={paciente} evoluciones={evoluciones} signos={signos} balance={balance} campos={camposRegistroSignos} servicio={unidad === "uci" ? "UCI" : "Internación"} turno={turnoSeleccionado} />}
         {seccionPaciente === "ingreso" && unidad !== "uci" && (
           <section className="enfermeria-paciente-subvistas">
           <section className="enfermeria-evolucion">
             <div className="enfermeria-evolucion-layout">
               <form className="enfermeria-evolucion-form" onSubmit={guardarEvolucion}>
-                <header className="enfermeria-evolucion-encabezado"><span aria-hidden="true"><Icon name="fileText" size={21} /></span><div><small>SEGUIMIENTO DEL PACIENTE</small><h3>Registrar evolución</h3></div></header>
+                <header className="enfermeria-evolucion-encabezado"><span aria-hidden="true"><Icon name="fileText" size={21} /></span><div><h3>{evolucionEditando ? "Editar evolución" : "Nueva evolución"}</h3></div></header>
                 <label className="enfermeria-evolucion-texto">
-                  Evolución de enfermería
+                  Anotación de enfermería
                   <textarea
                     value={textoEvolucion}
                     maxLength={5000}
                     rows={5}
-                    placeholder="Escribe aquí la evolución de enfermería del paciente."
+                    placeholder="Describe la evolución y los cuidados realizados…"
                     onChange={(evento) => setTextoEvolucion(evento.target.value)}
                     required
                   />
                 </label>
                 <div className="enfermeria-evolucion-fecha-hora">
                   <label>
-                    Fecha de la evolución
+                    Fecha
                     <input type="date" value={fechaHoraEvolucion.fecha} required onChange={(evento) => setFechaHoraEvolucion((actual) => ({ ...actual, fecha: evento.target.value }))} />
                   </label>
                   <label>
-                    Hora de la evolución
+                    Hora
                     <input type="time" value={fechaHoraEvolucion.hora} required onChange={(evento) => setFechaHoraEvolucion((actual) => ({ ...actual, hora: evento.target.value }))} />
                   </label>
                 </div>
                 <div className="enfermeria-evolucion-acciones">
                   {errorEvolucion && <p role="alert">{errorEvolucion}</p>}
                   {evolucionEditando && <button type="button" onClick={() => { setEvolucionEditando(null); setTextoEvolucion(""); setFechaHoraEvolucion(fechaHoraActual()); setErrorEvolucion(""); }}>Cancelar edición</button>}
+                  <small className="enfermeria-evolucion-contador">{textoEvolucion.length}/5000</small>
                   <button className="enfermeria-evolucion-guardar" type="submit" disabled={!textoEvolucion.trim()}>
                     {evolucionEditando ? "Actualizar evolución" : "Guardar evolución"}
                   </button>
@@ -501,14 +487,14 @@ export function AtencionEnfermeriaInternacion({
               <aside className="enfermeria-evolucion-historial" aria-label="Historial de anotaciones de enfermería">
                 <header>
                   <div>
-                    <h3>Historial de anotaciones</h3>
-                    <small>Evoluciones registradas durante esta internación</small>
+                    <h3>Evoluciones</h3>
+                    <small>Más recientes primero</small>
                   </div>
                   <span>{evoluciones.length}</span>
                 </header>
                 {evoluciones.length ? (
                   <div className="enfermeria-evolucion-lista">
-                    {evoluciones.slice().reverse().map((evolucion) => (
+                    {evoluciones.slice().sort((a, b) => `${b.fecha}T${b.hora}`.localeCompare(`${a.fecha}T${a.hora}`)).map((evolucion) => (
                       <article key={evolucion.id}>
                         <small>{new Date(`${evolucion.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {evolucion.hora}</small>
                         <p>{evolucion.texto}</p>
@@ -525,7 +511,7 @@ export function AtencionEnfermeriaInternacion({
                     ))}
                   </div>
                 ) : (
-                  <div className="enfermeria-evolucion-vacia"><Icon name="clipboardMedical" size={30} /><strong>Sin evoluciones registradas</strong><p>Las anotaciones que guardes durante esta internación aparecerán aquí.</p></div>
+                  <div className="enfermeria-evolucion-vacia"><Icon name="clipboardMedical" size={30} /><strong>Aún no hay evoluciones</strong><p>La primera anotación aparecerá aquí.</p></div>
                 )}
               </aside>
             </div>

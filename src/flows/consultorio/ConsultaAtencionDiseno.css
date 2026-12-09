@@ -1,0 +1,159 @@
+﻿/* Consultation workspace: scoped to the active patient view. */
+.sistema-app .area-trabajo .consulta-medica.consulta-atencion-diseno { --consulta-tinta:#193d59; --consulta-borde:#dce7ef; color:var(--consulta-tinta); }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-activa-derecha { min-width:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cabecera-fija { border-radius:16px; background:#f2f7fb; box-shadow:0 7px 24px #183c5810; margin-bottom:20px; overflow:visible; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-volver-listado-fila { padding:0 0 10px; background:#edf5fa; gap:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-volver-listado { background:#fff; color:#31536d; border:1px solid #ccdfe9; border-radius:9px; box-shadow:none; min-height:36px; font-size:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-volver-listado svg { background:transparent; color:inherit; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-etiqueta-contexto { background:transparent; border:0; color:#537189; font-size:10px; letter-spacing:.09em; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-area-cabecera { display:flex; flex-wrap:wrap; align-items:center; gap:18px 24px; padding:20px 22px; border:1px solid var(--consulta-borde); border-radius:14px 14px 0 0; background:linear-gradient(110deg,#fff 65%,#eff8fc); }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva { display:flex; align-items:center; gap:14px; flex:1 1 330px; min-width:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-avatar-nuevo { display:grid; place-items:center; width:54px; height:54px; flex-shrink:0; border-radius:16px; color:#fff; background:linear-gradient(145deg,#145780,#078eb2); font-size:19px; font-weight:800; box-shadow:0 4px 10px #126b871c; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-sobretitulo { display:block; margin-bottom:4px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:#57768b; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva h2 { margin:0; color:#183e5d; font-size:21px; line-height:1.25; font-weight:800; overflow-wrap:anywhere; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-meta { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:7px; color:#4d687c; font-size:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-meta span:first-child { font-weight:700; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta { display:flex; flex-wrap:wrap; gap:14px 24px; margin:0; flex:1 1 330px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta dt { font-size:10px; color:#607c90; margin-bottom:5px; font-weight:700; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta dd { margin:0; font-size:12px; font-weight:700; color:#24465f; max-width:270px; overflow-wrap:anywhere; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta small { display:block; margin-top:3px; font-weight:500; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-estado-atencion { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid #b8ded3; border-radius:20px; font-size:11px; color:#176b57; background:#eef9f4; font-weight:700; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-estado-atencion > span { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-estado-atencion.finalizada { color:#42647d; background:#edf3f7; border-color:#cbdce7; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-secciones-bar { padding:6px 12px; border:1px solid var(--consulta-borde); border-top:0; border-radius:0 0 14px 14px; background:#fff; box-shadow:none; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-secciones { gap:6px; border:0; box-shadow:none; background:transparent; overflow-x:auto; flex-wrap:nowrap; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-secciones button { border:0; border-radius:8px; padding:10px 14px; font-size:12px; white-space:nowrap; background:transparent; color:#4c667b; box-shadow:none; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-secciones button.activo { background:#e6f3fa; color:#096e9b; box-shadow:inset 0 -2px #0789b7; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-secciones button svg { background:transparent; border:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-superior { display:grid; grid-template-columns:minmax(0,1fr) 350px; gap:20px; align-items:start; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-principal,.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-lateral { display:grid; gap:16px; min-width:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-clinico { gap:16px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .panel,.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel { border:1px solid var(--consulta-borde); border-radius:12px; box-shadow:0 3px 12px #163f5b04; background:#fff; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos { padding:18px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos header { align-items:center; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos h3,.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico header p,.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes-medicas header p { color:#204d6b; font-size:14px; text-transform:none; font-weight:800; letter-spacing:0; margin:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos header button.secundario { background:#eaf6fa; border:1px solid #b7dce9; color:#08799d; border-radius:8px; min-height:36px; font-size:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos-sin-datos { border:1px dashed #d0e2ec; border-radius:8px; padding:14px; background:#f8fbfd; font-size:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel > summary { min-height:50px; padding:12px 16px; box-sizing:border-box; background:#fff; color:#244e6b; font-size:13px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel[open] > summary { border-bottom:1px solid #e5edf3; background:#f8fbfd; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-numero-seccion { display:inline-grid; place-items:center; width:25px; height:25px; margin-right:7px; background:#e6f2fa; color:#287298; border-radius:7px; font-size:10px; vertical-align:middle; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-antecedentes-estructurados > summary > span::before,.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-revision-sistemas > summary > span::before { display:inline-grid; place-items:center; width:25px; height:25px; margin-right:10px; background:#e6f2fa; color:#287298; border-radius:7px; font-size:10px; content:'02'; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-revision-sistemas > summary > span::before { content:'03'; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel textarea { border-color:#d4e2ec; background:#fff; border-radius:8px; font-size:13px; line-height:1.6; padding:11px 12px; color:#244258; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel > header { padding:16px; border-bottom:1px solid #e4edf3; background:#fbfdff; gap:12px; flex-wrap:wrap; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel h3 { color:#244e6b; font-size:14px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel small { font-size:11px; line-height:1.5; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-diagnosticos-lista { padding:14px 16px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-diagnostico-item { background:#f8fbfd; border-color:#dce8f1; border-radius:10px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico.consulta-contexto-lateral { padding:18px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico header { display:block; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico header small { display:block; margin-top:4px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico dl { grid-template-columns:1fr; gap:0; margin:14px 0 0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico dl > div { padding:10px 0; border-top:1px solid #e8eff4; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico dt { color:#688094; font-size:10px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico dd { color:#294b65; font-size:12px; line-height:1.5; font-weight:600; margin:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes-medicas { padding:18px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes-medicas > header { align-items:center; margin-bottom:14px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes-medicas > header small { display:block; margin-top:4px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes button { white-space:normal; padding:9px; font-size:11px; border-radius:8px; min-height:40px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes .orden-internacion { background:#426880; border-color:#426880; color:#fff; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-buscador-orden { margin-top:12px; border-color:#d4e2ec; border-radius:8px; min-width:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-buscador-orden input { width:100%; min-width:0; font-size:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-lista-ordenes { border-color:#dce8f1; margin-top:12px; border-radius:10px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-lista-ordenes > p { padding:20px 14px; font-size:12px; font-weight:400; color:#71889b; line-height:1.6; letter-spacing:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cierre-consulta { border-color:#bdd9e8; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cierre-consulta h3 { display:flex; align-items:center; gap:8px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cierre-consulta > p { margin:0; padding:12px 16px; font-size:12px; font-weight:400; letter-spacing:0; line-height:1.6; background:#f5fafd; color:#537185; }
+.sistema-app .area-trabajo .consulta-atencion-diseno button { transition:background-color .15s,box-shadow .15s; }
+.sistema-app .area-trabajo .consulta-atencion-diseno button:focus-visible,.sistema-app .area-trabajo .consulta-atencion-diseno summary:focus-visible { outline:3px solid #4aa7d0; outline-offset:3px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno input:focus-visible,.sistema-app .area-trabajo .consulta-atencion-diseno textarea:focus-visible { outline:2px solid #70b9d9; outline-offset:1px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno button:disabled { cursor:not-allowed; }
+@media(min-width:1200px) { .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-lateral { max-height:calc(100dvh - var(--consulta-altura-cabecera,200px) - 100px); scrollbar-gutter:stable; } }
+@media(max-width:1199px) { .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-superior { grid-template-columns:minmax(0,1fr) 310px; gap:14px; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta { flex-basis:260px; } }
+@media(max-width:1000px) { .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-superior { grid-template-columns:1fr; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-lateral { position:static; max-height:none; overflow:visible; grid-template-columns:repeat(2,minmax(0,1fr)); } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cabecera-fija { position:static; } }
+@media(max-width:650px) { .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-area-cabecera { padding:16px; gap:14px; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva h2 { font-size:18px; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-lateral { grid-template-columns:1fr; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta { gap:12px; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos > header { flex-direction:column; align-items:stretch; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cierre-acciones { flex-wrap:wrap; width:100%; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cierre-acciones button { flex:1 1 160px; } }
+@media(prefers-reduced-motion:reduce) { .sistema-app .area-trabajo .consulta-atencion-diseno button { transition:none; } }
+
+.sistema-app .area-trabajo .consulta-atencion-diseno,
+.sistema-app .area-trabajo .consulta-atencion-diseno :is(button,input,textarea,select) { font-family:'Segoe UI',Arial,sans-serif; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-volver-listado-fila .consulta-volver-listado { color:#31536d; background:#fff; border-color:#ccdfe9; box-shadow:none; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-volver-listado-fila .consulta-volver-listado svg { background:#edf4f8; color:#31536d; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos h3 { color:#204d6b; font-size:14px; text-transform:none; letter-spacing:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos .consulta-signos-sin-datos { font-size:12px; font-weight:400; letter-spacing:0; color:#607a8d; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-revision-sistemas { border:1px solid #dce7ef; border-radius:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno * { font-family:'Segoe UI',Arial,sans-serif; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-area-cabecera { flex-direction:row; height:auto; min-height:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos > header p { color:#204d6b; font-size:14px; font-weight:800; text-transform:none; letter-spacing:0; }
+@media(max-width:650px) {
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva { flex:1 1 100%; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta { flex:1 1 100%; }
+}
+/* Visual language shared with emergency medical care. */
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cabecera-fija { position:static; background:transparent; box-shadow:none; margin-bottom:16px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-volver-listado-fila { padding:4px 0 16px; background:transparent; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-volver-listado-fila .consulta-volver-listado { padding:10px 16px; min-height:40px; border:1px solid #ca2c31; border-radius:8px; background:#ca2c31; color:#fff; font-size:13px; font-weight:600; box-shadow:0 4px 10px #ca2c312b; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-volver-listado-fila .consulta-volver-listado svg { color:#fff; background:transparent; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-etiqueta-contexto { display:none; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-area-cabecera { padding:24px 22px; gap:20px; border:1px solid #c3e1f3; border-radius:16px; background:linear-gradient(120deg,#fff,#f8fcff); box-shadow:0 4px 16px #22577806; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva { border-left:3px solid #129dc3; padding-left:14px; flex:1 1 380px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-avatar-nuevo { width:48px; height:52px; background:#e6f6fd; color:#008cb8; border:1px solid #afe0f4; border-radius:14px; box-shadow:none; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva h2 { color:#074c70; font-size:24px; font-weight:700; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-sobretitulo { text-transform:none; letter-spacing:0; font-size:11px; color:#698aa0; font-weight:400; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-meta { margin-top:10px; gap:8px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-meta span { border:1px solid #c9e5f4; padding:7px 10px; border-radius:8px; background:#eef8fe; color:#285f7f; font-size:12px; font-weight:500; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta { gap:12px; flex:1 1 400px; align-self:stretch; align-items:center; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta > div { flex:1 1 150px; padding:14px; border:1px solid #c9e3f4; border-radius:12px; background:#edf6fd; min-width:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta dt { font-size:11px; font-weight:400; color:#6c8ba1; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta dd { font-size:13px; color:#1b5e83; font-weight:600; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ficha-acciones { display:grid; gap:10px; align-content:center; justify-items:center; padding:12px; border:1px solid #d0e4f4; background:#edf5fd; border-radius:12px; min-width:170px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-acceso-historia { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; padding:11px 14px; border:1px solid #8460bf; border-radius:8px; background:#8460bf; color:#fff; font-size:12px; font-weight:600; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-acceso-historia:hover { background:#7250aa; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-secciones-bar { margin-top:12px; padding:5px; border:1px solid #cce2f1; border-radius:10px; background:#f7fbff; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-secciones button.activo { background:#079bc4; color:#fff; box-shadow:0 3px 7px #008cb826; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-superior { grid-template-columns:minmax(0,1fr) clamp(350px,26vw,460px); gap:16px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-lateral { position:static; max-height:none; overflow:visible; scrollbar-gutter:auto; gap:16px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .panel,
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel { border:1px solid #cce3f4; border-radius:12px; box-shadow:none; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-clinico > details:first-child { border-top:3px solid #d82f3a; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel > summary { padding:20px 18px; background:#fff; min-height:60px; color:#12638a; font-size:15px; font-weight:600; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel[open] > summary { background:#fff; border-bottom:0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel > div { padding:14px 18px 22px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-clinico > details:first-child textarea { min-height:190px; padding:15px 17px; background:#f7fbfe; border:1px solid #c8dfeb; border-radius:12px; color:#173f67; font-size:14px; line-height:1.7; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-antecedentes-estructurados > summary > span::before,
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-revision-sistemas > summary > span::before { content:none; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel > header { background:#fff; padding:20px 18px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-seguimiento-panel h3 { color:#174e75; font-size:16px; font-weight:600; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos { padding:20px 18px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos > header { flex-wrap:wrap; gap:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos > header p { color:#174e75; font-size:16px; font-weight:600; text-transform:none; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-signos > header button { white-space:normal; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico dl { grid-template-columns:1fr 1fr; gap:12px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico dl > div { border:0; padding:3px 0; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-contexto-clinico header p,
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes-medicas header p { color:#174e75; font-size:16px; font-weight:600; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes-medicas { padding:20px 18px; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes .orden-internacion { background:#16866e; border-color:#16866e; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ordenes button { min-height:40px; font-weight:600; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-lista-ordenes { border:1px dashed #c7e2f3; background:#f8fbfe; }
+.sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cierre-consulta { border-top:3px solid #119ac3; }
+@media(max-width:1000px) { .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-superior { grid-template-columns:1fr; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-lateral { grid-template-columns:1fr; } }
+@media(max-width:650px) { .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-area-cabecera { padding:18px 16px; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva { flex-basis:100%; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva h2 { font-size:20px; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta { flex-basis:100%; } .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ficha-acciones { width:100%; box-sizing:border-box; } }
+/* Align the clinical sidebar with the patient card on wide screens. */
+@media(min-width:1101px) {
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-activa-derecha:has(.consulta-atencion-superior) { display:grid; grid-template-columns:minmax(0,1fr) clamp(350px,26vw,460px); column-gap:16px; row-gap:16px; align-items:start; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-activa-derecha:has(.consulta-atencion-superior) > .consulta-cabecera-fija { grid-column:1; grid-row:1; margin-bottom:0; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-activa-derecha > .consulta-atencion-superior { display:contents; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-superior > .consulta-atencion-principal { grid-column:1; grid-row:2; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-atencion-superior > .consulta-atencion-lateral { grid-column:2; grid-row:1 / span 2; margin-top:64px; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-area-cabecera { gap:16px; padding:20px; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva { flex:1 1 100%; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-cita-meta { flex:1 1 300px; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-ficha-acciones { min-width:150px; }
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-activa-derecha:has(.consulta-atencion-superior) > :not(.consulta-cabecera-fija):not(.consulta-atencion-superior) { grid-column:1 / -1; }
+}
+
+/* The consultation metadata remains in printed documents. */
+@media(min-width:1101px) {
+ .sistema-app .area-trabajo .consulta-atencion-diseno .consulta-identidad-nueva { flex:1 1 280px; }
+}

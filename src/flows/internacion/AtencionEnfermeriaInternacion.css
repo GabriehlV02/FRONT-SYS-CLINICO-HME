@@ -1,4 +1,4 @@
-.enfermeria-evolucion-layout {
+﻿.enfermeria-evolucion-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr);
   align-items: start;
@@ -882,9 +882,7 @@
 .enfermeria-paciente:not(.enfermeria-paciente-uci) .enfermeria-ingreso-controles .enfermeria-balance-panel { display:grid; margin:0; }
 
 
-.enfermeria-paciente-flujo > .enfermeria-reporte-panel {
-  display: none;
-}
+
 
 .enfermeria-paciente-flujo > .enfermeria-paciente-subvistas { display:grid; gap:24px; padding:20px 0; background:#edf6fc; }
 .enfermeria-paciente-subvistas > .enfermeria-evolucion { padding:18px; border:1px solid #d4e5f0; border-radius:14px; background:#fff; }

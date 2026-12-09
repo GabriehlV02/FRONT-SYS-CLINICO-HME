@@ -1,3 +1,4 @@
+﻿import { SignosVitalesConsulta, validarMedicionesConsulta } from './SignosVitalesConsulta';
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import type { PacienteRegistrado } from '../../radius/vistas/pacientes/ModalRegistroPaciente';
@@ -9,6 +10,7 @@ import { HojaLaboratorios } from "./HojaLaboratorios";
 import type { CitaConfirmada } from "./AgendaAmbulatoriaView";
 import "./ConsultaMedicaView.css";
 import "./ConsultaImpresion.css";
+import "./ConsultaAtencionDiseno.css";
 import { crearPdfDocumentosConsulta } from './pdfDocumentosConsulta';
 import {
   guardarSignosVitales,
@@ -193,6 +195,7 @@ export function ConsultaMedicaView({
   const [vitales, setVitales] = useState<Record<string, string>>({});
   const [cargandoValoracion, setCargandoValoracion] = useState(true);
   const [guardandoValoracion, setGuardandoValoracion] = useState(false);
+  const guardandoValoracionRef = useRef(false);
   const [errorValoracion, setErrorValoracion] = useState("");
   const [cargaValoracionFallida, setCargaValoracionFallida] = useState(false);
   const [mensajeValoracion, setMensajeValoracion] = useState("");
@@ -420,16 +423,22 @@ export function ConsultaMedicaView({
   const camposConResultado = campos.filter(
     (campo) => datos[campo.id] != null && String(datos[campo.id]).trim() !== "",
   );
+  const edadNumero = Number.parseInt(String(paciente.edad ?? ''),10);
+  const edadReferencia = Number.isFinite(edadNumero)&&edadNumero>=0?edadNumero:null;
+  const hayCambiosVitales = Object.entries(vitales).some(([id,valor])=>String(valor)!==String(vitalesTriaje?.[id]??''));
   const guardarValoracion = async () => {
+    if(guardandoValoracionRef.current||atencionFinalizada||finalizandoAtencion||conflictoValoracion||cargaValoracionFallida)return;
+    const errorFormato=validarMedicionesConsulta(campos,datos);if(errorFormato){setErrorValoracion(errorFormato);return;}
     const valores = Object.fromEntries(
       campos
-        .map((campo) => [campo.id, (datos[campo.id] || "").trim()])
+        .map((campo) => [campo.id, String(datos[campo.id] ?? "").trim()])
         .filter(([, valor]) => valor),
     );
     if (!Object.keys(valores).length) {
       setErrorValoracion("Registra al menos una medición.");
       return;
     }
+    guardandoValoracionRef.current=true;
     setGuardandoValoracion(true);
     setErrorValoracion("");
     setMensajeValoracion("");
@@ -461,6 +470,7 @@ export function ConsultaMedicaView({
           : "No se pudieron guardar los signos vitales.",
       );
     } finally {
+      guardandoValoracionRef.current=false;
       setGuardandoValoracion(false);
     }
   };
@@ -623,9 +633,11 @@ export function ConsultaMedicaView({
     const nacimiento=(ficha?.fecha_nacimiento||paciente.fechaNacimiento||'').slice(0,10);
     const edad=nacimiento?(()=>{const n=new Date(`${nacimiento}T12:00:00`),f=new Date(`${paciente.fecha}T12:00:00`);const e=f.getFullYear()-n.getFullYear()-(f.getMonth()<n.getMonth()||(f.getMonth()===n.getMonth()&&f.getDate()<n.getDate())?1:0);return Number.isFinite(e)&&e>=0?`${e} años`:'';})():String(paciente.edad||'');
     const responsable=ficha?.responsables?.[0];
-    return {identificacion:{'Fecha de nacimiento':nacimiento,Edad:edad,Sexo:ficha?.genero||'',Teléfono:ficha?.telefono||'',Dirección:ficha?.direccion_domicilio||paciente.domicilio||'',Ciudad:[ficha?.ciudad,ficha?.zona_barrio].filter(Boolean).join(' · '),Departamento:ficha?.departamento||'',País:ficha?.pais||'',Responsable:responsable?.nombre_completo||'',Parentesco:responsable?.parentesco||'','Teléfono del responsable':responsable?.telefono||'','Complemento CI':ficha?.complemento_ci||'','Expedido en':ficha?.expedido_en||''},fechaCierre:(atencionServidor?.finalizadaEn||alFinalizar)?(atencionServidor?.finalizadaEn?new Date(atencionServidor.finalizadaEn):new Date()).toLocaleString('es-BO',{timeZone:'America/La_Paz',dateStyle:'short',timeStyle:'short'}):''};
+    return {especialidad:paciente.especialidad||'',identificacion:{'Fecha de nacimiento':nacimiento,Edad:edad,Sexo:ficha?.genero||'',Teléfono:ficha?.telefono||'',Dirección:ficha?.direccion_domicilio||paciente.domicilio||'',Ciudad:[ficha?.ciudad,ficha?.zona_barrio].filter(Boolean).join(' · '),Departamento:ficha?.departamento||'',País:ficha?.pais||'',Responsable:responsable?.nombre_completo||'',Parentesco:responsable?.parentesco||'','Teléfono del responsable':responsable?.telefono||'','Complemento CI':ficha?.complemento_ci||'','Expedido en':ficha?.expedido_en||''},fechaCierre:(atencionServidor?.finalizadaEn||alFinalizar)?(atencionServidor?.finalizadaEn?new Date(atencionServidor.finalizadaEn):new Date()).toLocaleString('es-BO',{timeZone:'America/La_Paz',dateStyle:'short',timeStyle:'short'}):''};
   };
   const finalizarAtencion = async () => {
+    if(mostrarFormulario&&hayCambiosVitales){setErrorAtencion("Guarda o cancela los cambios de signos vitales antes de finalizar la atención.");return;}
+    if(guardandoValoracionRef.current){setErrorAtencion("Espera a que termine el guardado de signos vitales antes de finalizar.");return;}
     if (guardandoAtencionRef.current || finalizandoAtencionRef.current || !paciente) return;
     finalizandoAtencionRef.current = true; setFinalizandoAtencion(true);
     try {
@@ -688,7 +700,7 @@ export function ConsultaMedicaView({
   };
   return (
     <section
-      className="consulta-medica"
+      className="consulta-medica consulta-atencion-diseno"
       ref={consultaRef}
       aria-label={`Consulta de ${paciente.paciente}`}
       onChangeCapture={() => setMensajeAtencion("")}
@@ -704,32 +716,16 @@ export function ConsultaMedicaView({
               }
             >
               <Icon name="chevronLeft" size={16} />
-              <span>Volver al listado</span>
+              <span>Regresar</span>
             </button>
             <span className="consulta-etiqueta-contexto">CONSULTA MÉDICA</span>
           </div>
           <header className="consulta-area-cabecera">
-            <div className="consulta-resumen-paciente">
-              <div>
-                <dl className="consulta-datos-personales">
-                  <div>
-                    <dt>Paciente</dt>
-                    <dd className="consulta-paciente-identidad">
-                      <span className="consulta-paciente-nombre">{nombreCompletoPaciente}</span>
-                      <span className="consulta-paciente-ci">CI {paciente.ci}</span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Edad</dt>
-                    <dd>{paciente.edad ?? "No registrado"}</dd>
-                  </div>
-                  <div>
-                    <dt>Fecha de nacimiento</dt>
-                    <dd>{paciente.fechaNacimiento ?? "No registrada"}</dd>
-                  </div>
-                </dl>
-              </div>
+            <div className="consulta-identidad-nueva">
+              <span className="consulta-avatar-nuevo" aria-hidden="true"><Icon name="patient" size={26} /></span>
+              <div><span className="consulta-sobretitulo">Paciente</span><h2>{nombreCompletoPaciente}</h2><div className="consulta-identidad-meta"><span>CI {paciente.ci}</span><span>{paciente.edad != null ? paciente.edad + " años" : "Edad sin registrar"}</span><span>Nacimiento: {paciente.fechaNacimiento ? paciente.fechaNacimiento.split("-").reverse().join("/") : "Sin registrar"}</span></div></div>
             </div>
+            <div className="consulta-ficha-acciones"><button type="button" className="consulta-acceso-historia" onClick={() => setSeccion("historia")}><Icon name="fileText" size={16} /> Historia clínica</button><span className={"consulta-estado-atencion" + (atencionFinalizada ? " finalizada" : "")}><span aria-hidden="true" />{atencionFinalizada ? "Finalizada" : "En atención"}</span></div>
           </header>
           <div className="consulta-secciones-bar">
             <nav
@@ -862,176 +858,6 @@ export function ConsultaMedicaView({
             )}
             <div className="consulta-atencion-superior">
               <div className="consulta-atencion-principal">
-                <section className="consulta-signos panel">
-                  <header>
-                    <div>
-                      <p>SIGNOS VITALES</p>
-                    </div>
-                    {!mostrarFormulario && !cargandoValoracion && !cargaValoracionFallida && campos.length > 0 && (
-                      <button className="secundario" type="button" onClick={() => { setMensajeValoracion(""); setMostrarFormulario(true); }}>
-                        <Icon name="edit" size={15} /> {camposConResultado.length ? "Editar signos vitales" : "Registrar signos vitales"}
-                      </button>
-                    )}
-                  </header>
-                  {(estadoSignos === "cargando" ||
-                    catalogoServicios.cargando) && (
-                    <p role="status">Cargando signos configurados...</p>
-                  )}
-                  {cargandoValoracion && (
-                    <p role="status">Cargando valoración de la consulta…</p>
-                  )}
-                  {errorValoracion && <p role="alert">{errorValoracion}</p>}
-                  {conflictoValoracion && (
-                    <button
-                      className="secundario consulta-signos-recargar"
-                      type="button"
-                      onClick={() => {
-                        setVitales({});
-                        setRecargaValoracion((actual) => actual + 1);
-                      }}
-                    >
-                      Descartar cambios y cargar versión actual
-                    </button>
-                  )}
-                  {mensajeValoracion && (
-                    <p role="status">{mensajeValoracion}</p>
-                  )}
-                  {(estadoSignos === "error" ||
-                    catalogoServicios.error ||
-                    (!catalogoServicios.cargando && !idsAmbulatorio)) && (
-                    <p role="alert">
-                      {catalogoServicios.error ||
-                        "No se pudo cargar la configuración de signos para consulta ambulatoria."}
-                    </p>
-                  )}
-                  {estadoSignos === "listo" &&
-                    !catalogoServicios.cargando &&
-                    !catalogoServicios.error &&
-                    idsAmbulatorio && (
-                      <>
-                        {campos.length === 0 && (
-                          <p>
-                            No hay signos vitales asignados a consulta
-                            ambulatoria.
-                          </p>
-                        )}
-                        {!mostrarFormulario &&
-                          camposConResultado.length > 0 && (
-                            <div
-                              className="consulta-signos-grid"
-                              role="region"
-                              aria-label="Signos vitales registrados, desplazamiento horizontal"
-                              tabIndex={0}
-                            >
-                              {camposConResultado.map(
-                                ({ id, etiqueta, unidad }) => (
-                                  <article key={id}>
-                                    <small>{etiqueta}</small>
-                                    <strong>
-                                      {datos[id]}
-                                      {unidad ? " " + unidad : ""}
-                                    </strong>
-                                  </article>
-                                ),
-                              )}
-                            </div>
-                          )}
-                        {!mostrarFormulario &&
-                          !cargandoValoracion &&
-                          !cargaValoracionFallida &&
-                          campos.length > 0 &&
-                          camposConResultado.length === 0 && (
-                            <p className="consulta-signos-sin-datos">
-                              No hay signos vitales registrados para esta
-                              consulta.
-                            </p>
-                          )}
-                        {mostrarFormulario && (
-                            <>
-                              <div className="consulta-signos-form" role="region" aria-label="Signos vitales, desplazamiento horizontal" tabIndex={0}>
-                                {campos.map(
-                                  ({ id, etiqueta, unidad, tipo, rango }) => (
-                                    <div
-                                      className="consulta-signo-campo"
-                                      key={id}
-                                    >
-                                      <label htmlFor={`consulta-signo-${id}`}>
-                                        {etiqueta}
-                                      </label>
-                                      <div className="consulta-signo-entrada">
-                                        <input
-                                          id={`consulta-signo-${id}`}
-                                          type={
-                                            tipo === "Texto" ? "text" : "number"
-                                          }
-                                          step={
-                                            tipo === "Número entero"
-                                              ? "1"
-                                              : "any"
-                                          }
-                                          value={datos[id] ?? ""}
-                                          disabled={guardandoValoracion}
-                                          onChange={(event) =>
-                                            setVitales((actual) => ({
-                                              ...actual,
-                                              [id]: event.target.value,
-                                            }))
-                                          }
-                                          placeholder="—"
-                                        />
-                                        {unidad && <span>{unidad}</span>}
-                                      </div>
-                                      {rango && (
-                                        <details className="consulta-signo-referencia">
-                                          <summary>
-                                            Ref. {rango.minimo}–{rango.maximo}{" "}
-                                            {unidad}
-                                          </summary>
-                                          <div>
-                                            <strong>
-                                              {rango.nombre || "Referencia"}
-                                            </strong>
-                                            {rango.contexto && (
-                                              <p>{rango.contexto}</p>
-                                            )}
-                                            {rango.fuente && (
-                                              <a
-                                                href={rango.fuente}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                              >
-                                                Consultar fuente
-                                              </a>
-                                            )}
-                                          </div>
-                                        </details>
-                                      )}
-                                    </div>
-                                  ),
-                                )}
-                              </div>
-                              <button className="secundario consulta-signos-guardar" type="button" disabled={guardandoValoracion} onClick={() => { setVitales({}); setErrorValoracion(""); setMostrarFormulario(false); }}>Cancelar</button>
-                              <button
-                                className="primario consulta-signos-guardar"
-                                type="button"
-                                disabled={
-                                  guardandoValoracion ||
-                                  cargandoValoracion ||
-                                  cargaValoracionFallida ||
-                                  conflictoValoracion ||
-                                  !campos.length
-                                }
-                                onClick={() => void guardarValoracion()}
-                              >
-                                {guardandoValoracion
-                                  ? "Guardando…"
-                                  : "Guardar signos vitales"}
-                              </button>
-                            </>
-                          )}
-                      </>
-                    )}
-                </section>
                 <section
                   className="consulta-seguimiento-clinico"
                   aria-label="Seguimiento clínico de la consulta"
@@ -1212,7 +1038,7 @@ export function ConsultaMedicaView({
                   <section className="consulta-seguimiento-panel consulta-cierre-consulta">
                     <header>
                       <div>
-                        <h3>Cierre de atención</h3>
+                        <h3><Icon name="userCheck" size={19} /> Cierre de atención</h3>
                         <small>
                           Finaliza la consulta y revisa el documento antes de
                           imprimirlo.
@@ -1247,8 +1073,80 @@ export function ConsultaMedicaView({
                 </section>
               </div>
               <div className="consulta-atencion-lateral">
+                <section className="consulta-signos panel">
+                  <header>
+                    <div>
+                      <p>Signos vitales</p>
+                    </div>
+                    {!atencionFinalizada && !finalizandoAtencion && !mostrarFormulario && !cargandoValoracion && !cargaValoracionFallida && campos.length > 0 && (
+                      <button className="secundario" type="button" onClick={() => { setMensajeValoracion(""); setMostrarFormulario(true); }}>
+                        <Icon name="edit" size={15} /> {camposConResultado.length ? "Editar signos vitales" : "Registrar signos vitales"}
+                      </button>
+                    )}
+                  </header>
+                  {(estadoSignos === "cargando" ||
+                    catalogoServicios.cargando) && (
+                    <p role="status">Cargando signos configurados...</p>
+                  )}
+                  {cargandoValoracion && (
+                    <p role="status">Cargando valoración de la consulta…</p>
+                  )}
+                  {errorValoracion && <p role="alert">{errorValoracion}</p>}
+                  {conflictoValoracion && (
+                    <button
+                      className="secundario consulta-signos-recargar"
+                      type="button"
+                      onClick={() => {
+                        setVitales({});
+                        setRecargaValoracion((actual) => actual + 1);
+                      }}
+                    >
+                      Descartar cambios y cargar versión actual
+                    </button>
+                  )}
+                  {mensajeValoracion && (
+                    <p role="status">{mensajeValoracion}</p>
+                  )}
+                  {(estadoSignos === "error" ||
+                    catalogoServicios.error ||
+                    (!catalogoServicios.cargando && !idsAmbulatorio)) && (
+                    <p role="alert">
+                      {catalogoServicios.error ||
+                        "No se pudo cargar la configuración de signos para consulta ambulatoria."}
+                    </p>
+                  )}
+                  {estadoSignos === "listo" &&
+                    !catalogoServicios.cargando &&
+                    !catalogoServicios.error &&
+                    idsAmbulatorio && (
+                      <>
+                        {campos.length === 0 && (
+                          <p>
+                            No hay signos vitales asignados a consulta
+                            ambulatoria.
+                          </p>
+                        )}
+                        {!mostrarFormulario &&
+                          camposConResultado.length > 0 && (
+                            <SignosVitalesConsulta campos={campos} valores={datos} edad={edadReferencia}/>
+                          )}
+                        {!mostrarFormulario &&
+                          !cargandoValoracion &&
+                          !cargaValoracionFallida &&
+                          campos.length > 0 &&
+                          camposConResultado.length === 0 && (
+                            <p className="consulta-signos-sin-datos">
+                              No hay signos vitales registrados para esta
+                              consulta.
+                            </p>
+                          )}
+                        {mostrarFormulario && <SignosVitalesConsulta campos={campos} valores={datos} edad={edadReferencia} editar ocupado={guardandoValoracion} bloqueado={cargandoValoracion||cargaValoracionFallida||conflictoValoracion||atencionFinalizada||finalizandoAtencion} cambios={hayCambiosVitales} onCambiar={(id,valor)=>{setVitales(actual=>({...actual,[id]:valor}));setErrorValoracion('');}} onGuardar={()=>void guardarValoracion()} onCancelar={()=>{setVitales({});setErrorValoracion('');setMostrarFormulario(false);}}/>}
+                      </>
+                    )}
+                </section>
+
                 <section className="consulta-contexto-clinico consulta-contexto-lateral panel" aria-label="Resumen de antecedentes del paciente">
-                  <header><p>RESUMEN CLÍNICO</p></header>
+                  <header><p>Resumen clínico</p><small>Antecedentes del paciente</small></header>
                   <dl>
                     <div><dt>Patológicos</dt><dd>{resumenPatologicos || antecedentesPaciente}</dd></div>
                     <div><dt>Quirúrgicos</dt><dd>{valorAntecedente("quirurgicos") || "Sin antecedentes registrados"}</dd></div>
@@ -1259,8 +1157,8 @@ export function ConsultaMedicaView({
                 <section className="consulta-ordenes-medicas panel">
                   <header>
                     <div>
-                      <p>ÓRDENES MÉDICAS</p>
-                      <h3>Órdenes del paciente</h3>
+                      <p>Órdenes médicas</p>
+                      <small>Medicamentos, estudios y solicitudes</small>
                     </div>
                     <span>{ordenesPaciente.length}</span>
                   </header>
@@ -1509,7 +1407,7 @@ export function ConsultaMedicaView({
               <div className="consulta-hojas" ref={hojasImpresionRef}>
                 <article className="consulta-hoja consulta-hoja-historia">
                   <header className="consulta-documento-cabecera"><img src="/logo-hospital-reportes.png" alt="Hospital María Esperanza"/><div><span>Consulta ambulatoria</span><h2>Historia clínica de consulta externa</h2></div></header>
-                  <div className="consulta-documento-paciente"><p><strong>Paciente</strong>{nombreCompletoPaciente}</p><p><strong>CI / Historia clínica</strong>{paciente.ci} · HC-{paciente.ci}</p><p><strong>Fecha y hora</strong>{paciente.fecha.split('-').reverse().join('/')} · {paciente.hora}</p><p><strong>Médico / especialidad</strong>{paciente.doctor || medico} · {paciente.especialidad}</p></div>
+                  <div className="consulta-documento-paciente"><p><strong>Paciente</strong>{nombreCompletoPaciente}</p><p><strong>CI / Historia clínica</strong>{paciente.ci} · HC-{paciente.ci}</p><p><strong>Fecha y hora</strong>{paciente.fecha.split('-').reverse().join('/')} · {paciente.hora}</p><p><strong>Médico tratante</strong>{paciente.doctor || medico}</p><p><strong>Especialidad</strong>{paciente.especialidad || 'Sin registrar'}</p><p><strong>Edad</strong>{paciente.edad !== undefined && paciente.edad !== null ? `${paciente.edad} años` : 'Sin registrar'}</p></div>
                   {seccionesHistoriaConsulta(obtenerContenidoAtencion(), datos, campos).map((seccion,i)=><section className={`consulta-historia-seccion ${seccion.formato === 'ficha' ? 'consulta-historia-ficha' : seccion.titulo === 'Revisión por sistemas' ? 'consulta-historia-revision' : ''}`} key={seccion.titulo}><h4><span>{String(i+1).padStart(2,'0')}</span>{seccion.titulo}</h4>{(Array.isArray(seccion.contenido)?seccion.contenido:[seccion.contenido]).filter(Boolean).map((texto,j)=><p key={j}>{texto}</p>)}{Array.isArray(seccion.contenido)&&!seccion.contenido.length&&<p>Sin registrar.</p>}</section>)}
                   <div className="consulta-hoja-firma">Firma y sello del médico</div>
                 </article>

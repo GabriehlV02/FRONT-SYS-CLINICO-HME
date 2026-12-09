@@ -1,4 +1,5 @@
-import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { ExportarReporteEmergencia } from "./ExportarReporteEmergencia";
+﻿import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import CamposIdentidadRecepcion from './CamposIdentidadRecepcion';
 import { InventarioActivos } from "./InventarioActivos";
@@ -21,6 +22,7 @@ import "./TriajeEmergenciasCompacto.css";
 import "./ResumenPacienteEmergencias.css";
 import "./EditarPacienteEmergencias.css";
 import "./AtencionEmergenciasSerena.css";
+import "./ReportesEmergencia.css";
 import { cubiculosEmergencias, nombreCubiculo } from "./cubiculos";
 import { OrdenesEmergencias } from "./OrdenesEmergencias";
 import { MedicamentosPaciente } from "./MedicamentosPaciente";
@@ -1438,6 +1440,7 @@ export function TriajeEmergenciasView({
       didDrawPage: () => dibujarEncabezado(titulo),
     });
     const elegidas = hojasSolicitadas || ["signos", "balance", "tratamiento", "enfermeria"];
+    if (!elegidas.length) throw new Error("Selecciona al menos una hoja para exportar.");
     const signos = cuenta.signos.filter((registro) => enRango(registro.fecha)).sort((a, b) => Date.parse(a.fecha) - Date.parse(b.fecha));
     const balances = balanceCompleto.filter((registro) => enRango(`${registro.fecha}T${registro.hora || "00:00"}:00`));
     const tratamientos = eventosSuministracion.filter((evento) => enRango(evento.fecha)).sort((a, b) => Date.parse(a.fecha) - Date.parse(b.fecha));
@@ -2785,28 +2788,19 @@ export function TriajeEmergenciasView({
                   </nav>
                   {seccionClinica === "equipos" && <EquiposMedicosPaciente key={cuenta.id} cuenta={cuenta} catalogo={catalogo} ocupado={ocupado} errorCatalogo={errorCatalogo} actualizarCatalogo={() => void cargarCatalogo()} guardar={guardar} />}
                   {seccionClinica === "reportes" && (
-                    <section className="em-panel em-reporte-atencion" aria-label="Reportes de atención e insumos">
-                      <section className="em-reporte-bloque" aria-labelledby="em-reporte-atencion-titulo">
-                        <header className="em-reporte-bloque-cabecera">
-                          <div><span>REPORTE CLÍNICO</span><h3 id="em-reporte-atencion-titulo">Reporte de atención de emergencia</h3></div>
-                        </header>
-                      </section>
-                      <section className="em-reporte-bloque" aria-labelledby="em-reporte-insumos-titulo">
-                        <header className="em-reporte-bloque-cabecera">
-                          <div><span>REPORTE OPERATIVO</span><h3 id="em-reporte-insumos-titulo">Reporte de uso y dispensación de insumos</h3><small>Detalle de medicamentos e insumos utilizados durante esta atención.</small></div>
-                          <button type="button" className="em-primario" onClick={() => { setErrorReporte(""); setPdfPreparado(null); setHojasReportePendientes(["signos", "balance", "tratamiento", "enfermeria"]); }}><Icon name="download" size={15} /> Exportar PDF del turno</button>
-                        </header>
-                          <div className="em-reporte-identidad em-reporte-resumen-insumos">
-                            <article><small>Paciente</small><strong>{nombrePaciente(cuenta)}</strong><span>CI {cuenta.identidad?.documento || "Sin documento"}</span></article>
-                            <article><small>Productos registrados</small><strong>{eventosInsumosEmergencia.length}</strong><span>Medicamentos e insumos aplicados</span></article>
-                            <article><small>Consumos de insumos</small><strong>{cuenta.consumos.filter((consumo) => consumo.tipo !== "servicio").length}</strong><span>En esta cuenta de Emergencias</span></article>
-                            <article><small>Atención</small><strong>{nombreCubiculo(cuenta.cubiculo)}</strong><span>{cuenta.fin ? "Finalizada" : "En curso"}</span></article>
-                          </div>
-                          <section className="em-reporte-seccion">
-                            <header><h4>Detalle de uso y dispensación</h4><span>{eventosInsumosEmergencia.length} registros</span></header>
-                            {eventosInsumosEmergencia.length ? <div className="em-reporte-tabla"><table><thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Insumo o medicamento</th><th>Cantidad</th><th>Observación</th><th>Estado</th></tr></thead><tbody>{eventosInsumosEmergencia.map((evento) => <tr key={evento.id}><td>{fecha(evento.fecha)}</td><td>{evento.tipo}</td><td>{evento.detalle}</td><td>{evento.cantidad || "—"}</td><td>{evento.observacion || "—"}</td><td>{evento.estado}</td></tr>)}</tbody></table></div> : <p>Aún no se registraron medicamentos ni insumos para esta atención.</p>}
-                          </section>
-
+                    <section className="em-panel em-reporte-atencion em-reportes-simple" aria-label="Reportes de la atención">
+                      <header className="em-reportes-toolbar">
+                        <div className="em-reportes-titulo"><span className="em-reportes-icono" aria-hidden="true"><Icon name="fileText" size={23} /></span><div><h3>Reportes del turno</h3><span>{nombreCubiculo(cuenta.cubiculo)} · {cuenta.fin ? "Atención finalizada" : "En curso"}</span></div></div>
+                        <button type="button" className="em-primario" onClick={() => { setErrorReporte(""); setPdfPreparado(null); setHojasReportePendientes(["signos", "balance", "tratamiento", "enfermeria"]); }}><Icon name="download" size={17} /> Exportar PDF</button>
+                      </header>
+                      <div className="em-reportes-datos">
+                        <div className="em-reportes-paciente"><span>Paciente</span><strong>{nombrePaciente(cuenta)}</strong><small>{cuenta.identidad?.documento ? `CI ${cuenta.identidad.documento}` : "Sin documento"}</small></div>
+                        <div className="em-reportes-metrica" title="Registros de medicamentos e insumos aplicados"><strong>{eventosInsumosEmergencia.length}</strong><span>Aplicaciones</span></div>
+                        <div className="em-reportes-metrica" title="Consumos de productos registrados en la cuenta"><strong>{cuenta.consumos.filter((consumo) => consumo.tipo !== "servicio").length}</strong><span>Consumos</span></div>
+                      </div>
+                      <section className="em-reporte-seccion" aria-labelledby="em-reporte-insumos-titulo">
+                        <header><h4 id="em-reporte-insumos-titulo">Medicamentos e insumos</h4><span className="em-reportes-contador">{eventosInsumosEmergencia.length}</span></header>
+                        {eventosInsumosEmergencia.length ? <div className="em-reporte-tabla"><table><thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Producto</th><th>Cantidad</th><th>Observación</th><th>Estado</th></tr></thead><tbody>{eventosInsumosEmergencia.map((evento) => <tr key={evento.id}><td>{fecha(evento.fecha)}</td><td>{evento.tipo}</td><td>{evento.detalle}</td><td>{evento.cantidad || "—"}</td><td>{evento.observacion || "—"}</td><td><span className="em-reportes-estado">{evento.estado}</span></td></tr>)}</tbody></table></div> : <div className="em-reportes-vacio"><span aria-hidden="true"><Icon name="clipboardMedical" size={25} /></span><strong>Sin registros aún</strong><small>Los medicamentos e insumos aplicados aparecerán aquí.</small></div>}
                       </section>
                     </section>
                   )}
@@ -3501,27 +3495,8 @@ export function TriajeEmergenciasView({
           </section>
         </div>
       )}
-      {hojasReportePendientes !== null && cuenta && (
-        <div className="em-reporte-preview-fondo" role="presentation" onMouseDown={(evento) => { if (evento.target === evento.currentTarget) setHojasReportePendientes(null); }}>
-          <section className="em-reporte-rango-modal" role="dialog" aria-modal="true" aria-labelledby="em-reporte-rango-titulo">
-            <header className="em-reporte-preview-cabecera">
-              <div><span>EXPORTAR REPORTE</span><h2 id="em-reporte-rango-titulo">Seleccionar período</h2><p>Elige el rango de fecha y hora que se incluirá en el PDF.</p></div>
-              <button type="button" aria-label="Cerrar selección de período" onClick={() => setHojasReportePendientes(null)}><Icon name="close" size={19} /></button>
-            </header>
-            <div className="em-reporte-turno-rango" aria-label="Rango del turno que se exportará">
-              <label>Desde<input type="datetime-local" value={desdeReporteTurno} disabled={exportandoReporte} max={hastaReporteTurno || undefined} onChange={(event) => { setPdfPreparado(null); setDesdeReporteTurno(event.target.value); }} /></label>
-              <label>Hasta<input type="datetime-local" value={hastaReporteTurno} disabled={exportandoReporte} min={desdeReporteTurno || undefined} onChange={(event) => { setPdfPreparado(null); setHastaReporteTurno(event.target.value); }} /></label>
-            </div>
-            <p className="em-reporte-turno-ayuda">El PDF incluirá los registros dentro del período seleccionado.</p>
-            {errorReporte && <p className="em-reporte-exportacion-error" role="alert">{errorReporte}</p>}
-            {pdfPreparado && <div className="em-reporte-descarga-lista"><div role="status"><strong>PDF listo</strong><p>Si la descarga no comenzó, pulsa el botón para guardar el archivo.</p></div><a href={pdfPreparado.url} download={pdfPreparado.nombre}>Descargar PDF</a></div>}
-            <footer className="em-reporte-preview-acciones">
-              <button type="button" className="em-secundario" onClick={() => setHojasReportePendientes(null)}>Cancelar</button>
-              <button type="button" className="em-primario" disabled={exportandoReporte} onClick={() => void exportarReporteTurnoVertical(hojasReportePendientes || undefined)}><Icon name="download" size={16} /> {exportandoReporte ? "Generando PDF…" : "Exportar"}</button>
-            </footer>
-          </section>
-        </div>
-      )}
+      {hojasReportePendientes !== null && cuenta && <ExportarReporteEmergencia hojas={hojasReportePendientes} onHojas={hojas => {setHojasReportePendientes(hojas);setPdfPreparado(null);setErrorReporte("");}} desde={desdeReporteTurno} hasta={hastaReporteTurno} onDesde={valor => {setDesdeReporteTurno(valor);setPdfPreparado(null);setErrorReporte("");}} onHasta={valor => {setHastaReporteTurno(valor);setPdfPreparado(null);setErrorReporte("");}} ocupado={exportandoReporte} error={errorReporte} pdf={pdfPreparado} onCerrar={() => setHojasReportePendientes(null)} onExportar={() => void exportarReporteTurnoVertical(hojasReportePendientes)} />}
+
     </section>
   );
 }

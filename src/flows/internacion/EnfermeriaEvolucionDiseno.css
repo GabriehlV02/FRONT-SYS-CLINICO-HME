@@ -1,0 +1,52 @@
+﻿/* Calm and compact nursing workspace; ICU retains its own layout. */
+.sistema-app .enfermeria-paciente.enfermeria-vista-serena { gap:16px; color:#244f6c; }
+.sistema-app .enfermeria-vista-serena .enfermeria-paciente-resumen { border:1px solid #c9e2f2; border-radius:15px; overflow:hidden; background:#fff; box-shadow:0 3px 14px #174f7305; }
+.sistema-app .enfermeria-vista-serena .enfermeria-paciente-resumen > header { padding:22px; gap:24px; background:linear-gradient(115deg,#fff,#f6fbff); }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-identidad { grid-template-columns:48px minmax(0,1fr); gap:6px 14px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-identidad-icono { width:48px; height:52px; border-radius:13px; grid-row:1 / 4; background:#e9f7fd; border-color:#bce3f3; box-shadow:none; }
+.sistema-app .enfermeria-vista-serena .enfermeria-identidad-etiqueta { font-size:11px; font-weight:500; text-transform:none; letter-spacing:0; color:#6a899e; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-identidad h2 { font-size:clamp(18px,1.35vw,24px); font-weight:700; color:#1d4e70; line-height:1.35; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-ci { font-weight:600; background:#edf7fc; border-color:#cbe5f3; font-size:11px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-diagnostico { font-size:12px; color:#617d92; margin-top:3px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto { display:grid; grid-template-columns:repeat(3,minmax(110px,1fr)); gap:10px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto > div { padding:12px 14px; background:#f0f7fc; border:1px solid #d4e7f3; border-radius:10px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto span { text-transform:none; font-size:10px; letter-spacing:0; color:#6f8a9d; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto strong { font-size:12px; margin-top:6px; color:#2d6384; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos { background:#fbfdff; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos article { padding:12px 22px; gap:10px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos article > span { width:30px; height:30px; border:0; border-radius:9px; background:#eff7fc; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos small { font-size:10px; text-transform:none; letter-spacing:0; color:#6e899d; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos strong { font-size:12px; color:#355f7b; font-weight:600; }
+.sistema-app .enfermeria-vista-serena .enfermeria-flujo-nav { margin-top:0; padding:6px; border-radius:11px; box-shadow:none; gap:6px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-flujo-nav button { min-height:40px; border-radius:8px; font-size:12px; font-weight:600; }
+.sistema-app .enfermeria-vista-serena .enfermeria-flujo-nav button.activo { background:#078dbb; box-shadow:0 3px 8px #078dbb1a; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr); gap:16px; align-items:start; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 16px; padding:20px; border:1px solid #cce2f1; border-top:3px solid #0a99c3; border-radius:12px; background:#fff; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-encabezado { grid-column:1 / -1; gap:10px; padding-bottom:0; border:0; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-encabezado > span { width:34px; height:34px; border-radius:10px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-encabezado h3 { margin:0; font-size:16px; font-weight:650; color:#265875; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-texto { display:grid; grid-column:1 / -1; grid-row:2; gap:8px; font-size:12px; font-weight:600; color:#53758c; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-texto textarea { width:100%; min-height:160px; margin:0; padding:13px 14px; border:1px solid #cbdfea; border-radius:10px; color:#31566f; background:#fbfdff; font-size:13px; font-weight:400; line-height:1.7; resize:vertical; box-sizing:border-box; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-fecha-hora { grid-column:1; grid-row:3; display:grid; grid-template-columns:repeat(2,minmax(0,180px)); align-self:end; gap:12px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-fecha-hora label { display:grid; gap:7px; font-size:11px; color:#5e7e95; font-weight:600; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-fecha-hora input { box-sizing:border-box; width:100%; min-width:0; min-height:40px; padding:9px 10px; border:1px solid #cbdfea; border-radius:8px; color:#315c78; background:#fff; font:12px 'Segoe UI',Arial,sans-serif; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-acciones { grid-column:2; grid-row:3; display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; align-self:end; max-width:250px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-contador { color:#8ba0af; font-size:10px; width:100%; text-align:right; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-guardar { min-height:40px; padding:10px 15px; border-radius:8px; background:#0788b6; border-color:#0788b6; color:#fff; font-size:12px; font-weight:600; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-guardar:disabled { opacity:.45; cursor:not-allowed; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-historial { padding:20px; border:1px solid #cce2f1; border-radius:12px; background:#fff; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-historial > header { padding-bottom:14px; border-bottom:1px solid #e2edf4; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-historial > header h3 { color:#265875; font-size:16px; font-weight:650; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-historial > header small { font-size:11px; color:#859aaa; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-historial > header > span { padding:5px 9px; border:0; border-radius:8px; background:#eaf6fc; color:#0787b3; font-size:11px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-vacia { min-height:205px; gap:10px; padding:20px; color:#7a95a8; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-vacia svg { padding:12px; border-radius:12px; color:#70aac7; background:#eff7fc; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-vacia strong { color:#52758c; font-size:13px; font-weight:600; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-vacia p { font-size:12px; line-height:1.5; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-lista { display:grid; gap:12px; margin-top:16px; max-height:440px; overflow:auto; scrollbar-width:thin; padding-right:4px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-lista article { padding:14px; border:1px solid #dce9f2; border-left:3px solid #8ec7df; border-radius:9px; background:#fafcff; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-lista article > small { color:#7393a8; font-size:11px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-evolucion-lista article > p { color:#365e77; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+.sistema-app .enfermeria-vista-serena :is(input,textarea,button):focus-visible { outline:3px solid #81c1dd; outline-offset:2px; }
+@media(max-width:1100px) { .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-layout { grid-template-columns:1fr; } }
+@media(max-width:700px) { .sistema-app .enfermeria-vista-serena .enfermeria-paciente-resumen > header { padding:16px; } .sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto { grid-template-columns:1fr 1fr; } .sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto > div:last-child { grid-column:1 / -1; } .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-form { grid-template-columns:1fr; padding:16px; } .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-fecha-hora { grid-column:1; grid-template-columns:1fr 1fr; } .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-acciones { grid-column:1; grid-row:4; max-width:none; } .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-contador { width:auto; margin-right:auto; } }

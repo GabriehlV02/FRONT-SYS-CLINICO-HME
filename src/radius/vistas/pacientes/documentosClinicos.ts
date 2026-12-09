@@ -8,7 +8,7 @@ export type SeccionHojaClinica = {
 
 export type HojaClinicaPdf = {
   institucional?: boolean;
-  consultaExterna?: { identificacion: Record<string,string>; fechaCierre?: string };
+  consultaExterna?: { identificacion: Record<string,string>; fechaCierre?: string; especialidad?: string };
   titulo: string;
   servicio: string;
   paciente: string;

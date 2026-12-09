@@ -1,0 +1,14 @@
+.med-vencimiento { display: inline-flex; align-items: center; gap: 6px; padding: 4px 7px; border: 1px solid currentColor; border-radius: 6px; font-size: 11px; line-height: 1.4; font-weight: 600; white-space: normal; text-align: left; max-width: 100%; box-sizing: border-box; }
+.med-vencimiento-punto { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.med-vencimiento.med-vencimiento--verde { color: #17643d; background: #edf9f1; }
+.med-vencimiento.med-vencimiento--amarillo { color: #795400; background: #fff6d5; }
+.med-vencimiento.med-vencimiento--rojo { color: #9f2029; background: #fff0f0; }
+.med-vencimiento.med-vencimiento--sin-fecha { color: #526578; background: #f1f5f8; }
+.medicamento-vigencia.medicamento-vigencia--verde, tr.medicamento-vigencia--verde > td { background-color: #f0faf3; }
+.medicamento-vigencia.medicamento-vigencia--amarillo, tr.medicamento-vigencia--amarillo > td { background-color: #fff9e4; }
+.medicamento-vigencia.medicamento-vigencia--rojo, tr.medicamento-vigencia--rojo > td { background-color: #fff1f1; }
+.medicamento-vigencia > .med-vencimiento, .medicamento-vigencia .med-vencimiento { margin-top: 4px; }
+.sistema-app[data-theme="dark"] .med-vencimiento.med-vencimiento--verde { background: #123e30; color: #b3ebc6; }
+.sistema-app[data-theme="dark"] .med-vencimiento.med-vencimiento--amarillo { background: #453b17; color: #ffe8a0; }
+.sistema-app[data-theme="dark"] .med-vencimiento.med-vencimiento--rojo { background: #4b2530; color: #ffc2c6; }
+.sistema-app[data-theme="dark"] .medicamento-vigencia.medicamento-vigencia { background-color: #15364c; }

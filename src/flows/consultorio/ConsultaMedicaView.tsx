@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { fechaISOEnBolivia } from "../../utils/fechaBolivia";
@@ -69,7 +71,7 @@ const seccionesConsulta: {
   { id: "historia", nombre: "Historia clínica", icono: "fileText" },
   { id: "tratamientos", nombre: "Tratamientos", icono: "patient" },
 ];
-type ItemCatalogoOrden = { id: string; codigo: string; nombre: string; tipo: string; categoria?: string; tipoServicio?: string; generico?: string; presentacion?: string };
+type ItemCatalogoOrden = { fechaVencimiento?: string | null; id: string; codigo: string; nombre: string; tipo: string; categoria?: string; tipoServicio?: string; generico?: string; presentacion?: string };
 const normalizarBusquedaOrden = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
 async function imprimirDocumentosConsulta(contenido: HTMLElement): Promise<void> {
   const marco = document.createElement("iframe");
@@ -1287,7 +1289,7 @@ export function ConsultaMedicaView({
                         ordenesFiltradas.map((orden) => (
                           <button
                             type="button"
-                            key={orden.id}
+                            className={orden.tipo !== "servicio" ? claseVencimiento(orden.fechaVencimiento) : undefined} key={orden.id}
                             disabled={atencionFinalizada || guardandoAtencion || finalizandoAtencion}
                             onClick={() => {
                               setMensajeOrdenes(""); setErrorOrdenes("");
@@ -1311,7 +1313,7 @@ export function ConsultaMedicaView({
                               setBuscadorOrdenAbierto(false);
                             }}
                           >
-                            <span>{orden.nombre}<small className="consulta-resultado-orden-tipo">{orden.tipo === "producto" ? "Medicamento / producto" : /laboratorio/i.test(`${orden.categoria || ""} ${orden.tipoServicio || ""}`) ? "Laboratorio" : "Estudio / servicio"}{orden.codigo ? ` · ${orden.codigo}` : ""}</small></span>
+                            <span>{orden.nombre}{orden.tipo !== "servicio" && <VencimientoMedicamento fecha={orden.fechaVencimiento} />}<small className="consulta-resultado-orden-tipo">{orden.tipo === "producto" ? "Medicamento / producto" : /laboratorio/i.test(`${orden.categoria || ""} ${orden.tipoServicio || ""}`) ? "Laboratorio" : "Estudio / servicio"}{orden.codigo ? ` · ${orden.codigo}` : ""}</small></span>
                           </button>
                         ))
                       ) : (

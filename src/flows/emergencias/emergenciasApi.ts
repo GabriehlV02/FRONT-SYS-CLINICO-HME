@@ -1,6 +1,7 @@
 import { apiFetch } from "../../radius/api";
 
 export type ItemEmergencia = {
+  fechaVencimiento?: string | null;
   tipoServicio?: string;
   modalidadCobro?: 'POR_HORA' | 'USO_UNICO' | null;
   id: string;

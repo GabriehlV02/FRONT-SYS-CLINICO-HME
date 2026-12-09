@@ -25,3 +25,4 @@
 .em-equipos-paciente button:focus-visible, .em-equipo-horarios input:focus-visible { outline: 2px solid #078bb6; outline-offset: 3px; }
 @media (max-width: 1100px) { .em-equipo-pendiente { grid-template-columns: minmax(0, 1fr) auto; } .em-equipo-horarios { grid-column: 1 / -1; } }
 @media (max-width: 600px) { .em-equipo-horarios { grid-template-columns: minmax(0, 1fr); } .em-equipos-paciente .em-buscar { align-items: stretch; flex-direction: column; } .em-equipos-paciente button { min-height: 44px; } .em-equipos-finalizar > button { width: 100%; } }
+.em-equipo-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; max-width: 190px; }

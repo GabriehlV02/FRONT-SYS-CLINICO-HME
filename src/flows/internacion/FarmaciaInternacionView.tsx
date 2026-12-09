@@ -20,7 +20,7 @@ import {
   suscribirDescargos,
 } from "./registroDescargos";
 import "./FarmaciaInternacionView.css";
-import { PacientesDescargosView } from "./PacientesDescargosView";
+import { SolicitudesEnfermeriaView } from "../farmacia/SolicitudesEnfermeriaView";
 import { DevolucionesFarmaciaView } from "./DevolucionesFarmaciaView";
 
 type Subvista = "pacientes" | "historial" | "devoluciones" | "historialDevoluciones";
@@ -84,7 +84,6 @@ function ubicacion(internacion: RegistroInternacion) {
 
 export function FarmaciaInternacionView({ enfermera }: { enfermera: string }) {
   const [subvista, setSubvista] = useState<Subvista>("pacientes");
-  const [pacienteCi, setPacienteCi] = useState<string | null>(null);
   const navegacion = (
     <HorizontalSubvistaNav
       className="recepcion-subvistas"
@@ -96,7 +95,7 @@ export function FarmaciaInternacionView({ enfermera }: { enfermera: string }) {
           type="button"
           aria-current={subvista === item.id ? "page" : undefined}
           className={subvista === item.id ? "activo" : ""}
-          onClick={() => { setPacienteCi(null); setSubvista(item.id); }}
+          onClick={() => setSubvista(item.id)}
         >
           <span>
             <Icon name={item.icono} size={17} />
@@ -110,10 +109,8 @@ export function FarmaciaInternacionView({ enfermera }: { enfermera: string }) {
   return (
     <section className="farmacia-internacion-vista">
       {navegacion}
-      {subvista === "pacientes" && (pacienteCi
-        ? <><button type="button" className="fi-volver-pacientes" onClick={() => setPacienteCi(null)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14" /></svg>Volver a pacientes</button><VistaDescargos enfermera={enfermera} pacienteCi={pacienteCi} /></>
-        : <PacientesDescargosView abrir={setPacienteCi} />)}
-      {subvista === "historial" && <VistaDescargos enfermera={enfermera} historial />}
+      {subvista === "pacientes" && <SolicitudesEnfermeriaView key="solicitudes" descargos />}
+      {subvista === "historial" && <><SolicitudesEnfermeriaView key="historial" descargos historial /><details><summary>Registros anteriores de este navegador</summary><VistaDescargos enfermera={enfermera} historial /></details></>}
       {subvista === "devoluciones" && <DevolucionesFarmaciaView />}
       {subvista === "historialDevoluciones" && <DevolucionesFarmaciaView historial />}
     </section>

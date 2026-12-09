@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../../ui/components/semaforoMedicamentos";
 import { usePagosAutomaticos } from "../../../utils/usePagosAutomaticos";
 import { PagoCocina, condicionCocinaInicial } from "../../cocina/PagoCocina";
 import { SelectorHorarioConsulta } from "./SelectorHorarioConsulta";
@@ -305,12 +307,6 @@ type DetalleConsumo = {
 
 const formatoImporte = (valor: string | number) => Number(valor).toFixed(2);
 const dinero = (n: number) => `Bs ${n.toFixed(2)}`;
-const fechaVencimientoCatalogo = (fecha?: string) =>
-  fecha
-    ? new Intl.DateTimeFormat("es-BO", { dateStyle: "medium" }).format(
-        new Date(`${fecha.slice(0, 10)}T00:00:00`),
-      )
-    : "Sin fecha registrada";
 const alertasInventario = (item: Item) => {
   const alertas: {
     tipo: "stock" | "vencimiento";
@@ -327,27 +323,7 @@ const alertasInventario = (item: Item) => {
       texto: `Stock bajo: ${item.stock} de mínimo ${item.stockMinimo}`,
       nivel: "bajo",
     });
-  if (item.fechaVencimiento) {
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-    const vence = new Date(`${item.fechaVencimiento}T00:00:00`);
-    const dias = Math.ceil((vence.getTime() - hoy.getTime()) / 86_400_000);
-    if (dias < 0)
-      alertas.push({
-        tipo: "vencimiento",
-        texto: "Producto vencido",
-        nivel: "vencido",
-      });
-    else if (dias <= 90)
-      alertas.push({
-        tipo: "vencimiento",
-        texto:
-          dias === 0
-            ? "Vence hoy"
-            : `Vence en ${dias} día${dias === 1 ? "" : "s"}`,
-        nivel: "proximo",
-      });
-  }
+
   return alertas;
 };
 const pagoNuevo = (id: number): Pago => ({ id, metodo: "Efectivo", monto: "" });
@@ -402,6 +378,7 @@ export function CajaRecepcionView({
     [pagos, setPagos] = useState<Pago[]>([pagoNuevo(1)]),
     [descuento, setDescuento] = useState(""),
     [errorAviso, setErrorAviso] = useState("");
+  const [buscadorAbierto, setBuscadorAbierto] = useState(false);
   const setMensaje = (
     texto: string,
     tipo: "exito" | "error" | "advertencia" = "exito",
@@ -411,7 +388,7 @@ export function CajaRecepcionView({
       notificar(
         tipo,
         tipo === "exito"
-          ? "Recepción"
+          ? farmacia ? "Farmacia" : cocina ? "Cocina" : "Recepción"
           : tipo === "error"
             ? "No se pudo completar"
             : "Revisa los datos",
@@ -752,12 +729,30 @@ export function CajaRecepcionView({
     cambio = Math.max(Math.round((pagado - total) * 100), 0) / 100;
   usePagosAutomaticos(total, pagos, setPagos);
   usePagosAutomaticos(serviciosConsulta.find(servicio => servicio.id === servicioConsultaId)?.precio || 0, pagosConsulta, setPagosConsulta, !guardandoConsulta && !cobroConsultaPendiente);
+  const stockDisponible = (item: Item): number => {
+    if (!farmacia || item.tipo === "Servicio") return Infinity;
+    const stock = Number(catalogo.find(actual => actual.id === item.id)?.stock ?? 0);
+    return Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0;
+  };
+  const stockExcedido = farmacia ? lineas.find(linea => linea.cantidad > stockDisponible(linea)) : undefined;
+  const avisarStock = (item: Item) => {
+    const disponible = stockDisponible(item);
+    const enCarrito = lineas.find(linea => linea.id === item.id)?.cantidad ?? 0;
+    setMensaje(disponible <= 0
+      ? `No se puede agregar ${item.nombre}: no hay existencias disponibles en el almacén seleccionado.`
+      : `No se puede superar el stock de ${item.nombre}. Disponible: ${disponible} unidad(es). Ya tienes ${enCarrito} en el carrito.`, "advertencia");
+  };
   const agregar = (i: Item) => {
+    const maximo = stockDisponible(i);
+    if ((lineas.find(linea => linea.id === i.id)?.cantidad ?? 0) + 1 > maximo) { avisarStock(i); return; }
     setLineas((a) =>
       a.some((x) => x.id === i.id)
-        ? a.map((x) => (x.id === i.id ? { ...x, cantidad: x.cantidad + 1 } : x))
+        ? a.map((x) => (x.id === i.id ? { ...x, cantidad: Math.min(maximo, x.cantidad + 1) } : x))
         : [...a, { ...i, cantidad: 1 }],
     );
+    setBusqueda("");
+    setBuscadorAbierto(false);
+    setCarritoAbierto(true);
     setMensaje(`${i.nombre} agregado al carrito.`);
   };
   const prepararAgregar = (item: Item) => {
@@ -924,14 +919,19 @@ export function CajaRecepcionView({
     setMensaje(`${linea.nombre} agregado al carrito.`);
     setImagenParaAgregar(null);
   };
-  const cantidad = (id: string, d: number) =>
+  const cantidad = (id: string, d: number) => {
+    const linea = lineas.find(actual => actual.id === id);
+    if (!linea || linea.citaId) return;
+    if (d > 0 && linea.cantidad + d > stockDisponible(linea)) { avisarStock(linea); return; }
+    setErrorAviso("");
     setLineas((a) =>
       a
         .map((x) =>
-          x.id === id && !x.citaId ? { ...x, cantidad: Math.max(0, x.cantidad + d) } : x,
+          x.id === id && !x.citaId ? { ...x, cantidad: Math.max(0, d > 0 ? Math.min(stockDisponible(x), x.cantidad + d) : x.cantidad + d) } : x,
         )
         .filter((x) => x.cantidad),
     );
+  };
   const escribirCantidad = (id: string, valor: string) => {
     // El teclado numérico y los pegados se normalizan a dígitos; no se admiten
     // signos, decimales ni notación científica para las unidades vendidas.
@@ -943,6 +943,9 @@ export function CajaRecepcionView({
       nuevaCantidad > 100000
     )
       return;
+    const lineaActual = lineas.find(linea => linea.id === id);
+    if (lineaActual && nuevaCantidad > stockDisponible(lineaActual)) { avisarStock(lineaActual); return; }
+    setErrorAviso("");
     setLineas((actual) =>
       actual.map((linea) =>
         linea.id === id && !linea.citaId ? { ...linea, cantidad: nuevaCantidad } : linea,
@@ -1084,6 +1087,7 @@ export function CajaRecepcionView({
   };
   const cobrar = async () => {
     if (!lineas.length || (!cocina && pendiente > 0) || verificandoVenta || cobrando || cargandoPreventa) return;
+    if (stockExcedido) { avisarStock(stockExcedido); return; }
     if (cocina && condicionCocina.aCuenta && !condicionCocina.usuarioId) {
       setMensaje("Selecciona al personal que debe la venta antes de registrarla a cuenta.", "advertencia");
       return;
@@ -1178,6 +1182,7 @@ export function CajaRecepcionView({
       setPagos([pagoNuevo(Date.now())]);
       setDescuento("");
     } catch (error) {
+      if (farmacia && error instanceof Error && /stock|existencias|vencid/i.test(error.message)) setRecargaCatalogo(valor => valor + 1);
       setMensaje(
         error instanceof Error
           ? error.message
@@ -1864,17 +1869,19 @@ export function CajaRecepcionView({
           className={`punto-catalogo ${carritoAbierto ? "vista-carrito" : ""}`}
         >
           {cargandoCatalogo && <p role="status">Cargando catálogo…</p>}
-          <div className="punto-busquedas">
+          <div className="punto-busquedas" onBlur={evento => { if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) setBuscadorAbierto(false); }}>
             <label>
               <Icon name="search" size={17} />
               <input
                 value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                onFocus={solicitarCatalogo}
+                onChange={(e) => { setBusqueda(e.target.value); setBuscadorAbierto(true); }}
+                onFocus={() => { solicitarCatalogo(); setBuscadorAbierto(true); }}
+                onKeyDown={evento => { if (evento.key === "Escape") setBuscadorAbierto(false); }}
+                aria-expanded={Boolean(carritoAbierto && buscadorAbierto && busqueda.trim())}
                 placeholder="Buscar producto por nombre, código o categoría…"
               />
             </label>
-            {carritoAbierto && busqueda.trim() && (
+            {carritoAbierto && buscadorAbierto && busqueda.trim() && (
               <div
                 className="punto-buscador-carrito-resultados"
                 role="listbox"
@@ -1896,10 +1903,12 @@ export function CajaRecepcionView({
                         type="button"
                         role="option"
                         key={item.id}
+                        className={item.tipo !== "Servicio" ? claseVencimiento(item.fechaVencimiento) : undefined}
+                        title={stockDisponible(item) <= 0 ? "Sin existencias: pulsa para ver el motivo" : undefined}
                         onClick={() => prepararAgregar(item)}
                       >
-                        <span>{item.nombre}</span>
-                        <small>{dinero(item.precio)}</small>
+                        <span>{item.nombre}{item.tipo !== "Servicio" && <VencimientoMedicamento fecha={item.fechaVencimiento} />}</span>
+                        <small>{dinero(item.precio)}{farmacia ? ` · Stock ${stockDisponible(item)}${stockDisponible(item) <= 0 ? " · Sin existencias" : ""}` : ""}</small>
                       </button>
                     ))}
                   </div>
@@ -2015,9 +2024,10 @@ export function CajaRecepcionView({
               </header>
               <div className="punto-carrito-lineas">
                 {lineas.map((i) => (
-                  <article key={i.id}>
+                  <article key={i.id} className={i.tipo !== "Servicio" ? claseVencimiento(catalogo.find(item => item.id === i.id)?.fechaVencimiento) : undefined}>
                     <strong>{i.nombre}</strong>
-                    <small>{dinero(i.precio)} c/u</small>
+                    <small>{dinero(i.precio)} c/u{farmacia ? ` · Disponible: ${stockDisponible(i)}` : ""}</small>
+                    {i.tipo !== "Servicio" && <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} />}
                     <div>
                       <button type="button" disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
                         −
@@ -2033,7 +2043,7 @@ export function CajaRecepcionView({
                         onFocus={(e) => e.currentTarget.select()}
                         onChange={(e) => escribirCantidad(i.id, e.target.value)}
                       />
-                      <button type="button" disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, 1)}>
+                      <button type="button" disabled={Boolean(i.citaId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
                         +
                       </button>
                       <span>{dinero(i.precio * i.cantidad)}</span>
@@ -2066,15 +2076,14 @@ export function CajaRecepcionView({
 
           <div className="punto-tarjetas catalogo-clinico-tarjetas">
             {resultados.map((i) => (
-              <article key={i.id}>
+              <article key={i.id} className={i.tipo !== "Servicio" ? claseVencimiento(i.fechaVencimiento) : undefined}>
                 <div className="punto-tarjeta-info">
                   <small>{i.codigo}</small>
                   <strong>{i.nombre}</strong>
                   <div className="catalogo-clinico-detalles">
                     {i.stock !== undefined ? (
                       <span className="catalogo-clinico-vencimiento">
-                        Vencimiento{" "}
-                        <b>{fechaVencimientoCatalogo(i.fechaVencimiento)}</b>
+                        <VencimientoMedicamento fecha={i.fechaVencimiento} />
                       </span>
                     ) : (
                       <span>{i.tipo}</span>
@@ -2117,6 +2126,7 @@ export function CajaRecepcionView({
                   <button
                     type="button"
                     aria-label={`Agregar ${i.nombre}`}
+                    title={stockDisponible(i) <= 0 ? "Sin existencias: pulsa para ver el motivo" : undefined}
                     onClick={() => prepararAgregar(i)}
                   >
                     <Icon name="plus" size={16} /> Agregar
@@ -2371,9 +2381,10 @@ export function CajaRecepcionView({
           <div className="punto-carrito-lineas">
             {lineas.length
               ? lineas.map((i) => (
-                  <article key={i.id}>
+                  <article key={i.id} className={i.tipo !== "Servicio" ? claseVencimiento(catalogo.find(item => item.id === i.id)?.fechaVencimiento) : undefined}>
                     <strong>{i.nombre}</strong>
-                    <small>{dinero(i.precio)} c/u</small>
+                    <small>{dinero(i.precio)} c/u{farmacia ? ` · Disponible: ${stockDisponible(i)}` : ""}</small>
+                    {i.tipo !== "Servicio" && <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} />}
                     <div>
                       <button type="button" disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
                         −
@@ -2389,7 +2400,7 @@ export function CajaRecepcionView({
                         onFocus={(e) => e.currentTarget.select()}
                         onChange={(e) => escribirCantidad(i.id, e.target.value)}
                       />
-                      <button type="button" disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, 1)}>
+                      <button type="button" disabled={Boolean(i.citaId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
                         +
                       </button>
                       <span>{dinero(i.precio * i.cantidad)}</span>
@@ -2507,12 +2518,13 @@ export function CajaRecepcionView({
           <button
             className="punto-cobrar"
             type="button"
-            disabled={!lineas.length || (cocina ? (total <= 0 || (condicionCocina.aCuenta && !condicionCocina.usuarioId)) : pendiente > 0) || cobrando || verificandoVenta || cargandoPreventa}
+            disabled={!lineas.length || (cocina ? (total <= 0 || (condicionCocina.aCuenta && !condicionCocina.usuarioId)) : pendiente > 0) || cobrando || verificandoVenta || cargandoPreventa || Boolean(stockExcedido)}
             onClick={() => void cobrar()}
           >
             <Icon name="check" size={17} />{" "}
             {cobrando ? "Registrando venta..." : cocina ? "Registrar venta" : "Cobrar venta"}
           </button>
+          {stockExcedido && <p role="alert">{cargandoCatalogo ? "Actualizando existencias…" : `Revisa ${stockExcedido.nombre}: disponible ${stockDisponible(stockExcedido)}, en el carrito ${stockExcedido.cantidad}. Reduce la cantidad o retira el producto.`}</p>}
           {!cocina && <button
             className="punto-preventa"
             type="button"

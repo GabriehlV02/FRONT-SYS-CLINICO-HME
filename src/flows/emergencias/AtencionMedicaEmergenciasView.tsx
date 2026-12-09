@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { archivarHojaClinica, crearHojaClinicaPdf } from "../../radius/vistas/pacientes/documentosClinicos";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -2652,6 +2654,7 @@ function AtencionPaciente({
                   {coincidenciasPrescripcion.slice(0, 12).map((item) => (
                     <button
                       key={item.id}
+                      className={item.tipo !== "servicio" ? claseVencimiento(item.fechaVencimiento) : undefined}
                       type="button"
                       disabled={ocupado}
                       onClick={() =>
@@ -2666,7 +2669,7 @@ function AtencionPaciente({
                       }
                     >
                       <span>
-                        <strong>{item.nombre}</strong>
+                        <strong>{item.nombre}</strong>{item.tipo !== "servicio" && <VencimientoMedicamento fecha={item.fechaVencimiento} />}
                         <small>
                           {[
                             item.codigo,

@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { useRef, useState } from "react";
 import {
   fechaEmergencia,
@@ -42,7 +44,7 @@ export function OrdenesEmergencias({
   enfermeria?: boolean;
   editar?: (orden: OrdenEmergencia) => void;
   soloMedicamentos?: boolean;
-  disponibilidad?: (orden: OrdenEmergencia) => { disponible: boolean; mensaje: string; pendiente?: boolean };
+  disponibilidad?: (orden: OrdenEmergencia) => { disponible: boolean; mensaje: string; pendiente?: boolean; fechaVencimiento?: string | null };
   solicitar?: (orden: OrdenEmergencia) => void;
   titulo?: string;
   filtrarEstados?: boolean;
@@ -107,7 +109,7 @@ function OrdenTarjeta({
   ocupado: boolean;
   enfermeria: boolean;
   editar?: (orden: OrdenEmergencia) => void;
-  disponibilidad?: { disponible: boolean; mensaje: string; pendiente?: boolean };
+  disponibilidad?: { disponible: boolean; mensaje: string; pendiente?: boolean; fechaVencimiento?: string | null };
   solicitar?: (orden: OrdenEmergencia) => void;
   inventarioAdministracion?: InventarioAdministracion;
 }) {
@@ -129,7 +131,7 @@ function OrdenTarjeta({
     (c) => c.ordenId === orden.id && c.porHora && !c.fin,
   );
   return (
-    <article className={`em-orden-tarjeta estado-${orden.estado}${orden.tipo === 'cuidado' ? ' em-orden-cuidado' : ''}`}>
+    <article className={`em-orden-tarjeta estado-${orden.estado} ${orden.tipo === "medicamento" ? claseVencimiento(disponibilidad?.fechaVencimiento ?? item?.fechaVencimiento) : ""}${orden.tipo === 'cuidado' ? ' em-orden-cuidado' : ''}`}>
       <header>
         <div>
           <small>
@@ -137,7 +139,7 @@ function OrdenTarjeta({
             {fechaEmergencia(orden.fecha)}
           </small>
           <h4>{orden.tipo === 'cuidado' ? orden.indicaciones || orden.titulo : orden.titulo}</h4>
-          {orden.usuario && <small>{orden.usuario}</small>}
+          {orden.tipo === "medicamento" && <VencimientoMedicamento fecha={disponibilidad?.fechaVencimiento ?? item?.fechaVencimiento} />}{orden.usuario && <small>{orden.usuario}</small>}
         </div>
         <span className="em-etiqueta">{orden.tipo === 'cuidado' ? orden.estado === 'aplicada' ? 'Cumplida' : orden.estado === 'pendiente' ? 'Pendiente' : estados[orden.estado] : estados[orden.estado]}</span>
       </header>

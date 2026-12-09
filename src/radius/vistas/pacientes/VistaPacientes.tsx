@@ -159,6 +159,31 @@ function FichaPacienteCompleta({
   const [errorVinculo, setErrorVinculo] = useState("");
   const [movimientoDetalle, setMovimientoDetalle] =
     useState<MovimientoPacienteDemo | null>(null);
+  const [historialRemoto, setHistorialRemoto] = useState<MovimientoPacienteDemo[]>([]);
+  const [resumenMovimientos, setResumenMovimientos] = useState({ consumido: 0, pagado: 0, descuentos: 0, saldo: 0 });
+  const [paginaMovimientos, setPaginaMovimientos] = useState(1);
+  const [totalMovimientos, setTotalMovimientos] = useState(0);
+  const [ultimaPaginaMovimientos, setUltimaPaginaMovimientos] = useState(1);
+  const [revisionMovimientos, setRevisionMovimientos] = useState(0);
+  const [cargandoMovimientos, setCargandoMovimientos] = useState(true);
+  const [errorMovimientos, setErrorMovimientos] = useState("");
+  useEffect(() => { setPaginaMovimientos(1); setMovimientoDetalle(null); }, [paciente.id]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setCargandoMovimientos(true); setErrorMovimientos(""); setHistorialRemoto([]); setTotalMovimientos(0);
+    apiFetch(`/api/v1/pacientes/${encodeURIComponent(paciente.id)}/movimientos?page=${paginaMovimientos}`, { signal: controller.signal }).then(async respuesta => {
+      const datos = await respuesta.json();
+      if (!respuesta.ok) throw new Error(datos.message || "No se pudieron consultar los movimientos del paciente.");
+      if (!controller.signal.aborted) { setHistorialRemoto(datos.data); setResumenMovimientos(datos.resumen); setTotalMovimientos(datos.total); setUltimaPaginaMovimientos(datos.last_page); }
+    }).catch(causa => { if (!controller.signal.aborted) setErrorMovimientos(causa.message); })
+      .finally(() => { if (!controller.signal.aborted) setCargandoMovimientos(false); });
+    return () => controller.abort();
+  }, [paciente.id, paginaMovimientos, revisionMovimientos]);
+  useEffect(() => {
+    const actualizar = () => setRevisionMovimientos(valor => valor + 1);
+    window.addEventListener("focus", actualizar);
+    return () => window.removeEventListener("focus", actualizar);
+  }, []);
   const [familiares, setFamiliares] = useState<FamiliarPacienteDemo[]>(() =>
     obtenerFamiliaresPacienteDemo(paciente.id),
   );
@@ -207,31 +232,13 @@ function FichaPacienteCompleta({
       );
     }
   };
-  const estudiosPaciente = estudios.filter(
-    (estudio) => estudio.pacienteId === paciente.id,
-  );
-  const historial: MovimientoPacienteDemo[] = [
-    ...obtenerHistorialPacienteDemo(paciente.id),
-    ...estudiosPaciente.map((estudio) => ({
-      id: estudio.id,
-      pacienteId: estudio.pacienteId,
-      tipo: "consumo" as const,
-      concepto: estudio.titulo,
-      categoria: estudio.categoria,
-      fecha: estudio.creadaEn,
-      importe: 0,
-    })),
-  ].sort((a, b) => Date.parse(b.fecha) - Date.parse(a.fecha));
-  const totalConsumido = historial
-    .filter((movimiento) => movimiento.tipo === "consumo")
-    .reduce((total, movimiento) => total + movimiento.importe, 0);
-  const totalPagado = historial
-    .filter((movimiento) => movimiento.tipo === "pago")
-    .reduce((total, movimiento) => total + movimiento.importe, 0);
+  const historial = historialRemoto;
+  const totalConsumido = resumenMovimientos.consumido;
+  const totalPagado = resumenMovimientos.pagado;
   const historialPorFecha = Array.from(
     historial.reduce((grupos, movimiento) => {
       const fecha = new Date(movimiento.fecha);
-      const clave = [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+      const clave = fechaISOEnBolivia(fecha);
       const grupo = grupos.get(clave) ?? [];
       grupo.push(movimiento);
       grupos.set(clave, grupo);
@@ -370,16 +377,17 @@ function FichaPacienteCompleta({
               <span>HISTORIAL</span>
               <h3>Consumos y pagos</h3>
             </div>
-            <small>{historial.length} movimientos</small>
+            <small>{totalMovimientos} movimientos</small>
           </header>
-          {historial.length ? (
+          <div className="ficha-consumos-acciones"><button type="button" disabled={cargandoMovimientos} onClick={() => setRevisionMovimientos(valor => valor + 1)}>Actualizar movimientos</button></div>
+          {cargandoMovimientos ? <p role="status">Cargando consumos y pagos…</p> : errorMovimientos ? <p role="alert">{errorMovimientos}</p> : historial.length ? (
             <div className="ficha-consumos-lista">
               <div className="ficha-consumos-resumen">
                 <div><span>Consumido</span><strong>Bs {totalConsumido.toFixed(2)}</strong></div>
                 <div><span>Pagado</span><strong>Bs {totalPagado.toFixed(2)}</strong></div>
-                <div className="pendiente"><span>Saldo</span><strong>Bs {Math.max(0, totalConsumido - totalPagado).toFixed(2)}</strong></div>
+                <div className="pendiente"><span>Saldo</span><strong>Bs {resumenMovimientos.saldo.toFixed(2)}</strong></div>
               </div>
-              <p className="ficha-consumos-demo">Historial de ejemplo · datos locales</p>
+              {resumenMovimientos.descuentos > 0 && <p>Descuentos aplicados: Bs {resumenMovimientos.descuentos.toFixed(2)}</p>}
               <div className="ficha-consumos-fechas">
               {historialPorFecha.map(([fecha, movimientos]) => {
                 const fechaTexto = new Date(`${fecha}T12:00:00`).toLocaleDateString("es-BO", {
@@ -420,6 +428,7 @@ function FichaPacienteCompleta({
               </span>
             </div>
           )}
+          {ultimaPaginaMovimientos > 1 && !errorMovimientos && <nav className="ficha-consumos-acciones" aria-label="Páginas de consumos y pagos"><button type="button" disabled={cargandoMovimientos || paginaMovimientos <= 1} onClick={() => setPaginaMovimientos(valor => valor - 1)}>Anterior</button><span>{paginaMovimientos} de {ultimaPaginaMovimientos}</span><button type="button" disabled={cargandoMovimientos || paginaMovimientos >= ultimaPaginaMovimientos} onClick={() => setPaginaMovimientos(valor => valor + 1)}>Siguiente</button></nav>}
         </aside>
       </div>
       {movimientoDetalle && (

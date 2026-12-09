@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { useEffect, useRef, useState } from 'react';
 import { OrdenesEmergencias } from './OrdenesEmergencias';
 import type { CuentaEmergencia, ItemEmergencia, OrdenEmergencia } from './emergenciasApi';
@@ -59,8 +61,8 @@ export function MedicamentosPaciente({ cuenta, catalogo, ocupado, guardar, almac
     if (cargando || error) return { disponible: false, pendiente: true, mensaje: cargando ? 'Verificando existencias…' : error };
     const id = idInventario(o.itemId);
     const existencia = stock.find(i => i.id === id && i.estado === 'ACTIVO' && i.estado_producto === 'ACTIVO');
-    const disponible = Number(existencia?.cantidad || 0) > 0;
-    return { disponible, pendiente: !disponible && pendiente(id), mensaje: disponible ? `Disponible: ${existencia!.cantidad} ${existencia!.unidad}` : !id ? 'Medicamento sin vincular al catálogo. Identifica el ítem para solicitarlo.' : pendiente(id) ? 'Sin existencias. Ya tiene una solicitud pendiente de Farmacia.' : 'No cuentas con este medicamento en el almacén. Solicítalo a Farmacia.' };
+    const disponible = Number(existencia?.cantidadVendible ?? existencia?.cantidad ?? 0) > 0;
+    return { fechaVencimiento: existencia?.fechaVencimiento, disponible, pendiente: !disponible && pendiente(id), mensaje: disponible ? `Disponible: ${existencia!.cantidadVendible ?? existencia!.cantidad} ${existencia!.unidad}` : !id ? 'Medicamento sin vincular al catálogo. Identifica el ítem para solicitarlo.' : pendiente(id) ? 'Sin existencias. Ya tiene una solicitud pendiente de Farmacia.' : 'No cuentas con este medicamento en el almacén. Solicítalo a Farmacia.' };
   };
   return <section className="em-medicamentos-paciente">
     {error && <p role="alert">{error} <button type="button" onClick={() => setVersion(v => v + 1)}>Reintentar</button></p>}
@@ -74,7 +76,7 @@ export function MedicamentosPaciente({ cuenta, catalogo, ocupado, guardar, almac
         e.preventDefault(); if (enCurso.current || !almacen || !itemId) return;
         enCurso.current = true; setEnviando(true); setErrorSolicitud('');
         try {
-          await enviarSolicitudInsumos({ id: solicitudId.current, almacen_destino_id: Number(almacen), servicio: 'EMERGENCIAS', pacientes: [cuenta.identidad?.nombres, cuenta.identidad?.apellidos].filter(Boolean).join(' ').trim() ? [[cuenta.identidad?.nombres, cuenta.identidad?.apellidos].filter(Boolean).join(' ')] : [], detalles: [{ item_id: Number(itemId), cantidad: Number(cantidad) }], observacion: `MEDICAMENTO INDICADO: ${orden.titulo}. ORDEN: ${orden.id}` });
+          await enviarSolicitudInsumos({ id: solicitudId.current, almacen_destino_id: Number(almacen), servicio: 'EMERGENCIAS', pacientes: [[cuenta.identidad?.nombres, cuenta.identidad?.apellidos].filter(Boolean).join(' ').trim() || 'PACIENTE SIN IDENTIFICAR'], detalles: [{ item_id: Number(itemId), cantidad: Number(cantidad) }], observacion: `MEDICAMENTO INDICADO: ${orden.titulo}. ORDEN: ${orden.id}. EMERGENCIA: ${cuenta.id}. CUBICULO: ${cuenta.cubiculo || 'SIN ASIGNAR'}` });
           setAviso('Solicitud enviada a Farmacia. Las existencias se actualizarán cuando sea dispensada.'); dialogo.current?.close(); setOrden(null); setVersion(v => v + 1);
         } catch (causa) { setErrorSolicitud(causa instanceof Error ? causa.message : 'No se pudo enviar la solicitud.'); }
         finally { enCurso.current = false; setEnviando(false); }
@@ -82,7 +84,7 @@ export function MedicamentosPaciente({ cuenta, catalogo, ocupado, guardar, almac
         <h3>Solicitar medicamento a Farmacia</h3><p><strong>{orden.titulo}</strong></p>
         <label>Almacén de destino<select required value={almacen} disabled={enviando} onChange={e => { setAlmacen(e.target.value); setStock([]); setCargando(true); }}><option value="">Seleccionar almacén</option>{opciones.almacenes.map(a => <option key={a.id} value={a.id}>{a.sucursal} · {a.nombre}</option>)}</select></label>
         <label>Buscar en el catálogo<input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Nombre o código" disabled={enviando} /></label>
-        {buscar.trim().length >= 2 && opciones.catalogo.filter(i => `${i.nombre} ${i.codigo}`.toLocaleLowerCase().includes(buscar.trim().toLocaleLowerCase())).slice(0, 5).map(i => <button type="button" disabled={enviando} key={i.id} onClick={() => { setItemId(String(i.id)); setBuscar(''); }}>{i.nombre} · {i.codigo}</button>)}
+        {buscar.trim().length >= 2 && opciones.catalogo.filter(i => `${i.nombre} ${i.codigo}`.toLocaleLowerCase().includes(buscar.trim().toLocaleLowerCase())).slice(0, 5).map(i => <button className={claseVencimiento(i.fechaVencimiento)} type="button" disabled={enviando} key={i.id} onClick={() => { setItemId(String(i.id)); setBuscar(''); }}>{i.nombre} · {i.codigo}<VencimientoMedicamento fecha={i.fechaVencimiento} /></button>)}
         <p>Ítem: {opciones.catalogo.find(i => String(i.id) === itemId)?.nombre || 'Busca y selecciona el medicamento.'}</p>
         <label>Cantidad a solicitar<input required type="number" min="0.001" max="100000" step="0.001" value={cantidad} disabled={enviando} onChange={e => setCantidad(e.target.value)} /></label>
         <small>La solicitud repone el almacén. No registra una administración ni un cargo al paciente.</small>

@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import CamposIdentidadRecepcion from './CamposIdentidadRecepcion';
 import { InventarioActivos } from "./InventarioActivos";
 import { EquiposMedicosPaciente } from "./EquiposMedicosPaciente";
@@ -50,6 +52,7 @@ import {
 } from "../triaje/ConfiguracionSignosVitalesView";
 
 type Item = {
+  fechaVencimiento?: string | null;
   id: string;
   codigo: string;
   nombre: string;
@@ -3227,6 +3230,7 @@ export function TriajeEmergenciasView({
                           .map((i) => (
                             <button
                               key={i.id}
+                              className={i.tipo !== "servicio" ? claseVencimiento(i.fechaVencimiento) : undefined}
                               onClick={() => {
                                 setItemId(i.id);
                                 setPorHora(
@@ -3236,7 +3240,7 @@ export function TriajeEmergenciasView({
                               }}
                             >
                               <span>
-                                <strong>{i.nombre}</strong>
+                                <strong>{i.nombre}</strong>{i.tipo !== "servicio" && <VencimientoMedicamento fecha={i.fechaVencimiento} />}
                                 <small>
                                   {i.codigo} ·{" "}
                                   {i.tipo === "servicio"

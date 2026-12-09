@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -178,6 +180,7 @@ export function RecetarioMedico({
 }
 
 type ProductoReceta = {
+  fechaVencimiento?: string | null;
   id: string;
   nombre: string;
   codigo: string;
@@ -536,6 +539,7 @@ function NuevaReceta({
                   >
                     {resultados.map((p, i) => (
                       <li
+                        className={claseVencimiento(p.fechaVencimiento)}
                         id={`receta-opcion-${i}`}
                         key={p.id}
                         role="option"
@@ -544,7 +548,7 @@ function NuevaReceta({
                         onMouseMove={() => setIndice(i)}
                         onClick={() => elegir(p)}
                       >
-                        <strong>{p.nombre}</strong>
+                        <strong>{p.nombre}</strong><VencimientoMedicamento fecha={p.fechaVencimiento} />
                         <small>
                           {p.codigo} · {p.unidad}
                         </small>

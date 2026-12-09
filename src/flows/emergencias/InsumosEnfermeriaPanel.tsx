@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { createPortal } from "react-dom";
 import "./TriajeEmergenciasView.css";
 import "./InsumosEnfermeriaPanel.css";
@@ -245,8 +247,8 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
             {busquedaExterna !== undefined && <h4>Insumos</h4>}
             <div className="em-insumos-resultados" role="listbox" aria-label="Resultados de insumos">
               {resultadosBusqueda.slice(0, 8).map((item) => (
-                <button key={item.id} type="button" role="option" aria-selected="false" onClick={() => agregarSeleccionado(item)}>
-                  <span><strong>{item.nombre}</strong><small>Código: {item.codigo || "Sin código"} · Unidad: {item.unidad}</small></span>
+                <button className={claseVencimiento(item.fechaVencimiento)} key={item.id} type="button" role="option" aria-selected="false" onClick={() => agregarSeleccionado(item)}>
+                  <span><strong>{item.nombre}</strong><small>Código: {item.codigo || "Sin código"} · Unidad: {item.unidad}</small><VencimientoMedicamento fecha={item.fechaVencimiento} /></span>
                   <b>Seleccionar</b>
                 </button>
               ))}
@@ -276,8 +278,8 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
           <caption className="em-insumos-tabla-caption">Ítems y cantidades del almacén seleccionado</caption>
           <thead><tr><th scope="col">Ítem</th><th scope="col">Cantidad</th><th scope="col">Familia</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
-            {cargando || error || !almacen || !visibles.length ? <tr><td colSpan={4}><div className="em-insumos-tabla-vacia"><Icon name="package" size={30} /><strong>{cargando ? "Cargando insumos…" : error ? "No se pudieron consultar las existencias" : !almacen ? "Selecciona un almacén asignado para consultar sus insumos" : buscarStock.trim() ? "No hay insumos que coincidan con la búsqueda" : "No hay insumos disponibles con este filtro"}</strong></div></td></tr> : itemsPagina.map(item => <tr key={item.id}>
-              <td><strong>{item.nombre}</strong><small>{item.codigo || "Sin código"}</small></td>
+            {cargando || error || !almacen || !visibles.length ? <tr><td colSpan={4}><div className="em-insumos-tabla-vacia"><Icon name="package" size={30} /><strong>{cargando ? "Cargando insumos…" : error ? "No se pudieron consultar las existencias" : !almacen ? "Selecciona un almacén asignado para consultar sus insumos" : buscarStock.trim() ? "No hay insumos que coincidan con la búsqueda" : "No hay insumos disponibles con este filtro"}</strong></div></td></tr> : itemsPagina.map(item => <tr key={item.id} className={claseVencimiento(item.fechaVencimiento)}>
+              <td><strong>{item.nombre}</strong><small>{item.codigo || "Sin código"}</small><VencimientoMedicamento fecha={item.fechaVencimiento} />{Number(item.cantidadVencida || 0) > 0 && <span className="med-vencimiento med-vencimiento--rojo">{Number(item.cantidadVencida)} unidad(es) vencidas · separar / retirar</span>}</td>
               <td><span className="em-insumos-tabla-cantidad">{Number(item.cantidad).toLocaleString("es-BO", { maximumFractionDigits: 3 })}</span> <small>{item.unidad}</small></td>
               <td>{item.familia || "Sin familia"}</td>
               <td><button type="button" className="em-insumos-tabla-accion" onClick={() => agregarSeleccionado(item)}><Icon name={onUtilizar ? "package" : "eye"} size={16} />{onUtilizar ? "Utilizar" : "Ver detalle"}</button></td>
@@ -348,8 +350,8 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
             <label htmlFor="em-insumos-solicitud-busqueda">Buscar insumos para agregar</label>
             <div className="em-insumos-solicitud-campo-busqueda"><Icon name="search" size={17} /><input id="em-insumos-solicitud-busqueda" type="search" disabled={enviando || lineas.length >= 30 || !opciones.catalogo.length} value={busqueda} onChange={(evento) => setBusqueda(evento.target.value)} placeholder="Escribe el nombre, código o unidad" /></div>
             {!!resultadosSolicitud.length && <div className="em-insumos-solicitud-resultados" role="listbox" aria-label="Resultados para agregar a la solicitud">
-              {resultadosSolicitud.map((item) => <button key={item.id} type="button" role="option" aria-selected="false" disabled={enviando} onClick={() => agregarASolicitud(item)}>
-                <span><strong>{item.nombre}</strong><small>{item.codigo || "Sin código"} · {item.unidad}</small></span><b>+ Agregar</b>
+              {resultadosSolicitud.map((item) => <button className={claseVencimiento(item.fechaVencimiento)} key={item.id} type="button" role="option" aria-selected="false" disabled={enviando} onClick={() => agregarASolicitud(item)}>
+                <span><strong>{item.nombre}</strong><small>{item.codigo || "Sin código"} · {item.unidad}</small><VencimientoMedicamento fecha={item.fechaVencimiento} /></span><b>+ Agregar</b>
               </button>)}
             </div>}
             {busqueda.trim() && !resultadosSolicitud.length && <p className="em-insumos-solicitud-sin-resultados">{lineas.length >= 30 ? "La solicitud permite hasta 30 insumos." : "No hay insumos disponibles que coincidan con la búsqueda."}</p>}

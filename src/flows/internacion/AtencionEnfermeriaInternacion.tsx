@@ -1,4 +1,4 @@
-import { ReportesEnfermeriaInternacion } from "./ReportesEnfermeriaInternacion";
+﻿import { ReportesEnfermeriaInternacion } from "./ReportesEnfermeriaInternacion";
 ﻿import { controlEstatura } from "./controlEstatura";
 import { TablaBalanceDiario, TablaBalancePaginada } from "../emergencias/TablaBalanceDiario";
 import { descripcionTurno, registrosDelTurno, turnoDeRegistro } from "../../utils/turnosEnfermeria";
@@ -416,6 +416,7 @@ export function AtencionEnfermeriaInternacion({
               </strong>
             </div>
           </div>
+          {unidad !== "uci" && <button type="button" className="enfermeria-resumen-trasladar"><Icon name="bed" size={16} /> Trasladar paciente</button>}
         </header>
         <div className="enfermeria-resumen-datos">
           <article>
@@ -445,7 +446,7 @@ export function AtencionEnfermeriaInternacion({
           <button type="button" className={seccionPaciente === "ingreso" ? "activo" : ""} aria-current={seccionPaciente === "ingreso" ? "page" : undefined} onClick={() => setSeccionPaciente("ingreso")}><span aria-hidden="true"><Icon name="home" size={17} /></span>{unidad === "uci" ? "Ingreso del paciente" : "Evolución del paciente"}</button>
           <button type="button" className={seccionPaciente === "atencion" ? "activo" : ""} aria-current={seccionPaciente === "atencion" ? "page" : undefined} onClick={() => setSeccionPaciente("atencion")}><span aria-hidden="true"><Icon name="stethoscope" size={17} /></span>Atención del paciente</button>
           <button type="button" className={seccionPaciente === "reportes" ? "activo" : ""} aria-current={seccionPaciente === "reportes" ? "page" : undefined} onClick={() => setSeccionPaciente("reportes")}><span aria-hidden="true"><Icon name="clipboardMedical" size={17} /></span>Reportes</button>
-          {unidad !== "uci" && <button type="button" className="enfermeria-resumen-trasladar"><Icon name="bed" size={16} /> Trasladar paciente</button>}
+
         </nav>
         {seccionPaciente === "reportes" && <ReportesEnfermeriaInternacion key={paciente.id} paciente={paciente} evoluciones={evoluciones} signos={signos} balance={balance} campos={camposRegistroSignos} servicio={unidad === "uci" ? "UCI" : "Internación"} turno={turnoSeleccionado} />}
         {seccionPaciente === "ingreso" && unidad !== "uci" && (

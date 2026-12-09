@@ -50,3 +50,35 @@
 .sistema-app .enfermeria-vista-serena :is(input,textarea,button):focus-visible { outline:3px solid #81c1dd; outline-offset:2px; }
 @media(max-width:1100px) { .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-layout { grid-template-columns:1fr; } }
 @media(max-width:700px) { .sistema-app .enfermeria-vista-serena .enfermeria-paciente-resumen > header { padding:16px; } .sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto { grid-template-columns:1fr 1fr; } .sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto > div:last-child { grid-column:1 / -1; } .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-form { grid-template-columns:1fr; padding:16px; } .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-fecha-hora { grid-column:1; grid-template-columns:1fr 1fr; } .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-acciones { grid-column:1; grid-row:4; max-width:none; } .sistema-app .enfermeria-vista-serena .enfermeria-evolucion-contador { width:auto; margin-right:auto; } }
+/* Transfer belongs to the patient identity card. */
+.sistema-app .enfermeria-paciente .enfermeria-paciente-resumen > header { flex-wrap:wrap; }
+.sistema-app .enfermeria-paciente .enfermeria-paciente-resumen > header > .enfermeria-resumen-trasladar { display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:0 0 auto; margin:0; padding:11px 15px; min-height:42px; border:1px solid #e58909; border-radius:9px; background:#ef9009; color:#fff; font:600 12px 'Segoe UI',Arial,sans-serif; cursor:pointer; box-shadow:0 3px 9px #e589091a; }
+.sistema-app .enfermeria-paciente .enfermeria-paciente-resumen > header > .enfermeria-resumen-trasladar:hover { background:#d87d00; border-color:#d87d00; }
+.sistema-app .enfermeria-paciente .enfermeria-paciente-resumen > header > .enfermeria-resumen-trasladar:focus-visible { outline:3px solid #f7c976; outline-offset:3px; }
+@media(max-width:1100px) { .sistema-app .enfermeria-paciente .enfermeria-paciente-resumen > header > .enfermeria-resumen-trasladar { align-self:flex-end; } }
+@media(max-width:600px) { .sistema-app .enfermeria-paciente .enfermeria-paciente-resumen > header > .enfermeria-resumen-trasladar { align-self:stretch; width:100%; } }
+/* Patient card accents: blue identity, teal location and warm transfer action. */
+.sistema-app .enfermeria-paciente.enfermeria-vista-serena .enfermeria-paciente-resumen { position:relative; border:1px solid #b8d9ed; border-top:3px solid #148fbd; box-shadow:0 5px 18px #235d7f0a; }
+.sistema-app .enfermeria-paciente.enfermeria-vista-serena .enfermeria-paciente-resumen > header { background:linear-gradient(110deg,#f1faff 0%,#fff 55%,#eff8fc 100%); padding:22px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-identidad { border-left:3px solid #199dc2; padding-left:14px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-identidad-icono { background:linear-gradient(145deg,#1785b6,#069db5); border:1px solid #108db2; color:#fff; box-shadow:0 4px 10px #1686ac25; }
+.sistema-app .enfermeria-vista-serena .enfermeria-identidad-etiqueta { color:#2585a9; font-weight:650; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-identidad h2 { color:#174c70; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-identidad > .enfermeria-resumen-ci { background:#e1f3fc; border-color:#b1dbef; color:#14769f; border-radius:7px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-diagnostico { color:#52768e; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto { gap:10px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto > div { border:1px solid #c5dfee; border-top:3px solid #62a9d0; background:#edf6fd; border-radius:11px; padding:12px 15px; box-shadow:0 2px 5px #225b7c05; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto > div:nth-child(2) { border-top-color:#458fc3; background:#eaf4fc; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto > div:last-child { border-color:#b9dfdc; border-top:3px solid #2e9e9e; background:#eaf7f6; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto > div:last-child strong { color:#207d80; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto span { color:#68869b; font-weight:600; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-contexto strong { color:#22648b; font-size:13px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos { border-top:1px solid #cce3f0; background:#f0f7fc; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos article { padding:13px 22px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos article > span { border:1px solid #b9ddec; background:#dff1fa; color:#177da6; border-radius:9px; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos article:last-child { background:#edf7f9; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos article:last-child > span { border-color:#b9dedf; background:#def0f0; color:#268b8c; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos small { color:#5e8097; font-weight:650; }
+.sistema-app .enfermeria-vista-serena .enfermeria-resumen-datos strong { color:#305c79; }
+.sistema-app .enfermeria-paciente.enfermeria-vista-serena .enfermeria-paciente-resumen > header > .enfermeria-resumen-trasladar { background:linear-gradient(135deg,#f2a119,#eb8700); border-color:#e48a0b; box-shadow:0 4px 10px #e8931726; }
+@media(max-width:600px) { .sistema-app .enfermeria-paciente.enfermeria-vista-serena .enfermeria-paciente-resumen > header { padding:16px; } .sistema-app .enfermeria-vista-serena .enfermeria-resumen-identidad { padding-left:10px; } }

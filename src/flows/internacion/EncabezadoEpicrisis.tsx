@@ -15,7 +15,7 @@ const campos: {id:keyof DatosEncabezadoEpicrisis;titulo:string;tipo?:string}[] =
 ];
 const sinDato = (valor:string) => !valor.trim() || /^(paciente sin identificar|sin registrar|sin número de historia|no registrada)$/i.test(valor.trim());
 
-export function EncabezadoEpicrisis({diagnosticos,estudios,datos:iniciales,episodio,pacienteId,documento='',examenIngreso,signosIngreso,signosEgreso,completarExamen,completarSignos}:{diagnosticos?:DiagnosticosEpicrisis;estudios:EstudioEpicrisis[];completarExamen?:()=>void;completarSignos?:()=>void;examenIngreso:string;signosIngreso:string;signosEgreso:string;datos:DatosEncabezadoEpicrisis;episodio:string;pacienteId?:string|null;documento?:string}) {
+export function EncabezadoEpicrisis({tratamiento,diagnosticos,estudios,datos:iniciales,episodio,pacienteId,documento='',examenIngreso,signosIngreso,signosEgreso,completarExamen,completarSignos,onEdicionChange}:{tratamiento:string[];diagnosticos?:DiagnosticosEpicrisis;estudios:EstudioEpicrisis[];completarExamen?:()=>void;completarSignos?:()=>void;onEdicionChange?:(editando:boolean)=>void;examenIngreso:string;signosIngreso:string;signosEgreso:string;datos:DatosEncabezadoEpicrisis;episodio:string;pacienteId?:string|null;documento?:string}) {
   const clave=`hme:epicrisis:encabezado:v1:${episodio}`;
   const claveEgreso = `hme:epicrisis:examen-egreso:v1:${episodio}`;
   const [egreso, setEgreso] = useState(() => {
@@ -70,7 +70,7 @@ export function EncabezadoEpicrisis({diagnosticos,estudios,datos:iniciales,episo
     return valor;
   };
   return <section className="epicrisis-encabezado" aria-label="Encabezado de la epicrisis">
-    <div className="epicrisis-encabezado-barra"><span>{cargando?'Cargando datos del paciente…':'Datos del encabezado'}</span>{!editando && <button type="button" disabled={cargando} onClick={()=>{setBorrador({...datos});setEditando(true);setMensaje('');}}>{campos.some(c=>sinDato(datos[c.id]))?'Completar / editar datos':'Editar datos'}</button>}</div>
+    <div className="epicrisis-encabezado-barra"><span>{cargando?'Cargando datos del paciente…':'Datos del encabezado'}</span>{!editando && <button type="button" disabled={cargando} onClick={()=>{setBorrador({...datos});setEditando(true);onEdicionChange?.(true);setMensaje('');}}>{campos.some(c=>sinDato(datos[c.id]))?'Completar / editar datos':'Editar datos'}</button>}</div>
     {!editando && (iniciales.fechaEgreso ? <div className="epicrisis-encabezado-hoja">
       <h2>EPICRISIS</h2><h3>SERVICIO DE ATENCIÓN: {mostrar('servicio')}</h3>
       <div className="epicrisis-encabezado-fila epicrisis-encabezado-identidad">{(['paciente','edad','historiaClinica'] as const).map(id=><div key={id}><span>{campos.find(c=>c.id===id)!.titulo}</span><strong>{mostrar(id) || 'Sin datos'}</strong></div>)}</div>
@@ -81,8 +81,8 @@ export function EncabezadoEpicrisis({diagnosticos,estudios,datos:iniciales,episo
         <input type="text" readOnly value={mostrar(c.id)} placeholder="Sin registrar" />
       </label>)}</div>
     </fieldset>)}
-    {editando&&<div className="epicrisis-encabezado-edicion" role="group" aria-label="Editar datos del encabezado"><h4>Editar datos del encabezado</h4><div>{campos.map(c=><label key={c.id}>{c.titulo}{c.tipo==='datetime-local'?<span className="epicrisis-encabezado-fecha"><input aria-label={`${c.titulo}: fecha`} type="date" value={borrador[c.id].split('T')[0]} onChange={e=>setBorrador(d=>({...d,[c.id]:e.target.value?`${e.target.value}${d[c.id].split('T')[1]?`T${d[c.id].split('T')[1]}`:''}`:''}))}/><input aria-label={`${c.titulo}: hora`} type="time" disabled={!borrador[c.id]} value={borrador[c.id].split('T')[1]||''} onChange={e=>setBorrador(d=>({...d,[c.id]:`${d[c.id].split('T')[0]}${e.target.value?`T${e.target.value}`:''}`}))}/></span>:<input type="text" maxLength={200} value={borrador[c.id]} onChange={e=>setBorrador(d=>({...d,[c.id]:e.target.value}))}/>}</label>)}</div><p>Los cambios se guardan para el encabezado de esta epicrisis.</p><footer><button type="button" onClick={()=>setEditando(false)}>Cancelar</button><button type="button" disabled={!!inicial.error} onClick={()=>{
-      try {const editados=[...new Set([...camposEditados.current,...campos.filter(c=>borrador[c.id]!==datos[c.id]).map(c=>c.id)])];localStorage.setItem(clave,JSON.stringify({episodio,pacienteId:pacienteId||'',documento,datos:borrador,editados}));camposEditados.current=new Set(editados);setDatos({...borrador});setEditando(false);setError('');setMensaje('Datos del encabezado guardados.');}
+    {editando&&<div className="epicrisis-encabezado-edicion" role="group" aria-label="Editar datos del encabezado"><h4>Editar datos del encabezado</h4><div>{campos.map(c=><label key={c.id}>{c.titulo}{c.tipo==='datetime-local'?<span className="epicrisis-encabezado-fecha"><input aria-label={`${c.titulo}: fecha`} type="date" value={borrador[c.id].split('T')[0]} onChange={e=>setBorrador(d=>({...d,[c.id]:e.target.value?`${e.target.value}${d[c.id].split('T')[1]?`T${d[c.id].split('T')[1]}`:''}`:''}))}/><input aria-label={`${c.titulo}: hora`} type="time" disabled={!borrador[c.id]} value={borrador[c.id].split('T')[1]||''} onChange={e=>setBorrador(d=>({...d,[c.id]:`${d[c.id].split('T')[0]}${e.target.value?`T${e.target.value}`:''}`}))}/></span>:<input type="text" maxLength={200} value={borrador[c.id]} onChange={e=>setBorrador(d=>({...d,[c.id]:e.target.value}))}/>}</label>)}</div><p>Los cambios se guardan para el encabezado de esta epicrisis.</p><footer><button type="button" onClick={()=>{setEditando(false);onEdicionChange?.(false);}}>Cancelar</button><button type="button" disabled={!!inicial.error} onClick={()=>{
+      try {const editados=[...new Set([...camposEditados.current,...campos.filter(c=>borrador[c.id]!==datos[c.id]).map(c=>c.id)])];localStorage.setItem(clave,JSON.stringify({episodio,pacienteId:pacienteId||'',documento,datos:borrador,editados}));camposEditados.current=new Set(editados);setDatos({...borrador});setEditando(false);onEdicionChange?.(false);setError('');setMensaje('Datos del encabezado guardados.');}
       catch {setError('No se pudieron guardar los datos. Mantén abierta la edición e intenta nuevamente.');}
     }}>Guardar datos</button></footer></div>}
     {error&&<p role="alert">{error}</p>}{mensaje&&<p role="status">{mensaje}</p>}
@@ -133,7 +133,7 @@ export function EncabezadoEpicrisis({diagnosticos,estudios,datos:iniciales,episo
       <strong>Última toma de signos vitales</strong>
       <SignosEpicrisis momento="egreso" episodio={episodio} fuente={signosEgreso} completarSignos={completarSignos} />    </section>
     <EstudiosEpicrisis episodio={episodio} estudios={estudios}/>
-    <RedaccionEpicrisis diagnosticos={diagnosticos} episodio={episodio}/>
+    <RedaccionEpicrisis tratamiento={tratamiento} diagnosticos={diagnosticos} episodio={episodio}/>
   </section>;
 }
 

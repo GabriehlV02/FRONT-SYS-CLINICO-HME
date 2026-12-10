@@ -2,6 +2,7 @@ import { TarjetaSigno } from "./FormularioSignosVitales";
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { EpicrisisEmergenciaModal } from './EpicrisisEmergenciaModal';
+import { confirmar, notificar } from "../../radius/componentes/Notificaciones";
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { archivarHojaClinica, crearHojaClinicaPdf } from "../../radius/vistas/pacientes/documentosClinicos";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -1736,12 +1737,13 @@ function AtencionPaciente({
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (
-                  !window.confirm(
-                    "¿Finalizar esta atención? Ya no se podrán registrar nuevas evaluaciones u órdenes.",
-                  )
-                )
-                  return;
+                if (!await confirmar({
+                  titulo: "Finalizar atención de emergencia",
+                  mensaje: "Ya no se podrán registrar nuevas evaluaciones u órdenes.",
+                  detalle: "Se archivará la hoja clínica y se cerrará la atención.",
+                  textoConfirmar: "Finalizar atención",
+                  peligrosa: true,
+                })) return;
                 const pacienteId = cuenta.pacienteId || "";
                 const evaluaciones = cuenta.evaluaciones ?? [];
                 const ultimaEvaluacion = evaluaciones.at(-1);
@@ -1795,8 +1797,10 @@ function AtencionPaciente({
                     cierre,
                     "Atención de emergencia finalizada.",
                   )
-                )
+                ) {
                   setCierre(null);
+                  notificar("exito", "Atención finalizada", "La hoja clínica quedó archivada y la atención está cerrada.");
+                }
               }}
             >
               <div className="em-form-grid">

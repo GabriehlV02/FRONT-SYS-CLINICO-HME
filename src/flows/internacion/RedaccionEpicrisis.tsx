@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 const apartados = [
   { id: 'diagnosticosIngreso', numero: 5, titulo: 'Diagnóstico de ingreso', ayuda: 'Escribe un diagnóstico por línea.', filas: 5 },
@@ -6,9 +6,11 @@ const apartados = [
   { id: 'diagnosticosEgreso', numero: 7, titulo: 'Diagnóstico de egreso', ayuda: 'Escribe un diagnóstico por línea.', filas: 5 },
 ] as const;
 
+const alta = { id: 'tratamientoAlta', numero: 9, titulo: 'Tratamiento de alta', ayuda: 'Redacta las indicaciones de tratamiento al alta.', filas: 10 } as const;
+
 function CampoRedaccion({ episodio, apartado }: {
   episodio: string;
-  apartado: typeof apartados[number];
+  apartado: typeof apartados[number] | typeof alta;
 }) {
   const clave = `hme:epicrisis:redaccion:v1:${episodio}:${apartado.id}`;
   const [inicial] = useState(() => {
@@ -35,14 +37,29 @@ function CampoRedaccion({ episodio, apartado }: {
   </section>;
 }
 
-export type DiagnosticosEpicrisis = { diagnosticosIngreso:string; diagnosticosEgreso:string };
+type CampoDiagnosticoEpicrisis = 'diagnosticosIngreso'|'diagnosticosEgreso';
+export type DiagnosticosEpicrisis = {
+  diagnosticosIngreso:string;
+  diagnosticosEgreso:string;
+  editar?:(campo:CampoDiagnosticoEpicrisis)=>void;
+  editando?:CampoDiagnosticoEpicrisis|null;
+  editores?:Partial<Record<CampoDiagnosticoEpicrisis,ReactNode>>;
+};
 
-export function RedaccionEpicrisis({ episodio, diagnosticos }: { episodio: string; diagnosticos?:DiagnosticosEpicrisis }) {
+export function RedaccionEpicrisis({ episodio, diagnosticos, tratamiento }: { tratamiento:string[]; episodio: string; diagnosticos?:DiagnosticosEpicrisis }) {
   return <>{apartados.map(apartado => diagnosticos && apartado.id !== 'evolucion' ?
     <section key={apartado.id} className="epicrisis-apartado">
       <h3 className="epicrisis-titulo"><b>{apartado.numero}</b>{apartado.titulo}</h3>
       <p className="epicrisis-hallazgos">{diagnosticos[apartado.id]}</p>
+      {diagnosticos.editar && <button type="button" onClick={()=>diagnosticos.editar?.(apartado.id)}>{diagnosticos.editando===apartado.id?'Cerrar edición':`Editar ${apartado.titulo.toLowerCase()}`}</button>}
+      {diagnosticos.editores?.[apartado.id]}
     </section> :
     <CampoRedaccion key={`${episodio}:${apartado.id}`} episodio={episodio} apartado={apartado} />
-  )}</>;
+  )}
+    <section className="epicrisis-apartado">
+      <h3 className="epicrisis-titulo"><b>8</b>Tratamiento médico</h3>
+      {tratamiento.length ? <ol>{tratamiento.map((texto,i)=><li className="epicrisis-hallazgos" key={i}>{texto}</li>)}</ol> : <p>Sin órdenes ni indicaciones médicas registradas.</p>}
+    </section>
+    <CampoRedaccion key={episodio} episodio={episodio} apartado={alta}/>
+  </>;
 }

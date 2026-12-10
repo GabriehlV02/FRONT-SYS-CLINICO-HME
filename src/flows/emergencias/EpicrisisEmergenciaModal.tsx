@@ -6,36 +6,89 @@ import { camposEpicrisisEmergencia, crearEpicrisisEmergenciaPdf } from './epicri
 import { ordenarPorFecha, textoEstudios } from '../internacion/epicrisisEstructura';
 import { leerSesion } from '../../radius/types/sesion';
 import { textoExamenFisicoRevision } from './examenFisicoEpicrisis';
+import { tratamientoEpicrisisEmergencia } from './tratamientoEpicrisisEmergencia';
 import { EncabezadoEpicrisis } from '../internacion/EncabezadoEpicrisis';
+import type { DiagnosticosEpicrisis } from '../internacion/RedaccionEpicrisis';
+import { BuscadorDiagnostico } from '../consultorio/BuscadorDiagnostico';
+import { confirmar, notificar } from '../../radius/componentes/Notificaciones';
 import { edadEncabezado, fechaHoraEncabezado } from '../internacion/datosEncabezadoEpicrisis';
 import { CompletarEpicrisis } from '../internacion/CompletarEpicrisis';
+import { DiagnosticosFinalesSelector } from './DiagnosticosFinalesSelector';
+import { construirDatosEpicrisisFinal, claveFinalEpicrisis, leerRegistroEpicrisisFinal, type RegistroEpicrisisFinal } from './epicrisisEmergenciaFinal';
 import './EpicrisisEmergenciaModal.css';
 const secciones=camposEpicrisisEmergencia.map(([id,titulo])=>({id,titulo,ayuda:seccionesEpicrisis.find(s=>s.id===id)!.ayuda.replace('internación','atención de emergencia')}));
+type AnamnesisEpicrisis = { relato?: string; fotos?: { id: string; nombre: string; url: string }[]; impresion?: string };
 export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:CuentaEmergencia;onCerrar:()=>void;abrirSignos:()=>void}){
   const identidad=cuenta.identidad||{};
+  const episodio=`emergencias:${cuenta.id}`;
+  const documento=identidad.ci||identidad.documento||identidad.numeroDocumento||'';
+  const claveFinal=claveFinalEpicrisis(episodio);
+  const [inicialFinal]=useState(()=>{
+    try { return {registro:leerRegistroEpicrisisFinal(localStorage,cuenta.id,episodio),error:''}; }
+    catch(causa) { return {registro:null,error:causa instanceof Error?causa.message:'No se pudo leer el estado final de la epicrisis.'}; }
+  });
+  const [finalizada,setFinalizada]=useState(Boolean(inicialFinal.registro));
+  const [datosFinales,setDatosFinales]=useState<Record<string,string>|null>(inicialFinal.registro?.datos||null);
+  const [fechaFinalizacion,setFechaFinalizacion]=useState(inicialFinal.registro?.finalizadaEn||'');
+  const [errorFinalizacion,setErrorFinalizacion]=useState(inicialFinal.error);
+  const [cargandoFinalizacion,setCargandoFinalizacion]=useState(false);
+  const [urlPdfFinal,setUrlPdfFinal]=useState('');
+  const [paginasPdfFinal,setPaginasPdfFinal]=useState(0);
+  const [encabezadoEditando,setEncabezadoEditando]=useState(false);
+  const [cargandoDocumentacion,setCargandoDocumentacion]=useState(true);
+  const [cargandoDiagnosticos,setCargandoDiagnosticos]=useState(true);
+  const [anamnesis,setAnamnesis]=useState<AnamnesisEpicrisis|null>(null);
+  const [diagnosticoIngresoEditando,setDiagnosticoIngresoEditando]=useState(false);
+  const [diagnosticoEgresoEditando,setDiagnosticoEgresoEditando]=useState(false);
+  const [guardandoDiagnosticoIngreso,setGuardandoDiagnosticoIngreso]=useState(false);
+  const [errorDiagnosticoIngreso,setErrorDiagnosticoIngreso]=useState('');
+  const [errorFuentes,setErrorFuentes]=useState(false);
   const [diagnosticosIngreso,setDiagnosticosIngreso] = useState('Cargando diagnóstico de ingreso…');
   const [diagnosticosEgreso,setDiagnosticosEgreso] = useState('Cargando diagnósticos finales…');
   const [editando,setEditando] = useState(false);
   const [examen,setExamen] = useState('Cargando revisión por sistemas…');
   useEffect(() => {
     let activo = true;
-    apiEmergencias<{revision:Record<string,string>|null; anamnesis?:{impresion?:string}|null}>(`/${cuenta.id}/documentacion`)
+    apiEmergencias<{revision:Record<string,string>|null; anamnesis?:AnamnesisEpicrisis|null}>(`/${cuenta.id}/documentacion`)
       .then(doc => { if (activo) {
+          const borradorTexto=sessionStorage.getItem(`anamnesis-borrador-${cuenta.id}`);
+          const borrador=borradorTexto?JSON.parse(borradorTexto) as AnamnesisEpicrisis:{};
+          if(borradorTexto&&(!borrador||typeof borrador!=='object'||Array.isArray(borrador))) throw new Error('El borrador de anamnesis no tiene un formato válido.');
+          const datosAnamnesis={...(doc.anamnesis||{}),...borrador};
+          setAnamnesis(datosAnamnesis);
           setExamen(textoExamenFisicoRevision(doc.revision));
-          setDiagnosticosIngreso(doc.anamnesis?.impresion || 'Sin diagnóstico de ingreso registrado.');
+          setDiagnosticosIngreso(datosAnamnesis.impresion || 'Sin diagnóstico de ingreso registrado.');
         } })
       .catch(() => { if (activo) {
+          setErrorFuentes(true);
           setExamen('No se pudo cargar la revisión por sistemas.');
           setDiagnosticosIngreso('No se pudo cargar la anamnesis.');
-        } });
+        } })
+      .finally(() => { if (activo) setCargandoDocumentacion(false); });
     apiEmergencias<{codigo:string; nombre:string}[]>(`/${cuenta.id}/diagnosticos`)
       .then(lista => {
         if (activo) setDiagnosticosEgreso(lista.map(d=>`${d.codigo} · ${d.nombre}`).join('\n') || 'Sin diagnósticos finales seleccionados.');
       })
-      .catch(() => { if (activo) setDiagnosticosEgreso('No se pudieron cargar los diagnósticos finales.'); });
+      .catch(() => { if (activo) { setErrorFuentes(true); setDiagnosticosEgreso('No se pudieron cargar los diagnósticos finales.'); } })
+      .finally(() => { if (activo) setCargandoDiagnosticos(false); });
     return () => { activo = false; };
   }, [cuenta.id]);
+  async function guardarDiagnosticoIngreso() {
+    if(!anamnesis||guardandoDiagnosticoIngreso) return;
+    setGuardandoDiagnosticoIngreso(true);
+    setErrorDiagnosticoIngreso('');
+    try {
+      await apiEmergencias(`/${cuenta.id}/documentacion`,{seccion:'anamnesis',datos:anamnesis});
+      setDiagnosticosIngreso(anamnesis.impresion?.trim()||'Sin diagnóstico de ingreso registrado.');
+      try { sessionStorage.removeItem(`anamnesis-borrador-${cuenta.id}`); }
+      catch { setErrorDiagnosticoIngreso('El diagnóstico se guardó, pero no se pudo limpiar el borrador de esta pestaña.'); return; }
+      setDiagnosticoIngresoEditando(false);
+    } catch(causa) {
+      setErrorDiagnosticoIngreso(causa instanceof Error?causa.message:'No se pudo guardar el diagnóstico de ingreso.');
+    } finally { setGuardandoDiagnosticoIngreso(false); }
+  }
   const tomas = ordenarPorFecha(cuenta.signos);
+  const tratamiento = tratamientoEpicrisisEmergencia(cuenta.ordenes || []);
   function signos(toma?: CuentaEmergencia['signos'][number]) {
     if (!toma) return '';
     const valores = toma.mediciones?.length
@@ -44,18 +97,168 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:C
     return [toma.fecha, ...valores].join('\n');
   }
   const ingreso=fechaHoraEncabezado(cuenta.inicio);
+  const datosEncabezado={
+    paciente:nombrePaciente(cuenta),
+    edad:edadEncabezado(identidad.nacimiento,ingreso),
+    historiaClinica:identidad.historiaClinica||'',
+    departamento:identidad.departamento||'',
+    localidad:identidad.localidad||identidad.ciudad||'',
+    fechaIngreso:ingreso,
+    fechaEgreso:fechaHoraEncabezado(cuenta.fin||''),
+    servicio:'Emergencias',
+  };
+  const datosBaseEpicrisis={
+    ...datosEncabezado,
+    servicioEgreso:'Emergencias',
+    estudios:textoEstudios(cuenta.ordenes||[]),
+    medico:cuenta.evaluaciones?.at(-1)?.usuario||'',
+    matricula:'',
+  };
+  const estudiosImagen=(cuenta.ordenes||[])
+    .filter(orden=>(orden.areaDestino||orden.tipo)==='imagenologia'&&orden.estado!=='cancelada')
+    .map(orden=>({id:orden.id,fecha:orden.fecha,nombre:orden.titulo}));
+  const datosEncabezadoVisible=finalizada&&datosFinales?{
+    paciente:datosFinales.paciente??datosEncabezado.paciente,
+    edad:datosFinales.edad??datosEncabezado.edad,
+    historiaClinica:datosFinales.historiaClinica??datosEncabezado.historiaClinica,
+    departamento:datosFinales.departamento??datosEncabezado.departamento,
+    localidad:datosFinales.localidad??datosEncabezado.localidad,
+    fechaIngreso:datosFinales.fechaIngreso??datosEncabezado.fechaIngreso,
+    fechaEgreso:datosFinales.fechaEgreso??datosEncabezado.fechaEgreso,
+    servicio:datosFinales.servicio??datosEncabezado.servicio,
+  }:datosEncabezado;
+  const tratamientoVisible=finalizada&&datosFinales?(datosFinales.tratamiento||'').split('\n').filter(Boolean):tratamiento;
+  const diagnosticosVisibles:DiagnosticosEpicrisis=finalizada&&datosFinales?{
+    diagnosticosIngreso:datosFinales.diagnosticosIngreso||'',
+    diagnosticosEgreso:datosFinales.diagnosticosEgreso||'',
+  }:{
+    diagnosticosIngreso,
+    diagnosticosEgreso,
+    editar:cuenta.fin?undefined:((campo:'diagnosticosIngreso'|'diagnosticosEgreso')=>{
+      if(campo==='diagnosticosIngreso') {
+        setDiagnosticoEgresoEditando(false);
+        setDiagnosticoIngresoEditando(actual=>!actual);
+      } else {
+        setDiagnosticoIngresoEditando(false);
+        setDiagnosticoEgresoEditando(actual=>!actual);
+      }
+    }),
+    editando:diagnosticoIngresoEditando?'diagnosticosIngreso':diagnosticoEgresoEditando?'diagnosticosEgreso':null,
+    editores:{
+      diagnosticosIngreso:diagnosticoIngresoEditando?<section className="em-epicrisis-edicion-diagnostico">
+        <h4>Editar diagnóstico de ingreso</h4>
+        {anamnesis?<fieldset disabled={guardandoDiagnosticoIngreso}><BuscadorDiagnostico valor={anamnesis.impresion||''} onSeleccionar={valor=>setAnamnesis(actual=>actual?{...actual,impresion:valor}:actual)}/></fieldset>:<p role="status">Cargando datos de anamnesis…</p>}
+        {errorDiagnosticoIngreso&&<p role="alert">{errorDiagnosticoIngreso}</p>}
+        <button type="button" disabled={!anamnesis||guardandoDiagnosticoIngreso} onClick={()=>void guardarDiagnosticoIngreso()}>{guardandoDiagnosticoIngreso?'Guardando…':'Guardar diagnóstico'}</button>
+      </section>:null,
+      diagnosticosEgreso:diagnosticoEgresoEditando?<section className="em-epicrisis-edicion-diagnostico">
+        <h4>Editar diagnóstico de egreso</h4>
+        <DiagnosticosFinalesSelector
+          cuentaId={cuenta.id}
+          cerrada={Boolean(cuenta.fin)}
+          inicial={cuenta.evaluaciones?.at(-1)?.campos.diagnostico||''}
+          onChange={items=>setDiagnosticosEgreso(items.map(item=>`${item.codigo} · ${item.nombre}`).join('\n')||'Sin diagnósticos finales seleccionados.')}
+        />
+      </section>:null,
+    },
+  };
+  useEffect(()=>()=>{if(urlPdfFinal)URL.revokeObjectURL(urlPdfFinal);},[urlPdfFinal]);
+  async function prepararPdfFinal(datos:Record<string,string>) {
+    const resultado=await crearEpicrisisEmergenciaPdf(datos);
+    const url=URL.createObjectURL(resultado.blob);
+    setUrlPdfFinal(url);
+    setPaginasPdfFinal(resultado.paginas);
+  }
+  async function finalizarEpicrisis() {
+    if(cargandoFinalizacion||finalizada||encabezadoEditando||errorFuentes||inicialFinal.error) return;
+    if(!await confirmar({
+      titulo:'Finalizar epicrisis',
+      mensaje:'Se guardará una copia final en este navegador y ya no se podrá editar desde esta vista.',
+      detalle:'La atención seguirá abierta.',
+      textoConfirmar:'Finalizar epicrisis',
+      peligrosa:true,
+    })) return;
+    setCargandoFinalizacion(true);
+    setErrorFinalizacion('');
+    let url='';
+    try {
+      const datos=construirDatosEpicrisisFinal({
+        almacen:localStorage,
+        episodio,
+        pacienteId:cuenta.pacienteId||'',
+        documento,
+        datosBase:datosBaseEpicrisis,
+        diagnosticosIngreso,
+        diagnosticosEgreso,
+        examenIngreso:examen,
+        signosIngreso:signos(tomas[0]),
+        signosEgreso:signos(tomas.at(-1)),
+        tratamiento,
+        estudiosImagen,
+      });
+      const resultado=await crearEpicrisisEmergenciaPdf(datos);
+      url=URL.createObjectURL(resultado.blob);
+      const finalizadaEn=new Date().toISOString();
+      const registro:RegistroEpicrisisFinal={version:1,cuentaId:cuenta.id,episodio,finalizadaEn,datos};
+      try { localStorage.setItem(claveFinal,JSON.stringify(registro)); }
+      catch { URL.revokeObjectURL(url); throw new Error('No se pudo guardar la finalización en este navegador. La epicrisis sigue editable.'); }
+      setDatosFinales(datos);
+      setFechaFinalizacion(finalizadaEn);
+      setFinalizada(true);
+      setEditando(false);
+      setUrlPdfFinal(url);
+      setPaginasPdfFinal(resultado.paginas);
+      notificar('exito','Epicrisis finalizada','La copia final y su PDF están listos para descargar. La atención sigue abierta.');
+    } catch(causa) {
+      setErrorFinalizacion(causa instanceof Error?causa.message:'No se pudo finalizar la epicrisis.');
+    } finally { setCargandoFinalizacion(false); }
+  }
+  async function descargarPdfFinal() {
+    if(!datosFinales||cargandoFinalizacion) return;
+    setCargandoFinalizacion(true);
+    setErrorFinalizacion('');
+    try { await prepararPdfFinal(datosFinales); }
+    catch(causa) { setErrorFinalizacion(causa instanceof Error?causa.message:'No se pudo generar el PDF final.'); }
+    finally { setCargandoFinalizacion(false); }
+  }
   return <section className="em-epicrisis-modal em-epicrisis-editor" aria-label="Epicrisis">
-    <header><button type="button" onClick={onCerrar}>← Volver a la atención</button></header>
-    <EncabezadoEpicrisis diagnosticos={{diagnosticosIngreso,diagnosticosEgreso}} estudios={(cuenta.ordenes || []).filter(o=>o.estado !== 'cancelada').map(o=>({id:o.id,tipo:o.areaDestino || o.tipo,fecha:o.fecha,nombre:o.titulo,resultado:o.aplicaciones?.at(-1)?.observacion}))} completarExamen={cuenta.fin?undefined:()=>setEditando(true)} completarSignos={cuenta.fin?undefined:abrirSignos} examenIngreso={examen} signosIngreso={signos(tomas[0])} signosEgreso={signos(tomas.at(-1))} episodio={`emergencias:${cuenta.id}`} pacienteId={cuenta.pacienteId} documento={identidad.ci||identidad.documento||identidad.numeroDocumento||''} datos={{
-      paciente:nombrePaciente(cuenta),edad:edadEncabezado(identidad.nacimiento,ingreso),historiaClinica:identidad.historiaClinica||'',
-      departamento:identidad.departamento||'',localidad:identidad.localidad||identidad.ciudad||'',
-      fechaIngreso:ingreso,fechaEgreso:fechaHoraEncabezado(cuenta.fin||''),servicio:'Emergencias',
-    }}/>
-    {editando && <CompletarEpicrisis tipo="examen" episodio={cuenta.id} cerrar={()=>setEditando(false)} guardarExamen={async revision=>{
+    <header><div><h2>Epicrisis · {nombrePaciente(cuenta)}</h2><p>{finalizada?`Finalizada el ${new Date(fechaFinalizacion).toLocaleString('es-BO')}`:'Revisa y completa los apartados antes de finalizar.'}</p></div><button type="button" onClick={onCerrar}>← Volver a la atención</button></header>
+    <fieldset className="em-epicrisis-documento" disabled={finalizada}>
+      <EncabezadoEpicrisis
+      tratamiento={tratamientoVisible}
+      diagnosticos={diagnosticosVisibles}
+      estudios={(cuenta.ordenes || [])
+        .filter(orden => orden.estado !== 'cancelada')
+        .map(orden => ({
+          id: orden.id,
+          tipo: orden.areaDestino || orden.tipo,
+          fecha: orden.fecha,
+          nombre: orden.titulo,
+          resultado: orden.aplicaciones?.at(-1)?.observacion,
+        }))}
+      completarExamen={cuenta.fin||finalizada?undefined:()=>setEditando(true)}
+      completarSignos={cuenta.fin||finalizada?undefined:abrirSignos}
+      examenIngreso={finalizada&&datosFinales?datosFinales.examenIngreso:examen}
+      signosIngreso={finalizada&&datosFinales?datosFinales.signosIngreso:signos(tomas[0])}
+      signosEgreso={finalizada&&datosFinales?datosFinales.signosEgreso:signos(tomas.at(-1))}
+      episodio={episodio}
+      pacienteId={cuenta.pacienteId}
+      documento={documento}
+      datos={datosEncabezadoVisible}
+      onEdicionChange={setEncabezadoEditando}
+      />
+      {editando && <CompletarEpicrisis tipo="examen" episodio={cuenta.id} cerrar={()=>setEditando(false)} guardarExamen={async revision=>{
       await apiEmergencias(`/${cuenta.id}/documentacion`,{seccion:'revision',datos:revision});
       setExamen(textoExamenFisicoRevision(revision));
-    }}/>}
-    <div style={{flex:1}} />
+      }}/>}
+    </fieldset>
+    <footer className="em-epicrisis-final-footer">
+      <span role="status">{finalizada?'Epicrisis finalizada y bloqueada en este navegador. La atención sigue abierta.':'Los apartados redactados se guardan automáticamente en este navegador.'}<small>{cargandoDocumentacion||cargandoDiagnosticos?'Cargando datos clínicos…':errorFuentes?'No se pudieron cargar todos los datos clínicos. Vuelve a abrir la epicrisis para reintentar.':encabezadoEditando?'Guarda o cancela la edición del encabezado antes de finalizar.':'La finalización crea una copia local y un PDF descargable.'}</small></span>
+      {errorFinalizacion&&<p role="alert">{errorFinalizacion}</p>}
+      {!finalizada?<button className="em-epicrisis-finalizar" type="button" disabled={cargandoFinalizacion||cargandoDocumentacion||cargandoDiagnosticos||errorFuentes||Boolean(inicialFinal.error)||encabezadoEditando} onClick={()=>void finalizarEpicrisis()}>{cargandoFinalizacion?'Generando PDF…':'Finalizar epicrisis'}</button>
+        :urlPdfFinal?<a className="em-epicrisis-descargar" href={urlPdfFinal} download={`Epicrisis-emergencia-${documento||cuenta.id}.pdf`}>Descargar PDF final · {paginasPdfFinal} páginas</a>
+        :<button className="em-epicrisis-finalizar" type="button" disabled={cargandoFinalizacion} onClick={()=>void descargarPdfFinal()}>{cargandoFinalizacion?'Generando PDF…':'Generar PDF final'}</button>}
+    </footer>
   </section>;
 }
 

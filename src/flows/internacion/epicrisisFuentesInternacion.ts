@@ -18,7 +18,7 @@ export function textoSignos(toma?: TomaSignosInternacion) {
 export function fuentesEpicrisisInternacion(paciente: RegistroInternacion, ordenesActuales: OrdenEpicrisisInternacion[] = []) {
   const signos = leerSignosInternacion(paciente.id);
   const diagnosticos = ordenarPorFecha(leerDelEpisodio<{pacienteId:string;diagnostico:string;fecha:string}>('hme:internacion:diagnosticos-medico-visitante:v1', paciente.id));
-  const ordenes = ordenarPorFecha([...leerDelEpisodio<OrdenEpicrisisInternacion>('hme:internacion:ordenes-medico-visitante:v1', paciente.id), ...ordenesActuales.filter(o=>o.pacienteId===paciente.id)]);
+  const ordenes = ordenesTratamiento(paciente.id, ordenesActuales);
   const laboratorios = ordenarPorFecha(leerSolicitudesLaboratorio().filter(s => s.consultaId === `internacion-${paciente.id}` && s.estado !== 'anulado'));
   const resultados = laboratorios.map(s => ({
     tipo: 'laboratorio', fecha: s.fecha,
@@ -46,4 +46,7 @@ export function estudiosInternacion(id:string, actuales:OrdenEpicrisisInternacio
     id:`lab:${s.id}:${e.id}`,tipo:'laboratorio',fecha:s.fecha,nombre:e.nombre,
     resultado:e.resultados.filter(r=>r.valor).map(r=>`${r.parametro}: ${r.valor} ${r.unidad || ''}`.trim()).join('; '),
   })))];
+}
+export function ordenesTratamiento(id:string, ordenesActuales:OrdenEpicrisisInternacion[]) {
+  return ordenarPorFecha([...leerDelEpisodio<OrdenEpicrisisInternacion>('hme:internacion:ordenes-medico-visitante:v1', id), ...ordenesActuales.filter(o=>o.pacienteId===id)]);
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../../radius/componentes/Icono";
 import { crearEpicrisisEmergenciaPdf } from "../emergencias/epicrisisEmergenciaPdf";
-import { estudiosInternacion, textoSignos, fuentesEpicrisisInternacion, type OrdenEpicrisisInternacion } from "./epicrisisFuentesInternacion";
+import { ordenesTratamiento, estudiosInternacion, textoSignos, fuentesEpicrisisInternacion, type OrdenEpicrisisInternacion } from "./epicrisisFuentesInternacion";
 import { leerSesion } from "../../radius/types/sesion";
 import { fechaISOEnBolivia } from "../../utils/fechaBolivia";
 import { calcularDiasInternacion } from "./diasInternacion";
@@ -40,7 +40,7 @@ export function EpicrisisInternacionPanel({ paciente, ordenes = [], activa = tru
   if(!episodios.some(p=>p.id===paciente.id)) episodios.push(paciente);
   const numeroHistoria=numerarHistoriasPorServicio(paciente.ci,episodios.map(p=>({id:p.id,tipo:esPacienteUci(p)?'UCI':'Internación',fecha:p.fechaIngreso||p.fecha,hora:p.horaIngreso}))).get(paciente.id)||'';
   const tomas = leerSignosInternacion(paciente.id);
-  return <><EncabezadoEpicrisis estudios={estudiosInternacion(paciente.id,ordenes)} completarSignos={paciente.fechaAlta?undefined:()=>setModal('signos')} completarExamen={paciente.fechaAlta?undefined:()=>setModal('examen')} examenIngreso={ficha.examenGeneral || ficha.examenFisico || examenGuardado} signosIngreso={textoSignos(tomas[0])} signosEgreso={textoSignos(tomas.at(-1))} key={paciente.id} episodio={`internacion:${paciente.id}`} pacienteId={paciente.pacienteId} documento={paciente.ci} datos={{
+  return <><EncabezadoEpicrisis tratamiento={ordenesTratamiento(paciente.id,ordenes).map(o=>[o.fecha,o.detalle].filter(Boolean).join(' · '))} estudios={estudiosInternacion(paciente.id,ordenes)} completarSignos={paciente.fechaAlta?undefined:()=>setModal('signos')} completarExamen={paciente.fechaAlta?undefined:()=>setModal('examen')} examenIngreso={ficha.examenGeneral || ficha.examenFisico || examenGuardado} signosIngreso={textoSignos(tomas[0])} signosEgreso={textoSignos(tomas.at(-1))} key={paciente.id} episodio={`internacion:${paciente.id}`} pacienteId={paciente.pacienteId} documento={paciente.ci} datos={{
     paciente:paciente.paciente,edad:edadEncabezado(ficha.nacimiento||ficha.fechaNacimiento,ingreso),historiaClinica:numeroHistoria,
     departamento:ficha.departamento||'',localidad:ficha.localidad||ficha.ciudad||'',
     fechaIngreso:ingreso,fechaEgreso:fechaHoraEncabezado(paciente.fechaAlta),servicio:paciente.servicio||(esPacienteUci(paciente)?'UCI':'Internación'),

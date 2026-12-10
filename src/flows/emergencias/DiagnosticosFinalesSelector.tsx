@@ -5,8 +5,8 @@ import "./DiagnosticosFinalesSelector.css";
 
 type Diagnostico = { codigo: string; nombre: string };
 
-export function DiagnosticosFinalesSelector({ cuentaId, cerrada, inicial }: {
-  cuentaId: string; cerrada: boolean; inicial?: string;
+export function DiagnosticosFinalesSelector({ cuentaId, cerrada, inicial, onChange }: {
+  cuentaId: string; cerrada: boolean; inicial?: string; onChange?: (diagnosticos: Diagnostico[]) => void;
 }) {
   const ruta = `/${cuentaId}/diagnosticos`;
   const [items, setItems] = useState<Diagnostico[]>([]);
@@ -26,7 +26,9 @@ export function DiagnosticosFinalesSelector({ cuentaId, cerrada, inicial }: {
   async function cambiar(codigo: string, seleccionado: boolean) {
     setGuardando(true);
     try {
-      setItems(await apiEmergencias<Diagnostico[]>(ruta, { codigo, seleccionado }));
+      const actualizados = await apiEmergencias<Diagnostico[]>(ruta, { codigo, seleccionado });
+      setItems(actualizados);
+      onChange?.(actualizados);
       setError("");
     } catch {
       setError("No se pudo confirmar el cambio. Vuelve a intentarlo.");

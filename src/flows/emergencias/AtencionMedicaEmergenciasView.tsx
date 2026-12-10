@@ -48,6 +48,10 @@ import {
 import { DiagnosticosFinalesSelector } from "./DiagnosticosFinalesSelector";
 import { camposParaServicio } from "../triaje/camposSignosVitales";
 import {
+  CLAVE_CONTINUIDAD_ATENCION_EMERGENCIAS,
+  leerContinuidadAtencionEmergencias,
+} from "./continuidadAtencionEmergencias";
+import {
   useCatalogoSignosVitales,
   useServiciosSignosVitales,
 } from "../triaje/ServiciosSignosVitales";
@@ -71,7 +75,6 @@ type BorradorOrden = Pick<
   | "itemId"
   | "porHora"
 > & { diagnosticoInternacion?: string };
-const CLAVE_CONTINUIDAD_ATENCION_EMERGENCIAS = "hme:emergencias:atencion-medica:continuidad:v1";
 const CLAVE_BORRADOR_ATENCION_EMERGENCIAS = "hme:emergencias:atencion-medica:borrador:";
 type BorradorAtencionPaciente = {
   epicrisisAbierta?: boolean;
@@ -369,12 +372,17 @@ export function AtencionMedicaEmergenciasView({
   cuentaInicialId?: string;
   camposConfigurados?: SignoVitalConfig[];
 }) {
-  const [cuentas, setCuentas] = useState<CuentaEmergencia[]>([]),
-    [activa, setActiva] = useState(""),
-    [busqueda, setBusqueda] = useState("");
-  const [subvista, setSubvista] = useState<"atencion" | "historial">(
-      "atencion",
+  const [continuidadInicial] = useState(() =>
+    leerContinuidadAtencionEmergencias((clave) =>
+      window.sessionStorage.getItem(clave),
     ),
+  );
+  const [cuentas, setCuentas] = useState<CuentaEmergencia[]>([]),
+    [activa, setActiva] = useState(
+      cuentaInicialId || continuidadInicial.cuentaId,
+    ),
+    [busqueda, setBusqueda] = useState("");
+  const [subvista, setSubvista] = useState(continuidadInicial.subvista),
     [cargando, setCargando] = useState(true),
     [error, setError] = useState("");
   const [pagina, setPagina] = useState(1);

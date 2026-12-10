@@ -12,6 +12,13 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { apiFetch } from "./api";
+import {
+  normalizarUbicacion,
+  type SubvistaImagenologia,
+  type SubvistaModalidad,
+  type SubvistaPacientes,
+  type SubvistaRecepcion,
+} from "./navegacion";
 import Icon, { type IconName } from "./componentes/Icono";
 import CentroNotificaciones, { confirmar } from "./componentes/Notificaciones";
 import { useEstudiosPacientes } from "./vistas/pacientes/useEstudiosPacientes";
@@ -321,26 +328,7 @@ const signosVitalesIniciales: SignoVitalConfig[] = [
 }));
 
 type Modulo = { id: string; nombre: string; icono: IconName; grupo: string };
-type SubvistaImagenologia =
-  | "pacientes"
-  | "radiografias"
-  | "tomografias"
-  | "ecografias"
-  | "ecocardiogramas"
-  | "informes"
-  | "visor";
-type SubvistaModalidad = "pacientes" | "estudios" | "visor";
 type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "almacen" | "insumos" | "activos";
-type SubvistaAlmacenQuirofano = "quirofano-1" | "quirofano-2";
-type SubvistaRecepcion =
-  "caja" | "citas" | "cuentas" | "comprobantes" | "reportes";
-type SubvistaPacientes = "pacientes" | "historias";
-type SubvistaConfiguracion = "usuario" | "sistema" | "usuarios";
-type SubvistaAtencionAgenda = "pacientes" | "cronograma";
-type SubvistaTriajeAmbulatorio =
-  "signos-vitales" | "agenda" | "registro-uso" | "almacen" | "almacen-uso-items" | "activos";
-type SubvistaMedicoInternacion = "internados" | "altas" | "dietas";
-type SubvistaEnfermeraInternacion = "internados" | "altas" | "almacen" | "activos";
 type TemaSistema = "light" | "dark";
 type CirugiaProgramada = {
   id: string;
@@ -665,6 +653,7 @@ const modulos: Modulo[] = [
     grupo: "ADMINISTRACIÓN",
   },
 ];
+const idsModulos = modulos.map((item) => item.id);
 
 export default function Aplicacion() {
   useSyncExternalStore(suscribirEpisodios, obtenerEpisodios, obtenerEpisodios);
@@ -688,27 +677,7 @@ export default function Aplicacion() {
       .catch(() => undefined);
     return () => controller.abort();
   }, [sesion?.token]);
-  const [ubicacion, setUbicacion] = useState(() => {
-    const inicial = leerUbicacion();
-    return {
-      modulo: inicial.modulo === "nutricion" ? "cocina-internacion" : inicial.modulo === "pruebas-camara-quirofano" ? "recepcion" : inicial.modulo || "",
-      subvistaCocinaInternacion: (inicial.modulo === "nutricion" ? "dietas" : ["pacientes", "dietas", "reportes"].includes(inicial.subvistaCocinaInternacion) ? inicial.subvistaCocinaInternacion : "pacientes") as "pacientes" | "dietas" | "reportes",
-      subvistaImagenologia: (inicial.subvistaImagenologia || "pacientes") as SubvistaImagenologia,
-      subvistaModalidad: (inicial.subvistaModalidad || "pacientes") as SubvistaModalidad,
-      subvistaAlmacenQuirofano: (inicial.subvistaAlmacenQuirofano || "quirofano-1") as SubvistaAlmacenQuirofano,
-      subvistaRecepcion: (inicial.subvistaRecepcion || "caja") as SubvistaRecepcion,
-      subvistaPacientes: (inicial.subvistaPacientes === "historias" ? "historias" : "pacientes") as SubvistaPacientes,
-      subvistaConfiguracion: (inicial.subvistaConfiguracion || "usuario") as SubvistaConfiguracion,
-      subvistaAtencionAgenda: (inicial.subvistaAtencionAgenda || "pacientes") as SubvistaAtencionAgenda,
-      subvistaTriajeAmbulatorio: (inicial.subvistaTriajeAmbulatorio === "configuracion" ? "signos-vitales" : inicial.subvistaTriajeAmbulatorio || "signos-vitales") as SubvistaTriajeAmbulatorio,
-      subvistaMedicoInternacion: (inicial.subvistaMedicoInternacion || "internados") as SubvistaMedicoInternacion,
-      subvistaEnfermeraInternacion: (inicial.subvistaEnfermeraInternacion || "internados") as SubvistaEnfermeraInternacion,
-      subvistaTerapia: (["monitorizacion", "registros", "inventario", "activos"].includes(inicial.subvistaTerapia)
-        ? inicial.subvistaTerapia
-        : "registro-enfermeria") as "registro-enfermeria" | "monitorizacion" | "registros" | "inventario" | "activos",
-      visorModalidad: (inicial.visorModalidad === "Tomografía" ? "Tomografía" : null) as "Tomografía" | null,
-    };
-  });
+  const [ubicacion, setUbicacion] = useState(() => normalizarUbicacion(leerUbicacion(), idsModulos));
   const {
     modulo, subvistaCocinaInternacion, subvistaImagenologia, subvistaModalidad, subvistaAlmacenQuirofano,
     subvistaRecepcion, subvistaPacientes, subvistaConfiguracion, subvistaAtencionAgenda,
@@ -746,7 +715,7 @@ export default function Aplicacion() {
     function restaurar(evento: PopStateEvent) {
       const entrada = evento.state?.clinico;
       if (entrada?.ambito === ambitoHistorial.current && entrada.ubicacion) {
-        setUbicacion(entrada.ubicacion);
+        setUbicacion(normalizarUbicacion(entrada.ubicacion, idsModulos));
       }
     }
     window.addEventListener("popstate", restaurar);
@@ -1093,6 +1062,12 @@ export default function Aplicacion() {
       ].includes(item.id);
     return true;
   });
+  useEffect(() => {
+    if (!sesion || !modulosVisibles.length) return;
+    if (!modulosVisibles.some((item) => item.id === modulo)) {
+      setModulo(modulosVisibles[0]?.id ?? "");
+    }
+  }, [modulo, modulosVisibles, sesion, setModulo]);
   useEffect(() => {
     document.documentElement.dataset.theme = tema;
     localStorage.setItem("pulso_theme", tema);
@@ -2722,7 +2697,7 @@ export default function Aplicacion() {
               />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "visor" ? (
-              <VistaRayosX modalidad={visorModalidad || undefined} />
+              <VistaRayosX modalidad={visorModalidad === "Tomografía" || visorModalidad === "Radiografía" || visorModalidad === "Ecografía" ? visorModalidad : undefined} />
             ) : modulo === "farmacia-ia" ? (
               <AsistenteFarmaciaView />
             ) : modulo === "configuracion" ? (

@@ -1221,6 +1221,9 @@ function AtencionPaciente({
       0,
     );
   };
+  if (epicrisisAbierta) {
+    return <EpicrisisEmergenciaModal key={cuenta.id} cuenta={cuenta} onCerrar={() => setEpicrisisAbierta(false)} />;
+  }
   return (
     <div className="em-medica-atencion">
       <main key={`paneles-atencion-v2-${cuenta.id}`} className="em-trabajo">
@@ -1579,7 +1582,6 @@ function AtencionPaciente({
             inicial={cuenta.evaluaciones?.at(-1)?.campos.diagnostico || ""}
           />
         </section>
-        {epicrisisAbierta&&<EpicrisisEmergenciaModal key={cuenta.id} cuenta={cuenta} onCerrar={()=>setEpicrisisAbierta(false)}/>}
         <section className="em-panel em-cierre-emergencia">
           <header className="em-panel-titulo">
             <div>
@@ -1592,6 +1594,7 @@ function AtencionPaciente({
             <div className="em-cierre-botones"><button type="button" className="em-realizar-epicrisis" onClick={()=>setEpicrisisAbierta(true)}><Icon name="fileText" size={21}/><span>Realizar epicrisis<small>Resumen clínico e indicaciones de egreso</small></span></button>
             {!cuenta.fin && !cierre && (
               <button
+                className="em-finalizar-atencion"
                 onClick={() =>
                   setCierre({
                     condicionEgreso: "vivo",
@@ -1600,7 +1603,7 @@ function AtencionPaciente({
                   })
                 }
               >
-                Finalizar atención
+                <Icon name="shieldCheck" size={17} /> Finalizar atención
               </button>
             )}
             </div>
@@ -1746,10 +1749,10 @@ function AtencionPaciente({
               <small>Registrado por {cuenta.cierre.usuario}</small>
             </div>
           ) : (
-            <p className="em-vacio">
-              Pendiente de cierre. Se registrarán condición, causa de egreso,
-              observación y tiempo de estadía.
-            </p>
+            <div className="em-cierre-pendiente">
+              <span className="em-cierre-estado"><i aria-hidden="true" />Pendiente de cierre</span>
+              <p>Al finalizar se registrarán la condición, causa de egreso, observación y tiempo de estadía.</p>
+            </div>
           )}
         </section>
         <div

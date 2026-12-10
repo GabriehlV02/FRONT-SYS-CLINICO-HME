@@ -1,6 +1,50 @@
 ﻿.em-epicrisis-modal{box-sizing:border-box;width:min(1280px,calc(100vw - 32px));height:calc(100dvh - 40px);max-height:950px;padding:0;border:1px solid #bfd8e9;border-radius:18px;background:#f3f7fb;color:#294f6d;box-shadow:0 24px 90px #17385455;font-family:Arial,sans-serif;overflow:hidden}
 .em-epicrisis-modal[open]{display:flex;flex-direction:column}
 .em-epicrisis-modal::backdrop{background:#193a548f;backdrop-filter:blur(5px)}
+.sistema-app .em-epicrisis-editor {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  min-height: calc(100dvh - 150px);
+  max-height: none;
+  margin: 0;
+  border: 1px solid #d4e3ed;
+  border-radius: 12px;
+  box-shadow: none;
+  outline: none;
+}
+.sistema-app .em-medica:has(.em-epicrisis-editor) > .em-cabecera { display: none; }
+.sistema-app .em-medica-layout:has(> .em-epicrisis-editor) { grid-template-columns: minmax(0,1fr); }
+.sistema-app .em-medica-layout:has(> .em-epicrisis-editor) > :not(.em-epicrisis-editor) { display: none; }
+.sistema-app .em-epicrisis-editor > header { padding: 16px 22px; background: #fff; color: #244c66; border-bottom: 1px solid #d4e3ed; }
+.sistema-app .em-epicrisis-editor header small { color: #1880a6; }
+.sistema-app .em-epicrisis-editor h2 { margin: 5px 0; font-size: 23px; }
+.sistema-app .em-epicrisis-editor header p { color: #607d90; }
+.sistema-app .em-epicrisis-editor header > button { width: auto; padding: 8px 12px; font-size: 12px; color: #256787; background: #f3f9fc; border: 1px solid #c8dfe9; }
+.sistema-app .em-epicrisis-editor .em-epicrisis-cuerpo { grid-template-columns: 225px minmax(0,1fr); align-items: stretch; }
+.sistema-app .em-epicrisis-editor .em-epicrisis-cuerpo > nav { display: flex; padding: 20px 12px; }
+.em-epicrisis-nav-titulo { margin: 0 8px 8px; color: #72899a; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+.sistema-app .em-epicrisis-editor nav button { background: transparent; border-color: transparent; color: #5b7487; }
+.sistema-app .em-epicrisis-editor nav button[aria-current="step"] { background: #e7f4fb; border-color: #bcddeb; color: #146b92; box-shadow: inset 3px 0 #158bb5; }
+.sistema-app .em-epicrisis-editor .em-epicrisis-cuerpo > form { overflow: visible; padding: 22px; }
+.sistema-app .em-epicrisis-editor [hidden] { display: none; }
+.sistema-app .em-epicrisis-editor .em-epicrisis-grupo > div { grid-template-columns: minmax(0,1fr); gap: 22px; }
+.sistema-app .em-epicrisis-editor textarea { min-height: 170px; background: #fff; font: 400 14px/1.8 Arial,sans-serif; padding: 14px 16px; }
+.sistema-app .em-epicrisis-editor label { font-size: 13px; }
+.sistema-app .em-epicrisis-editor h3 { padding-bottom: 14px; border-bottom: 1px solid #e5edf3; }
+.em-epicrisis-pasos { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.em-epicrisis-pasos > span { color: #72899a; font-size: 12px; }
+.sistema-app .em-epicrisis-editor .em-epicrisis-nota-impresion { margin: 0 0 18px; color: #647d90; font-size: 12px; line-height: 1.6; }
+.sistema-app .em-epicrisis-editor > footer { position: sticky; bottom: 0; z-index: 2; padding: 12px 20px; box-shadow: 0 -4px 16px #244c6608; }
+@media(max-width:850px) {
+  .sistema-app .em-epicrisis-editor .em-epicrisis-cuerpo { grid-template-columns: minmax(0,1fr); }
+  .sistema-app .em-epicrisis-editor .em-epicrisis-cuerpo > nav { flex-direction: row; overflow-x: auto; padding: 10px; border-right: 0; border-bottom: 1px solid #d5e3ed; }
+  .sistema-app .em-epicrisis-editor nav button { flex: 0 0 180px; }
+  .em-epicrisis-nav-titulo { display: none; }
+  .sistema-app .em-epicrisis-editor .em-epicrisis-cuerpo > form { padding: 12px; }
+  .sistema-app .em-epicrisis-editor > header { flex-wrap: wrap; padding: 14px; }
+}
 .em-epicrisis-modal>header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;background:linear-gradient(110deg,#215f84,#178bad);color:#fff}
 .em-epicrisis-modal header small{color:#d3ebf7;font-size:10px;letter-spacing:.1em;font-weight:700}
 .em-epicrisis-modal h2{margin:8px 0;font-size:25px}

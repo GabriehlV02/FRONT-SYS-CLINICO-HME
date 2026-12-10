@@ -1,3 +1,26 @@
+/* Barra del listado: reservar la altura para las atenciones. */
+.sistema-app .area-trabajo .emergencias-vista.em-medica:not(.em-atencion-abierta) {
+  padding-top: 6px;
+  gap: 8px;
+}
+.sistema-app .area-trabajo .em-medica > .em-cabecera:not(.em-cabecera-con-paciente) {
+  min-height: 0;
+  margin-block: 0;
+  padding-block: 6px;
+  gap: 8px;
+}
+.sistema-app .area-trabajo .em-medica > .em-cabecera .subvistas-carrusel {
+  margin-block: 0;
+  padding: 2px;
+}
+.sistema-app .area-trabajo .em-medica > .em-cabecera .em-subvistas > button {
+  min-height: 34px;
+}
+.sistema-app .area-trabajo .em-medica > .em-cabecera .em-medica-cabecera-acciones button {
+  min-height: 36px;
+  padding-block: 6px;
+}
+
 .em-medica-layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);

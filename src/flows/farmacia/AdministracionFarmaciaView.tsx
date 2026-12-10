@@ -3,6 +3,7 @@ import { apiFetch } from "../../radius/api";
 import { leerSesion } from "../../radius/types/sesion";
 import Icon, { type IconName } from "../../radius/componentes/Icono";
 import { HorizontalSubvistaNav } from "../../ui/components/HorizontalSubvistaNav";
+import { EstadoVencimiento } from "../../ui/components/EstadoVencimiento";
 import { ReportesFarmaciaView } from "./ReportesFarmaciaView";
 import "../recepcion/RecepcionView.css";
 import "../cocina/CocinaVentasView.css";
@@ -18,6 +19,7 @@ type ExistenciaFarmacia = {
   unidad: string;
   disponible: number;
   minimo: number | null;
+  fechaVencimiento?: string | null;
 };
 type ProductoFarmacia = {
   id: string;
@@ -578,25 +580,26 @@ function Almacen() {
               <th>Código</th>
               <th>Disponible</th>
               <th>Mínimo</th>
+              <th>Estado vencimiento</th>
               <th>Estado</th>
             </tr>
           </thead>
           <tbody>
             {cargandoExistencias ? (
               <tr>
-                <td colSpan={6} className="farmacia-admin-almacen-mensaje">
+                <td colSpan={7} className="farmacia-admin-almacen-mensaje">
                   Consultando existencias…
                 </td>
               </tr>
             ) : error ? (
               <tr>
-                <td colSpan={6} className="farmacia-admin-almacen-mensaje">
+                <td colSpan={7} className="farmacia-admin-almacen-mensaje">
                   No se pudieron cargar las existencias.
                 </td>
               </tr>
             ) : !almacenesSeleccionados.length ? (
               <tr>
-                <td colSpan={6} className="farmacia-admin-almacen-mensaje">
+                <td colSpan={7} className="farmacia-admin-almacen-mensaje">
                   Selecciona al menos un almacén para consultar el stock.
                 </td>
               </tr>
@@ -616,6 +619,7 @@ function Almacen() {
                       ? "No definido"
                       : item.minimo + " " + item.unidad}
                   </td>
+                  <td><EstadoVencimiento fecha={item.fechaVencimiento} /></td>
                   <td>
                     <span
                       className={
@@ -630,7 +634,7 @@ function Almacen() {
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="farmacia-admin-almacen-mensaje">
+                <td colSpan={7} className="farmacia-admin-almacen-mensaje">
                   {existencias.length ? "No hay existencias que coincidan con los filtros." : "No hay existencias en los almacenes seleccionados."}
                 </td>
               </tr>

@@ -104,7 +104,7 @@
 }
 .em-insumos-tabla-scroll { width: 100%; min-width: 0; margin-top: 18px; overflow-x: auto; border: 1px solid #c9dfed; border-radius: 12px; scrollbar-width: thin; }
 .em-insumos-tabla-scroll:focus-visible { outline: 3px solid #1598c5; outline-offset: 2px; }
-.em-insumos-tabla { width: 100%; min-width: 600px; border-collapse: separate; border-spacing: 0; text-align: left; }
+.em-insumos-tabla { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 0; text-align: left; }
 .em-insumos-tabla-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .em-insumos-tabla thead { background: linear-gradient(110deg, #0879af, #0ba0c5); color: #fff; }
 .em-insumos-tabla th { padding: 15px 18px; font-size: 12px; font-weight: 750; border-right: 1px solid #ffffff20; }

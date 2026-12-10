@@ -703,3 +703,8 @@
     align-items: flex-start;
   }
 }
+
+.formulario-signos .formulario-signos-campos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 8px; }
+.formulario-signos .triaje-signo-grupo,
+.formulario-signos .triaje-signo-componentes.signos-tarjetas { display: contents; }
+.formulario-signos .triaje-signo-grupo-titulo { display: none; }

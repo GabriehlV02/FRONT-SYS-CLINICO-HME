@@ -1,10 +1,13 @@
+import { useState } from "react";
+import { compararReferencia } from "../triaje/camposSignosVitales";
+import type { RangoReferencia } from "../triaje/rangosReferencia";
 import type { FormEventHandler, ReactNode } from "react";
 import Icon, { type IconName } from "../../radius/componentes/Icono";
 import "./TriajeEmergenciasView.css";
 import "./FormularioSignosVitales.css";
 
 type FechaHora = { fecha: string; hora: string };
-type CampoSigno = { id: string; etiqueta: string; unidad?: string; tipo?: string };
+type CampoSigno = { id: string; etiqueta: string; unidad?: string; tipo?: string; rango?: RangoReferencia | null };
 
 function estiloMedicion(etiqueta: string): { icono: IconName; tono: string } {
   const nombre = etiqueta.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -16,8 +19,9 @@ function estiloMedicion(etiqueta: string): { icono: IconName; tono: string } {
 
 export function FormularioSignosVitales({
   campos, fechaHora, valores, observacion, onFechaHora, onValor, onObservacion,
-  onSubmit, deshabilitado, estadoCampos, error,
+  onSubmit, deshabilitado, estadoCampos, error, edad,
 }: {
+  edad?: number | null;
   campos: readonly CampoSigno[];
   fechaHora: FechaHora;
   valores: Record<string, string>;
@@ -47,23 +51,15 @@ export function FormularioSignosVitales({
           <input type="time" required value={fechaHora.hora} onChange={(e) => onFechaHora({ ...fechaHora, hora: e.target.value })} />
         </label>
       </div>
-      <div className="em-form-grid em-signos">
-        {campos.map(({ id, etiqueta, unidad, tipo }) => {
-          const estilo = estiloMedicion(etiqueta);
-          return <label key={id} className="signo-medicion" data-tono={estilo.tono}>
-            <span className="signo-medicion-titulo"><i><Icon name={estilo.icono} size={17} /></i>{etiqueta}</span>
-            <span className="signo-medicion-entrada">
-              <input
-                type={tipo === "Texto" ? "text" : "number"}
-                step={tipo === "Número entero" ? "1" : "any"}
-                value={valores[id] ?? ""}
-                onChange={(e) => onValor(id, e.target.value)}
-              />
-              {unidad && <small>{unidad}</small>}
-            </span>
-          </label>;
-        })}
-        {estadoCampos}
+      <div className="em-form-grid em-signos signos-tarjetas">
+        {campos.map(campo => (
+          <TarjetaSigno key={campo.id} {...campo} edad={edad} valor={valores[campo.id]}>
+            <input type={campo.tipo === "Texto" ? "text" : "number"}
+              step={campo.tipo === "Número entero" ? 1 : "any"}
+              value={valores[campo.id] ?? ""}
+              onChange={e => onValor(campo.id, e.target.value)} />
+          </TarjetaSigno>
+        ))}
       </div>
       <label className="signos-registro-observacion">
         Observación o motivo de medición no disponible
@@ -75,4 +71,26 @@ export function FormularioSignosVitales({
       </div>
     </form>
   );
+}
+
+export function TarjetaSigno({ etiqueta, unidad, children, detalle, valor, htmlFor, rango, edad = null, estadoReferencia }: {
+  rango?: RangoReferencia | null; edad?: number | null; estadoReferencia?: "alto" | "bajo" | null;
+  etiqueta: string; unidad?: string; children?: ReactNode; detalle?: ReactNode; valor?: string; htmlFor?: string;
+}) {
+  const [entradaLocal, setEntradaLocal] = useState("");
+  const estado = estadoReferencia === undefined ? compararReferencia(valor ?? entradaLocal, rango, edad) : estadoReferencia;
+  const aviso = estado && <small className="signo-medicion-aviso">{estado === "alto" ? "Sobre la referencia" : "Bajo la referencia"}</small>;
+  const estilo = estiloMedicion(etiqueta);
+  const titulo = <><i aria-hidden="true"><Icon name={estilo.icono} size={17} /></i>{etiqueta}</>;
+  const entrada = <span className="signo-medicion-entrada">
+    {children ?? <strong className="signo-medicion-valor">{valor || "Sin registro"}</strong>}
+    {unidad && <small>{unidad}</small>}
+  </span>;
+  if (htmlFor || !children) return <div className="signo-medicion" data-tono={estilo.tono} data-referencia={estado ?? undefined} onInput={e => { if (e.target instanceof HTMLInputElement) setEntradaLocal(e.target.value); }}>
+    {htmlFor ? <label className="signo-medicion-titulo" htmlFor={htmlFor}>{titulo}</label> : <span className="signo-medicion-titulo">{titulo}</span>}
+    {entrada}{estadoReferencia === undefined && aviso}{detalle}
+  </div>;
+  return <label className="signo-medicion" data-tono={estilo.tono}>
+    <span className="signo-medicion-titulo">{titulo}</span>{entrada}{aviso}
+  </label>;
 }

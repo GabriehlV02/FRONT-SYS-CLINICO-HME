@@ -1,0 +1,16 @@
+.pendientes-informes > header { margin-bottom: 20px; }
+.pendientes-herramientas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.pendientes-herramientas .imagenologo-busqueda { flex: 1 1 340px; margin: 0; font-size: 13px; height: 42px; }
+.pendientes-cantidad { padding: 7px 10px; border-radius: 7px; background: #e6f4fa; color: #076c99; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pendientes-informes .pendientes-boton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 13px; border: 1px solid #bcd7e8; border-radius: 8px; background: #fff; color: #155d88; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: background .15s, border-color .15s; white-space: nowrap; }
+.pendientes-informes .pendientes-boton:hover:not(:disabled) { background: #edf7fd; border-color: #0988ba; }
+.pendientes-informes .pendientes-boton:focus-visible { outline: 3px solid #7bc7e5; outline-offset: 3px; }
+.pendientes-informes .pendientes-notificar { background: #087eac; border-color: #087eac; color: #fff; }
+.pendientes-informes .pendientes-notificar:hover:not(:disabled) { background: #06648c; color: #fff; }
+.pendientes-informes .pendientes-boton:disabled { opacity: .45; cursor: not-allowed; }
+.pendientes-paginacion { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 16px; }
+.pendientes-paginacion > span { margin-right: auto; color: #57778e; font-size: 12px; }
+.pendientes-informes > [role="status"] { background: #eaf8f2; border: 1px solid #b9e2ce; padding: 11px 14px; border-radius: 8px; color: #216348; }
+.pendientes-informes > [role="alert"] { background: #fff2f1; border: 1px solid #f1c4bf; padding: 11px 14px; border-radius: 8px; color: #963b32; }
+@media (max-width: 600px) { .pendientes-herramientas .imagenologo-busqueda { flex-basis: 100%; } .pendientes-paginacion > span { flex-basis: 100%; } }
+.pendientes-informes, .pendientes-informes * { box-sizing: border-box; }

@@ -1,3 +1,4 @@
+import { TarjetaSigno } from "./FormularioSignosVitales";
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { EpicrisisEmergenciaModal } from './EpicrisisEmergenciaModal';
@@ -122,16 +123,6 @@ const vitalesPredeterminados = [
   ["glicemia", "Glicemia", "mg/dL"],
   ["peso", "Peso", "kg"],
  ] as const;
-const tiposImagen = [
-  "Rayos X",
-  "Tomografía",
-  "Ecografía",
-  "Electrocardiograma",
-  "Holter",
-  "Resonancia magnética",
-  "Mamografía",
-  "Densitometría ósea",
-];
 const datosPacienteIncompletos = (identidad: Record<string, string> | null) =>
   !identidad ||
   [
@@ -143,18 +134,6 @@ const datosPacienteIncompletos = (identidad: Record<string, string> | null) =>
     "telefono",
     "direccion",
   ].some((campo) => !identidad[campo]?.trim());
-const regionesImagen = [
-  "Cráneo",
-  "Cuello",
-  "Tórax",
-  "Abdomen",
-  "Pelvis",
-  "Columna cervical",
-  "Columna dorsal",
-  "Columna lumbar",
-  "Miembro superior",
-  "Miembro inferior",
-];
 const clavesAntecedentesEmergencia: Record<keyof DatosAntecedentesConsulta, string> = {
   vivienda: "antecedentesVivienda", serviciosBasicos: "antecedentesServiciosBasicos",
   alimentacion: "antecedentesAlimentacion", habitos: "antecedentesHabitos",
@@ -175,6 +154,7 @@ const serializarAntecedentes = (datos: DatosAntecedentesConsulta): Record<string
   Object.fromEntries((Object.keys(clavesAntecedentesEmergencia) as (keyof DatosAntecedentesConsulta)[]).map((clave) => [clavesAntecedentesEmergencia[clave], datos[clave]]));
 type EstudioImagen = {
   id: string;
+  itemId?: string;
   tipo: string;
   contraste: "sin contraste" | "con contraste";
   regiones: string[];
@@ -1049,7 +1029,7 @@ function AtencionPaciente({
     [buscarItem, setBuscarItem] = useState(() => borradorInicial.buscarItem || "");
   const [busquedaPrescripcion, setBusquedaPrescripcion] = useState(() => borradorInicial.busquedaPrescripcion || "");
   const [estudiosImagen, setEstudiosImagen] = useState<EstudioImagen[]>(() => borradorInicial.estudiosImagen || []),
-    [tipoImagen, setTipoImagen] = useState(() => borradorInicial.tipoImagen || "Rayos X");
+    [tipoImagen, setTipoImagen] = useState(() => borradorInicial.tipoImagen || "");
   const [valoresSignos, setValoresSignos] = useState<Record<string, string>>(
       () => borradorInicial.valoresSignos || {},
     ),
@@ -1158,7 +1138,7 @@ function AtencionPaciente({
           },
     );
     setBuscarItem("");
-    setEstudiosImagen(tipo === 'imagenologia' && item ? [{ id: crypto.randomUUID(), tipo: item.nombre, contraste: 'sin contraste', regiones: [] }] : []);
+    setEstudiosImagen(tipo === 'imagenologia' && item ? [{ id: crypto.randomUUID(), itemId: item.id, tipo: item.nombre, contraste: 'sin contraste', regiones: [] }] : []);
     setTipoImagen("Rayos X");
     window.setTimeout(
       () =>
@@ -1200,6 +1180,7 @@ function AtencionPaciente({
       .includes(consultaPrescripcion),
   );
   const datosPaciente = cuenta.identidad || {};
+  const edadReferencia = parseInt(edadPaciente(datosPaciente.nacimiento), 10) || null;
   const guardarAntecedentes = async () => {
     const ruta = evaluacionActual?.id
       ? `/${cuenta.id}/evaluacion/${encodeURIComponent(evaluacionActual.id)}/editar`
@@ -1303,12 +1284,10 @@ function AtencionPaciente({
                         }
                       />
                     </label>
-                    <div className="em-medica-vitales">
+                    <div className="em-medica-vitales signos-tarjetas">
                       {camposEmergencia.map(
-                        ({ id, etiqueta, unidad, tipo }) => (
-                        <label key={id}>
-                          <small>{etiqueta}</small>
-                          <span>
+                        ({ id, etiqueta, unidad, tipo, rango }) => (
+                        <TarjetaSigno key={id} etiqueta={etiqueta} unidad={unidad} rango={rango} edad={edadReferencia} valor={valoresSignos[id]}>
                             <input
                               type={tipo === "Texto" ? "text" : "number"}
                               step={tipo === "Número entero" ? "1" : "any"}
@@ -1320,9 +1299,7 @@ function AtencionPaciente({
                                 }))
                               }
                             />
-                            {unidad}
-                          </span>
-                        </label>
+                        </TarjetaSigno>
                         ),
                       )}
                     </div>
@@ -1930,169 +1907,47 @@ function AtencionPaciente({
             />
           )}
           {orden?.tipo === "imagenologia" && (
-            <section className="em-panel em-orden-estudio">
+            <section className="em-panel em-orden-estudio" aria-label="Solicitud de imagenología">
               <header className="em-panel-titulo">
-                <div>
-                  <h3>Orden de imagenología</h3>
-                  <small>
-                    Agrega todos los estudios requeridos y define sus regiones.
-                  </small>
-                </div>
+                <div><h3>Solicitud de imagenología</h3><small>{nombrePaciente(cuenta)} · CI {datosPaciente.documento || "Sin registrar"}</small></div>
               </header>
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!estudiosImagen.length) {
-                    setError("Agrega al menos un estudio de imagenología.");
-                    return;
-                  }
-                  const detalle = estudiosImagen
-                    .map(
-                      (x) =>
-                        `${x.tipo}${x.tipo === "Tomografía" ? ` (${x.contraste})` : ""}: ${x.regiones.join(", ") || "región por definir"}`,
-                    )
-                    .join(" · ");
-                  if (
-                    await guardar(
-                      `/${cuenta.id}/orden`,
-                      {
-                        ...orden,
-                        estudios: estudiosImagen,
-                        titulo: `Imagenología: ${estudiosImagen.length} estudio(s)`,
-                        indicaciones: detalle,
-                      },
-                      "Orden de imagenología guardada.",
-                    )
-                  )
-                    setOrden(null);
-                }}
-              >
-                <div className="em-agregar-imagen">
-                  <label>
-                    Tipo de estudio
-                    <select
-                      value={tipoImagen}
-                      onChange={(e) => setTipoImagen(e.target.value)}
-                    >
-                      {tiposImagen.map((tipo) => (
-                        <option key={tipo}>{tipo}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setEstudiosImagen((actual) => [
-                        ...actual,
-                        {
-                          id: crypto.randomUUID(),
-                          tipo: tipoImagen,
-                          contraste: "sin contraste",
-                          regiones: [],
-                        },
-                      ])
-                    }
-                  >
-                    <Icon name="plus" size={15} /> Agregar estudio
-                  </button>
-                </div>
-                {!estudiosImagen.length && (
-                  <p className="em-vacio">Aún no hay estudios agregados.</p>
-                )}
-                <div className="em-estudios-imagen">
-                  {estudiosImagen.map((estudio, indice) => (
-                    <article key={estudio.id}>
-                      <header>
-                        <strong>
-                          {indice + 1}. {estudio.tipo}
-                        </strong>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setEstudiosImagen((actual) =>
-                              actual.filter((x) => x.id !== estudio.id),
-                            )
-                          }
-                        >
-                          Quitar
-                        </button>
-                      </header>
-                      {estudio.tipo === "Tomografía" && (
-                        <label className="em-switch">
-                          Contraste
-                          <select
-                            value={estudio.contraste}
-                            onChange={(e) =>
-                              setEstudiosImagen((actual) =>
-                                actual.map((x) =>
-                                  x.id === estudio.id
-                                    ? {
-                                        ...x,
-                                        contraste: e.target
-                                          .value as EstudioImagen["contraste"],
-                                      }
-                                    : x,
-                                ),
-                              )
-                            }
-                          >
-                            <option value="sin contraste">Sin contraste</option>
-                            <option value="con contraste">Con contraste</option>
-                          </select>
-                        </label>
-                      )}
-                      <fieldset>
-                        <legend>
-                          {estudio.tipo === "Rayos X"
-                            ? "Piezas / regiones a radiografiar"
-                            : "Regiones a contemplar"}
-                        </legend>
-                        <div>
-                          {regionesImagen.map((region) => (
-                            <label className="em-check" key={region}>
-                              <input
-                                type="checkbox"
-                                checked={estudio.regiones.includes(region)}
-                                onChange={() =>
-                                  setEstudiosImagen((actual) =>
-                                    actual.map((x) =>
-                                      x.id !== estudio.id
-                                        ? x
-                                        : {
-                                            ...x,
-                                            regiones: x.regiones.includes(
-                                              region,
-                                            )
-                                              ? x.regiones.filter(
-                                                  (r) => r !== region,
-                                                )
-                                              : [...x.regiones, region],
-                                          },
-                                    ),
-                                  )
-                                }
-                              />
-                              {region}
-                            </label>
-                          ))}
-                        </div>
-                      </fieldset>
-                    </article>
+              <form onSubmit={async (e) => {
+                e.preventDefault();
+                if (!estudiosImagen.length || estudiosImagen.some(estudio => !estudio.itemId)) {
+                  setError("Selecciona al menos un estudio del catálogo para cargar su precio a la cuenta.");
+                  return;
+                }
+                if (await guardar("/" + cuenta.id + "/orden", {
+                  ...orden,
+                  estudios: estudiosImagen,
+                  titulo: "Imagenología: " + estudiosImagen.length + " estudio(s)",
+                  indicaciones: orden.indicaciones?.trim() || estudiosImagen.map(estudio => estudio.tipo).join(" · "),
+                }, "Solicitud enviada a Imagenología y cargada a la cuenta del paciente.")) setOrden(null);
+              }}>
+                <label>Buscar estudio
+                  <input value={tipoImagen} onChange={e => setTipoImagen(e.target.value)} placeholder="Escribe el nombre o código del estudio" autoComplete="off" />
+                </label>
+                {tipoImagen.trim() && <div className="em-estudios-imagen" role="group" aria-label="Estudios disponibles">
+                  {catalogo.filter(item => item.tipo === "servicio" && /imagenolog|radiograf|rayos.?x|tomograf|ecograf|ecocardiog/i.test((item.tipoServicio || "") + " " + (item.categoria || "") + " " + item.nombre) && (item.nombre + " " + item.codigo).toLocaleLowerCase().includes(tipoImagen.trim().toLocaleLowerCase())).slice(0, 5).map(item => (
+                    <button type="button" key={item.id} disabled={ocupado || estudiosImagen.some(estudio => estudio.itemId === item.id)} onClick={() => {
+                      setEstudiosImagen(actual => [...actual, { id: crypto.randomUUID(), itemId: item.id, tipo: item.nombre, contraste: "sin contraste", regiones: [] }]);
+                      setTipoImagen("");
+                    }}>{item.nombre} · Bs {item.precio.toFixed(2)} {estudiosImagen.some(estudio => estudio.itemId === item.id) ? "· Agregado" : "+"}</button>
                   ))}
+                </div>}
+                <div className="em-estudios-imagen">
+                  {estudiosImagen.map(estudio => <article key={estudio.id}><header>
+                    <strong>{estudio.tipo} · Bs {(catalogo.find(item => item.id === estudio.itemId)?.precio || 0).toFixed(2)}</strong>
+                    <button type="button" disabled={ocupado} onClick={() => setEstudiosImagen(actual => actual.filter(item => item.id !== estudio.id))}>Quitar</button>
+                  </header></article>)}
                 </div>
+                <label>Indicaciones para los estudios solicitados
+                  <textarea value={orden.indicaciones || ""} onChange={e => setOrden({ ...orden, indicaciones: e.target.value })} placeholder="Escribe las indicaciones para Imagenología (opcional)" rows={4} maxLength={5000} disabled={ocupado} />
+                </label>
+                <p>La solicitud se enviará a Imagenología. Total a cargar a la cuenta: <strong>Bs {estudiosImagen.reduce((total, estudio) => total + (catalogo.find(item => item.id === estudio.itemId)?.precio || 0), 0).toFixed(2)}</strong></p>
                 <div className="em-acciones">
-                  <button type="button" onClick={() => setOrden(null)}>
-                    Cancelar
-                  </button>
-                  <button type="button" onClick={() => window.print()}>
-                    Imprimir
-                  </button>
-                  <button type="button" onClick={() => window.print()}>
-                    Descargar PDF
-                  </button>
-                  <button className="em-primario" disabled={ocupado}>
-                    Aceptar y guardar
-                  </button>
+                  <button type="button" disabled={ocupado} onClick={() => setOrden(null)}>Cancelar</button>
+                  <button className="em-primario" disabled={ocupado || !estudiosImagen.length}>{ocupado ? "Enviando…" : "Enviar a Imagenología y cargar a la cuenta"}</button>
                 </div>
               </form>
             </section>
@@ -2503,16 +2358,9 @@ function AtencionPaciente({
                 )}
               </div>
             </dialog>
-            <div className="em-medica-vitales em-ultimo-signo">
-              {vitales.map(([k, t, u]) => (
-                <div key={k}>
-                  <small>{t}</small>
-                  <strong>
-                    {ultimoSigno?.valores[k] === undefined
-                      ? "—"
-                      : `${ultimoSigno.valores[k]} ${u}`}
-                  </strong>
-                </div>
+            <div className="signos-tarjetas em-ultimo-signo">
+              {camposEmergencia.map(campo => (
+                <TarjetaSigno key={campo.id} {...campo} edad={edadReferencia} valor={String(ultimoSigno?.valores[campo.id] ?? "")} />
               ))}
             </div>
             <div className="em-signos-acciones">

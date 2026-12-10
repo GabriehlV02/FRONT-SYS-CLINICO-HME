@@ -25,16 +25,16 @@
 .em-signos-diseno .em-signos-fecha-hora > label { display: grid; gap: 8px; color: #426b85; font-size: 12px; font-weight: 650; }
 .em-signos-diseno .em-signos-fecha-hora input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #c5ddeb; border-radius: 9px; color: #235370; background: #fff; font: inherit; font-size: 14px; }
 .em-signos-formulario.em-signos-diseno .em-form-grid.em-signos { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; margin: 0; padding: 20px 22px; }
-.em-signos-diseno .em-signos > .signo-medicion { --signo-color: #1975b0; --signo-fondo: #e9f4fd; --signo-borde: #d5e7f4; display: grid; align-content: start; gap: 12px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--signo-borde); border-top: 3px solid var(--signo-color); border-radius: 11px; background: #fff; box-shadow: 0 2px 5px #174b7305; }
-.em-signos-diseno .em-signos > [data-tono=indigo] { --signo-color: #6661b7; --signo-fondo: #f0eefb; --signo-borde: #e0ddf2; }
-.em-signos-diseno .em-signos > [data-tono=turquesa] { --signo-color: #178d97; --signo-fondo: #e5f6f5; --signo-borde: #cfe9e7; }
-.em-signos-diseno .em-signos > [data-tono=ambar] { --signo-color: #ae7a24; --signo-fondo: #fff5e1; --signo-borde: #f0e4c9; }
-.em-signos-diseno .signo-medicion > .signo-medicion-titulo { display: flex; align-items: center; gap: 8px; min-height: 32px; color: #3b5b72; font-size: 12px; font-weight: 650; line-height: 1.4; }
-.em-signos-diseno .signo-medicion-titulo i { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 9px; color: var(--signo-color); background: var(--signo-fondo); }
-.em-signos-diseno .signo-medicion > .signo-medicion-entrada { display: flex; align-items: stretch; gap: 0; min-width: 0; min-height: 44px; border: 1px solid var(--signo-borde); border-radius: 8px; overflow: hidden; background: #fbfdff; }
-.em-signos-diseno .signo-medicion .signo-medicion-entrada input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 9px 10px; border: 0; border-radius: 0; color: #224f6d; background: transparent; font-size: 16px; font-weight: 600; outline: 0; box-shadow: none; }
-.em-signos-diseno .signo-medicion-entrada small { display: flex; align-items: center; flex: 0 0 auto; padding: 0 8px; border-left: 1px solid var(--signo-borde); color: var(--signo-color); background: var(--signo-fondo); font-size: 10px; font-weight: 650; }
-.em-signos-diseno .signo-medicion-entrada:focus-within { border-color: var(--signo-color); box-shadow: 0 0 0 3px var(--signo-fondo); }
+.signos-tarjetas .signo-medicion { --signo-color: #1975b0; --signo-fondo: #e9f4fd; --signo-borde: #d5e7f4; display: grid; align-content: start; gap: 12px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--signo-borde); border-top: 3px solid var(--signo-color); border-radius: 11px; background: #fff; box-shadow: 0 2px 5px #174b7305; }
+.signos-tarjetas [data-tono=indigo] { --signo-color: #6661b7; --signo-fondo: #f0eefb; --signo-borde: #e0ddf2; }
+.signos-tarjetas [data-tono=turquesa] { --signo-color: #178d97; --signo-fondo: #e5f6f5; --signo-borde: #cfe9e7; }
+.signos-tarjetas [data-tono=ambar] { --signo-color: #ae7a24; --signo-fondo: #fff5e1; --signo-borde: #f0e4c9; }
+.signos-tarjetas .signo-medicion > .signo-medicion-titulo { display: flex; align-items: center; gap: 8px; min-height: 32px; color: #3b5b72; font-size: 12px; font-weight: 650; line-height: 1.4; }
+.signos-tarjetas .signo-medicion-titulo i { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 9px; color: var(--signo-color); background: var(--signo-fondo); }
+.signos-tarjetas .signo-medicion > .signo-medicion-entrada { display: flex; align-items: stretch; gap: 0; min-width: 0; min-height: 44px; border: 1px solid var(--signo-borde); border-radius: 8px; overflow: hidden; background: #fbfdff; }
+.signos-tarjetas .signo-medicion .signo-medicion-entrada input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 9px 10px; border: 0; border-radius: 0; color: #224f6d; background: transparent; font-size: 16px; font-weight: 600; outline: 0; box-shadow: none; }
+.signos-tarjetas .signo-medicion-entrada small { display: flex; align-items: center; flex: 0 0 auto; padding: 0 8px; border-left: 1px solid var(--signo-borde); color: var(--signo-color); background: var(--signo-fondo); font-size: 10px; font-weight: 650; }
+.signos-tarjetas .signo-medicion-entrada:focus-within { border-color: var(--signo-color); box-shadow: 0 0 0 3px var(--signo-fondo); }
 .em-signos-diseno > .signos-registro-observacion { display: grid; gap: 9px; margin: 0 22px 20px; color: #426b85; font-size: 12px; font-weight: 650; }
 .em-signos-diseno .signos-registro-observacion textarea { box-sizing: border-box; min-height: 78px; padding: 12px; border: 1px solid #c8deeb; border-radius: 10px; color: #315973; background: #fff; font: inherit; font-size: 13px; font-weight: 400; }
 .em-signos-diseno .signos-registro-observacion textarea::placeholder { color: #90a6b6; }
@@ -47,10 +47,10 @@
   .em-signos-diseno .signos-registro-contador { display: none; }
   .em-signos-diseno .em-signos-fecha-hora { gap: 12px; padding: 16px; }
   .em-signos-formulario.em-signos-diseno .em-form-grid.em-signos { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px; gap: 10px; }
-  .em-signos-diseno .em-signos > .signo-medicion { padding: 10px; gap: 10px; }
-  .em-signos-diseno .signo-medicion > .signo-medicion-titulo { min-height: 42px; font-size: 11px; gap: 6px; }
-  .em-signos-diseno .signo-medicion-titulo i { flex-basis: 25px; height: 25px; border-radius: 7px; }
-  .em-signos-diseno .signo-medicion-entrada small { padding-inline: 5px; font-size: 9px; }
+  .signos-tarjetas .signo-medicion { padding: 10px; gap: 10px; }
+  .signos-tarjetas .signo-medicion > .signo-medicion-titulo { min-height: 42px; font-size: 11px; gap: 6px; }
+  .signos-tarjetas .signo-medicion-titulo i { flex-basis: 25px; height: 25px; border-radius: 7px; }
+  .signos-tarjetas .signo-medicion-entrada small { padding-inline: 5px; font-size: 9px; }
   .em-signos-diseno > .signos-registro-observacion { margin: 0 16px 16px; }
   .em-signos-diseno > .em-acciones { padding: 14px 16px; }
   .em-signos-diseno > .em-acciones > button { width: 100%; }
@@ -59,3 +59,27 @@
   .em-signos-diseno .em-signos-fecha-hora,
   .em-signos-formulario.em-signos-diseno .em-form-grid.em-signos { grid-template-columns: minmax(0, 1fr); }
 }
+
+.signos-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 12px; min-width: 0; }
+.signos-tarjetas .signo-medicion-titulo { overflow-wrap: anywhere; white-space: normal; text-transform: uppercase; }
+.signos-tarjetas .signo-medicion > .signo-medicion-entrada { min-height: 38px; }
+.signos-tarjetas .signo-medicion .signo-medicion-entrada input { min-height: 38px; }
+.signos-tarjetas .signo-medicion-valor { padding: 8px 10px; flex: 1; overflow-wrap: anywhere; }
+.signos-tarjetas .signo-medicion-entrada:has(.signo-medicion-valor) { align-items: stretch; }
+.signos-tarjetas .signo-medicion-titulo i { font-style: normal; }
+
+.signos-tarjetas.signos-tarjetas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 8px; }
+.signos-tarjetas .signo-medicion { padding: 8px; gap: 6px; border-top-width: 2px; }
+.signos-tarjetas .signo-medicion > .signo-medicion-titulo { min-height: 25px; font-size: 11px; }
+.signos-tarjetas .signo-medicion-titulo i { flex-basis: 24px; height: 24px; }
+.signos-tarjetas .signo-medicion > .signo-medicion-entrada,
+.signos-tarjetas .signo-medicion .signo-medicion-entrada input { min-height: 32px; }
+.signos-tarjetas .signo-medicion .signo-medicion-entrada input { padding: 5px 8px; font-size: 14px; }
+.signos-tarjetas .signo-medicion[data-referencia="alto"] { --signo-color: #a32332; --signo-fondo: #fff1f2; --signo-borde: #efbfc5; background: #fff8f8; }
+.signos-tarjetas .signo-medicion[data-referencia="bajo"] { --signo-color: #805400; --signo-fondo: #fff1c7; --signo-borde: #ebd18c; background: #fffaf0; }
+.signos-tarjetas .signo-medicion[data-referencia] > .signo-medicion-entrada { background: var(--signo-fondo); }
+.signos-tarjetas .signo-medicion-aviso { color: var(--signo-color); font-size: 11px; font-weight: 650; }
+
+.em-signos-evolucion-matriz td[data-referencia="alto"] { background: #fff1f2; color: #a32332; }
+.em-signos-evolucion-matriz td[data-referencia="bajo"] { background: #fff1c7; color: #805400; }
+.em-signos-evolucion-matriz td[data-referencia] small { display: block; color: inherit; font-size: 10px; }

@@ -3,6 +3,8 @@ import { apiFetch } from "../../api";
 
 export type EstudioPaciente = {
   id: string;
+  origen?: string | null;
+  venta_detalle_id?: string | null;
   paciente_id: string;
   nombres: string;
   apellido_paterno: string;

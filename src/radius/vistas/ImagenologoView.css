@@ -189,3 +189,4 @@
   .imagenologo-subvistas { display: grid; width: 100%; grid-template-columns: 1fr 1fr; }
   .imagenologo-subvistas button { min-width: 0; padding: 9px 7px; }
 }
+.imagenologo-origen-emergencias { display: inline-block; padding: 5px 9px; border: 1px solid #f0c8c8; border-radius: 6px; background: #fff0f0; color: #9f2424; font-size: 11px; font-weight: 700; white-space: nowrap; }

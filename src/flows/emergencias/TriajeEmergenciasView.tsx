@@ -2818,7 +2818,7 @@ export function TriajeEmergenciasView({
                       </header>
                       <div className="em-signos-columnas">
                         {!cuenta.fin && (
-                          <FormularioSignosVitales
+                          <FormularioSignosVitales edad={parseInt(edadPaciente(cuenta.identidad?.nacimiento), 10) || null}
                             campos={camposEmergencia}
                             fechaHora={fechaHoraSignos}
                             valores={valores}

@@ -5,7 +5,6 @@ import { apiFetch } from "../api";
 import Icon from "../componentes/Icono";
 import "./AgendaImagenologiaView.css";
 import "./AgendaImagenologiaVisual.css";
-import { BandejaSolicitudesEstudios } from '../../flows/emergencias/BandejaSolicitudesEstudios';
 
 type Modalidad =
   | "Tomografía"
@@ -16,6 +15,7 @@ type Modalidad =
   | "Holter";
 type EstudioAgendado = {
   id: string;
+  origen: string;
   hora: string;
   paciente: string;
   ci: string;
@@ -39,6 +39,7 @@ export default function AgendaImagenologiaView() {
   const [errorAccion, setErrorAccion] = useState("");
   const estudiosIniciales: EstudioAgendado[] = estudios.map((e) => ({
     id: e.id,
+    origen: e.origen || (e.venta_detalle_id ? 'Recepción / caja' : 'No especificado'),
     hora: e.solicitado_en.slice(11, 16),
     paciente: [e.nombres, e.apellido_paterno, e.apellido_materno].join(" "),
     ci: e.ci,
@@ -100,7 +101,6 @@ export default function AgendaImagenologiaView() {
       className="agenda-imagenologia"
       aria-label="Agenda de estudios de imagenología"
     >
-      <BandejaSolicitudesEstudios area="imagenologia" />
       {errorEstudios && <p role="alert">{errorEstudios}</p>}
       {errorAccion && <p className="agenda-imagenologia-error" role="alert">{errorAccion}</p>}
       <header className="agenda-imagenologia-cabecera">
@@ -159,6 +159,7 @@ export default function AgendaImagenologiaView() {
           <header>
             <span>HORA</span>
             <span>PACIENTE</span>
+            <span>ORIGEN</span>
             <span>TIPO DE ESTUDIO</span>
             <span>PARTE / PIEZA</span>
             <span>PREPARACIÓN</span>
@@ -182,6 +183,7 @@ export default function AgendaImagenologiaView() {
                     <small>CI {estudio.ci}</small>
                   </span>
                 </div>
+                <div><span className={`agenda-estudio-origen ${estudio.origen === 'Emergencias' ? 'emergencias' : ''}`}>{estudio.origen}</span></div>
                 <div className="agenda-estudio-modalidad">
                   <b className={modalidadClase(estudio.modalidad)}>
                     <Icon

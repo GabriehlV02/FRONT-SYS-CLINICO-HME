@@ -17,6 +17,7 @@ type EstudioPendiente = {
   realizado_en: string;
   medico_informante_nombre?: string;
   asignado_en?: string;
+  origen?: string | null;
 };
 
 const fecha = (valor?: string) =>
@@ -209,7 +210,7 @@ export default function ImagenologoView() {
       <div className="imagenologo-tabla-contenedor" id="imagenologo-panel" role="tabpanel" aria-labelledby={`imagenologo-tab-${subvista}`}>
         <table className="imagenologo-tabla" aria-label={subvista === "pendientes" ? "Tabla de informes pendientes" : "Tabla de informes realizados"}>
           <thead>
-            <tr><th>Paciente</th><th>CI</th><th>Estudio / médico asignado</th><th>Tipo</th><th>Fecha de asignación</th><th>Estado</th><th>Acciones</th></tr>
+            <tr><th>Paciente</th><th>CI</th><th>Estudio / médico asignado</th><th>Origen</th><th>Tipo</th><th>Fecha de asignación</th><th>Estado</th><th>Acciones</th></tr>
           </thead>
           <tbody>
             {(subvista === "pendientes" ? pendientes : realizadosVisibles).map((estudio) => (
@@ -217,6 +218,7 @@ export default function ImagenologoView() {
                 <td className="imagenologo-tabla-paciente">{[estudio.nombres, estudio.apellido_paterno, estudio.apellido_materno].filter(Boolean).join(" ")}</td>
                 <td>{estudio.ci || "—"}</td>
                 <td>{estudio.nombre}<small className="imagenologo-medico">{estudio.medico_informante_nombre}</small></td>
+                <td>{estudio.origen === 'Emergencias' ? <span className="imagenologo-origen-emergencias">Emergencias</span> : '—'}</td>
                 <td>{estudio.tipo}</td>
                 <td>{fecha(estudio.asignado_en || estudio.realizado_en)}</td>
                 <td><span className={`imagenologo-estado ${subvista}`}>{subvista === "pendientes" ? "Pendiente de informe" : "Informado"}</span></td>
@@ -237,7 +239,7 @@ export default function ImagenologoView() {
             ))}
             {!(subvista === "pendientes" ? pendientes : realizadosVisibles).length && (
               <tr className="imagenologo-tabla-vacia">
-                <td colSpan={7}>{cargandoLista ? "Cargando informes…" : busqueda ? "No hay informes que coincidan con la búsqueda." : subvista === "pendientes" ? "No tienes estudios asignados pendientes de informe." : "Todavía no hay estudios informados."}</td>
+                <td colSpan={8}>{cargandoLista ? "Cargando informes…" : busqueda ? "No hay informes que coincidan con la búsqueda." : subvista === "pendientes" ? "No tienes estudios asignados pendientes de informe." : "Todavía no hay estudios informados."}</td>
               </tr>
             )}
           </tbody>

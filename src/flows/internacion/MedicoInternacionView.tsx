@@ -1,3 +1,6 @@
+import { edadPaciente as edadParaReferencia } from "../../radius/vistas/pacientes/pacientesApi";
+import { TarjetaSigno } from "../emergencias/FormularioSignosVitales";
+import { useCamposSignosServicio } from "../triaje/ServiciosSignosVitales";
 import { EpicrisisInternacionPanel } from "./EpicrisisInternacionPanel";
 import { obtenerHistorialInternaciones } from "./historialInternaciones";
 import { useDiasInternacion } from "./diasInternacion";
@@ -6,6 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Icon from "../../radius/componentes/Icono";
 import { leerSesion } from "../../radius/types/sesion";
 import {
+  guardarSignosInternacion,
   leerInternaciones,
   esPacienteUci,
   obtenerEjemplosInternacion,
@@ -139,6 +143,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     }
   }, []);
   const [evolucionSignosAbierta, setEvolucionSignosAbierta] = useState(false);
+  const signosConfigurados = useCamposSignosServicio("internacion");
+  const [errorRegistroSignos, setErrorRegistroSignos] = useState("");
   const [registroSignosAbierto, setRegistroSignosAbierto] = useState(false);
   const [signosEnVista, setSignosEnVista] = useState<string[]>(["Temperatura"]);
   const internados = registros.filter(
@@ -1289,7 +1295,31 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               aria-labelledby="registro-signos-titulo"
               onSubmit={(evento) => {
                 evento.preventDefault();
-                setRegistroSignosAbierto(false);
+                if (signosConfigurados.cargando || signosConfigurados.error) return;
+                const formulario = new FormData(evento.currentTarget);
+                const valores = Object.fromEntries(signosConfigurados.campos.map(({ id }) => [id, String(formulario.get(id) ?? "").trim()]));
+                const observacion = String(formulario.get("observaciones") ?? "").trim();
+                if (!Object.values(valores).some(Boolean) && !observacion) {
+                  setErrorRegistroSignos("Ingresa al menos una medición o una observación.");
+                  return;
+                }
+                try {
+                  guardarSignosInternacion(pacienteActual.id, {
+                    valores, observacion,
+                    fecha: new Date().toLocaleDateString("sv-SE", { timeZone: "America/La_Paz" }),
+                    hora: new Date().toLocaleTimeString("en-GB", { timeZone: "America/La_Paz", hour: "2-digit", minute: "2-digit" }),
+                    temperatura: Number(valores.temperatura || 0),
+                    frecuenciaCardiaca: Number(valores.frecuenciaCardiaca || 0),
+                    frecuenciaRespiratoria: Number(valores.frecuenciaRespiratoria || 0),
+                    saturacion: Number(valores.saturacionAmbiente || valores.saturacion || 0),
+                    presionSistolica: Number(valores.presionSistolica || 0),
+                    presionDiastolica: Number(valores.presionDiastolica || 0),
+                  });
+                  setErrorRegistroSignos("");
+                  setRegistroSignosAbierto(false);
+                } catch {
+                  setErrorRegistroSignos("No se pudieron guardar los signos vitales.");
+                }
               }}
             >
               <header>
@@ -1309,74 +1339,12 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                   <Icon name="close" size={18} />
                 </button>
               </header>
-              <div className="registro-signos-campos">
-                <label>
-                  Temperatura (°C)
-                  <input
-                    name="temperatura"
-                    type="number"
-                    min="30"
-                    max="45"
-                    step="0.1"
-                    placeholder="Ej. 36.8"
-                    required
-                  />
-                </label>
-                <label>
-                  Frecuencia cardíaca (lpm)
-                  <input
-                    name="frecuenciaCardiaca"
-                    type="number"
-                    min="20"
-                    max="250"
-                    placeholder="Ej. 78"
-                    required
-                  />
-                </label>
-                <label>
-                  Frecuencia respiratoria (rpm)
-                  <input
-                    name="frecuenciaRespiratoria"
-                    type="number"
-                    min="5"
-                    max="80"
-                    placeholder="Ej. 18"
-                    required
-                  />
-                </label>
-                <label>
-                  Saturación de O₂ (%)
-                  <input
-                    name="saturacion"
-                    type="number"
-                    min="50"
-                    max="100"
-                    placeholder="Ej. 98"
-                    required
-                  />
-                </label>
-                <label>
-                  Presión arterial sistólica (mmHg)
-                  <input
-                    name="presionSistolica"
-                    type="number"
-                    min="50"
-                    max="250"
-                    placeholder="Ej. 120"
-                    required
-                  />
-                </label>
-                <label>
-                  Presión arterial diastólica (mmHg)
-                  <input
-                    name="presionDiastolica"
-                    type="number"
-                    min="30"
-                    max="160"
-                    placeholder="Ej. 80"
-                    required
-                  />
-                </label>
+              {signosConfigurados.cargando && <p role="status">Cargando signos configurados…</p>}
+              {(signosConfigurados.error || errorRegistroSignos) && <p role="alert">{signosConfigurados.error || errorRegistroSignos}</p>}
+              <div className="registro-signos-campos signos-tarjetas">
+                {signosConfigurados.campos.map(campo => <TarjetaSigno key={campo.id} {...campo} edad={pacienteActual.datosPaciente?.nacimiento ? edadParaReferencia(pacienteActual.datosPaciente.nacimiento) : null}>
+                  <input name={campo.id} type={campo.tipo === "Texto" ? "text" : "number"} step={campo.tipo === "Número entero" ? 1 : "any"} />
+                </TarjetaSigno>)}
               </div>
               <label className="registro-signos-observacion">
                 Observaciones
@@ -1392,7 +1360,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 >
                   Cancelar
                 </button>
-                <button type="submit" className="primario">
+                <button type="submit" className="primario" disabled={signosConfigurados.cargando || !!signosConfigurados.error}>
                   <Icon name="check" size={16} /> Guardar signos
                 </button>
               </footer>

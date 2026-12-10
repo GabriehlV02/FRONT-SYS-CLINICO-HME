@@ -1,3 +1,5 @@
+import { TarjetaSigno } from "../emergencias/FormularioSignosVitales";
+import { useCamposSignosServicio } from "../triaje/ServiciosSignosVitales";
 import { useState } from "react";
 import { useInternacionesVinculadas } from "./useInternacionesVinculadas";
 import { edadPaciente } from "../../radius/vistas/pacientes/pacientesApi";
@@ -7,6 +9,7 @@ import "./RegistroEnfermeriaTerapiaCompacto.css";
 
 type TomaSignos = {
   hora: string;
+  valores?: Record<string, string>;
   pa: string;
   fc: string;
   spo2: string;
@@ -16,6 +19,7 @@ type TomaSignos = {
 const tomasIniciales: TomaSignos[] = [];
 
 function SignosVitalesUci() {
+  const configuracion = useCamposSignosServicio("terapia-intensiva");
   const [tomas, setTomas] = useState<TomaSignos[]>(tomasIniciales);
   const [mostrarGrafica, setMostrarGrafica] = useState(false);
   const [datos, setDatos] = useState<TomaSignos>({
@@ -30,10 +34,17 @@ function SignosVitalesUci() {
     temp: "",
   });
   const registrar = () => {
-    if (!datos.fc || !datos.spo2 || !datos.fr || !datos.temp) return;
-    setTomas((actual) => [...actual, datos]);
+    const valores = Object.fromEntries(configuracion.campos.map(({ id }) => [id, datos.valores?.[id] ?? ""]));
+    if (configuracion.cargando || configuracion.error || !datos.hora || !Object.values(valores).some(Boolean)) return;
+    setTomas(actual => [...actual, {
+      ...datos, valores,
+      pa: [valores.presionSistolica, valores.presionDiastolica].filter(Boolean).join("/"),
+      fc: valores.frecuenciaCardiaca ?? "", fr: valores.frecuenciaRespiratoria ?? "",
+      spo2: valores.saturacionAmbiente ?? "", temp: valores.temperatura ?? "",
+    }]);
     setDatos((actual) => ({
       ...actual,
+      valores: {},
       hora: new Date().toLocaleTimeString("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
@@ -45,7 +56,7 @@ function SignosVitalesUci() {
       temp: "",
     }));
   };
-  const puntos = (campo: keyof TomaSignos, base: number, escala: number) =>
+  const puntos = (campo: Exclude<keyof TomaSignos, "valores">, base: number, escala: number) =>
     tomas
       .map(
         (toma, indice) =>
@@ -53,7 +64,7 @@ function SignosVitalesUci() {
       )
       .join(" ");
   const puntoFinal = (
-    campo: keyof TomaSignos,
+    campo: Exclude<keyof TomaSignos, "valores">,
     base: number,
     escala: number,
   ) => {
@@ -91,7 +102,7 @@ function SignosVitalesUci() {
           {mostrarGrafica ? "Ocultar gráfica" : "Ver gráfica"}
         </button>
       </header>
-      <div className="uci-registro-signos-campos">
+      <div className="uci-registro-signos-campos signos-tarjetas">
         <label>
           Hora
           <input
@@ -100,47 +111,14 @@ function SignosVitalesUci() {
             onChange={(e) => setDatos({ ...datos, hora: e.target.value })}
           />
         </label>
-        <label>
-          PA
-          <input
-            placeholder="120/80"
-            value={datos.pa}
-            onChange={(e) => setDatos({ ...datos, pa: e.target.value })}
-          />
-        </label>
-        <label>
-          FC
-          <input
-            placeholder="lpm"
-            value={datos.fc}
-            onChange={(e) => setDatos({ ...datos, fc: e.target.value })}
-          />
-        </label>
-        <label>
-          SpO₂
-          <input
-            placeholder="%"
-            value={datos.spo2}
-            onChange={(e) => setDatos({ ...datos, spo2: e.target.value })}
-          />
-        </label>
-        <label>
-          FR
-          <input
-            placeholder="rpm"
-            value={datos.fr}
-            onChange={(e) => setDatos({ ...datos, fr: e.target.value })}
-          />
-        </label>
-        <label>
-          Temp.
-          <input
-            placeholder="°C"
-            value={datos.temp}
-            onChange={(e) => setDatos({ ...datos, temp: e.target.value })}
-          />
-        </label>
-        <button type="button" onClick={registrar}>
+        {configuracion.cargando && <p role="status">Cargando signos configurados…</p>}
+        {configuracion.error && <p role="alert">{configuracion.error}</p>}
+        {configuracion.campos.map(campo => <TarjetaSigno key={campo.id} {...campo} valor={datos.valores?.[campo.id] ?? ""}>
+          <input type={campo.tipo === "Texto" ? "text" : "number"} step={campo.tipo === "Número entero" ? 1 : "any"}
+            value={datos.valores?.[campo.id] ?? ""}
+            onChange={e => setDatos({ ...datos, valores: { ...datos.valores, [campo.id]: e.target.value } })} />
+        </TarjetaSigno>)}
+        <button type="button" onClick={registrar} disabled={configuracion.cargando || !!configuracion.error || !configuracion.campos.length}>
           <Icon name="plus" size={15} /> Registrar toma
         </button>
       </div>

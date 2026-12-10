@@ -22,6 +22,7 @@ import {
   importarEstudio,
   type ResultadoImportacion,
 } from "./importadorEstudios";
+import type { SerieDicom } from "./seriesDicom";
 import VisorDicom, { type ControlDicom } from "./VisorDicom";
 import { crearPlantillaRadiografiaPdf } from "./PlantillaRadiografiaPdf";
 import { recortarBordesNegros } from "./recorteRadiografia";
@@ -70,6 +71,8 @@ export default function VistaRayosX({
     [estudiosOrthanc, setEstudiosOrthanc] = useState<EstudioOrthanc[]>([]),
     [actual, setActual] = useState<Estudio | null>(null),
     [dicomFiles, setDicomFiles] = useState<File[]>([]);
+  const [seriesDicom, setSeriesDicom] = useState<SerieDicom[]>([]);
+  const [serieActiva, setSerieActiva] = useState("");
   const [zoom, setZoom] = useState(1),
     [brillo, setBrillo] = useState(100),
     [contraste, setContraste] = useState(100),
@@ -101,6 +104,12 @@ export default function VistaRayosX({
   });
   const ultimoClickDerecho = useRef(0);
   const esDicom = dicomFiles.length > 0;
+  const lienzo = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (modalidad === "Tomografía" && esDicom && !cargando) {
+      lienzo.current?.focus({ preventScroll: true });
+    }
+  }, [modalidad, esDicom, cargando]);
   useEffect(() => {
     const url = actual?.url;
     return () => { if (url?.startsWith("blob:")) URL.revokeObjectURL(url); };
@@ -176,14 +185,29 @@ export default function VistaRayosX({
     (valor: number) => setZoomDicom(valor),
     [],
   );
+  const navegarCorte = (indice: number) => {
+    setReproduciendo(false);
+    dicomControl.current?.irACorte(indice);
+  };
+  const enfocarCorte = (indice: number) => {
+    navegarCorte(indice);
+    lienzo.current?.focus({ preventScroll: true });
+  };
 
   const cargarResultado = (
     resultado: ResultadoImportacion,
     nombre: string,
     datos?: EstudioDemo,
   ) => {
+    const series = resultado.series ?? [];
+    const serie = series.reduce<SerieDicom | undefined>((principal, candidata) =>
+      !principal || candidata.archivos.length > principal.archivos.length ? candidata : principal, undefined);
+    setSeriesDicom(series);
+    setSerieActiva(serie?.id ?? "");
+    setReproduciendo(false);
     if (resultado.dicom.length) {
-      setDicomFiles(resultado.dicom);
+      const archivos = serie?.archivos ?? resultado.dicom;
+      setDicomFiles(archivos);
       setActual({
         id: datos?.id || `dicom-${Date.now()}`,
         titulo: datos?.titulo || nombre,
@@ -193,7 +217,7 @@ export default function VistaRayosX({
         url: "",
         creadaEn: datos?.creadaEn || new Date().toISOString(),
       });
-      setCorte({ actual: 1, total: resultado.dicom.length });
+      setCorte({ actual: Math.floor(archivos.length / 2) + 1, total: archivos.length });
       setMensajeCarga(
         `${resultado.dicom.length} imagen${resultado.dicom.length === 1 ? "" : "es"} DICOM cargadas${resultado.omitidos ? ` · ${resultado.omitidos} archivos auxiliares omitidos` : ""}.`,
       );
@@ -229,7 +253,7 @@ export default function VistaRayosX({
     );
     try {
       setEstudiosOrthanc([]);
-      const resultado = await importarEstudio(seleccion);
+      const resultado = await importarEstudio(seleccion, modalidad === "Tomografía");
       cargarResultado(
         resultado,
         seleccion.length === 1
@@ -279,12 +303,11 @@ export default function VistaRayosX({
     } else if (e.key === "-") {
       e.preventDefault();
       cambiarZoom(1 / 1.2);
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    } else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
       if (!esDicom) return;
+      if (modalidad !== "Tomografía" && (e.key === "ArrowUp" || e.key === "ArrowDown")) return;
       e.preventDefault();
-      dicomControl.current?.irACorte(
-        corte.actual - 1 + (e.key === "ArrowRight" ? 1 : -1),
-      );
+      navegarCorte(corte.actual - 1 + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1));
     } else if (tecla === "r") {
       e.preventDefault();
       rotar(90);
@@ -311,7 +334,7 @@ export default function VistaRayosX({
       );
       try {
         const file = await obtenerArchivoEstudio(estudio),
-          resultado = await importarEstudio([file]);
+          resultado = await importarEstudio([file], modalidad === "Tomografía");
         cargarResultado(resultado, estudio.nombreArchivo, estudio);
       } catch (error) {
         const detalle =
@@ -350,7 +373,7 @@ export default function VistaRayosX({
       const file = new File([blob], `orthanc-${estudio.id}.zip`, {
           type: "application/zip",
         }),
-        resultado = await importarEstudio([file]),
+        resultado = await importarEstudio([file], modalidad === "Tomografía"),
         fecha = /^\d{8}$/.test(estudio.fechaEstudio)
           ? `${estudio.fechaEstudio.slice(0, 4)}-${estudio.fechaEstudio.slice(4, 6)}-${estudio.fechaEstudio.slice(6, 8)}T00:00:00`
           : new Date().toISOString();
@@ -450,7 +473,7 @@ export default function VistaRayosX({
       }
       const disposicion = respuesta.headers.get("Content-Disposition") || "";
       const nombre = /filename="?([^";]+)"?/i.exec(disposicion)?.[1] || `${estudioAsignado.id}.${blob.type.includes("zip") ? "zip" : blob.type.includes("rar") ? "rar" : blob.type.startsWith("image/") ? blob.type.split("/")[1] : "dcm"}`;
-      const resultado = await importarEstudio([new File([blob], nombre, { type: blob.type })]);
+      const resultado = await importarEstudio([new File([blob], nombre, { type: blob.type })], modalidad === "Tomografía");
       if (!controller.signal.aborted) cargarResultado(resultado, nombre, estudioAsignado);
     })().catch(error => { if (!controller.signal.aborted) { setErrorCarga(error instanceof Error ? error.message : "No se pudo abrir el estudio."); setMensajeCarga(""); } })
       .finally(() => { if (!controller.signal.aborted) setCargando(false); });
@@ -886,8 +909,40 @@ export default function VistaRayosX({
               PDF
             </button>
           </div>
+          {!cargando && !errorCarga && modalidad === "Tomografía" && esDicom && (
+            <div className="rx-series-dicom">
+              {seriesDicom.length > 0 && (
+                <label>
+                  Serie
+                  <select value={serieActiva} onChange={evento => {
+                    const serie = seriesDicom.find(item => item.id === evento.target.value);
+                    if (!serie) return;
+                    setReproduciendo(false);
+                    setSerieActiva(serie.id);
+                    setCorte({ actual: Math.floor(serie.archivos.length / 2) + 1, total: serie.archivos.length });
+                    setDicomFiles(serie.archivos);
+                    lienzo.current?.focus({ preventScroll: true });
+                  }}>
+                    {seriesDicom.map((serie, indice) => (
+                      <option key={serie.id} value={serie.id}>
+                        {indice + 1}. {serie.descripcion} · {serie.archivos.length} cortes
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <button type="button" disabled={corte.actual <= 1} onClick={() => enfocarCorte(corte.actual - 2)}>Anterior</button>
+              <label className="rx-series-corte">
+                Corte {corte.actual} / {corte.total}
+                <input type="range" min="1" max={corte.total} value={corte.actual} disabled={corte.total < 2}
+                  aria-label="Seleccionar corte de la serie" onChange={evento => navegarCorte(Number(evento.target.value) - 1)} />
+              </label>
+              <button type="button" disabled={corte.actual >= corte.total} onClick={() => enfocarCorte(corte.actual)}>Siguiente</button>
+            </div>
+          )}
           <div
             className={`rx-lienzo ${arrastrando ? `arrastrando-${arrastrando}` : ""} ${arrastrandoArchivo ? "recibiendo-archivo" : ""}`}
+            ref={lienzo}
             tabIndex={0}
             aria-label="Área de visualización radiográfica. Atajos: más y menos para zoom, flechas para cortes DICOM, R para girar, I para negativo, F para pantalla completa y cero para restablecer."
             onKeyDown={manejarAtajos}
@@ -932,6 +987,7 @@ export default function VistaRayosX({
               <iframe title={`Estudio: ${actual.titulo}`} src={actual.url} style={{ width: "100%", height: "100%", minHeight: 560, border: 0 }} />
             ) : esDicom ? (
               <VisorDicom
+                key={serieActiva}
                 files={dicomFiles}
                 alCambiarCorte={alCambiarCorte}
                 alCambiarZoom={alCambiarZoomDicom}

@@ -1,4 +1,5 @@
-﻿import EnfermeriaAdministradoraView from '../flows/triaje/EnfermeriaAdministradoraView';
+import { useRecordatoriosInformes } from "./componentes/useRecordatoriosInformes";
+import EnfermeriaAdministradoraView from '../flows/triaje/EnfermeriaAdministradoraView';
 import { ErrorAplicacion } from "./componentes/ErrorAplicacion";
 import { InventarioActivos } from "../flows/emergencias/InventarioActivos";
 import React, {
@@ -92,6 +93,7 @@ const CronogramaEstudiosView = lazy(() =>
 const AgendaImagenologiaView = lazy(
   () => import("./vistas/AgendaImagenologiaView"),
 );
+const PendientesInformesImagenologia = lazy(() => import('./vistas/PendientesInformesImagenologia'));
 const FarmaciaView = lazy(() =>
   import("../flows/farmacia/FarmaciaView").then((m) => ({
     default: m.FarmaciaView,
@@ -942,6 +944,7 @@ export default function Aplicacion() {
   const [avisos, setAvisos] = useState<{ titulo: string; mensaje: string }[]>(
     [],
   );
+  const recordatoriosInformes = useRecordatoriosInformes(sesion?.token, () => setVerAvisos(true));
   const esMedico =
     sesion?.usuario.perfilAtencion === "medico" ||
     /m[eé]dico/i.test(sesion?.usuario.rol ?? "") ||
@@ -1605,6 +1608,7 @@ export default function Aplicacion() {
               onClick={() => setVerAvisos(!verAvisos)}
             >
               <Icon name="bell" size={20} />
+              {recordatoriosInformes.length > 0 && <span className="campana-contador" aria-label="Informes pendientes" aria-live="polite">{recordatoriosInformes.length}</span>}
             </button>
             {verAvisos && (
               <section
@@ -1621,6 +1625,7 @@ export default function Aplicacion() {
                     ×
                   </button>
                 </header>
+                {recordatoriosInformes.map(recordatorio => <article key={recordatorio.id}><strong>{recordatorio.titulo}</strong><p>{recordatorio.mensaje}</p><button className="aviso-ver-estudios" type="button" onClick={() => { setModulo('imagenologo'); setVerAvisos(false); }}>Ver estudios asignados</button></article>)}
                 {avisos.length ? (
                   avisos.map((a, i) => (
                     <article key={i}>
@@ -1628,7 +1633,7 @@ export default function Aplicacion() {
                       <p>{a.mensaje}</p>
                     </article>
                   ))
-                ) : (
+                ) : !recordatoriosInformes.length && (
                   <div className="pulso-avisos-vacio">
                     <Icon name="bell" size={22} />
                     <p>No hay notificaciones en esta sesión.</p>
@@ -1997,6 +2002,7 @@ export default function Aplicacion() {
                     <strong>Cronograma semanal</strong>
                     <small>Agenda por día y horario.</small>
                   </button>
+                  <button type="button" className={subvistaAtencionAgenda === 'informes' ? 'activo' : ''} onClick={() => setSubvistaAtencionAgenda('informes')}><span><Icon name="fileText" size={17} /></span><strong>Pendientes de informe</strong><small>Seguimiento y avisos al médico.</small></button>
                 </HorizontalSubvistaNav>
               </section>
             )}
@@ -2019,7 +2025,7 @@ export default function Aplicacion() {
               subvistaAtencionAgenda === "pacientes" ? (
                 <AgendaImagenologiaView />
               ) : (
-                <CronogramaEstudiosView />
+                subvistaAtencionAgenda === 'informes' ? <PendientesInformesImagenologia /> : <CronogramaEstudiosView />
               )
             ) : modulo === "farmacia" ? (
               <FarmaciaView />

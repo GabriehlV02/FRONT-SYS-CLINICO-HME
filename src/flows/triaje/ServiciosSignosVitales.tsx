@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from '../../radius/api';
 import Icon from '../../radius/componentes/Icono';
 import './ServiciosSignosEditor.css';
+import { camposParaServicio } from './camposSignosVitales';
 import OrdenSignosArrastrable from './OrdenSignosArrastrable';
 import type { SignoVitalConfig } from './ConfiguracionSignosVitalesView';
 
 export type ServicioSignos = { id: string; nombre: string; descripcion: string; signos: string[] };
 const url = '/api/v1/configuracion/servicios-signos-vitales';
 const claveDemo = 'clinico.triaje.servicios-signos-vitales.v1';
+const catalogoInicialVacio: SignoVitalConfig[] = [];
 const idsSignosDemo = ['temperatura', 'glicemia', 'frecuenciaCardiaca', 'frecuenciaRespiratoria', 'presionSistolica', 'presionDiastolica', 'saturacionAmbiente', 'oxigeno', 'saturacionOxigeno', 'peso', 'estatura', 'imc'];
 const serviciosDemo: ServicioSignos[] = [
   { id: 'consulta-ambulatoria', nombre: 'Servicio de Consulta Ambulatoria', descripcion: 'Signos para consulta externa y agenda médica.', signos: idsSignosDemo },
@@ -153,4 +155,13 @@ export function ServiciosSignosVitales({ signos, catalogo }: { signos: SignoVita
     </section>
   </section>;
   return <><header><h2>Signos vitales por servicios de atención</h2></header>{mensaje && <p role="status">{mensaje}</p>}<section className="config-signos-lista config-signos-tabla-servicios"><div className="config-signos-tabla"><div className="config-signos-encabezado config-signos-encabezado-servicios"><span>Servicio</span><span>Signos configurados</span><span>Acción</span></div>{catalogo.servicios.map(servicio => <article className="config-signos-fila-servicio" key={servicio.id}><strong>{servicio.nombre}</strong><b>{servicio.signos.filter(id => signos.some(signo => signo.id === id)).length} campos</b><button type="button" className="config-signos-accion-editar" onClick={() => { setActivo(servicio); setSeleccionados(servicio.signos.filter(id => signos.some(signo => signo.id === id))); setBusqueda(''); setMensaje(''); }}><Icon name="edit" size={15} /> Asignar signos</button></article>)}</div></section></>;
+}
+
+export function useCamposSignosServicio(servicioId: string) {
+  const asignaciones = useServiciosSignosVitales();
+  const catalogo = useCatalogoSignosVitales(undefined, catalogoInicialVacio);
+  const servicio = asignaciones.servicios.find(item => item.id === servicioId);
+  const cargando = asignaciones.cargando || catalogo.cargando;
+  const error = asignaciones.error || catalogo.error || (!cargando && !servicio ? 'No se encontró la configuración del servicio.' : '');
+  return { campos: camposParaServicio(catalogo.signos, servicio?.signos ?? []), cargando, error };
 }

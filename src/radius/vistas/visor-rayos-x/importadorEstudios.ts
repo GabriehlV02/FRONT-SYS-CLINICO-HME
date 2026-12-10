@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import { createExtractorFromData } from "node-unrar-js";
 import unrarWasmUrl from "node-unrar-js/esm/js/unrar.wasm?url";
 import { Archive } from "libarchive.js";
+import { agruparSeriesDicom, type SerieDicom } from "./seriesDicom";
 
 Archive.init({
   workerUrl: `${import.meta.env.BASE_URL}libarchive/worker-bundle.js`,
@@ -9,6 +10,7 @@ Archive.init({
 
 export type ResultadoImportacion = {
   dicom: File[];
+  series?: SerieDicom[];
   imagenes: File[];
   omitidos: number;
   origen: "archivo" | "carpeta" | "zip" | "rar" | "comprimido";
@@ -89,16 +91,8 @@ async function clasificar(
 async function extraerZip(file: File) {
   const zip = await JSZip.loadAsync(file, { createFolders: false });
   const files: File[] = [];
-  // La tomografía de demostración contiene miles de cortes (más de 500 MB).
-  // Se abre una serie inicial suficiente para navegar el estudio sin bloquear el visor.
-  const limiteDemostracion = file.name
-    .toLocaleLowerCase()
-    .includes("yarela-heidi-copa-villca-tac-craneo-con-contraste")
-    ? 256
-    : Number.POSITIVE_INFINITY;
   for (const entrada of Object.values(zip.files)) {
     if (entrada.dir) continue;
-    if (files.length >= limiteDemostracion) break;
     const blob = await entrada.async("blob");
     files.push(
       new File([blob], entrada.name, { type: "application/octet-stream" }),
@@ -171,7 +165,15 @@ async function extraerComprimido(file: File) {
   }
 }
 
-export async function importarEstudio(seleccion: File[]) {
+export async function importarEstudio(seleccion: File[], separarSeries = false): Promise<ResultadoImportacion> {
+  const resultado = await importarArchivos(seleccion);
+  if (separarSeries && resultado.dicom.length) {
+    resultado.series = await agruparSeriesDicom(resultado.dicom);
+  }
+  return resultado;
+}
+
+async function importarArchivos(seleccion: File[]) {
   if (!seleccion.length) throw new Error("No se seleccionaron archivos.");
   if (seleccion.length === 1) {
     const ext = extension(seleccion[0].name);

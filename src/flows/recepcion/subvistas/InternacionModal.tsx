@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../../../radius/componentes/Icono";
 import {
-  crearPreinternacion,
+  crearPreinternacionRecepcion,
   type RegistroInternacion,
 } from "../../internacion/registroInternaciones";
 import "./InternacionModal.css";
@@ -269,7 +269,8 @@ export function InternacionModal({
       setPaso(2);
       return;
     }
-    if (!resolver(ingreso.medico)) {
+    const profesional = resolver(ingreso.medico);
+    if (!profesional) {
       setError("Selecciona un médico activo del catálogo.");
       setPaso(2);
       return;
@@ -278,12 +279,9 @@ export function InternacionModal({
     let registro: RegistroInternacion;
     try {
       const ficha = await sincronizarPaciente({ documento: datos.ci });
-      registro = crearPreinternacion({
-        profesionalId: resolver(ingreso.medico)?.id,
+      registro = await crearPreinternacionRecepcion({
+        profesionalId: profesional.id,
         pacienteId: ficha.data!.id,
-        paciente: datos.nombre.trim(),
-        ci: datos.ci.trim(),
-        medico: ingreso.medico.trim(),
         motivo: ingreso.diagnostico.trim(),
         datosPaciente: datos,
         fechaIngreso: ingreso.fecha,
@@ -296,7 +294,7 @@ export function InternacionModal({
       guardando.current = false;
       setError(
         (error as Error).message ||
-          "No se pudo guardar. Verifica el almacenamiento del navegador e intenta nuevamente.",
+          "No se pudo guardar la preinternación.",
       );
       return;
     }

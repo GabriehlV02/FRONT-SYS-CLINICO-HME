@@ -1,3 +1,5 @@
+import { edadPaciente as edadParaReferencia } from "../../radius/vistas/pacientes/pacientesApi";
+import { useCamposSignosServicio } from "../triaje/ServiciosSignosVitales";
 ﻿import { ReportesEnfermeriaInternacion } from "./ReportesEnfermeriaInternacion";
 ﻿import { controlEstatura } from "./controlEstatura";
 import { TablaBalanceDiario, TablaBalancePaginada } from "../emergencias/TablaBalanceDiario";
@@ -105,9 +107,11 @@ export function AtencionEnfermeriaInternacion({
   }, []);
   const datos = paciente.datosPaciente ?? {};
   const nacimiento = datos.nacimiento || datos.fechaNacimiento || "";
+  const configuracionSignos = useCamposSignosServicio(unidad === "uci" ? "terapia-intensiva" : "internacion");
   const estatura = controlEstatura(nacimiento, fechaHoraSignos.fecha, signosParaEstatura(paciente, signos));
-  const camposFormulario = estatura.medir ? camposRegistroSignos : camposRegistroSignos.filter(({ id }) => id !== "estatura");
-  const camposEvolucion = estatura.adulto ? camposRegistroSignos.filter(({ id }) => id !== "estatura") : camposRegistroSignos;
+  const camposFormulario = configuracionSignos.campos.filter(({ id }) => estatura.medir || id !== "estatura");
+  const camposHistorial = [...new Map([...camposRegistroSignos, ...configuracionSignos.campos].map(campo => [campo.id, campo])).values()];
+  const camposEvolucion = estatura.adulto ? camposHistorial.filter(({ id }) => id !== "estatura") : camposHistorial;
   const responsable =
     datos.responsableNombre || datos.responsable || "Sin registro";
   const telefonoResponsable = datos.responsableTelefono || "Sin teléfono";
@@ -197,7 +201,9 @@ export function AtencionEnfermeriaInternacion({
   function registrarSignos(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     try {
-      const valores = { ...valoresSignos };
+      if (configuracionSignos.cargando || configuracionSignos.error) return;
+      const valores = Object.fromEntries(camposFormulario.map(({ id }) => [id, valoresSignos[id] ?? ""]));
+      if (valores.saturacionAmbiente) valores.saturacion = valores.saturacionAmbiente;
       const control = controlEstatura(nacimiento, fechaHoraSignos.fecha,
         signosParaEstatura(paciente, leerSignosInternacion(paciente.id)));
       if (!control.medir) delete valores.estatura;
@@ -258,7 +264,7 @@ export function AtencionEnfermeriaInternacion({
           {estatura.siguiente && <span>Próxima medición desde el {mostrarFechaCalendario(estatura.siguiente)}</span>}
         </p>
       )}
-      <FormularioSignosVitales
+      <FormularioSignosVitales edad={nacimiento ? edadParaReferencia(nacimiento) : null}
         campos={camposFormulario}
         fechaHora={fechaHoraSignos}
         valores={valoresSignos}
@@ -267,7 +273,9 @@ export function AtencionEnfermeriaInternacion({
         onValor={(id, valor) => setValoresSignos((actual) => ({ ...actual, [id]: valor }))}
         onObservacion={setObservacionSignos}
         onSubmit={registrarSignos}
-        error={errorSignos}
+        deshabilitado={configuracionSignos.cargando || !!configuracionSignos.error}
+        estadoCampos={configuracionSignos.cargando ? "Cargando signos configurados…" : !camposFormulario.length && !configuracionSignos.error ? "No hay signos asignados para este formulario." : undefined}
+        error={configuracionSignos.error || errorSignos}
       />
       <TablaEvolucionSignos
         nacimiento={nacimiento} campos={camposEvolucion}
@@ -448,7 +456,7 @@ export function AtencionEnfermeriaInternacion({
           <button type="button" className={seccionPaciente === "reportes" ? "activo" : ""} aria-current={seccionPaciente === "reportes" ? "page" : undefined} onClick={() => setSeccionPaciente("reportes")}><span aria-hidden="true"><Icon name="clipboardMedical" size={17} /></span>Reportes</button>
 
         </nav>
-        {seccionPaciente === "reportes" && <ReportesEnfermeriaInternacion key={paciente.id} paciente={paciente} evoluciones={evoluciones} signos={signos} balance={balance} campos={camposRegistroSignos} servicio={unidad === "uci" ? "UCI" : "Internación"} turno={turnoSeleccionado} />}
+        {seccionPaciente === "reportes" && <ReportesEnfermeriaInternacion key={paciente.id} paciente={paciente} evoluciones={evoluciones} signos={signos} balance={balance} campos={camposHistorial} servicio={unidad === "uci" ? "UCI" : "Internación"} turno={turnoSeleccionado} />}
         {seccionPaciente === "ingreso" && (
           <section className="enfermeria-paciente-subvistas">
           <section className="enfermeria-evolucion">

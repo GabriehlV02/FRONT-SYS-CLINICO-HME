@@ -301,6 +301,22 @@ export function pacienteDisponible(ci: string, exceptoId = "") {
   );
 }
 
+export async function crearPreinternacionRecepcion(
+  datos: Pick<RegistroInternacion, "pacienteId" | "profesionalId" | "motivo" | "datosPaciente" | "fechaIngreso" | "horaIngreso" | "origen" | "servicio" | "observaciones">,
+): Promise<RegistroInternacion> {
+  const respuesta = await apiFetch("/api/v1/recepcion/preinternaciones", {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+  const resultado = await respuesta.json();
+  if (!respuesta.ok) {
+    throw new Error(resultado.message || "No se pudo registrar la preinternación.");
+  }
+  const registro: RegistroInternacion = resultado.data;
+  guardar([registro, ...leerInternaciones().filter(item => item.id !== registro.id)]);
+  return registro;
+}
+
 export function crearPreinternacion(
   datos: Omit<RegistroInternacion, "id" | "fecha" | "estado">,
 ) {

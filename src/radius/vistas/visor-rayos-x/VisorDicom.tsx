@@ -188,10 +188,12 @@ export default function VisorDicom({
   };
 
   useEffect(() => {
+    if (!files[indice]) return;
     let cancelado = false;
     setCargando(true);
     setError("");
     imagenRef.current = null;
+    alCambiarCorte(indice + 1, files.length);
     decodificar(files[indice])
       .then((imagen) => {
         if (cancelado) return;
@@ -199,7 +201,6 @@ export default function VisorDicom({
         ventana.current = { centro: imagen.centro, ancho: imagen.ancho };
         pintar();
         setCargando(false);
-        alCambiarCorte(indice + 1, files.length);
       })
       .catch((e) => {
         if (!cancelado) {

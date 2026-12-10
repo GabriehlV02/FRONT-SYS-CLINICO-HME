@@ -1,3 +1,4 @@
+import { TarjetaSigno } from "../emergencias/FormularioSignosVitales";
 import { useState, useEffect, useRef } from "react";
 import Icon from "../../radius/componentes/Icono";
 import { notificar } from "../../radius/componentes/Notificaciones";
@@ -63,10 +64,8 @@ function AtendidoDesplegable({ paciente, indice, campos, editar }: {
     {abierto && <div className="atendido-detalle">
       <div className="atendido-consulta"><span>Consulta <b>{paciente.hora}</b></span><span>{paciente.doctor}</span></div>
       {bloqueada || paciente.atencionIniciadaEn ? <p className="atendido-solo-lectura" role="status">Consulta médica iniciada · Signos vitales de solo lectura para enfermería.</p> : <button className="atendido-editar" type="button" disabled={datos === null || Boolean(error)} onClick={() => void editar(paciente)} aria-label={`Editar signos vitales de ${paciente.paciente}`}><Icon name="edit" size={16} /> Editar signos vitales</button>}
-      {error ? <div className="atendido-error" role="alert"><p>{error}</p><button type="button" onClick={() => setIntento((actual) => actual + 1)}>Reintentar</button></div> : datos === null ? <p role="status">Cargando signos vitales…</p> : <dl className="atendido-mediciones">
-        {campos.map((campo) => <div key={campo.id}><dt>{campo.etiqueta}</dt><dd>{datos[campo.id]?.trim() ? `${datos[campo.id]}${campo.unidad ? ` ${campo.unidad}` : ""}` : "Sin registro"}</dd></div>)}
-        {!campos.length && <div><dt>Mediciones</dt><dd>No hay campos configurados.</dd></div>}
-      </dl>}
+      {error ? <div className="atendido-error" role="alert"><p>{error}</p><button type="button" onClick={() => setIntento((actual) => actual + 1)}>Reintentar</button></div> : datos === null ? <p role="status">Cargando signos vitales…</p> : <div className="signos-tarjetas">{campos.map(campo => <TarjetaSigno key={campo.id} {...campo} edad={paciente.edad > 0 ? paciente.edad : null} valor={datos[campo.id]?.trim()} />)}
+        {!campos.length && <p>No hay campos configurados.</p>}</div>}
     </div>}
   </details>;
 }
@@ -416,12 +415,7 @@ export function SignosVitalesView({
                 antes de registrar la valoración.
               </p>
             )}
-            {[...gruposVitales]
-              .sort(
-                (a, b) =>
-                  Number(b.campos.length > 1) - Number(a.campos.length > 1),
-              )
-              .map((grupo) => (
+            {gruposVitales.map((grupo) => (
                 <div
                   className={`triaje-signo-grupo ${grupo.campos.length > 1 ? "triaje-signo-grupo-multiple" : ""}`}
                   key={grupo.id}
@@ -431,9 +425,9 @@ export function SignosVitalesView({
                       {grupo.nombre}
                     </strong>
                   )}
-                  <div className="triaje-signo-componentes">
+                  <div className="triaje-signo-componentes signos-tarjetas">
                     {grupo.campos.map(
-                      ({ id, etiqueta, unidad, tipo, rango }, indice) => {
+                      ({ id, etiqueta, unidad, tipo, rango }) => {
                         const texto = tipo === "Texto";
                         const entero = tipo === "N\u00famero entero";
                         const estado = compararReferencia(
@@ -450,54 +444,7 @@ export function SignosVitalesView({
                                 .replace(/^\s*·\s*/, "")
                             : etiqueta;
                         return (
-                          <div className="triaje-signo-campo" key={id}>
-                            {indice > 0 && (
-                              <span
-                                className="triaje-signo-barra"
-                                aria-hidden="true"
-                              >
-                                /
-                              </span>
-                            )}
-                            <label htmlFor={`triaje-signo-${id}`}>
-                              {nombreCampo}
-                            </label>
-                            <div
-                              className={`triaje-signo-entrada ${estado ? `triaje-signo-${estado}` : ""}`}
-                            >
-                              <input
-                                id={`triaje-signo-${id}`}
-                                type={texto ? "text" : "number"}
-                                step={entero ? "1" : "any"}
-                                inputMode={
-                                  texto
-                                    ? "text"
-                                    : entero
-                                      ? "numeric"
-                                      : "decimal"
-                                }
-                                aria-label={
-                                  grupo.campos.length > 1 ? etiqueta : undefined
-                                }
-                                aria-describedby={
-                                  [
-                                    rango && `referencia-${id}`,
-                                    estado && `estado-${id}`,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(" ") || undefined
-                                }
-                                value={valores[id] || ""}
-                                onChange={(evento) =>
-                                  setValores((actual) => ({
-                                    ...actual,
-                                    [id]: evento.target.value,
-                                  }))
-                                }
-                                placeholder="—"
-                              />
-                              {unidad && <span>{unidad}</span>}
-                            </div>
+                          <TarjetaSigno etiqueta={grupo.campos.length > 1 ? etiqueta : nombreCampo} unidad={unidad} estadoReferencia={estado} htmlFor={`triaje-signo-${id}`} key={id} detalle={<>
                             {estado && (
                               <small
                                 className={`triaje-signo-estado ${estado}`}
@@ -535,7 +482,39 @@ export function SignosVitalesView({
                                 </div>
                               </details>
                             )}
-                          </div>
+                          </>}>
+                              <input
+                                id={`triaje-signo-${id}`}
+                                type={texto ? "text" : "number"}
+                                step={entero ? "1" : "any"}
+                                inputMode={
+                                  texto
+                                    ? "text"
+                                    : entero
+                                      ? "numeric"
+                                      : "decimal"
+                                }
+                                aria-label={
+                                  grupo.campos.length > 1 ? etiqueta : undefined
+                                }
+                                aria-describedby={
+                                  [
+                                    rango && `referencia-${id}`,
+                                    estado && `estado-${id}`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" ") || undefined
+                                }
+                                value={valores[id] || ""}
+                                onChange={(evento) =>
+                                  setValores((actual) => ({
+                                    ...actual,
+                                    [id]: evento.target.value,
+                                  }))
+                                }
+                                placeholder="—"
+                              />
+                          </TarjetaSigno>
                         );
                       },
                     )}

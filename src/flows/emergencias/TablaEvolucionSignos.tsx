@@ -1,3 +1,6 @@
+import { edadPaciente as edadParaReferencia } from "../../radius/vistas/pacientes/pacientesApi";
+import { compararReferencia } from "../triaje/camposSignosVitales";
+import "./FormularioSignosVitales.css";
 import "./TriajeEmergenciasView.css";
 import { useState } from "react";
 import { GraficaSignoVital } from "./GraficaSignoVital";
@@ -55,7 +58,8 @@ export function TablaEvolucionSignos({ campos, mediciones, nacimiento }: {
                     const detalle = medicion.mediciones?.find((registro) =>
                       registro.id === campo.id || registro.nombre === campo.etiqueta);
                     const valor = detalle?.valor ?? medicion.valores[campo.id];
-                    return <td key={medicion.id}><strong>{valor === undefined || valor === "" ? "—" : valor}</strong></td>;
+                    const estado = compararReferencia(String(valor ?? ""), campo.rango, nacimiento ? edadParaReferencia(nacimiento) : null);
+                    return <td key={medicion.id} data-referencia={estado ?? undefined}><strong>{valor === undefined || valor === "" ? "—" : valor}</strong>{estado && <small>{estado === "alto" ? "Sobre la referencia" : "Bajo la referencia"}</small>}</td>;
                   })}
                 </tr>
               ))}

@@ -1,3 +1,5 @@
+import { TarjetaSigno } from "../emergencias/FormularioSignosVitales";
+import { useCamposSignosServicio } from "../triaje/ServiciosSignosVitales";
 import { useEffect, useMemo, useState } from "react";
 import Icon from "../../radius/componentes/Icono";
 import "./RegistroIntraoperatorio.css";
@@ -16,6 +18,7 @@ type Datos = {
   inicio: string;
   fin: string;
   sv: string;
+  signos?: Record<string, string>;
   rn: string;
   fls: string;
   rl: string;
@@ -100,6 +103,7 @@ export function RegistroIntraoperatorio({
 }) {
   const [consumos, setConsumos] = useState<Consumo[]>(consumosIniciales);
   const [datos, setDatos] = useState<Datos>(datosIniciales);
+  const configuracionSignos = useCamposSignosServicio("quirofano");
   const [guardado, setGuardado] = useState(false);
 
   useEffect(() => {
@@ -227,6 +231,20 @@ export function RegistroIntraoperatorio({
             onChange={(event) => editarDato("fin", event.target.value)}
           />
         </label>
+        {configuracionSignos.cargando && <p role="status">Cargando signos configurados…</p>}
+        {configuracionSignos.error && <p role="alert">{configuracionSignos.error}</p>}
+        <div className="registro-intra-amplio signos-tarjetas">{configuracionSignos.campos.map(campo => (
+          <TarjetaSigno key={campo.id} {...campo} valor={datos.signos?.[campo.id] ?? ""}>
+            <input type={campo.tipo === "Texto" ? "text" : "number"}
+              step={campo.tipo === "Número entero" ? 1 : "any"}
+              value={datos.signos?.[campo.id] ?? ""}
+              onChange={evento => {
+                const valor = evento.target.value;
+                setDatos(actual => ({ ...actual, signos: { ...actual.signos, [campo.id]: valor } }));
+                setGuardado(false);
+              }} />
+          </TarjetaSigno>
+        ))}</div>
         <label className="registro-intra-amplio">
           Signos vitales / observación inicial
           <input

@@ -30,7 +30,6 @@ export default function ModalCargaEstudio({ estudios, onCerrar, onGuardado }: {
   const guardar = async (evento: FormEvent) => {
     evento.preventDefault();
     if (!estudio || !medico || (origen === "orthanc" ? !dicom : !archivo) || guardando) return;
-    if (archivo && archivo.size > 64 * 1024 * 1024) { setError("El estudio no debe superar 64 MB."); return; }
     setGuardando(true); setError("");
     try {
       const datos = new FormData();
@@ -38,7 +37,7 @@ export default function ModalCargaEstudio({ estudios, onCerrar, onGuardado }: {
       else if (archivo) datos.append("archivo", archivo);
       datos.append("medico_informante_id", medico.id);
       const respuesta = await apiFetch(`/api/v1/estudios/${estudio.id}/archivo`, { method: "POST", body: datos, headers: { Accept: "application/json" } });
-      const resultado = await respuesta.json();
+      const resultado = await respuesta.json().catch(() => ({}));
       if (!respuesta.ok) throw new Error(Object.values(resultado.errors || {}).flat().join(" ") || resultado.message || "No se pudo guardar el estudio.");
       window.dispatchEvent(new Event("pacientes:actualizados")); onGuardado();
     } catch (causa) { setError(causa instanceof Error ? causa.message : "No se pudo guardar el estudio. Reintenta."); }
@@ -52,7 +51,7 @@ export default function ModalCargaEstudio({ estudios, onCerrar, onGuardado }: {
         {estudio?.indicaciones && <p className="carga-estudio-indicaciones">{estudio.indicaciones}</p>}
         <section><h3>Médico responsable del informe</h3><label>Buscar médico<input autoComplete="off" list="medicos-informantes" placeholder="Escribe el nombre del médico" value={busquedaMedico} disabled={guardando} onChange={evento => setBusquedaMedico(evento.target.value)} required /></label><datalist id="medicos-informantes">{disponibles.map(item => <option key={item.id} value={etiquetaProfesional(item)} />)}</datalist><p>{medico ? `Asignado a ${medico.nombre}. Podrá verlo en Estudios asignados.` : "Selecciona un médico de la lista. Debe tener una cuenta de usuario vinculada y activa."}</p></section>
         <section><h3>Estudio para informar</h3><div className="carga-estudio-origen" role="group" aria-label="Origen del estudio">{(["orthanc", "local"] as const).map(valor => <button key={valor} type="button" disabled={guardando} aria-pressed={origen === valor} onClick={() => { setOrigen(valor); setArchivo(null); setDicom(null); setError(""); }}>{valor === "orthanc" ? "Buscar en Orthanc" : "Subir desde esta PC"}</button>)}</div>
-          {origen === "orthanc" ? <BuscadorEstudioOrthanc seleccionado={dicom} onSeleccionar={setDicom} deshabilitado={guardando} /> : <><label className="carga-estudio-archivo">Seleccionar archivo<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.dcm,.dicom,.zip,.rar" disabled={guardando} required onChange={evento => setArchivo(evento.target.files?.[0] || null)} /></label><p>{archivo ? `${archivo.name} · ${(archivo.size / 1024 / 1024).toFixed(1)} MB` : "PDF, imágenes, DICOM o archivo ZIP/RAR. Máximo 64 MB."}</p></>}
+          {origen === "orthanc" ? <BuscadorEstudioOrthanc seleccionado={dicom} onSeleccionar={setDicom} deshabilitado={guardando} /> : <><label className="carga-estudio-archivo">Seleccionar archivo<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.dcm,.dicom,.zip,.rar" disabled={guardando} required onChange={evento => setArchivo(evento.target.files?.[0] || null)} /></label><p>{archivo ? `${archivo.name} · ${(archivo.size / 1024 / 1024).toFixed(1)} MB` : "PDF, imágenes o DICOM. Para una tomografía comprimida, sube un ZIP o RAR sin contraseña con los archivos DICOM."}</p></>}
         </section>
         {(error || errorProfesionales) && <p className="carga-estudio-error" role="alert">{error || errorProfesionales}</p>}
         {!estudios.length && <p role="status">No hay estudios pendientes para este paciente.</p>}

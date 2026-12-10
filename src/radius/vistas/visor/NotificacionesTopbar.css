@@ -2,6 +2,11 @@
   position: relative;
   flex: 0 0 auto;
 }
+.sistema-topbar .topbar-notificaciones > .topbar-boton { position: relative; }
+.sistema-topbar .campana-contador { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: 2px solid #fff; border-radius: 12px; background: #d44838; color: #fff; font-size: 10px; font-weight: 800; line-height: 1; }
+.sistema-topbar .pulso-avisos article .aviso-ver-estudios { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; margin-top: 11px; padding: 8px 13px; border: 1px solid #087eac; border-radius: 8px; color: #fff; background: #087eac; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.sistema-topbar .pulso-avisos article .aviso-ver-estudios:hover { background: #06648c; }
+.sistema-topbar .pulso-avisos article .aviso-ver-estudios:focus-visible { outline: 3px solid #7bc7e5; outline-offset: 3px; }
 
 .sistema-topbar .pulso-avisos {
   position: absolute;

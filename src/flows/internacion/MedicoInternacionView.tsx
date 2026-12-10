@@ -35,6 +35,7 @@ import "./MedicoInternacionCabeceraVisual.css";
 type Subvista = "internados" | "altas" | "dietas";
 type TipoOrdenMedica = "medicamentos" | "laboratorio" | "imagenologia" | "dieta";
 type OrdenMedica = {
+  pacienteId: string;
   id: number;
   tipo: TipoOrdenMedica;
   detalle: string;
@@ -258,7 +259,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     if (!tipoNuevaOrden || !detalleNuevaOrden.trim()) return;
     setOrdenesMedicas((ordenes) => [
       {
-        id: Date.now(),
+        id: Date.now(), pacienteId: pacienteActual?.id || "",
         tipo: tipoNuevaOrden,
         detalle: detalleNuevaOrden.trim(),
         fecha: new Date().toLocaleDateString("es-BO"),
@@ -269,7 +270,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     setTipoNuevaOrden(null);
   };
   const ordenarDieta = (nombre: string) => {
-    setOrdenesMedicas((ordenes) => [{ id: Date.now(), tipo: "dieta", detalle: nombre, fecha: new Date().toLocaleDateString("es-BO") }, ...ordenes]);
+    setOrdenesMedicas((ordenes) => [{ id: Date.now(), pacienteId: pacienteActual?.id || "", tipo: "dieta", detalle: nombre, fecha: new Date().toLocaleDateString("es-BO") }, ...ordenes]);
     dietasDialogoRef.current?.close();
     setBusquedaOrden("");
   };
@@ -466,7 +467,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
             </button>
           </nav>
           <div hidden={subvistaAtencion !== "epicrisis"}>
-            <EpicrisisInternacionPanel key={pacienteActual.id} paciente={pacienteActual} />
+            <EpicrisisInternacionPanel key={pacienteActual.id} paciente={pacienteActual} activa={subvistaAtencion === "epicrisis"} ordenes={ordenesMedicas.filter(o=>o.pacienteId===pacienteActual.id)} />
           </div>
           {subvistaAtencion === "atencion" && (
             <article
@@ -1423,7 +1424,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               const detalle = items.map((item) => item.nombre).join(" · ");
               setOrdenesMedicas((ordenes) => [
                 {
-                  id: Date.now(),
+                  id: Date.now(), pacienteId: pacienteActual?.id || "",
                   tipo: "laboratorio",
                   detalle,
                   fecha: new Date().toLocaleDateString("es-BO"),

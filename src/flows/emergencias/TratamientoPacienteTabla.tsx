@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import type { CuentaEmergencia } from "./emergenciasApi";
 import { formatearFechaTratamiento, reunirTratamiento, type CategoriaTratamiento, type FilaTratamiento } from "./tratamientoPaciente";
 import Icon from "../../radius/componentes/Icono";
@@ -31,22 +31,23 @@ export function TratamientoPacienteTabla({ cuenta }: { cuenta: CuentaEmergencia 
     <header className="em-panel-titulo em-tratamiento-encabezado">
       <div className="em-tratamiento-titulo-grupo">
         <span className="em-tratamiento-titulo-icono"><Icon name="clipboardMedical" size={19} /></span>
-        <div><small>HISTORIAL CLÍNICO</small><h3 id="em-tratamiento-titulo">Suministración y tratamiento del paciente</h3></div>
+        <div><small>SEGUIMIENTO CLÍNICO</small><h3 id="em-tratamiento-titulo">Historial de tratamiento</h3></div>
       </div>
-      <b className="em-tratamiento-conteo"><strong>{visibles.length}</strong><span>registros</span></b>
+      <div className="em-tratamiento-cabecera-acciones"><b className="em-tratamiento-conteo"><strong>{filas.length}</strong><span>registros</span></b><button type="button" className="em-hoja-tratamiento" disabled={!visibles.length} onClick={imprimirHoja}><Icon name="print" size={16} /> Imprimir hoja</button></div>
     </header>
     <div className="em-tratamiento-herramientas">
-      <label>Buscar en el tratamiento<input type="search" value={buscar} onChange={(evento) => setBuscar(evento.target.value)} placeholder="Insumo, medicamento, estudio o profesional" /></label>
+      <label className="em-tratamiento-buscar">Buscar registro<span><Icon name="search" size={17} /><input type="search" value={buscar} onChange={(evento) => setBuscar(evento.target.value)} placeholder="Producto, estudio o profesional" /></span></label>
       <label>Tipo de registro<select value={categoria} onChange={(evento) => setCategoria(evento.target.value as typeof categoria)}>
         <option value="todos">Todos</option><option value="insumos">Insumos utilizados</option><option value="suministraciones">Suministraciones</option><option value="recetas">Medicamentos y recetas</option><option value="medicos">Evaluaciones médicas</option><option value="laboratorio">Laboratorios</option><option value="imagenes">Imágenes médicas</option><option value="servicios">Servicios y procedimientos</option><option value="indicaciones">Otras indicaciones y cuidados</option>
       </select></label>
-      <button type="button" className="em-hoja-tratamiento" onClick={imprimirHoja}><Icon name="print" size={16} /> Hoja de tratamiento</button>
+      <div className="em-tratamiento-resultado"><span>{visibles.length} de {filas.length} registros</span>{(buscar || categoria !== "todos") && <button type="button" onClick={() => {setBuscar("");setCategoria("todos");}}>Limpiar filtros</button>}</div>
+
     </div>
-    <div className="em-tratamiento-scroll" tabIndex={0} role="region" aria-label="Registros de suministración y tratamiento">
-      <table><thead><tr><th scope="col">Fecha y hora</th><th scope="col">Insumo utilizado</th><th scope="col">Cantidad</th><th scope="col">Médico prescriptor</th><th scope="col">Opciones</th></tr></thead>
-        <tbody>{visibles.map((fila) => <tr key={fila.id}><td><time dateTime={fila.fecha}>{formatearFechaTratamiento(fila.fecha)}</time></td><td><strong>{fila.detalle}</strong></td><td>{fila.cantidad}</td><td>{fila.responsable}</td><td><button type="button" className="em-tratamiento-ver" onClick={() => setFilaEnVista(fila)}><Icon name="eye" size={15} /> Ver</button></td></tr>)}{!visibles.length && <tr><td colSpan={5} className="em-tratamiento-vacio">{filas.length ? "No hay registros que coincidan con la búsqueda y el filtro." : "Aún no hay suministraciones, tratamientos o indicaciones registrados en esta atención."}</td></tr>}</tbody>
+    {visibles.length ? <div className="em-tratamiento-scroll" tabIndex={0} role="region" aria-label="Registros de tratamiento">
+      <table><thead><tr><th scope="col">Fecha y hora</th><th scope="col">Registro</th><th scope="col">Cantidad</th><th scope="col">Profesional</th><th scope="col">Detalle</th></tr></thead>
+        <tbody>{visibles.map((fila) => <tr key={fila.id}><td><time dateTime={fila.fecha}>{formatearFechaTratamiento(fila.fecha)}</time></td><td><span className={`em-tratamiento-tipo tipo-${fila.categoria}`}>{fila.tipo}</span><strong>{fila.detalle}</strong></td><td><span className="em-tratamiento-cantidad">{fila.cantidad}</span></td><td>{fila.responsable}</td><td><button type="button" className="em-tratamiento-ver" aria-label={`Ver detalle de ${fila.detalle}`} onClick={() => setFilaEnVista(fila)}><Icon name="eye" size={15} /> Ver detalle</button></td></tr>)}</tbody>
       </table>
-    </div>
+    </div> : <div className="em-tratamiento-sin-registros"><span aria-hidden="true"><Icon name={filas.length ? "search" : "clipboardMedical"} size={28} /></span><strong>{filas.length ? "No hay coincidencias" : "Sin tratamientos registrados"}</strong><small>{filas.length ? "Prueba otro nombre o tipo de registro." : "Los registros guardados en esta atención aparecerán aquí."}</small></div>}
     {filaEnVista && <div className="em-tratamiento-detalle-fondo" role="presentation" onMouseDown={(evento) => { if (evento.target === evento.currentTarget) setFilaEnVista(null); }}><section className="em-tratamiento-detalle" role="dialog" aria-modal="true" aria-labelledby="em-tratamiento-detalle-titulo"><header><div><small>DETALLE DEL REGISTRO</small><h3 id="em-tratamiento-detalle-titulo">{filaEnVista.detalle}</h3></div><button type="button" aria-label="Cerrar detalle" onClick={() => setFilaEnVista(null)}><Icon name="close" size={17} /></button></header><dl><div><dt>Fecha y hora</dt><dd>{formatearFechaTratamiento(filaEnVista.fecha)}</dd></div><div><dt>Insumo utilizado</dt><dd>{filaEnVista.detalle}</dd></div><div><dt>Cantidad</dt><dd>{filaEnVista.cantidad}</dd></div><div><dt>Médico prescriptor</dt><dd>{filaEnVista.responsable}</dd></div><div><dt>Tipo de registro</dt><dd>{filaEnVista.tipo}</dd></div><div><dt>Estado</dt><dd>{filaEnVista.estado}</dd></div>{filaEnVista.prescripcion && <div><dt>Prescripción</dt><dd>{filaEnVista.prescripcion}</dd></div>}{filaEnVista.observacion && <div><dt>Observaciones</dt><dd>{filaEnVista.observacion}</dd></div>}</dl><footer><button type="button" onClick={() => setFilaEnVista(null)}>Cerrar</button></footer></section></div>}
   </section>;
 }

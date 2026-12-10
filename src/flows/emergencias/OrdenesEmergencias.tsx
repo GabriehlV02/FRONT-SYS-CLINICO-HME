@@ -1,3 +1,4 @@
+﻿import Icon from "../../radius/componentes/Icono";
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { useRef, useState } from "react";
@@ -59,6 +60,7 @@ export function OrdenesEmergencias({
       <header className="em-panel-titulo">
         <div>
           <h3>
+            {enfermeria && <span className="em-ordenes-titulo-icono" aria-hidden="true"><Icon name={soloMedicamentos ? "package" : "clipboardMedical"} size={19} /></span>}
             {titulo || (soloMedicamentos ? "Medicamentos indicados" : enfermeria
               ? "Indicaciones médicas para enfermería"
               : "Órdenes e indicaciones emitidas")}
@@ -76,7 +78,7 @@ export function OrdenesEmergencias({
       </div>}
       <div className="em-ordenes-lista">
       {!filtradas.length && (
-        <p className="em-vacio">{ordenesVisibles.length ? 'No hay registros con este estado.' : soloMedicamentos ? 'Los medicamentos recetados por el médico aparecerán aquí.' : 'Las indicaciones del médico aparecerán aquí al guardarse.'}</p>
+        <div className="em-vacio em-ordenes-vacio"><span aria-hidden="true"><Icon name={soloMedicamentos ? "package" : "clipboardMedical"} size={24} /></span><strong>{ordenesVisibles.length ? "Sin registros en este estado" : soloMedicamentos ? "Sin medicamentos indicados" : "Sin indicaciones"}</strong><small>{ordenesVisibles.length ? "Prueba con otro filtro." : "Aparecerán cuando el médico las registre."}</small></div>
       )}
       {[...filtradas].reverse().map((orden) => (
         <OrdenTarjeta

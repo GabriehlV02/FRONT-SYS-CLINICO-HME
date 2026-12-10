@@ -1,3 +1,6 @@
+﻿import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { mensajeErrorExportacion } from "./mensajeErrorExportacion";
 import { ExportarReporteEmergencia } from "./ExportarReporteEmergencia";
 ﻿import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
@@ -23,6 +26,7 @@ import "./ResumenPacienteEmergencias.css";
 import "./EditarPacienteEmergencias.css";
 import "./AtencionEmergenciasSerena.css";
 import "./ReportesEmergencia.css";
+import "./TratamientoEnfermeriaDiseno.css";
 import { cubiculosEmergencias, nombreCubiculo } from "./cubiculos";
 import { OrdenesEmergencias } from "./OrdenesEmergencias";
 import { MedicamentosPaciente } from "./MedicamentosPaciente";
@@ -1348,7 +1352,7 @@ export function TriajeEmergenciasView({
       const generado = await generarReporteTurnoVertical(hojasSolicitadas, abrirPrevisualizacion);
       if (generado && !abrirPrevisualizacion) setErrorReporte("");
     } catch (causa) {
-      const mensaje = causa instanceof Error ? causa.message : "No se pudo generar el PDF. Intenta nuevamente.";
+      const mensaje = mensajeErrorExportacion(causa);
       setErrorReporte(mensaje);
       setAviso(mensaje);
     } finally {
@@ -1368,7 +1372,7 @@ export function TriajeEmergenciasView({
       const instante = new Date(valor).getTime();
       return Number.isFinite(instante) && instante >= desde && instante <= hasta;
     };
-    const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const ancho = pdf.internal.pageSize.getWidth();
     const alto = pdf.internal.pageSize.getHeight();
@@ -2794,7 +2798,7 @@ export function TriajeEmergenciasView({
                         <button type="button" className="em-primario" onClick={() => { setErrorReporte(""); setPdfPreparado(null); setHojasReportePendientes(["signos", "balance", "tratamiento", "enfermeria"]); }}><Icon name="download" size={17} /> Exportar PDF</button>
                       </header>
                       <div className="em-reportes-datos">
-                        <div className="em-reportes-paciente"><span>Paciente</span><strong>{nombrePaciente(cuenta)}</strong><small>{cuenta.identidad?.documento ? `CI ${cuenta.identidad.documento}` : "Sin documento"}</small></div>
+                        <div className="em-reportes-paciente"><span className="em-reportes-identidad-icono" aria-hidden="true"><Icon name="patient" size={23} /></span><span>Paciente</span><strong>{nombrePaciente(cuenta)}</strong><small>{cuenta.identidad?.documento ? `CI ${cuenta.identidad.documento}` : "Sin documento"}</small></div>
                         <div className="em-reportes-metrica" title="Registros de medicamentos e insumos aplicados"><strong>{eventosInsumosEmergencia.length}</strong><span>Aplicaciones</span></div>
                         <div className="em-reportes-metrica" title="Consumos de productos registrados en la cuenta"><strong>{cuenta.consumos.filter((consumo) => consumo.tipo !== "servicio").length}</strong><span>Consumos</span></div>
                       </div>

@@ -17,7 +17,12 @@
 .epicrisis-panel input { min-height: 43px; padding: 10px 12px; }
 .epicrisis-panel textarea { padding: 12px 14px; resize: vertical; line-height: 1.65; }
 .epicrisis-panel :is(input, textarea):focus { outline: 3px solid #8bcdf940; outline-offset: 1px; border-color: #48a9d4; }
-.epicrisis-secciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.epicrisis-secciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.epicrisis-seccion > label { display: grid; gap: 10px; font-size: 13px; }
+.epicrisis-seccion > label > span { display: flex; align-items: center; gap: 9px; color: #1e5d85; font-size: 14px; font-weight: 750; }
+.epicrisis-seccion > label > span b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: #0987bc; background: #e0f2fd; font-size: 11px; }
+.epicrisis-seccion > label > small { color: #647f92; line-height: 1.5; }
+.epicrisis-panel .epicrisis-actualizar { padding: 9px 14px; border: 1px solid #bbdbe9; border-radius: 8px; background: #f0f8fc; color: #246583; cursor: pointer; }
 .epicrisis-seccion { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px; border: 1px solid #cce3f1; border-radius: 12px; background: linear-gradient(145deg, #f5fbff, #fff); }
 .epicrisis-seccion > span { display: flex; align-items: center; gap: 9px; color: #1e5d85; font-size: 14px; font-weight: 750; }
 .epicrisis-seccion > span b { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; color: #0987bc; background: #e0f2fd; font-size: 11px; }

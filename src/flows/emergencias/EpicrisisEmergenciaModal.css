@@ -35,6 +35,9 @@
 .sistema-app .em-epicrisis-editor h3 { padding-bottom: 14px; border-bottom: 1px solid #e5edf3; }
 .em-epicrisis-pasos { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .em-epicrisis-pasos > span { color: #72899a; font-size: 12px; }
+.em-epicrisis-campo-clinico { display: grid; gap: 14px; }
+.sistema-app .em-epicrisis-editor .em-epicrisis-campo-clinico small { color: #647f92; font-size: 12px; font-weight: 400; line-height: 1.5; }
+.sistema-app .em-epicrisis-editor textarea[readonly], .epicrisis-panel textarea[readonly] { background: #f1f7fa; color: #4a6a80; min-height: 90px; }
 .sistema-app .em-epicrisis-editor .em-epicrisis-nota-impresion { margin: 0 0 18px; color: #647d90; font-size: 12px; line-height: 1.6; }
 .sistema-app .em-epicrisis-editor > footer { position: sticky; bottom: 0; z-index: 2; padding: 12px 20px; box-shadow: 0 -4px 16px #244c6608; }
 @media(max-width:850px) {

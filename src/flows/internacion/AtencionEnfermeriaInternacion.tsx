@@ -375,7 +375,7 @@ export function AtencionEnfermeriaInternacion({
 
   return (
     <section
-      className={`enfermeria-paciente${unidad === "uci" ? " enfermeria-paciente-uci" : " enfermeria-vista-serena"}`}
+      className={`enfermeria-paciente enfermeria-vista-serena${unidad === "uci" ? " enfermeria-paciente-uci" : ""}`}
       aria-labelledby="enfermeria-paciente-titulo"
     >
       <button
@@ -443,13 +443,13 @@ export function AtencionEnfermeriaInternacion({
       </section>
       <section className="enfermeria-paciente-flujo">
         <nav className="enfermeria-flujo-nav" aria-label="Secciones de enfermería del paciente">
-          <button type="button" className={seccionPaciente === "ingreso" ? "activo" : ""} aria-current={seccionPaciente === "ingreso" ? "page" : undefined} onClick={() => setSeccionPaciente("ingreso")}><span aria-hidden="true"><Icon name="home" size={17} /></span>{unidad === "uci" ? "Ingreso del paciente" : "Evolución del paciente"}</button>
+          <button type="button" className={seccionPaciente === "ingreso" ? "activo" : ""} aria-current={seccionPaciente === "ingreso" ? "page" : undefined} onClick={() => setSeccionPaciente("ingreso")}><span aria-hidden="true"><Icon name="home" size={17} /></span>Evolución del paciente</button>
           <button type="button" className={seccionPaciente === "atencion" ? "activo" : ""} aria-current={seccionPaciente === "atencion" ? "page" : undefined} onClick={() => setSeccionPaciente("atencion")}><span aria-hidden="true"><Icon name="stethoscope" size={17} /></span>Atención del paciente</button>
           <button type="button" className={seccionPaciente === "reportes" ? "activo" : ""} aria-current={seccionPaciente === "reportes" ? "page" : undefined} onClick={() => setSeccionPaciente("reportes")}><span aria-hidden="true"><Icon name="clipboardMedical" size={17} /></span>Reportes</button>
 
         </nav>
         {seccionPaciente === "reportes" && <ReportesEnfermeriaInternacion key={paciente.id} paciente={paciente} evoluciones={evoluciones} signos={signos} balance={balance} campos={camposRegistroSignos} servicio={unidad === "uci" ? "UCI" : "Internación"} turno={turnoSeleccionado} />}
-        {seccionPaciente === "ingreso" && unidad !== "uci" && (
+        {seccionPaciente === "ingreso" && (
           <section className="enfermeria-paciente-subvistas">
           <section className="enfermeria-evolucion">
             <div className="enfermeria-evolucion-layout">
@@ -535,7 +535,7 @@ export function AtencionEnfermeriaInternacion({
         {seccionPaciente === "atencion" && <section className="enfermeria-paciente-subvistas">
         {errorLaboratorio && <p role="alert">{errorLaboratorio}</p>}
           <div className="enfermeria-atencion-seguimiento">
-            <InsumosEnfermeriaPanel onUtilizar={async (item, cantidad) => {
+            <InsumosEnfermeriaPanel contexto={unidad === "uci" ? "uci" : "internacion"} onUtilizar={async (item, cantidad) => {
               try {
                 guardarEvolucionEnfermeriaInternacion(paciente.id, {
                   texto: `Insumo utilizado: ${item.nombre}. Cantidad: ${cantidad} ${item.unidad}.`,

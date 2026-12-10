@@ -1,4 +1,6 @@
-﻿import type { RegistroInternacion, EvolucionEnfermeriaInternacion, RegistroBalanceInternacion, TomaSignosInternacion } from './registroInternaciones';
+﻿import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import type { RegistroInternacion, EvolucionEnfermeriaInternacion, RegistroBalanceInternacion, TomaSignosInternacion } from './registroInternaciones';
 import type { HojaReporteEmergencia } from '../emergencias/ExportarReporteEmergencia';
 
 export type DatosReporteEnfermeria = {
@@ -22,7 +24,7 @@ export async function crearReporteEnfermeriaInternacion(datos: DatosReporteEnfer
   const signos = filtrarPeriodoReporte(datos.signos, desde, hasta);
   const balances = filtrarPeriodoReporte(datos.balance, desde, hasta);
   const insumos = evoluciones.filter(esInsumoRegistrado);
-  const [{jsPDF}, {default:autoTable}] = await Promise.all([import('jspdf'),import('jspdf-autotable')]);
+
   const pdf = new jsPDF({unit:'mm',format:'a4'});
   let primera = true, logo: string | null = null;
   try { const r = await fetch('/logo-hospital-reportes.png'); if(r.ok) logo = await new Promise<string>((resolve,reject) => {const lector = new FileReader();lector.onload=()=>resolve(String(lector.result));lector.onerror=reject;void r.blob().then(blob=>lector.readAsDataURL(blob),reject);}); } catch { /* Text header remains available. */ }

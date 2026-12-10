@@ -1,4 +1,4 @@
-import { useInternacionesVinculadas } from "./useInternacionesVinculadas";
+﻿import { useInternacionesVinculadas } from "./useInternacionesVinculadas";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AtencionEnfermeriaInternacion } from "./AtencionEnfermeriaInternacion";
 import Icon from "../../radius/componentes/Icono";
@@ -128,6 +128,7 @@ export function EnfermeraInternacionView({ subvista, unidad = "internacion", sol
       <AtencionEnfermeriaInternacion
         key={pacienteAtendido.id}
         paciente={pacienteAtendido}
+        unidad={unidad}
         onVolver={() => setAtencionId(null)}
       />
     );
@@ -209,9 +210,10 @@ export function EnfermeraInternacionView({ subvista, unidad = "internacion", sol
           {subvista === "internados" && (
             <button
               type="button"
+              disabled={!pendientes.length}
               onClick={() => pendientes[0] && setSeleccionada(pendientes[0])}
             >
-              <Icon name="plus" size={17} /> Internar paciente
+              <Icon name="plus" size={17} /> {unidad === "uci" ? "Recibir paciente UCI" : "Internar paciente"}
             </button>
           )}
         </div>
@@ -286,11 +288,11 @@ export function EnfermeraInternacionView({ subvista, unidad = "internacion", sol
                 </button>
               </article>
           )
-        ) : !busqueda ? null : (
+        ) : (
           <div className="internacion-listado-vacio">
             <Icon name="patient" size={26} />
-            <strong>No se encontraron coincidencias</strong>
-            <small>Prueba con otro nombre, CI, sala o cama.</small>
+            <strong>{busqueda ? "No se encontraron coincidencias" : unidad === "uci" ? "No hay pacientes activos en UCI" : "No hay pacientes internados"}</strong>
+            <small>{busqueda ? "Prueba con otro nombre, CI, sala o cama." : "Los pacientes aparecerán al confirmar su ingreso en esta unidad."}</small>
           </div>
         )}
         {subvista === "altas" && (

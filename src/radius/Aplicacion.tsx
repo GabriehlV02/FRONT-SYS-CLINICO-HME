@@ -1,4 +1,4 @@
-import EnfermeriaAdministradoraView from '../flows/triaje/EnfermeriaAdministradoraView';
+﻿import EnfermeriaAdministradoraView from '../flows/triaje/EnfermeriaAdministradoraView';
 import { ErrorAplicacion } from "./componentes/ErrorAplicacion";
 import { InventarioActivos } from "../flows/emergencias/InventarioActivos";
 import React, {
@@ -183,11 +183,6 @@ const MedicoTerapiaIntensivaView = lazy(() =>
 const TerapiaIntensivaView = lazy(() =>
   import("../flows/internacion/TerapiaIntensivaView").then((m) => ({
     default: m.TerapiaIntensivaView,
-  })),
-);
-const RegistroEnfermeriaTerapiaView = lazy(() =>
-  import("../flows/internacion/RegistroEnfermeriaTerapiaView").then((m) => ({
-    default: m.RegistroEnfermeriaTerapiaView,
   })),
 );
 const InsumosEnfermeriaPanel = lazy(() =>
@@ -2244,7 +2239,7 @@ export default function Aplicacion() {
                   <div className="internacion-subvistas-acciones" ref={setAccionesActivosServicios} />
                 </div>
                 <div className="uci-atencion-contenido">
-                  {subvistaTerapia === "registro-enfermeria" ? <><EnfermeraInternacionView subvista="internados" unidad="uci" soloPendientes /><RegistroEnfermeriaTerapiaView /></> : subvistaTerapia === "monitorizacion" ? <TerapiaIntensivaView /> : subvistaTerapia === "inventario" ? <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="uci" ocultarTitulo accionesEn={accionesActivosServicios} /> : subvistaTerapia === "activos" ? <InventarioActivos area="Enfermería de terapia intensiva" areaId="uci" accionesEn={accionesActivosServicios} /> : <EnfermeraInternacionView subvista="altas" unidad="uci" />}
+                  {subvistaTerapia === "registro-enfermeria" ? <EnfermeraInternacionView subvista="internados" unidad="uci" /> : subvistaTerapia === "monitorizacion" ? <TerapiaIntensivaView /> : subvistaTerapia === "inventario" ? <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="uci" ocultarTitulo accionesEn={accionesActivosServicios} /> : subvistaTerapia === "activos" ? <InventarioActivos area="Enfermería de terapia intensiva" areaId="uci" accionesEn={accionesActivosServicios} /> : <EnfermeraInternacionView subvista="altas" unidad="uci" />}
                 </div>
               </section>
             ) : modulo === "ambulancia" ? (
@@ -2791,4 +2786,3 @@ export default function Aplicacion() {
     </main>
   );
 }
-

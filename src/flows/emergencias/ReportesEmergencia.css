@@ -31,3 +31,39 @@
 .sistema-app .em-reportes-estado { display:inline-block; border:1px solid #d4e5ef; border-radius:6px; padding:4px 7px; color:#396d89; background:#f2f8fc; white-space:nowrap; font-size:11px; }
 @media(max-width:600px) { .sistema-app .em-reportes-simple { padding:16px; gap:16px; } .sistema-app .em-reportes-datos { grid-template-columns:1fr 1fr; } .sistema-app .em-reportes-paciente { grid-column:1 / -1; } .sistema-app .em-reportes-simple .em-reportes-toolbar button { width:100%; } }
 @media print { .sistema-app .em-reportes-simple .em-reportes-toolbar button { display:none!important; } }
+/* Report cards share the clinical workspace's blue, teal and violet accents. */
+.sistema-app .em-panel.em-reportes-simple { border:1px solid #bfddec; border-top:3px solid #148fb8; border-radius:15px; background:#fff; box-shadow:0 5px 18px #225b7c08; }
+.sistema-app .em-reportes-simple > .em-reportes-toolbar { padding:16px 18px; border:1px solid #d8eaf4; border-radius:12px; background:linear-gradient(110deg,#eff9fe,#fbfdff 75%); }
+.sistema-app .em-reportes-simple .em-reportes-icono { width:46px; height:46px; border:1px solid #148ab0; border-radius:12px; color:#fff; background:linear-gradient(140deg,#1b94bd,#0a7ea2); box-shadow:0 4px 10px #168cb522; }
+.sistema-app .em-reportes-simple .em-reportes-titulo h3 { font-size:18px; color:#1d5375; font-weight:700; }
+.sistema-app .em-reportes-simple .em-reportes-titulo > div > span { color:#7192a6; font-size:11px; }
+.sistema-app .em-reportes-simple .em-reportes-toolbar button { border:1px solid #117f9f; border-radius:9px; color:#fff; background:linear-gradient(130deg,#1791b8,#087f9c); min-height:43px; padding:11px 17px; box-shadow:0 4px 9px #1189a823; }
+.sistema-app .em-reportes-simple .em-reportes-toolbar button:hover { background:#0b7392; box-shadow:0 5px 13px #1189a830; }
+.sistema-app .em-reportes-simple .em-reportes-datos { grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(150px,.65fr)); gap:14px; }
+.sistema-app .em-reportes-simple .em-reportes-paciente { position:relative; padding:18px 18px 18px 76px; min-height:103px; box-sizing:border-box; border:1px solid #c8e2f1; border-left:3px solid #4ca6ce; border-radius:12px; background:linear-gradient(110deg,#edf8fe,#f8fcff); }
+.sistema-app .em-reportes-simple .em-reportes-paciente > .em-reportes-identidad-icono { position:absolute; top:50%; left:16px; transform:translateY(-50%); display:grid; place-items:center; width:42px; height:44px; border:1px solid #c1e3f3; border-radius:12px; color:#2d91b7; background:#dff2fc; }
+.sistema-app .em-reportes-simple .em-reportes-paciente > strong { font-size:16px; color:#245b7b; }
+.sistema-app .em-reportes-simple .em-reportes-paciente > span:not(.em-reportes-identidad-icono) { color:#668da4; font-size:10px; font-weight:600; }
+.sistema-app .em-reportes-simple .em-reportes-paciente > small { color:#7c99aa; font-size:11px; }
+.sistema-app .em-reportes-simple .em-reportes-metrica { position:relative; gap:6px; border:1px solid #c6e5dc; border-top:3px solid #45a58d; border-radius:12px; background:linear-gradient(150deg,#effaf5,#f9fdfb); }
+.sistema-app .em-reportes-simple .em-reportes-metrica > strong { font-size:30px; color:#2b927b; font-weight:700; }
+.sistema-app .em-reportes-simple .em-reportes-metrica > span { font-size:11px; color:#609487; font-weight:500; }
+.sistema-app .em-reportes-simple .em-reportes-metrica:nth-child(3) { border-color:#ded3ed; border-top:3px solid #a38ac6; background:linear-gradient(150deg,#f7f1fc,#fdfbff); }
+.sistema-app .em-reportes-simple .em-reportes-metrica:nth-child(3) > strong { color:#8c6bb5; }
+.sistema-app .em-reportes-simple .em-reportes-metrica:nth-child(3) > span { color:#9b87b3; }
+.sistema-app .em-reportes-simple .em-reportes-metrica:nth-child(4) { border-color:#cce2f1; border-top-color:#61a4cf; background:#f1f8fd; }
+.sistema-app .em-reportes-simple .em-reportes-metrica:nth-child(4) > strong { color:#488cb7; }
+.sistema-app .em-reportes-simple .em-reportes-metrica:nth-child(4) > span { color:#789db6; }
+.sistema-app .em-reportes-simple .em-reporte-seccion > header { padding-bottom:8px; border-bottom:1px solid #e4edf4; }
+.sistema-app .em-reportes-simple .em-reporte-seccion h4 { color:#2c5e7b; font-size:14px; }
+.sistema-app .em-reportes-simple .em-reportes-contador { min-width:27px; min-height:27px; border:1px solid #c8e4f1; border-radius:8px; color:#2588ac; background:#e9f6fc; font-weight:650; }
+.sistema-app .em-reportes-simple .em-reportes-vacio { min-height:156px; box-sizing:border-box; align-content:center; gap:9px; padding:24px 16px; border:1px dashed #bfddeb; border-radius:12px; background:linear-gradient(140deg,#f2faff,#fcfeff 65%); }
+.sistema-app .em-reportes-simple .em-reportes-vacio > span { width:50px; height:50px; margin-bottom:3px; border:1px solid #c4e4f3; border-radius:15px; color:#56a6c8; background:#e2f3fc; box-shadow:0 3px 8px #2a8fb00a; }
+.sistema-app .em-reportes-simple .em-reportes-vacio strong { font-size:14px; color:#507d95; font-weight:600; }
+.sistema-app .em-reportes-simple .em-reportes-vacio small { font-size:11px; color:#8aa3b2; }
+.sistema-app .em-reportes-simple .em-reporte-tabla th { background:#286581; color:#fff; font-size:10px; padding:13px 12px; }
+.sistema-app .em-reportes-simple .em-reporte-tabla td { padding:14px 12px; border-bottom-color:#e0edf4; }
+.sistema-app .em-reportes-simple .em-reporte-tabla tbody tr:nth-child(even) { background:#f5fafd; }
+.sistema-app .em-reportes-simple .em-reportes-estado { border-color:#bfe2d8; background:#eef9f4; color:#3a8c74; border-radius:7px; }
+@media(max-width:700px) { .sistema-app .em-reportes-simple .em-reportes-datos { grid-template-columns:1fr 1fr; } .sistema-app .em-reportes-simple .em-reportes-paciente { grid-column:1 / -1; } }
+@media(max-width:600px) { .sistema-app .em-reportes-simple > .em-reportes-toolbar { padding:14px; } .sistema-app .em-reportes-simple .em-reportes-paciente { padding-left:70px; } .sistema-app .em-reportes-simple .em-reportes-paciente > strong { font-size:14px; } }

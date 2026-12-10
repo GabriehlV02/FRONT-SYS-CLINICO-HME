@@ -157,3 +157,47 @@
 .em-tratamiento-detalle > footer { display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid #e0ebf1; }
 .em-tratamiento-detalle > footer button { min-height: 40px; padding: 0 18px; border: 1px solid #bcd9e8; border-radius: 8px; color: #126d99; background: #f4f9fc; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
 @media (max-width: 600px) { .em-tratamiento-detalle { padding: 18px; } .em-tratamiento-detalle dl { grid-template-columns: 1fr; } .em-tratamiento-detalle dl > div:nth-child(even) { border-left: 0; } }
+/* Treatment history: clear hierarchy, integrated filters and readable records. */
+.sistema-app .em-tratamiento-paciente { padding:0; gap:0; overflow:hidden; border:1px solid #bfddeb; border-top:3px solid #138eb7; border-radius:15px; background:#fff; box-shadow:0 5px 18px #205c7c08; }
+.sistema-app .em-tratamiento-paciente > .em-tratamiento-encabezado { padding:18px 20px; margin:0; min-height:0; border-bottom:1px solid #dcebf3; background:linear-gradient(115deg,#eff9fe,#fff 70%); flex-wrap:wrap; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-titulo-icono { width:44px; height:44px; flex-basis:44px; border:1px solid #218eb8; border-radius:12px; background:linear-gradient(145deg,#1a8cb8,#077f9e); color:#fff; box-shadow:0 3px 9px #168bb520; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-titulo-grupo small { color:#5d92ad; font-size:9px; font-weight:650; letter-spacing:.08em; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-titulo-grupo h3 { color:#1b5375; font-size:18px; font-weight:700; margin:3px 0 0; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-cabecera-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-conteo { gap:7px; padding:8px 11px; border:1px solid #c0dfeb; border-radius:9px; color:#287ba1; background:#e6f5fc; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-conteo strong { color:#1787af; font-size:18px; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-conteo span { color:#5a8aa2; font-size:10px; }
+.sistema-app .em-tratamiento-paciente .em-hoja-tratamiento { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:10px 15px; border:1px solid #167c9e; border-radius:9px; background:#167c9e; color:#fff; font-size:12px; font-weight:600; cursor:pointer; }
+.sistema-app .em-tratamiento-paciente .em-hoja-tratamiento:hover:not(:disabled) { background:#106781; }
+.sistema-app .em-tratamiento-paciente .em-hoja-tratamiento:disabled { background:#f0f5f8; color:#9bb0bd; border-color:#dce7ee; cursor:not-allowed; opacity:1; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-herramientas { display:grid; grid-template-columns:minmax(220px,1fr) minmax(180px,240px) auto; gap:16px; padding:18px 20px; border-bottom:1px solid #e4edf4; background:#fbfdff; align-items:end; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-herramientas label { display:grid; gap:7px; color:#628298; font-size:11px; font-weight:600; min-width:0; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-buscar > span { display:flex; align-items:center; gap:9px; border:1px solid #c8dfea; border-radius:9px; background:#fff; padding-left:12px; color:#5392b0; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-buscar input { flex:1; min-width:0; width:100%; border:0; background:transparent; box-shadow:none; min-height:42px; padding:10px 12px 10px 0; color:#345c76; font-size:13px; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-buscar > span:focus-within { outline:2px solid #94cde4; outline-offset:1px; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-herramientas select { min-height:44px; border:1px solid #c8dfea; border-radius:9px; background:#fff; color:#345c76; padding:10px 12px; font-size:12px; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-resultado { display:flex; align-items:center; gap:12px; min-height:44px; color:#8299a9; font-size:11px; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-resultado button { padding:6px 9px; min-height:30px; border:1px solid #c7e0ed; border-radius:7px; color:#307b9e; background:#edf7fc; font-size:11px; cursor:pointer; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll { margin:18px 20px 20px; border:1px solid #d1e5ef; border-radius:11px; box-shadow:none; overflow:auto; scrollbar-width:thin; scrollbar-color:#9ec9db #f0f7fb; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll table { min-width:850px; width:100%; border-collapse:collapse; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll th { padding:13px 15px; background:#286581; color:#fff; font-size:10px; font-weight:650; text-align:left; letter-spacing:.02em; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll td { padding:15px; border-bottom:1px solid #e2edf4; vertical-align:middle; background:transparent; font-size:12px; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll tbody tr:nth-child(even) { background:#f7fbfe; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll tbody tr:hover { background:#edf7fc; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll tbody tr:last-child td { border-bottom:0; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll td:nth-child(2) > strong { display:block; color:#2c5874; font-size:13px; font-weight:600; line-height:1.5; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-tipo { display:inline-block; margin-bottom:6px; padding:3px 7px; border:1px solid #cee4ef; border-radius:6px; color:#3d85a6; background:#edf7fc; font-size:10px; font-weight:500; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-tipo.tipo-insumos { border-color:#c5e4db; color:#32846e; background:#eff9f4; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-tipo.tipo-recetas,.sistema-app .em-tratamiento-paciente .em-tratamiento-tipo.tipo-suministraciones { border-color:#dcd2ee; color:#8565ae; background:#f6f1fc; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll td:nth-child(3) { min-width:0; max-width:none; white-space:normal; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-cantidad { display:inline-block; padding:5px 8px; border-radius:7px; background:#eef5fa; color:#416f8a; font-size:11px; font-weight:600; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-scroll td:nth-child(4) { color:#59788d; font-size:12px; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-ver { border:1px solid #b8dce9; border-radius:8px; color:#237d9f; background:#eaf7fc; font-size:11px; font-weight:600; white-space:nowrap; transform:none; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-ver:hover { background:#d9f0fa; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-sin-registros { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; min-height:170px; margin:18px 20px 20px; padding:24px 16px; border:1px dashed #c9dfec; border-radius:12px; background:linear-gradient(145deg,#f6fbfe,#fcfeff); text-align:center; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-sin-registros > span { display:grid; place-items:center; width:50px; height:50px; margin-bottom:3px; border:1px solid #d3eaf5; border-radius:15px; color:#6eafca; background:#e9f5fc; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-sin-registros strong { color:#527d95; font-size:14px; font-weight:600; }
+.sistema-app .em-tratamiento-paciente .em-tratamiento-sin-registros small { color:#8a9eac; font-size:12px; line-height:1.5; }
+.sistema-app .em-tratamiento-paciente :is(button,input,select):focus-visible { outline:3px solid #85c6df; outline-offset:3px; }
+@media(max-width:1000px) { .sistema-app .em-tratamiento-paciente .em-tratamiento-herramientas { grid-template-columns:minmax(0,1fr) minmax(180px,.6fr); } .sistema-app .em-tratamiento-paciente .em-tratamiento-resultado { grid-column:1 / -1; min-height:25px; } }
+@media(max-width:600px) { .sistema-app .em-tratamiento-paciente .em-tratamiento-herramientas { grid-template-columns:1fr; padding:16px; gap:12px; } .sistema-app .em-tratamiento-paciente > .em-tratamiento-encabezado { padding:16px; } .sistema-app .em-tratamiento-paciente .em-tratamiento-titulo-grupo h3 { font-size:16px; } .sistema-app .em-tratamiento-paciente .em-tratamiento-cabecera-acciones { width:100%; justify-content:space-between; } .sistema-app .em-tratamiento-paciente .em-tratamiento-cabecera-acciones .em-hoja-tratamiento { width:auto; } .sistema-app .em-tratamiento-paciente .em-tratamiento-scroll,.sistema-app .em-tratamiento-paciente .em-tratamiento-sin-registros { margin:16px; } }

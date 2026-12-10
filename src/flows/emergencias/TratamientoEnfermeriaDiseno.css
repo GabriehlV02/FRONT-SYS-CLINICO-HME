@@ -1,0 +1,38 @@
+﻿/* Treatment workspace with clear, restrained color families. */
+.sistema-app .em-seccion-tratamiento-paciente .em-tratamiento-con-indicaciones { gap:18px; align-items:start; }
+.sistema-app .em-seccion-tratamiento-paciente .em-tratamiento-principal { gap:18px; }
+.sistema-app .em-seccion-tratamiento-paciente .em-buscador-tratamiento-unificado { padding:20px; border:1px solid #bcddec; border-top:3px solid #178fb8; border-radius:14px; background:linear-gradient(120deg,#f1faff,#fff 70%); box-shadow:0 4px 14px #24658307; }
+.sistema-app .em-seccion-tratamiento-paciente .em-buscador-tratamiento-unificado > h3 { display:flex; align-items:center; gap:10px; color:#205d80; font-size:16px; margin:0 0 8px; }
+.sistema-app .em-seccion-tratamiento-paciente .em-buscador-tratamiento-unificado > h3 > svg { box-sizing:content-box; padding:9px; border:1px solid #bce2f1; border-radius:10px; color:#1484ad; background:#def2fc; }
+.sistema-app .em-seccion-tratamiento-paciente .em-tratamiento-ayuda { margin:0 0 16px; color:#6c8a9f; font-size:12px; }
+.sistema-app .em-seccion-tratamiento-paciente .em-tratamiento-busqueda { color:#4c7490; font-size:12px; gap:8px; }
+.sistema-app .em-seccion-tratamiento-paciente .em-tratamiento-busqueda input { min-height:46px; border:1px solid #a9d3e8; border-radius:9px; background:#fff; color:#315c79; padding:11px 13px; font-size:13px; box-shadow:0 2px 4px #23567603; }
+.sistema-app .em-seccion-tratamiento-paciente .em-buscador-tratamiento-unificado > small { display:block; margin-top:12px; padding:8px 11px; border:1px solid #d0e7f3; border-radius:7px; background:#eaf6fc; color:#57829c; font-size:11px; }
+.sistema-app .em-seccion-tratamiento-paciente .em-medicamentos-paciente > .em-ordenes-panel { padding:20px; border:1px solid #b7deda; border-top:3px solid #1c9c92; border-radius:14px; background:#fff; box-shadow:0 4px 14px #24658307; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-panel > .em-panel-titulo { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:0 0 14px; margin:0 0 14px; border-bottom:1px solid #e1ecf3; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-panel > .em-panel-titulo h3 { display:flex; align-items:center; gap:10px; margin:0; color:#245873; font-size:16px; font-weight:650; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-titulo-icono { display:grid; place-items:center; width:35px; height:35px; flex:0 0 auto; border:1px solid #bfe2dc; border-radius:10px; background:#e6f5f1; color:#248f7c; }
+.sistema-app .em-seccion-tratamiento-paciente .em-panel-titulo > b { padding:6px 10px; border:1px solid #ecd7aa; border-radius:18px; color:#9d7227; background:#fff6e4; font-size:11px; font-weight:600; white-space:nowrap; }
+.sistema-app .em-seccion-tratamiento-paciente .em-indicaciones-lateral { height:auto; max-height:none; border:1px solid #d5cee8; border-top:3px solid #8b75b8; border-radius:14px; background:#fff; box-shadow:0 4px 14px #24658307; }
+.sistema-app .em-seccion-tratamiento-paciente .em-indicaciones-lateral > .em-ordenes-panel { height:auto; padding:20px; background:linear-gradient(145deg,#fbf9ff,#fff 60%); }
+.sistema-app .em-seccion-tratamiento-paciente .em-indicaciones-lateral .em-ordenes-titulo-icono { border-color:#d6cbed; color:#8564af; background:#f0eafa; }
+.sistema-app .em-seccion-tratamiento-paciente .em-indicaciones-lateral .em-ordenes-lista { max-height:480px; overflow:auto; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-filtros { display:flex; flex-wrap:wrap; gap:8px; padding-bottom:14px; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-filtros button { display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:7px 11px; border:1px solid #d6e5ef; border-radius:9px; color:#55778e; background:#f5f9fc; font-size:11px; font-weight:500; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-filtros button > span { display:grid; place-items:center; min-width:20px; min-height:20px; border-radius:6px; background:#e7eff5; color:#6a879b; font-size:10px; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-filtros button[aria-pressed=true] { border-color:#2589b0; color:#fff; background:#2589b0; font-weight:600; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-filtros button:nth-child(2)[aria-pressed=true] { border-color:#bd8b35; background:#bd8b35; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-filtros button:nth-child(3)[aria-pressed=true] { border-color:#298d74; background:#298d74; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-filtros button[aria-pressed=true] > span { color:#fff; background:#ffffff26; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-lista > .em-ordenes-vacio { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; padding:23px 16px; margin:0; border:1px dashed #c9e2dc; border-radius:10px; color:#6e8e97; background:#f6fbf9; text-align:center; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-vacio > span { display:grid; place-items:center; width:42px; height:42px; margin-bottom:2px; border-radius:12px; color:#59a795; background:#e8f5ef; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-vacio strong { color:#4e7a74; font-size:13px; font-weight:600; }
+.sistema-app .em-seccion-tratamiento-paciente .em-ordenes-vacio small { color:#829ba4; font-size:11px; line-height:1.5; }
+.sistema-app .em-seccion-tratamiento-paciente .em-indicaciones-lateral .em-ordenes-vacio { border-color:#ddd3ec; background:#faf8fd; }
+.sistema-app .em-seccion-tratamiento-paciente .em-indicaciones-lateral .em-ordenes-vacio > span { color:#9b84bd; background:#efe9f8; }
+.sistema-app .em-seccion-tratamiento-paciente .em-indicaciones-lateral .em-ordenes-vacio strong { color:#7e6b99; }
+.sistema-app .em-seccion-tratamiento-paciente .em-orden-tarjeta { border-radius:11px; border-left:3px solid #e2b75e; background:#fffdf8; }
+.sistema-app .em-seccion-tratamiento-paciente .em-orden-tarjeta.estado-aplicada { border-left-color:#49aa8d; background:#f6fcf9; }
+.sistema-app .em-seccion-tratamiento-paciente .em-orden-tarjeta.estado-cancelada { border-left-color:#b0bbc5; background:#f7f9fa; }
+.sistema-app .em-seccion-tratamiento-paciente :is(button,input):focus-visible { outline:3px solid #8fc9e0; outline-offset:3px; }
+@media(max-width:650px) { .sistema-app .em-seccion-tratamiento-paciente .em-buscador-tratamiento-unificado,.sistema-app .em-seccion-tratamiento-paciente .em-medicamentos-paciente > .em-ordenes-panel,.sistema-app .em-seccion-tratamiento-paciente .em-indicaciones-lateral > .em-ordenes-panel { padding:16px; } .sistema-app .em-seccion-tratamiento-paciente .em-ordenes-panel > .em-panel-titulo h3 { font-size:14px; } }

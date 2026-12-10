@@ -80,3 +80,13 @@
 .sistema-app .em-cierre-emergencia .em-realizar-epicrisis small{display:block;color:#d8edf7;font-size:10px;font-weight:400;margin-top:5px}
 @media(max-width:850px){.em-epicrisis-cuerpo{grid-template-columns:1fr}.em-epicrisis-cuerpo>nav{display:none}.em-epicrisis-cuerpo>form{padding:14px}.em-epicrisis-modal>footer{flex-wrap:wrap;padding:14px}.em-epicrisis-modal footer>span{flex-basis:100%;margin-bottom:4px}}
 @media(max-width:600px){.em-epicrisis-modal{width:calc(100vw - 16px);height:calc(100dvh - 20px)}.em-epicrisis-modal>header{padding:18px}.em-epicrisis-modal h2{font-size:21px}.em-epicrisis-ficha>div,.em-epicrisis-grupo>div{grid-template-columns:1fr}.em-epicrisis-modal :is(.em-epicrisis-ficha,.em-epicrisis-grupo){padding:16px}.em-epicrisis-modal footer button{flex:1}.sistema-app .em-cierre-emergencia .em-realizar-epicrisis{width:100%}}
+.sistema-app .em-epicrisis-editor > header > button {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff;
+}
+.sistema-app .em-epicrisis-editor > header > button:hover {
+  background: #a91f1f;
+  border-color: #a91f1f;
+  color: #fff;
+}

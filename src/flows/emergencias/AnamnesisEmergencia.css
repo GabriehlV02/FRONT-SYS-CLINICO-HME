@@ -136,7 +136,7 @@
 }
 .em-medica .em-anamnesis .anamnesis-edicion {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -245,3 +245,9 @@
   color: #71889c;
   font-size: 11px;
 }
+.anamnesis-diagnostico-ingreso { min-width: 0; margin: 14px 0 0; padding: 12px; border: 1px solid #cce0ef; border-radius: 8px; }
+.anamnesis-diagnostico-ingreso legend { padding: 0 6px; font-weight: 700; color: #245576; }
+.anamnesis-diagnostico-ingreso .consulta-diagnostico-etiqueta { display: none; }
+.anamnesis-diagnostico-ingreso .consulta-diagnostico-resultados { list-style: none; padding: 0; max-height: 260px; overflow-y: auto; }
+.anamnesis-diagnostico-ingreso .consulta-diagnostico-resultados button { width: 100%; text-align: left; padding: 10px; }
+.anamnesis-diagnostico-ingreso .consulta-diagnostico-elegido { display: flex; justify-content: space-between; gap: 12px; align-items: center; }

@@ -22,3 +22,14 @@
 .em-indicaciones-historial small { color: #617d96; }
 @media (max-width: 800px) { .em-indicaciones-columnas { grid-template-columns: minmax(0, 1fr); height: auto; grid-auto-rows: 260px; } .em-indicaciones-registros { border-left: 0; border-top: 1px solid #d9e7f2; padding: 16px 0 0; } }
 @media (max-width: 480px) { .em-indicacion-linea { flex-wrap: wrap; } .em-indicacion-linea > button { margin-top: 0; } }
+.em-panel.em-indicaciones-medicas { border-top: 3px solid #1586b1; }
+.em-indicaciones-medicas > .em-panel-titulo { padding: 10px 14px; border-radius: 8px; background: linear-gradient(105deg,#e7f4fc,#f2faf8); }
+.em-indicaciones-medicas > .em-panel-titulo > b { padding: 5px 10px; border-radius: 16px; background: #d3eee9; color: #155c54; white-space: nowrap; }
+.em-indicaciones-medicas .em-indicaciones-columnas { height: auto; grid-auto-rows: auto; gap: 12px; margin-top: 12px; }
+.em-indicaciones-columnas > .em-indicaciones-editor,
+.em-indicaciones-columnas > .em-indicaciones-registros { padding: 12px; border: 1px solid #d1e4ef; border-radius: 9px; background: #f5faff; }
+.em-indicaciones-columnas > .em-indicaciones-registros { background: #f3faf8; border-color: #cce6df; }
+.em-indicaciones-registros h4 { color: #17645a; }
+.em-indicaciones-scroll, .em-indicaciones-borradores-scroll { max-height: 220px; }
+.em-indicaciones-registros .em-vacio { margin: 0; padding: 14px; border: 1px dashed #b8d7cf; border-radius: 6px; color: #496961; }
+.em-indicaciones-historial li::marker { color: #18776c; font-weight: 700; }

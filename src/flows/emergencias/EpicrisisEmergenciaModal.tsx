@@ -13,13 +13,26 @@ import './EpicrisisEmergenciaModal.css';
 const secciones=camposEpicrisisEmergencia.map(([id,titulo])=>({id,titulo,ayuda:seccionesEpicrisis.find(s=>s.id===id)!.ayuda.replace('internación','atención de emergencia')}));
 export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:CuentaEmergencia;onCerrar:()=>void;abrirSignos:()=>void}){
   const identidad=cuenta.identidad||{};
+  const [diagnosticosIngreso,setDiagnosticosIngreso] = useState('Cargando diagnóstico de ingreso…');
+  const [diagnosticosEgreso,setDiagnosticosEgreso] = useState('Cargando diagnósticos finales…');
   const [editando,setEditando] = useState(false);
   const [examen,setExamen] = useState('Cargando revisión por sistemas…');
   useEffect(() => {
     let activo = true;
-    apiEmergencias<{revision:Record<string,string>|null}>(`/${cuenta.id}/documentacion`)
-      .then(doc => { if (activo) setExamen(textoExamenFisicoRevision(doc.revision)); })
-      .catch(() => { if (activo) setExamen('No se pudo cargar la revisión por sistemas.'); });
+    apiEmergencias<{revision:Record<string,string>|null; anamnesis?:{impresion?:string}|null}>(`/${cuenta.id}/documentacion`)
+      .then(doc => { if (activo) {
+          setExamen(textoExamenFisicoRevision(doc.revision));
+          setDiagnosticosIngreso(doc.anamnesis?.impresion || 'Sin diagnóstico de ingreso registrado.');
+        } })
+      .catch(() => { if (activo) {
+          setExamen('No se pudo cargar la revisión por sistemas.');
+          setDiagnosticosIngreso('No se pudo cargar la anamnesis.');
+        } });
+    apiEmergencias<{codigo:string; nombre:string}[]>(`/${cuenta.id}/diagnosticos`)
+      .then(lista => {
+        if (activo) setDiagnosticosEgreso(lista.map(d=>`${d.codigo} · ${d.nombre}`).join('\n') || 'Sin diagnósticos finales seleccionados.');
+      })
+      .catch(() => { if (activo) setDiagnosticosEgreso('No se pudieron cargar los diagnósticos finales.'); });
     return () => { activo = false; };
   }, [cuenta.id]);
   const tomas = ordenarPorFecha(cuenta.signos);
@@ -33,7 +46,7 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:C
   const ingreso=fechaHoraEncabezado(cuenta.inicio);
   return <section className="em-epicrisis-modal em-epicrisis-editor" aria-label="Epicrisis">
     <header><button type="button" onClick={onCerrar}>← Volver a la atención</button></header>
-    <EncabezadoEpicrisis estudios={(cuenta.ordenes || []).filter(o=>o.estado !== 'cancelada').map(o=>({id:o.id,tipo:o.areaDestino || o.tipo,fecha:o.fecha,nombre:o.titulo,resultado:o.aplicaciones?.at(-1)?.observacion}))} completarExamen={cuenta.fin?undefined:()=>setEditando(true)} completarSignos={cuenta.fin?undefined:abrirSignos} examenIngreso={examen} signosIngreso={signos(tomas[0])} signosEgreso={signos(tomas.at(-1))} episodio={`emergencias:${cuenta.id}`} pacienteId={cuenta.pacienteId} documento={identidad.ci||identidad.documento||identidad.numeroDocumento||''} datos={{
+    <EncabezadoEpicrisis diagnosticos={{diagnosticosIngreso,diagnosticosEgreso}} estudios={(cuenta.ordenes || []).filter(o=>o.estado !== 'cancelada').map(o=>({id:o.id,tipo:o.areaDestino || o.tipo,fecha:o.fecha,nombre:o.titulo,resultado:o.aplicaciones?.at(-1)?.observacion}))} completarExamen={cuenta.fin?undefined:()=>setEditando(true)} completarSignos={cuenta.fin?undefined:abrirSignos} examenIngreso={examen} signosIngreso={signos(tomas[0])} signosEgreso={signos(tomas.at(-1))} episodio={`emergencias:${cuenta.id}`} pacienteId={cuenta.pacienteId} documento={identidad.ci||identidad.documento||identidad.numeroDocumento||''} datos={{
       paciente:nombrePaciente(cuenta),edad:edadEncabezado(identidad.nacimiento,ingreso),historiaClinica:identidad.historiaClinica||'',
       departamento:identidad.departamento||'',localidad:identidad.localidad||identidad.ciudad||'',
       fechaIngreso:ingreso,fechaEgreso:fechaHoraEncabezado(cuenta.fin||''),servicio:'Emergencias',

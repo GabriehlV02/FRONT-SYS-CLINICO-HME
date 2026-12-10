@@ -111,3 +111,13 @@
 .sistema-app .em-internacion-diagnostico > small { display: block; margin-top: 9px; color: #658297; font-size: 12px; line-height: 1.6; }
 .sistema-app .em-internacion-diagnostico > p { padding: 10px 12px; margin: 12px 0 0; border: 1px solid #cee5f4; border-radius: 8px; background: #fff; color: #356a89; font-size: 13px; overflow-wrap: anywhere; }
 .sistema-app .em-internacion-diagnostico .consulta-diagnostico-resultados { position: static; max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.sistema-app .em-medica .em-revision-registro > .consulta-revision-sistemas { border-top: 3px solid #1485ac; }
+.sistema-app .em-medica .em-revision-registro > .consulta-revision-sistemas > summary { padding: 12px 16px; background: linear-gradient(105deg,#e4f3fc,#eef9f5); color: #174e6b; }
+.sistema-app .em-medica .em-revision-registro .revision-tabla thead th { background: #236485; text-align: left; }
+.sistema-app .em-medica .em-revision-registro .revision-tabla thead th:nth-child(2) { background: #236d65; text-align: center; }
+.sistema-app .em-medica .em-revision-registro .revision-tabla tbody th { font-size: 13px; color: #244f68; }
+.sistema-app .em-medica .em-revision-registro .revision-tabla tbody tr:has(input:checked) :is(th,td) { background: #e8f6ef; }
+.sistema-app .em-medica .em-revision-registro .revision-tabla tbody tr:has(input:checked) th { box-shadow: inset 3px 0 #278467; }
+.sistema-app .em-medica .em-revision-registro .revision-tabla input[type=checkbox]:checked { background: #20785e; border-color: #20785e; }
+.sistema-app .em-medica .em-revision-registro > .em-primario { background: #076d94; border-color: #076d94; color: white; }
+.sistema-app .em-medica .em-revision-registro > .em-primario:hover:not(:disabled) { background: #095775; }

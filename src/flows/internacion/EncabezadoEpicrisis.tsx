@@ -1,4 +1,5 @@
 import { EstudiosEpicrisis, type EstudioEpicrisis } from './EstudiosEpicrisis';
+import { RedaccionEpicrisis, type DiagnosticosEpicrisis } from './RedaccionEpicrisis';
 import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../radius/api';
 import { edadEncabezado, type DatosEncabezadoEpicrisis } from './datosEncabezadoEpicrisis';
@@ -14,7 +15,7 @@ const campos: {id:keyof DatosEncabezadoEpicrisis;titulo:string;tipo?:string}[] =
 ];
 const sinDato = (valor:string) => !valor.trim() || /^(paciente sin identificar|sin registrar|sin número de historia|no registrada)$/i.test(valor.trim());
 
-export function EncabezadoEpicrisis({estudios,datos:iniciales,episodio,pacienteId,documento='',examenIngreso,signosIngreso,signosEgreso,completarExamen,completarSignos}:{estudios:EstudioEpicrisis[];completarExamen?:()=>void;completarSignos?:()=>void;examenIngreso:string;signosIngreso:string;signosEgreso:string;datos:DatosEncabezadoEpicrisis;episodio:string;pacienteId?:string|null;documento?:string}) {
+export function EncabezadoEpicrisis({diagnosticos,estudios,datos:iniciales,episodio,pacienteId,documento='',examenIngreso,signosIngreso,signosEgreso,completarExamen,completarSignos}:{diagnosticos?:DiagnosticosEpicrisis;estudios:EstudioEpicrisis[];completarExamen?:()=>void;completarSignos?:()=>void;examenIngreso:string;signosIngreso:string;signosEgreso:string;datos:DatosEncabezadoEpicrisis;episodio:string;pacienteId?:string|null;documento?:string}) {
   const clave=`hme:epicrisis:encabezado:v1:${episodio}`;
   const claveEgreso = `hme:epicrisis:examen-egreso:v1:${episodio}`;
   const [egreso, setEgreso] = useState(() => {
@@ -132,6 +133,7 @@ export function EncabezadoEpicrisis({estudios,datos:iniciales,episodio,pacienteI
       <strong>Última toma de signos vitales</strong>
       <SignosEpicrisis momento="egreso" episodio={episodio} fuente={signosEgreso} completarSignos={completarSignos} />    </section>
     <EstudiosEpicrisis episodio={episodio} estudios={estudios}/>
+    <RedaccionEpicrisis diagnosticos={diagnosticos} episodio={episodio}/>
   </section>;
 }
 

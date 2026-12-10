@@ -2,7 +2,7 @@ import { leerSignosInternacion, type RegistroInternacion, type TomaSignosInterna
 import { leerSolicitudesLaboratorio } from '../laboratorio/almacenLaboratorio';
 import { ordenarPorFecha, textoEstudios } from './epicrisisEstructura';
 
-export type OrdenEpicrisisInternacion = { pacienteId: string; tipo: string; detalle: string; fecha: string };
+export type OrdenEpicrisisInternacion = { id?:number|string; pacienteId: string; tipo: string; detalle: string; fecha: string };
 
 function leerDelEpisodio<T extends { pacienteId: string }>(clave: string, id: string): T[] {
   const datos: unknown = JSON.parse(localStorage.getItem(clave) || '[]');
@@ -10,7 +10,7 @@ function leerDelEpisodio<T extends { pacienteId: string }>(clave: string, id: st
   return datos.filter((item): item is T => item && item.pacienteId === id);
 }
 
-function textoSignos(toma?: TomaSignosInternacion) {
+export function textoSignos(toma?: TomaSignosInternacion) {
   if (!toma) return '';
   return `${toma.fecha} ${toma.hora}\nPA: ${toma.presionSistolica}/${toma.presionDiastolica} mmHg · FC: ${toma.frecuenciaCardiaca} lpm · FR: ${toma.frecuenciaRespiratoria} rpm · T: ${toma.temperatura} °C · SpO2: ${toma.saturacion}%${toma.observacion ? `\n${toma.observacion}` : ''}`;
 }
@@ -34,4 +34,16 @@ export function fuentesEpicrisisInternacion(paciente: RegistroInternacion, orden
     estudios,
     tratamiento: ordenes.map(o=>`${o.fecha}: ${o.detalle}`).join('\n'),
   };
+}
+
+export function estudiosInternacion(id:string, actuales:OrdenEpicrisisInternacion[]) {
+  const visitantes=leerDelEpisodio<OrdenEpicrisisInternacion>('hme:internacion:ordenes-medico-visitante:v1',id);
+  const ordenes=[...visitantes,...actuales.filter(o=>o.pacienteId===id)].map(o=>({
+    id:String(o.id ?? JSON.stringify([o.fecha,o.tipo,o.detalle])),tipo:o.tipo,fecha:o.fecha,nombre:o.detalle,
+  }));
+  const solicitudes=leerSolicitudesLaboratorio().filter(s=>s.consultaId===`internacion-${id}` && s.estado!=='anulado');
+  return [...ordenes,...solicitudes.flatMap(s=>s.estudios.map(e=>({
+    id:`lab:${s.id}:${e.id}`,tipo:'laboratorio',fecha:s.fecha,nombre:e.nombre,
+    resultado:e.resultados.filter(r=>r.valor).map(r=>`${r.parametro}: ${r.valor} ${r.unidad || ''}`.trim()).join('; '),
+  })))];
 }

@@ -74,6 +74,7 @@ type BorradorOrden = Pick<
 const CLAVE_CONTINUIDAD_ATENCION_EMERGENCIAS = "hme:emergencias:atencion-medica:continuidad:v1";
 const CLAVE_BORRADOR_ATENCION_EMERGENCIAS = "hme:emergencias:atencion-medica:borrador:";
 type BorradorAtencionPaciente = {
+  epicrisisAbierta?: boolean;
   cierre?: { condicionEgreso: "vivo" | "muerto"; causaEgreso: "hospitalaria" | "solicitada" | "fuga" | "transferencia" | "deceso" | "internacion"; observacionEgreso: string } | null;
   orden?: BorradorOrden | null;
   buscarItem?: string;
@@ -1002,8 +1003,9 @@ function AtencionPaciente({
   ejecutar: (ruta: string, body: object) => Promise<void>;
   alEditar: (valor: boolean) => void;
 }) {
-  const [epicrisisAbierta,setEpicrisisAbierta] = useState(false);
+
   const [borradorInicial] = useState(() => leerBorradorAtencionPaciente(cuenta.id));
+  const [epicrisisAbierta, setEpicrisisAbierta] = useState(borradorInicial.epicrisisAbierta === true);
   const [hayIndicacionesBorrador, setHayIndicacionesBorrador] = useState(false);
   const catalogoServicios = useServiciosSignosVitales();
   const catalogoSignos = useCatalogoSignosVitales(
@@ -1095,18 +1097,19 @@ function AtencionPaciente({
   useEffect(() => {
     const clave = `${CLAVE_BORRADOR_ATENCION_EMERGENCIAS}${cuenta.id}`;
     try {
-      if (!hayBorrador) {
+      if (!hayBorrador && !epicrisisAbierta) {
         window.sessionStorage.removeItem(clave);
         return;
       }
       const borrador: BorradorAtencionPaciente = {
+        epicrisisAbierta,
         cierre, orden, buscarItem, busquedaPrescripcion, estudiosImagen, tipoImagen,
         valoresSignos, observacionSignos, registroSignosAbierto, horaSignos,
         identidad, antecedentes,
       };
       window.sessionStorage.setItem(clave, JSON.stringify(borrador));
     } catch { /* Continuidad opcional si el navegador deshabilita el almacenamiento de sesión. */ }
-  }, [cuenta.id, hayBorrador, cierre, orden, buscarItem, busquedaPrescripcion, estudiosImagen, tipoImagen, valoresSignos, observacionSignos, registroSignosAbierto, horaSignos, identidad, antecedentes]);
+  }, [cuenta.id, epicrisisAbierta, hayBorrador, cierre, orden, buscarItem, busquedaPrescripcion, estudiosImagen, tipoImagen, valoresSignos, observacionSignos, registroSignosAbierto, horaSignos, identidad, antecedentes]);
   useEffect(() => {
     alEditar(hayBorrador);
   }, [hayBorrador]);
@@ -1221,8 +1224,144 @@ function AtencionPaciente({
       0,
     );
   };
+  const modalSignos = registroSignosAbierto && (
+              <div
+                className="em-modal-orden em-modal-signos"
+                role="presentation"
+                onMouseDown={(evento) => {
+                  if (evento.target === evento.currentTarget)
+                    setRegistroSignosAbierto(false);
+                }}
+              >
+                <section
+                  className="em-panel em-orden-estudio"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="em-registro-signos-titulo"
+                >
+                  <header className="em-panel-titulo">
+                    <div>
+                      <h3 id="em-registro-signos-titulo">
+                        Registrar signos vitales
+                      </h3>
+                      <small>
+                        La hora actual se propone automáticamente; puedes
+                        corregirla si la medición fue tomada antes.
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Cerrar"
+                      onClick={() => setRegistroSignosAbierto(false)}
+                    >
+                      <Icon name="close" size={18} />
+                    </button>
+                  </header>
+                  {error && <p role="alert">{error}</p>}
+                  <form
+                    onSubmit={async (evento) => {
+                      evento.preventDefault();
+                      const valores = Object.fromEntries(
+                        Object.entries(valoresSignos)
+                          .filter(([, valor]) => valor !== "")
+                          .map(([campo, valor]) => [campo, valor]),
+                      );
+                      if (!Object.keys(valores).length) {
+                        setError("Registra al menos un signo vital.");
+                        return;
+                      }
+                      if (
+                        await guardar(
+                          `/${cuenta.id}/signos`,
+                          {
+                            valores,
+                            observacion: observacionSignos,
+                            hora: horaSignos,
+                          },
+                          "Signos vitales guardados.",
+                        )
+                      )
+                        setRegistroSignosAbierto(false);
+                    }}
+                  >
+                    <label className="em-hora-registro">
+                      Hora de medición
+                      <input
+                        type="time"
+                        required
+                        value={horaSignos}
+                        onChange={(evento) =>
+                          setHoraSignos(evento.target.value)
+                        }
+                      />
+                    </label>
+                    <div className="em-medica-vitales">
+                      {camposEmergencia.map(
+                        ({ id, etiqueta, unidad, tipo }) => (
+                        <label key={id}>
+                          <small>{etiqueta}</small>
+                          <span>
+                            <input
+                              type={tipo === "Texto" ? "text" : "number"}
+                              step={tipo === "Número entero" ? "1" : "any"}
+                              value={valoresSignos[id] || ""}
+                              onChange={(evento) =>
+                                setValoresSignos((actual) => ({
+                                  ...actual,
+                                  [id]: evento.target.value,
+                                }))
+                              }
+                            />
+                            {unidad}
+                          </span>
+                        </label>
+                        ),
+                      )}
+                    </div>
+                    {(catalogoSignos.cargando ||
+                      catalogoServicios.cargando) && (
+                      <p role="status">
+                        Cargando los signos configurados para Emergencias…
+                      </p>
+                    )}
+                    {(catalogoSignos.error || catalogoServicios.error) && (
+                      <p role="alert">
+                        {catalogoSignos.error || catalogoServicios.error}
+                      </p>
+                    )}
+                    {!catalogoSignos.cargando &&
+                      !catalogoServicios.cargando &&
+                      !camposEmergencia.length && (
+                        <p role="status">
+                          No hay signos vitales asignados al servicio de Emergencias.
+                        </p>
+                      )}
+                    <label>
+                      Observación
+                      <textarea
+                        maxLength={1000}
+                        value={observacionSignos}
+                        onChange={(evento) =>
+                          setObservacionSignos(evento.target.value)
+                        }
+                        placeholder="Opcional"
+                      />
+                    </label>
+                    <div className="em-acciones">
+                      <button
+                        type="button"
+                        onClick={() => setRegistroSignosAbierto(false)}
+                      >
+                        Cancelar
+                      </button>
+                      <button className="em-primario" disabled={ocupado}>Guardar signos</button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+            );
   if (epicrisisAbierta) {
-    return <EpicrisisEmergenciaModal key={cuenta.id} cuenta={cuenta} onCerrar={() => setEpicrisisAbierta(false)} />;
+    return <><EpicrisisEmergenciaModal abrirSignos={abrirRegistroSignos} key={cuenta.id} cuenta={cuenta} onCerrar={() => setEpicrisisAbierta(false)} />{modalSignos}</>;
   }
   return (
     <div className="em-medica-atencion">
@@ -1748,12 +1887,7 @@ function AtencionPaciente({
               )}
               <small>Registrado por {cuenta.cierre.usuario}</small>
             </div>
-          ) : (
-            <div className="em-cierre-pendiente">
-              <span className="em-cierre-estado"><i aria-hidden="true" />Pendiente de cierre</span>
-              <p>Al finalizar se registrarán la condición, causa de egreso, observación y tiempo de estadía.</p>
-            </div>
-          )}
+          ) : null}
         </section>
         <div
           ref={editorOrden}
@@ -2392,143 +2526,7 @@ function AtencionPaciente({
                 </button>
               </div>
             )}
-            {registroSignosAbierto && (
-              <div
-                className="em-modal-orden em-modal-signos"
-                role="presentation"
-                onMouseDown={(evento) => {
-                  if (evento.target === evento.currentTarget)
-                    setRegistroSignosAbierto(false);
-                }}
-              >
-                <section
-                  className="em-panel em-orden-estudio"
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="em-registro-signos-titulo"
-                >
-                  <header className="em-panel-titulo">
-                    <div>
-                      <h3 id="em-registro-signos-titulo">
-                        Registrar signos vitales
-                      </h3>
-                      <small>
-                        La hora actual se propone automáticamente; puedes
-                        corregirla si la medición fue tomada antes.
-                      </small>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Cerrar"
-                      onClick={() => setRegistroSignosAbierto(false)}
-                    >
-                      <Icon name="close" size={18} />
-                    </button>
-                  </header>
-                  <form
-                    onSubmit={async (evento) => {
-                      evento.preventDefault();
-                      const valores = Object.fromEntries(
-                        Object.entries(valoresSignos)
-                          .filter(([, valor]) => valor !== "")
-                          .map(([campo, valor]) => [campo, valor]),
-                      );
-                      if (!Object.keys(valores).length) {
-                        setError("Registra al menos un signo vital.");
-                        return;
-                      }
-                      if (
-                        await guardar(
-                          `/${cuenta.id}/signos`,
-                          {
-                            valores,
-                            observacion: observacionSignos,
-                            hora: horaSignos,
-                          },
-                          "Signos vitales guardados.",
-                        )
-                      )
-                        setRegistroSignosAbierto(false);
-                    }}
-                  >
-                    <label className="em-hora-registro">
-                      Hora de medición
-                      <input
-                        type="time"
-                        required
-                        value={horaSignos}
-                        onChange={(evento) =>
-                          setHoraSignos(evento.target.value)
-                        }
-                      />
-                    </label>
-                    <div className="em-medica-vitales">
-                      {camposEmergencia.map(
-                        ({ id, etiqueta, unidad, tipo }) => (
-                        <label key={id}>
-                          <small>{etiqueta}</small>
-                          <span>
-                            <input
-                              type={tipo === "Texto" ? "text" : "number"}
-                              step={tipo === "Número entero" ? "1" : "any"}
-                              value={valoresSignos[id] || ""}
-                              onChange={(evento) =>
-                                setValoresSignos((actual) => ({
-                                  ...actual,
-                                  [id]: evento.target.value,
-                                }))
-                              }
-                            />
-                            {unidad}
-                          </span>
-                        </label>
-                        ),
-                      )}
-                    </div>
-                    {(catalogoSignos.cargando ||
-                      catalogoServicios.cargando) && (
-                      <p role="status">
-                        Cargando los signos configurados para Emergencias…
-                      </p>
-                    )}
-                    {(catalogoSignos.error || catalogoServicios.error) && (
-                      <p role="alert">
-                        {catalogoSignos.error || catalogoServicios.error}
-                      </p>
-                    )}
-                    {!catalogoSignos.cargando &&
-                      !catalogoServicios.cargando &&
-                      !camposEmergencia.length && (
-                        <p role="status">
-                          No hay signos vitales asignados al servicio de Emergencias.
-                        </p>
-                      )}
-                    <label>
-                      Observación
-                      <textarea
-                        maxLength={1000}
-                        value={observacionSignos}
-                        onChange={(evento) =>
-                          setObservacionSignos(evento.target.value)
-                        }
-                        placeholder="Opcional"
-                      />
-                    </label>
-                    <div className="em-acciones">
-                      <button
-                        type="button"
-                        onClick={() => setRegistroSignosAbierto(false)}
-                      >
-                        Cancelar
-                      </button>
-                      <button className="em-primario" disabled={ocupado}>
-                        Guardar signos
-                      </button>
-                    </div>
-                  </form>
-                </section>
-              </div>
-            )}
+            {modalSignos}
             {ultimoSigno?.observacion && (
               <p className="em-texto-clinico">{ultimoSigno.observacion}</p>
             )}

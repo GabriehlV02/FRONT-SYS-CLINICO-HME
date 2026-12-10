@@ -5,9 +5,48 @@ import { seccionesEpicrisis } from '../internacion/epicrisisInternacion';
 import { camposEpicrisisEmergencia, crearEpicrisisEmergenciaPdf } from './epicrisisEmergenciaPdf';
 import { ordenarPorFecha, textoEstudios } from '../internacion/epicrisisEstructura';
 import { leerSesion } from '../../radius/types/sesion';
+import { textoExamenFisicoRevision } from './examenFisicoEpicrisis';
+import { EncabezadoEpicrisis } from '../internacion/EncabezadoEpicrisis';
+import { edadEncabezado, fechaHoraEncabezado } from '../internacion/datosEncabezadoEpicrisis';
+import { CompletarEpicrisis } from '../internacion/CompletarEpicrisis';
 import './EpicrisisEmergenciaModal.css';
 const secciones=camposEpicrisisEmergencia.map(([id,titulo])=>({id,titulo,ayuda:seccionesEpicrisis.find(s=>s.id===id)!.ayuda.replace('internación','atención de emergencia')}));
-export function EpicrisisEmergenciaModal({cuenta,onCerrar}:{cuenta:CuentaEmergencia;onCerrar:()=>void}){
+export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:CuentaEmergencia;onCerrar:()=>void;abrirSignos:()=>void}){
+  const identidad=cuenta.identidad||{};
+  const [editando,setEditando] = useState(false);
+  const [examen,setExamen] = useState('Cargando revisión por sistemas…');
+  useEffect(() => {
+    let activo = true;
+    apiEmergencias<{revision:Record<string,string>|null}>(`/${cuenta.id}/documentacion`)
+      .then(doc => { if (activo) setExamen(textoExamenFisicoRevision(doc.revision)); })
+      .catch(() => { if (activo) setExamen('No se pudo cargar la revisión por sistemas.'); });
+    return () => { activo = false; };
+  }, [cuenta.id]);
+  const tomas = ordenarPorFecha(cuenta.signos);
+  function signos(toma?: CuentaEmergencia['signos'][number]) {
+    if (!toma) return '';
+    const valores = toma.mediciones?.length
+      ? toma.mediciones.map(m => `${m.nombre}: ${m.valor} ${m.unidad || ''}`.trim())
+      : Object.entries(toma.valores || {}).map(([nombre, valor]) => `${nombre}: ${valor}`);
+    return [toma.fecha, ...valores].join('\n');
+  }
+  const ingreso=fechaHoraEncabezado(cuenta.inicio);
+  return <section className="em-epicrisis-modal em-epicrisis-editor" aria-label="Epicrisis">
+    <header><button type="button" onClick={onCerrar}>← Volver a la atención</button></header>
+    <EncabezadoEpicrisis estudios={(cuenta.ordenes || []).filter(o=>o.estado !== 'cancelada').map(o=>({id:o.id,tipo:o.areaDestino || o.tipo,fecha:o.fecha,nombre:o.titulo,resultado:o.aplicaciones?.at(-1)?.observacion}))} completarExamen={cuenta.fin?undefined:()=>setEditando(true)} completarSignos={cuenta.fin?undefined:abrirSignos} examenIngreso={examen} signosIngreso={signos(tomas[0])} signosEgreso={signos(tomas.at(-1))} episodio={`emergencias:${cuenta.id}`} pacienteId={cuenta.pacienteId} documento={identidad.ci||identidad.documento||identidad.numeroDocumento||''} datos={{
+      paciente:nombrePaciente(cuenta),edad:edadEncabezado(identidad.nacimiento,ingreso),historiaClinica:identidad.historiaClinica||'',
+      departamento:identidad.departamento||'',localidad:identidad.localidad||identidad.ciudad||'',
+      fechaIngreso:ingreso,fechaEgreso:fechaHoraEncabezado(cuenta.fin||''),servicio:'Emergencias',
+    }}/>
+    {editando && <CompletarEpicrisis tipo="examen" episodio={cuenta.id} cerrar={()=>setEditando(false)} guardarExamen={async revision=>{
+      await apiEmergencias(`/${cuenta.id}/documentacion`,{seccion:'revision',datos:revision});
+      setExamen(textoExamenFisicoRevision(revision));
+    }}/>}
+    <div style={{flex:1}} />
+  </section>;
+}
+
+export function EditorEpicrisisEmergencia({cuenta,onCerrar}:{cuenta:CuentaEmergencia;onCerrar:()=>void}){
   const identidad=cuenta.identidad||{},ci=identidad.ci||identidad.documento||identidad.numeroDocumento||'';
   const clave=`hme:emergencias:epicrisis:v1:${cuenta.id}`;
   const [inicial]=useState(()=>{
@@ -23,6 +62,26 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar}:{cuenta:CuentaEmergen
   const [paso,setPaso]=useState(-1);
   const [avisoFuente,setAvisoFuente]=useState('');
   const editados=useRef(new Set<string>());
+  const [cargandoExamen,setCargandoExamen]=useState(true);
+  const [errorExamen,setErrorExamen]=useState('');
+  const [examenRegistrado,setExamenRegistrado]=useState('');
+  useEffect(()=>{
+    let activo=true;
+    setCargandoExamen(true);
+    apiEmergencias<{revision:Record<string,string>|null}>(`/${cuenta.id}/documentacion`).then(documentacion=>{
+      if(!activo) return;
+      const texto=textoExamenFisicoRevision(documentacion.revision);
+      setExamenRegistrado(texto);
+      setDatos(actual=>{
+        const anterior=ordenarPorFecha(cuenta.evaluaciones||[])[0]?.campos.examenGeneral||'';
+        if(!texto||editados.current.has('examenIngreso')||(inicial.guardada&&actual.examenIngreso?.trim()&&actual.examenIngreso!==anterior)) return actual;
+        return {...actual,examenIngreso:texto};
+      });
+      setErrorExamen(texto?'':'No hay un examen físico guardado en Revisión por sistemas para esta atención. Guarda esa revisión para incorporarla a la epicrisis.');
+    }).catch(()=>{if(activo)setErrorExamen('No se pudo cargar el examen físico guardado. Vuelve a abrir la epicrisis para reintentar.');})
+      .finally(()=>{if(activo)setCargandoExamen(false);});
+    return()=>{activo=false;};
+  },[cuenta.id,inicial.guardada]);
   useEffect(()=>{
     let activo=true;
     apiEmergencias<{codigo:string;nombre:string}[]>(`/${cuenta.id}/diagnosticos`).then(items=>{
@@ -48,5 +107,5 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar}:{cuenta:CuentaEmergen
     finally {setOcupado(false);}
   };
   const grupos=[['Resumen, examen y estudios',['resumenClinico','examenIngreso','examenEgreso','estudios']],['Diagnósticos, evolución y tratamiento',['diagnosticosIngreso','evolucion','diagnosticosEgreso','tratamiento']],['Alta y seguimiento',['tratamientoAlta']]] as const;
-  return <section ref={editor} tabIndex={-1} className="em-epicrisis-modal em-epicrisis-editor" aria-labelledby="em-epicrisis-titulo"><header><div><small>DOCUMENTO CLÍNICO · EMERGENCIAS</small><h2 id="em-epicrisis-titulo">Realizar epicrisis</h2><p>{nombrePaciente(cuenta)} · {ci?`CI ${ci}`:'Documento sin registrar'}</p></div><button onClick={cerrar} disabled={ocupado} aria-label="Volver a la atención">← Volver a la atención</button></header><div className="em-epicrisis-cuerpo"><nav aria-label="Secciones de la epicrisis"><p className="em-epicrisis-nav-titulo">Redactar documento</p><button type="button" aria-current={paso===-1?"step":undefined} onClick={()=>setPaso(-1)}><span>00</span>Datos del documento</button>{grupos.map(([titulo],i)=><button key={titulo} aria-current={paso===i?"step":undefined} onClick={()=>setPaso(i)}><span>0{i+1}</span>{titulo}</button>)}</nav><form onSubmit={e=>{e.preventDefault();guardar();}} id="em-epicrisis-form"><section className="em-epicrisis-ficha" hidden={paso!==-1}><h3>Identificación, procedencia e ingreso / egreso</h3><p className="em-epicrisis-nota-impresion">Revisa estos datos antes de emitir el documento. Los campos no registrados se indicarán en la impresión.</p><div>{[['paciente','Nombre completo del paciente','text'],['edad','Edad','text'],['historiaClinica','N.º de historia clínica','text'],['documento','CI / Documento','text'],['localidad','Localidad','text'],['departamento','Departamento','text'],['fechaIngreso','Fecha y hora de ingreso','datetime-local'],['fechaEgreso','Fecha y hora de egreso','datetime-local'],['servicioEgreso','Servicio de egreso','text'],['medico','Médico responsable','text'],['matricula','Matrícula profesional','text']].map(([k,t,tipo])=><label key={k}>{t}<input type={tipo} maxLength={250} value={datos[k]} onChange={e=>cambiar(k,e.target.value)} disabled={ocupado}/></label>)}</div></section>{grupos.map(([titulo,ids],i)=><section className="em-epicrisis-grupo" id={`em-epicrisis-${i}`} key={titulo} hidden={paso!==i}><h3><span>0{i+1}</span>{titulo}</h3><div>{ids.map(id=>{const campo=secciones.find(s=>s.id===id)!;const signo=id==='examenIngreso'?'signosIngreso':id==='examenEgreso'?'signosEgreso':null;return <div key={id} className="em-epicrisis-campo-clinico"><label>{secciones.findIndex(s=>s.id===id)+1}. {campo.titulo}<small>{campo.ayuda}</small><textarea rows={id==='evolucion'?12:7} maxLength={20000} disabled={ocupado} value={datos[id]} onChange={e=>cambiar(id,e.target.value)} placeholder={campo.ayuda}/></label>{signo&&<label>{id==='examenIngreso'?'Primera toma de signos vitales':'Última toma de signos vitales'}<textarea rows={3} value={datos[signo]||''} readOnly placeholder="No hay una toma registrada en este episodio."/></label>}{id==='estudios'&&<label>Observaciones de imagenología<textarea rows={4} maxLength={12000} value={datos.observacionesImagenologia||''} disabled={ocupado} onChange={e=>cambiar('observacionesImagenologia',e.target.value)} placeholder="Describe los hallazgos y observaciones de los estudios de imagenología."/></label>}{id==='tratamientoAlta'&&(['controles','signosAlarma'] as const).filter(k=>datos[k]).map(k=><label key={k}>{k==='controles'?'Controles y recomendaciones del borrador anterior':'Signos de alarma del borrador anterior'}<textarea rows={3} value={datos[k]} onChange={e=>cambiar(k,e.target.value)}/></label>)}</div>;})}</div></section>)}<div className="em-epicrisis-pasos"><button type="button" disabled={paso===-1} onClick={()=>setPaso(p=>p-1)}>Anterior</button><span>{paso+2} de 4</span><button type="button" disabled={paso===2} onClick={()=>setPaso(p=>p+1)}>Siguiente</button></div>{avisoFuente&&<p role="status">{avisoFuente}</p>}{error&&<p className="em-epicrisis-error" role="alert">{error}</p>}{pdf&&<section className="em-epicrisis-preview"><h3>Epicrisis lista para imprimir · {paginas} hojas A4</h3><p className="em-epicrisis-nota-impresion">Formato institucional con ficha de identificación, secciones clínicas y firma médica. Imprime desde el visor PDF.</p><a href={pdf} download={`Epicrisis-emergencia-${ci||cuenta.id}.pdf`}>Descargar PDF</a><iframe src={pdf} title="Vista previa de epicrisis de emergencia"/></section>}</form></div><footer><span role="status">{cambios?'Cambios sin guardar':guardada?'Borrador guardado en este navegador':'Borrador nuevo'}<small>La epicrisis no finaliza la atención.</small></span><button onClick={cerrar} disabled={ocupado}>Volver a la atención</button><button type="submit" form="em-epicrisis-form" disabled={ocupado||!!inicial.error}>Guardar borrador</button><button className="em-epicrisis-generar" onClick={()=>void generar()} disabled={ocupado}>{ocupado?'Preparando…':'Ver PDF de epicrisis'}</button></footer></section>;
+  return <section ref={editor} tabIndex={-1} className="em-epicrisis-modal em-epicrisis-editor" aria-labelledby="em-epicrisis-titulo"><header><div><small>DOCUMENTO CLÍNICO · EMERGENCIAS</small><h2 id="em-epicrisis-titulo">Realizar epicrisis</h2><p>{nombrePaciente(cuenta)} · {ci?`CI ${ci}`:'Documento sin registrar'}</p></div><button onClick={cerrar} disabled={ocupado} aria-label="Volver a la atención">← Volver a la atención</button></header><div className="em-epicrisis-cuerpo"><nav aria-label="Secciones de la epicrisis"><p className="em-epicrisis-nav-titulo">Redactar documento</p><button type="button" aria-current={paso===-1?"step":undefined} onClick={()=>setPaso(-1)}><span>00</span>Datos del documento</button>{grupos.map(([titulo],i)=><button key={titulo} aria-current={paso===i?"step":undefined} onClick={()=>setPaso(i)}><span>0{i+1}</span>{titulo}</button>)}</nav><form onSubmit={e=>{e.preventDefault();guardar();}} id="em-epicrisis-form"><section className="em-epicrisis-ficha" hidden={paso!==-1}><h3>Identificación, procedencia e ingreso / egreso</h3><p className="em-epicrisis-nota-impresion">Revisa estos datos antes de emitir el documento. Los campos no registrados se indicarán en la impresión.</p><div>{[['paciente','Nombre completo del paciente','text'],['edad','Edad','text'],['historiaClinica','N.º de historia clínica','text'],['documento','CI / Documento','text'],['localidad','Localidad','text'],['departamento','Departamento','text'],['fechaIngreso','Fecha y hora de ingreso','datetime-local'],['fechaEgreso','Fecha y hora de egreso','datetime-local'],['servicioEgreso','Servicio de egreso','text'],['medico','Médico responsable','text'],['matricula','Matrícula profesional','text']].map(([k,t,tipo])=><label key={k}>{t}<input type={tipo} maxLength={250} value={datos[k]} onChange={e=>cambiar(k,e.target.value)} disabled={ocupado}/></label>)}</div></section>{grupos.map(([titulo,ids],i)=><section className="em-epicrisis-grupo" id={`em-epicrisis-${i}`} key={titulo} hidden={paso!==i}><h3><span>0{i+1}</span>{titulo}</h3><div>{ids.map(id=>{const campo=secciones.find(s=>s.id===id)!;const signo=id==='examenIngreso'?'signosIngreso':id==='examenEgreso'?'signosEgreso':null;return <div key={id} className="em-epicrisis-campo-clinico"><label>{secciones.findIndex(s=>s.id===id)+1}. {campo.titulo}<small>{campo.ayuda}</small><textarea rows={id==='evolucion'?12:7} maxLength={20000} disabled={ocupado||(id==='examenIngreso'&&cargandoExamen)} value={datos[id]} onChange={e=>cambiar(id,e.target.value)} placeholder={campo.ayuda}/></label>{id==='examenIngreso'&&<><small role="status">{cargandoExamen?'Cargando el examen físico guardado…':errorExamen||'Examen físico tomado de Revisión por sistemas.'}</small>{examenRegistrado&&datos.examenIngreso!==examenRegistrado&&<button type="button" disabled={ocupado} onClick={()=>cambiar('examenIngreso',examenRegistrado)}>Usar examen físico guardado en revisión por sistemas</button>}</>}{signo&&<label>{id==='examenIngreso'?'Primera toma de signos vitales':'Última toma de signos vitales'}<textarea rows={3} value={datos[signo]||''} readOnly placeholder="No hay una toma registrada en este episodio."/></label>}{id==='estudios'&&<label>Observaciones de imagenología<textarea rows={4} maxLength={12000} value={datos.observacionesImagenologia||''} disabled={ocupado} onChange={e=>cambiar('observacionesImagenologia',e.target.value)} placeholder="Describe los hallazgos y observaciones de los estudios de imagenología."/></label>}{id==='tratamientoAlta'&&(['controles','signosAlarma'] as const).filter(k=>datos[k]).map(k=><label key={k}>{k==='controles'?'Controles y recomendaciones del borrador anterior':'Signos de alarma del borrador anterior'}<textarea rows={3} value={datos[k]} onChange={e=>cambiar(k,e.target.value)}/></label>)}</div>;})}</div></section>)}<div className="em-epicrisis-pasos"><button type="button" disabled={paso===-1} onClick={()=>setPaso(p=>p-1)}>Anterior</button><span>{paso+2} de 4</span><button type="button" disabled={paso===2} onClick={()=>setPaso(p=>p+1)}>Siguiente</button></div>{avisoFuente&&<p role="status">{avisoFuente}</p>}{error&&<p className="em-epicrisis-error" role="alert">{error}</p>}{pdf&&<section className="em-epicrisis-preview"><h3>Epicrisis lista para imprimir · {paginas} hojas A4</h3><p className="em-epicrisis-nota-impresion">Formato institucional con ficha de identificación, secciones clínicas y firma médica. Imprime desde el visor PDF.</p><a href={pdf} download={`Epicrisis-emergencia-${ci||cuenta.id}.pdf`}>Descargar PDF</a><iframe src={pdf} title="Vista previa de epicrisis de emergencia"/></section>}</form></div><footer><span role="status">{cambios?'Cambios sin guardar':guardada?'Borrador guardado en este navegador':'Borrador nuevo'}<small>La epicrisis no finaliza la atención.</small></span><button onClick={cerrar} disabled={ocupado}>Volver a la atención</button><button type="submit" form="em-epicrisis-form" disabled={ocupado||cargandoExamen||!!inicial.error}>Guardar borrador</button><button className="em-epicrisis-generar" onClick={()=>void generar()} disabled={ocupado||cargandoExamen}>{ocupado?'Preparando…':'Ver PDF de epicrisis'}</button></footer></section>;
 }

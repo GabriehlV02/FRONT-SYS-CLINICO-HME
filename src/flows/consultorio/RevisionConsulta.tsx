@@ -101,6 +101,7 @@ export function RevisionConsulta({
   storageKey,
   registros: registrosGuardados,
   onChange,
+  abierta = false,
   controlada = false,
 }: {
   pacienteId: string;
@@ -108,6 +109,7 @@ export function RevisionConsulta({
   storageKey?: string;
   registros?: Record<string, string>;
   onChange?: (registros: Record<string, string>) => void;
+  abierta?: boolean;
   controlada?: boolean;
 }) {
   const desdeServidor = (): Record<string, RegistroRevision> => Object.fromEntries(Object.entries(registrosGuardados ?? {}).map(([id, valor]) => {
@@ -144,7 +146,7 @@ export function RevisionConsulta({
     }
   };
   return (
-    <details className="consulta-seguimiento-panel consulta-revision-sistemas">
+    <details open={abierta || undefined} className="consulta-seguimiento-panel consulta-revision-sistemas">
       <summary>
         <span>Revisión por sistema · Examen físico</span>
         <Icon name="chevronRight" size={18} />

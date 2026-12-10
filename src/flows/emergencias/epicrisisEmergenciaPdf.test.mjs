@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { estructuraEpicrisis, contenidoEpicrisis, textoEstudios } from '../internacion/epicrisisEstructura.ts';
+import { textoExamenFisicoRevision } from './examenFisicoEpicrisis.ts';
 import { crearEpicrisisEmergenciaPdf, camposEpicrisisEmergencia } from './epicrisisEmergenciaPdf.ts';
 
 const datos = (repeticiones) => Object.fromEntries(camposEpicrisisEmergencia.map(([id]) => [
@@ -54,4 +55,18 @@ test('agrupa laboratorio antes de imagenología y ordena las fechas sin mutar la
   assert.ok(texto.indexOf('LabFinal')<texto.indexOf('ImagenInicial'));
   assert.ok(!texto.includes('Anulado'));
   assert.deepEqual(ordenes,copia);
+});
+
+test('incorpora el examen por sistemas guardado y la primera toma sin inventar hallazgos normales', () => {
+  const texto=textoExamenFisicoRevision({
+    respiratorio:JSON.stringify({estados:[],detalle:'Descripción respiratoria registrada'}),
+    general:JSON.stringify({estados:['Estable'],detalle:'Descripción general registrada'}),
+    cabeza:'Negativo', cardiovascular:JSON.stringify({estados:[],detalle:''}),
+    piel:'Descripción anterior en texto simple',
+  });
+  assert.equal(texto,'Estado general: Normal. Descripción general registrada\nSistema respiratorio: Descripción respiratoria registrada\nPiel y tejidos blandos: Descripción anterior en texto simple');
+  const combinado=contenidoEpicrisis({examenIngreso:texto,signosIngreso:'PRIMERA_TOMA'},'examenIngreso');
+  assert.match(combinado,/Estado general: Normal/);
+  assert.ok(combinado.endsWith('Signos vitales: PRIMERA_TOMA'));
+  assert.equal(textoExamenFisicoRevision(null),'');
 });

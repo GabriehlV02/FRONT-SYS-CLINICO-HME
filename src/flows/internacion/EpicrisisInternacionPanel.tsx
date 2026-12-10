@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../../radius/componentes/Icono";
 import { crearEpicrisisEmergenciaPdf } from "../emergencias/epicrisisEmergenciaPdf";
-import { fuentesEpicrisisInternacion, type OrdenEpicrisisInternacion } from "./epicrisisFuentesInternacion";
+import { estudiosInternacion, textoSignos, fuentesEpicrisisInternacion, type OrdenEpicrisisInternacion } from "./epicrisisFuentesInternacion";
 import { leerSesion } from "../../radius/types/sesion";
 import { fechaISOEnBolivia } from "../../utils/fechaBolivia";
 import { calcularDiasInternacion } from "./diasInternacion";
 import { numerarHistoriasPorServicio } from "../../utils/numeroHistoriaClinica";
-import { esPacienteUci, leerInternaciones, type RegistroInternacion } from "./registroInternaciones";
+import { esPacienteUci, leerInternaciones, leerSignosInternacion, type RegistroInternacion } from "./registroInternaciones";
 import { cargarEpicrisis, guardarEpicrisis, seccionesEpicrisis, type EpicrisisInternacion } from "./epicrisisInternacion";
 import "./EpicrisisInternacionPanel.css";
+import { CompletarEpicrisis } from './CompletarEpicrisis';
+import { textoExamenFisicoRevision } from '../emergencias/examenFisicoEpicrisis';
+import { EncabezadoEpicrisis } from './EncabezadoEpicrisis';
+import { edadEncabezado, fechaHoraEncabezado } from './datosEncabezadoEpicrisis';
 
 function fechaIso(valor = "") {
   if (/^\d{4}-\d{2}-\d{2}/.test(valor)) return valor.slice(0, 10);
@@ -25,6 +29,28 @@ function fechaVisible(valor: string) {
 }
 
 export function EpicrisisInternacionPanel({ paciente, ordenes = [], activa = true }: { paciente: RegistroInternacion; ordenes?: OrdenEpicrisisInternacion[]; activa?: boolean }) {
+  const [modal,setModal] = useState<'signos'|'examen'|null>(null);
+  if(!activa) return null;
+  const claveExamen = `hme:internacion:examen-ingreso:${paciente.id}`;
+  let examenGuardado = '';
+  try { examenGuardado = localStorage.getItem(claveExamen) || ''; } catch { /* Almacenamiento no disponible. */ }
+  const ficha=paciente.datosPaciente||{};
+  const ingreso=fechaHoraEncabezado(paciente.fechaIngreso||paciente.fecha,paciente.horaIngreso);
+  const episodios=leerInternaciones().filter(p=>p.ci===paciente.ci);
+  if(!episodios.some(p=>p.id===paciente.id)) episodios.push(paciente);
+  const numeroHistoria=numerarHistoriasPorServicio(paciente.ci,episodios.map(p=>({id:p.id,tipo:esPacienteUci(p)?'UCI':'Internación',fecha:p.fechaIngreso||p.fecha,hora:p.horaIngreso}))).get(paciente.id)||'';
+  const tomas = leerSignosInternacion(paciente.id);
+  return <><EncabezadoEpicrisis estudios={estudiosInternacion(paciente.id,ordenes)} completarSignos={paciente.fechaAlta?undefined:()=>setModal('signos')} completarExamen={paciente.fechaAlta?undefined:()=>setModal('examen')} examenIngreso={ficha.examenGeneral || ficha.examenFisico || examenGuardado} signosIngreso={textoSignos(tomas[0])} signosEgreso={textoSignos(tomas.at(-1))} key={paciente.id} episodio={`internacion:${paciente.id}`} pacienteId={paciente.pacienteId} documento={paciente.ci} datos={{
+    paciente:paciente.paciente,edad:edadEncabezado(ficha.nacimiento||ficha.fechaNacimiento,ingreso),historiaClinica:numeroHistoria,
+    departamento:ficha.departamento||'',localidad:ficha.localidad||ficha.ciudad||'',
+    fechaIngreso:ingreso,fechaEgreso:fechaHoraEncabezado(paciente.fechaAlta),servicio:paciente.servicio||(esPacienteUci(paciente)?'UCI':'Internación'),
+  }}/>
+    {modal && <CompletarEpicrisis key={paciente.id} tipo={modal} episodio={paciente.id} cerrar={()=>setModal(null)}
+      guardarExamen={async revision=>{localStorage.setItem(claveExamen,textoExamenFisicoRevision(revision));}}/>}
+  </>;
+}
+
+export function EditorEpicrisisInternacionPanel({ paciente, ordenes = [], activa = true }: { paciente: RegistroInternacion; ordenes?: OrdenEpicrisisInternacion[]; activa?: boolean }) {
   const ficha = paciente.datosPaciente || {};
   const usuario = leerSesion()?.usuario;
   const esMedico = usuario?.perfilAtencion === "medico" || /medic/.test((usuario?.rol || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());

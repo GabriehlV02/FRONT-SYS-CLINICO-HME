@@ -264,7 +264,7 @@ export function OrdenInternacionMedica({
       )
       .join("");
     ventana.document.write(
-      `<!doctype html><html><head><title>Orden de hospitalización</title><style>@page{size:letter;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#111}.hoja{width:216mm;min-height:139.7mm;padding:10mm 12mm;border:1px solid #222}.encabezado{display:flex;align-items:center;gap:12px;padding-bottom:7px;border-bottom:2px solid #222}.encabezado img{width:84px;max-height:42px;object-fit:contain}.encabezado h1{margin:0;font-size:16px}.encabezado small{font-size:9px}.datos{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:9px}.datos p,.diagnostico{display:flex;gap:4px;margin:0;font-size:9px;line-height:1.35}.datos b,.diagnostico b{white-space:nowrap}.datos span,.diagnostico span{flex:1;border-bottom:1px dotted #555}.diagnostico{margin-top:9px}.firmas{display:flex;justify-content:space-between;margin-top:20px;padding-top:20px;font-size:9px}.firmas span{width:35%;border-top:1px solid #222;text-align:center}</style></head><body><section class="hoja"><header class="encabezado"><img src="${window.location.origin}/logo-hospital-original.png" alt="Hospital María Esperanza"/><div><h1>ORDEN DE HOSPITALIZACIÓN</h1><small>HISTORIA CLÍNICA: ${limpio(ficha.historia)}</small></div></header><div class="datos">${filas}</div><p class="diagnostico"><b>Diagnóstico de ingreso:</b><span>${limpio(ficha.diagnostico)}</span></p><div class="firmas"><span>Firma y sello médico</span><span>Firma recepción</span></div></section></body></html>`,
+      `<!doctype html><html><head><title>Orden de hospitalización</title><style>@page{size:letter;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#111}.hoja{width:216mm;min-height:139.7mm;padding:10mm 12mm;border:1px solid #222}.encabezado{display:flex;align-items:center;gap:12px;padding-bottom:7px;border-bottom:2px solid #222}.encabezado img{width:84px;max-height:42px;object-fit:contain}.encabezado h1{margin:0;font-size:16px}.encabezado small{font-size:9px}.datos{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:9px}.datos p,.diagnostico{display:flex;gap:4px;margin:0;font-size:9px;line-height:1.35}.datos b,.diagnostico b{white-space:nowrap}.datos span,.diagnostico span{flex:1;border-bottom:1px dotted #555}.diagnostico{margin-top:9px}.firmas{display:flex;justify-content:space-between;margin-top:20px;padding-top:20px;font-size:9px}.firmas span{width:35%;border-top:1px solid #222;text-align:center}</style></head><body><section class="hoja"><header class="encabezado"><img src="${window.location.origin}/logo-hospital-reportes.png" alt="Hospital María Esperanza"/><div><h1>ORDEN DE HOSPITALIZACIÓN</h1><small>HISTORIA CLÍNICA: ${limpio(ficha.historia)}</small></div></header><div class="datos">${filas}</div><p class="diagnostico"><b>Diagnóstico de ingreso:</b><span>${limpio(ficha.diagnostico)}</span></p><div class="firmas"><span>Firma y sello médico</span><span>Firma recepción</span></div></section></body></html>`,
     );
     ventana.document.close();
     ventana.focus();
@@ -440,7 +440,7 @@ export function OrdenInternacionMedica({
               <div className="orden-papel">
                 <header>
                   <img
-                    src="/logo-hospital-original.png"
+                    src="/logo-hospital-reportes.png"
                     alt="Hospital María Esperanza"
                   />
                   <div>

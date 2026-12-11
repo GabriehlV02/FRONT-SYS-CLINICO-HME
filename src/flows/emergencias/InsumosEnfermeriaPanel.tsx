@@ -276,12 +276,13 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
       {cargando && <p role="status">Cargando insumos…</p>}
       {!soloBuscador && <>
       <div className="em-insumos-tabla-scroll" role="region" aria-label="Existencias del almacén de insumos" tabIndex={0} aria-busy={cargando}>
-        <table className="em-insumos-tabla">
+        <table className="em-insumos-tabla em-insumos-tabla-existencias">
           <caption className="em-insumos-tabla-caption">Ítems y cantidades del almacén seleccionado</caption>
-          <thead><tr><th scope="col">Ítem</th><th scope="col">Cantidad</th><th scope="col">Familia</th><th scope="col">Estado vencimiento</th><th scope="col">Acciones</th></tr></thead>
+          <thead><tr><th scope="col">Ítem</th><th scope="col">Código</th><th scope="col">Cantidad</th><th scope="col">Familia</th><th scope="col">Estado vencimiento</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
-            {cargando || error || !almacen || !visibles.length ? <tr><td colSpan={5}><div className="em-insumos-tabla-vacia"><Icon name="package" size={30} /><strong>{cargando ? "Cargando insumos…" : error ? "No se pudieron consultar las existencias" : !almacen ? "Selecciona un almacén asignado para consultar sus insumos" : buscarStock.trim() ? "No hay insumos que coincidan con la búsqueda" : "No hay insumos disponibles con este filtro"}</strong></div></td></tr> : itemsPagina.map(item => <tr key={item.id} className={claseVencimiento(item.fechaVencimiento)}>
-              <td><strong>{item.nombre}</strong><small>{item.codigo || "Sin código"}</small><small>Vence: {fechaVencimientoVisible(item.fechaVencimiento)}</small>{Number(item.cantidadVencida || 0) > 0 && <span className="med-vencimiento med-vencimiento--azul">{Number(item.cantidadVencida)} unidad(es) vencidas · separar / retirar</span>}</td>
+            {cargando || error || !almacen || !visibles.length ? <tr><td colSpan={6}><div className="em-insumos-tabla-vacia"><Icon name="package" size={30} /><strong>{cargando ? "Cargando insumos…" : error ? "No se pudieron consultar las existencias" : !almacen ? "Selecciona un almacén asignado para consultar sus insumos" : buscarStock.trim() ? "No hay insumos que coincidan con la búsqueda" : "No hay insumos disponibles con este filtro"}</strong></div></td></tr> : itemsPagina.map(item => <tr key={item.id} className={claseVencimiento(item.fechaVencimiento)}>
+              <td><strong>{item.nombre}</strong><small>Vence: {fechaVencimientoVisible(item.fechaVencimiento)}</small>{Number(item.cantidadVencida || 0) > 0 && <span className="med-vencimiento med-vencimiento--azul">{Number(item.cantidadVencida)} unidad(es) vencidas · separar / retirar</span>}</td>
+              <td className="em-insumos-tabla-codigo">{item.codigo || "Sin código"}</td>
               <td><span className="em-insumos-tabla-cantidad">{Number(item.cantidad).toLocaleString("es-BO", { maximumFractionDigits: 3 })}</span> <small>{item.unidad}</small></td>
               <td>{item.familia || "Sin familia"}</td>
               <td><EstadoVencimiento fecha={item.fechaVencimiento} /></td>

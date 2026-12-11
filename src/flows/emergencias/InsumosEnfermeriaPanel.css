@@ -109,6 +109,8 @@
 .em-insumos-tabla thead { background: linear-gradient(110deg, #0879af, #0ba0c5); color: #fff; }
 .em-insumos-tabla th { padding: 15px 18px; font-size: 12px; font-weight: 750; border-right: 1px solid #ffffff20; }
 .em-insumos-tabla th:first-child { width: 42%; }
+.em-insumos-tabla-existencias th:first-child { width: 30%; }
+.em-insumos-tabla-codigo { max-width: 22ch; overflow-wrap: anywhere; }
 .em-insumos-tabla td { padding: 15px 18px; border-bottom: 1px solid #dce9f2; color: #335c79; font-size: 13px; vertical-align: middle; }
 .em-insumos-tabla tbody tr:last-child td { border-bottom: 0; }
 .em-insumos-tabla tbody tr:nth-child(even) { background: #f4f9fe; }

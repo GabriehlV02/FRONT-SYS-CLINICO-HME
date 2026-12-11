@@ -33,7 +33,6 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:C
   const [errorFinalizacion,setErrorFinalizacion]=useState(inicialFinal.error);
   const [cargandoFinalizacion,setCargandoFinalizacion]=useState(false);
   const [urlPdfFinal,setUrlPdfFinal]=useState('');
-  const [paginasPdfFinal,setPaginasPdfFinal]=useState(0);
   const [encabezadoEditando,setEncabezadoEditando]=useState(false);
   const [cargandoDocumentacion,setCargandoDocumentacion]=useState(true);
   const [cargandoDiagnosticos,setCargandoDiagnosticos]=useState(true);
@@ -163,12 +162,6 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:C
     },
   };
   useEffect(()=>()=>{if(urlPdfFinal)URL.revokeObjectURL(urlPdfFinal);},[urlPdfFinal]);
-  async function prepararPdfFinal(datos:Record<string,string>) {
-    const resultado=await crearEpicrisisEmergenciaPdf(datos);
-    const url=URL.createObjectURL(resultado.blob);
-    setUrlPdfFinal(url);
-    setPaginasPdfFinal(resultado.paginas);
-  }
   async function finalizarEpicrisis() {
     if(cargandoFinalizacion||finalizada||encabezadoEditando||errorFuentes||inicialFinal.error) return;
     if(!await confirmar({
@@ -207,7 +200,6 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:C
       setFinalizada(true);
       setEditando(false);
       setUrlPdfFinal(url);
-      setPaginasPdfFinal(resultado.paginas);
       notificar('exito','Epicrisis finalizada','La copia final y su PDF están listos para descargar. La atención sigue abierta.');
     } catch(causa) {
       setErrorFinalizacion(causa instanceof Error?causa.message:'No se pudo finalizar la epicrisis.');
@@ -217,8 +209,20 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:C
     if(!datosFinales||cargandoFinalizacion) return;
     setCargandoFinalizacion(true);
     setErrorFinalizacion('');
-    try { await prepararPdfFinal(datosFinales); }
-    catch(causa) { setErrorFinalizacion(causa instanceof Error?causa.message:'No se pudo generar el PDF final.'); }
+    try {
+      let url = urlPdfFinal;
+      if (!url) {
+        const resultado = await crearEpicrisisEmergenciaPdf(datosFinales);
+        url = URL.createObjectURL(resultado.blob);
+        setUrlPdfFinal(url);
+      }
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = `Epicrisis-emergencia-${documento || cuenta.id}.pdf`;
+      enlace.click();
+    } catch(causa) {
+      setErrorFinalizacion(causa instanceof Error?causa.message:'No se pudo descargar el PDF final.');
+    }
     finally { setCargandoFinalizacion(false); }
   }
   return <section className="em-epicrisis-modal em-epicrisis-editor" aria-label="Epicrisis">
@@ -253,11 +257,10 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:C
       }}/>}
     </fieldset>
     <footer className="em-epicrisis-final-footer">
-      <span role="status">{finalizada?'Epicrisis finalizada y bloqueada en este navegador. La atención sigue abierta.':'Los apartados redactados se guardan automáticamente en este navegador.'}<small>{cargandoDocumentacion||cargandoDiagnosticos?'Cargando datos clínicos…':errorFuentes?'No se pudieron cargar todos los datos clínicos. Vuelve a abrir la epicrisis para reintentar.':encabezadoEditando?'Guarda o cancela la edición del encabezado antes de finalizar.':'La finalización crea una copia local y un PDF descargable.'}</small></span>
+      <span role="status">{finalizada?'Epicrisis finalizada y bloqueada en este navegador. La atención sigue abierta.':'Los apartados redactados se guardan automáticamente en este navegador.'}{!finalizada&&<small>{cargandoDocumentacion||cargandoDiagnosticos?'Cargando datos clínicos…':errorFuentes?'No se pudieron cargar todos los datos clínicos. Vuelve a abrir la epicrisis para reintentar.':encabezadoEditando?'Guarda o cancela la edición del encabezado antes de finalizar.':'La finalización crea una copia local y un PDF descargable.'}</small>}</span>
       {errorFinalizacion&&<p role="alert">{errorFinalizacion}</p>}
       {!finalizada?<button className="em-epicrisis-finalizar" type="button" disabled={cargandoFinalizacion||cargandoDocumentacion||cargandoDiagnosticos||errorFuentes||Boolean(inicialFinal.error)||encabezadoEditando} onClick={()=>void finalizarEpicrisis()}>{cargandoFinalizacion?'Generando PDF…':'Finalizar epicrisis'}</button>
-        :urlPdfFinal?<a className="em-epicrisis-descargar" href={urlPdfFinal} download={`Epicrisis-emergencia-${documento||cuenta.id}.pdf`}>Descargar PDF final · {paginasPdfFinal} páginas</a>
-        :<button className="em-epicrisis-finalizar" type="button" disabled={cargandoFinalizacion} onClick={()=>void descargarPdfFinal()}>{cargandoFinalizacion?'Generando PDF…':'Generar PDF final'}</button>}
+        :<button className="em-epicrisis-finalizar" type="button" disabled={cargandoFinalizacion} onClick={()=>void descargarPdfFinal()}>{cargandoFinalizacion?'Preparando PDF…':'Descargar PDF final'}</button>}
     </footer>
   </section>;
 }

@@ -7,6 +7,7 @@ import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import CamposIdentidadRecepcion from './CamposIdentidadRecepcion';
 import { InventarioActivos } from "./InventarioActivos";
 import { EquiposMedicosPaciente } from "./EquiposMedicosPaciente";
+import DetalleHistorialEmergencias from "./DetalleHistorialEmergencias";
 import { TablaBalancePaginada } from "./TablaBalanceDiario";
 import { FormularioSignosVitales } from "./FormularioSignosVitales";
 import { TablaEvolucionSignos } from "./TablaEvolucionSignos";
@@ -761,6 +762,7 @@ export function TriajeEmergenciasView({
   const [busquedaCuenta, setBusquedaCuenta] = useState(""),
     [subvista, setSubvista] = useState<"atencion" | "historial" | "inventario" | "activos" | "historial-descargos">("atencion");
   const [modalExportarHistorial, setModalExportarHistorial] = useState(false);
+  const [detalleHistorialId, setDetalleHistorialId] = useState<string | null>(null);
   const [fechaDesdeHistorial, setFechaDesdeHistorial] = useState("");
   const [fechaHastaHistorial, setFechaHastaHistorial] = useState("");
   const [desdeReporteTurno, setDesdeReporteTurno] = useState("");
@@ -1730,6 +1732,20 @@ export function TriajeEmergenciasView({
       setOcupado(false);
     }
   }
+  const viendoHistorial = !recepcion && subvista === "historial";
+  const detalleHistorial = viendoHistorial && cuentas.find((item) => item.id === detalleHistorialId && item.fin);
+  if (detalleHistorial) {
+    return (
+      <section className="emergencias-vista">
+        <DetalleHistorialEmergencias
+          cuenta={detalleHistorial}
+          edad={edadPaciente(detalleHistorial.identidad?.nacimiento)}
+          onVolver={() => setDetalleHistorialId(null)}
+        />
+      </section>
+    );
+  }
+
   return (
     <section className={`emergencias-vista${cuenta ? " em-atencion-abierta" : ""}`}>
       {!recepcion && (
@@ -2351,10 +2367,11 @@ export function TriajeEmergenciasView({
             {cuentasPagina.map((c) => (
               <button
                 key={c.id}
-                className={`em-cubiculo ${activa === c.id ? "seleccionado" : ""} ${c.trasladoAmbulancia || trasladosAmbulancia[c.id] ? "em-cubiculo-traslado" : ""}`}
-                onClick={() => seleccionar(c.id)}
+                type="button"
+                className={`em-cubiculo ${activa === c.id ? "seleccionado" : ""} ${!viendoHistorial && (c.trasladoAmbulancia || trasladosAmbulancia[c.id]) ? "em-cubiculo-traslado" : ""}`}
+                onClick={() => viendoHistorial ? setDetalleHistorialId(c.id) : seleccionar(c.id)}
               >
-                {c.trasladoAmbulancia || trasladosAmbulancia[c.id] ? (
+                {!viendoHistorial && (c.trasladoAmbulancia || trasladosAmbulancia[c.id]) ? (
                   <>
                     <span className="em-paciente-lista">{nombrePaciente(c)}</span>
                     <strong className="em-traslado-ambulancia-titulo">Será trasladado en ambulancia a las {(c.trasladoAmbulancia || trasladosAmbulancia[c.id]).hora}</strong>
@@ -2376,7 +2393,7 @@ export function TriajeEmergenciasView({
                     <span>
                       {c.identidad?.medicoAdmision || "Sin registrar"}
                     </span>
-                    <span className="em-accion-lista">Atender</span>
+                    <span className="em-accion-lista">{viendoHistorial ? "Ver" : "Atender"}</span>
                   </>
                 )}
                 {recepcion && (

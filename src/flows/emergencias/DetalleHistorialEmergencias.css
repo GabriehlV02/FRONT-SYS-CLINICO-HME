@@ -1,0 +1,141 @@
+.em-historial-ficha {
+  --ficha-texto: #173b52;
+  --ficha-suave: #466379;
+  --ficha-borde: #d5e4ee;
+  --ficha-fondo: #fff;
+  --ficha-alterno: #f4f8fb;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ficha-texto);
+  font-size: .85rem;
+}
+
+.em-historial-cabecera {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #123f6a, #086e97 65%, #08786f);
+  color: #fff;
+}
+
+.em-historial-cabecera h2 { margin: 0; color: inherit; font-size: 1.05rem; line-height: 1.25; }
+.em-historial-cabecera p { margin: 2px 0 0; color: #dcf3ff; overflow-wrap: anywhere; }
+.em-historial-cabecera button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #ffffff60;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.em-historial-volver { color: #fff; background: #ffffff12; }
+.em-historial-volver:hover { background: #ffffff28; }
+.em-historial-descargar { color: #075568; background: #edfffc; }
+.em-historial-descargar:hover { background: #c8f8ee; }
+.em-historial-descargar:disabled { opacity: .75; cursor: wait; }
+.em-historial-error { margin: 0; padding: 7px 10px; border-radius: 8px; background: #fcecf2; color: #832546; }
+.em-historial-cabecera button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.em-historial-resumen {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+  align-items: start;
+}
+.em-historial-ficha-seccion {
+  --ficha-acento: #185d8f;
+  --ficha-tinte: #eaf5ff;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ficha-borde);
+  border-inline-start: 3px solid var(--ficha-acento);
+  border-radius: 9px;
+  background: var(--ficha-fondo);
+}
+.em-historial-ficha-seccion[data-tono="verde"] { --ficha-acento: #087263; --ficha-tinte: #e6f7f1; }
+.em-historial-ficha-seccion[data-tono="rosa"] { --ficha-acento: #a0375c; --ficha-tinte: #fcecf2; }
+.em-historial-ficha-seccion[data-tono="violeta"] { --ficha-acento: #61409e; --ficha-tinte: #f1ebff; }
+.em-historial-ficha-seccion[data-tono="ambar"] { --ficha-acento: #805014; --ficha-tinte: #fff3db; }
+.em-historial-ficha-seccion h3 { margin: 0; font-size: .87rem; font-weight: 750; color: inherit; }
+.em-historial-ficha-seccion > h3,
+.em-historial-ficha-seccion > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 10px;
+  background: var(--ficha-tinte);
+  color: var(--ficha-acento);
+}
+.em-historial-ficha-seccion > p { margin: 7px 10px; color: var(--ficha-suave); }
+.em-historial-ficha-seccion summary { list-style: none; cursor: pointer; }
+.em-historial-ficha-seccion summary::-webkit-details-marker { display: none; }
+.em-historial-ficha-seccion summary:hover { box-shadow: inset 0 0 0 1px var(--ficha-acento); }
+.em-historial-ficha-seccion summary:focus-visible { outline: 2px solid var(--ficha-acento); outline-offset: -2px; }
+.em-historial-recuento {
+  margin-inline-start: auto;
+  padding: 2px 7px;
+  border-radius: 12px;
+  background: var(--ficha-fondo);
+  font-size: .72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.em-historial-ficha-seccion[open] .em-historial-indicador { transform: rotate(180deg); }
+.em-historial-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--ficha-borde);
+  border-top: 1px solid var(--ficha-borde);
+}
+.em-historial-datos > div { min-width: 0; padding: 5px 9px; background: var(--ficha-fondo); overflow-wrap: anywhere; }
+.em-historial-datos .em-historial-dato-extenso { grid-column: 1 / -1; }
+.em-historial-datos dt { color: var(--ficha-suave); font-size: .73rem; font-weight: 700; }
+.em-historial-datos dd { margin: 1px 0 0; white-space: pre-wrap; }
+.em-historial-datos + .em-historial-datos { border-top-width: 3px; }
+
+.em-historial-tabla { overflow-x: auto; }
+.em-historial-tabla:focus-visible { outline: 2px solid var(--ficha-acento); outline-offset: -2px; }
+.em-historial-tabla table { width: 100%; border-collapse: collapse; text-align: left; }
+.em-historial-tabla :is(th, td) { padding: 4px 10px; border-top: 1px solid var(--ficha-borde); }
+.em-historial-tabla th { color: var(--ficha-suave); font-size: .75rem; }
+.em-historial-tabla td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.em-historial-tabla tr:nth-child(even) { background: var(--ficha-alterno); }
+.em-historial-vacias summary { font-weight: 700; }
+.em-historial-vacias .em-historial-indicador { margin-inline-start: auto; }
+.em-historial-vacias ul { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0; padding: 7px 10px; }
+.em-historial-vacias li { padding: 2px 7px; border-radius: 5px; background: var(--ficha-alterno); color: var(--ficha-suave); }
+
+.sistema-app[data-theme="dark"] .em-historial-ficha {
+  --ficha-texto: #e1eff8;
+  --ficha-suave: #bdd1df;
+  --ficha-borde: #365269;
+  --ficha-fondo: #172f43;
+  --ficha-alterno: #1b384d;
+}
+.sistema-app[data-theme="dark"] .em-historial-ficha-seccion { --ficha-acento: #9dd7ff; --ficha-tinte: #1c3c58; }
+.sistema-app[data-theme="dark"] .em-historial-ficha-seccion[data-tono="verde"] { --ficha-acento: #8de4c9; --ficha-tinte: #163f3a; }
+.sistema-app[data-theme="dark"] .em-historial-ficha-seccion[data-tono="rosa"] { --ficha-acento: #ffb5ce; --ficha-tinte: #482b41; }
+.sistema-app[data-theme="dark"] .em-historial-ficha-seccion[data-tono="violeta"] { --ficha-acento: #d7c0ff; --ficha-tinte: #352e53; }
+.sistema-app[data-theme="dark"] .em-historial-ficha-seccion[data-tono="ambar"] { --ficha-acento: #ffdc99; --ficha-tinte: #443623; }
+
+@media (max-width: 820px) {
+  .em-historial-resumen { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .em-historial-cabecera { grid-template-columns: 1fr auto; gap: 7px; }
+  .em-historial-identidad { grid-column: 1 / -1; grid-row: 1; }
+  .em-historial-volver { justify-self: start; }
+}

@@ -637,7 +637,7 @@ export default function VistaRayosX({
         ventana.document.write(
           crearPlantillaRadiografiaPdf({
             imagen: data,
-            logo: new URL("/logo-hospital-original.png", window.location.origin)
+            logo: new URL("/logo-hospital-reportes.png", window.location.origin)
               .href,
             paciente: actual.paciente,
             pacienteId:

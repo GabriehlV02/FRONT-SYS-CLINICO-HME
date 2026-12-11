@@ -249,7 +249,7 @@ export default function VistaInicioSesion({ onLogin }: Props) {
         >
           <div className="login-presentacion-contenido">
             <img
-              src="/logo-hospital-original.png"
+              src="/logo-hospital-original.png?v=clinico-azul-24698f"
               alt="Hospital Maria Esperanza"
               className="login-logo"
             />

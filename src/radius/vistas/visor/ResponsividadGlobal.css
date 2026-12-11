@@ -698,8 +698,8 @@ video {
 /* La barra superior conserva el azul institucional aun cuando el sidebar está abierto. */
 .sistema-app .sistema-topbar,
 .sistema-app.sidebar-replegado .sistema-topbar {
-  background: #0874ad !important;
-  border-color: #056aab !important;
+  background: #24698f !important;
+  border-color: #59b3d0 !important;
   color: #fff !important;
 }
 

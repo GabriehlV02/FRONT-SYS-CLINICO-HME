@@ -20,7 +20,7 @@ export class ErrorAplicacion extends Component<{ children: ReactNode; local?: bo
     if (!this.state.fallo) return this.props.children;
     return <div className={`error-clinico ${this.props.local ? "error-clinico-local" : ""}`}>
       <section className="error-clinico-tarjeta" role="alert">
-        <img className="error-clinico-logo" src="/logo-hospital-original.png" alt="Hospital María Esperanza" />
+        <img className="error-clinico-logo" src="/logo-hospital-original.png?v=clinico-azul-24698f" alt="Hospital María Esperanza" />
         <p className="error-clinico-etiqueta">SISTEMA CLÍNICO</p>
         <span className="error-clinico-estado">No se pudo mostrar esta sección</span>
         <h1>Ocurrió un inconveniente al cargar</h1>

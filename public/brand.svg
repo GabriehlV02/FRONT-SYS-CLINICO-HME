@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Logo clinico">
   <defs>
     <linearGradient id="clinico-blue" x1="122" x2="518" y1="86" y2="586" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2a9cf4" />
-      <stop offset="1" stop-color="#0964cf" />
+      <stop offset="0" stop-color="#59b3d0" />
+      <stop offset="1" stop-color="#24698f" />
     </linearGradient>
     <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#073763" flood-opacity=".22" />
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#24698f" flood-opacity=".22" />
     </filter>
   </defs>
   <rect width="640" height="640" rx="148" fill="url(#clinico-blue)" />
@@ -26,7 +26,7 @@
     <path
       d="M100 322h118l45-115 77 250 59-160 38 76h103"
       fill="none"
-      stroke="#bfefff"
+      stroke="#59b3d0"
       stroke-linecap="round"
       stroke-linejoin="round"
       stroke-width="18"

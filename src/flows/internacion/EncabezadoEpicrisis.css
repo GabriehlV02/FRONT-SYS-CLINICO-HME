@@ -290,3 +290,50 @@
     transform: none;
   }
 }
+
+/* La ficha aprovecha el ancho disponible dentro del panel de internación. */
+.epicrisis-internacion {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 12px;
+  padding: clamp(12px, 1.4vw, 20px);
+}
+.epicrisis-internacion > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.epicrisis-internacion > .epicrisis-apartado {
+  grid-column: auto;
+}
+.epicrisis-internacion > .epicrisis-apartado[aria-label="Estudios complementarios"],
+.epicrisis-internacion > .epicrisis-apartado:last-child {
+  grid-column: 1 / -1;
+}
+.epicrisis-internacion > .epicrisis-encabezado-barra {
+  margin: 0;
+  padding-bottom: 8px;
+}
+.epicrisis-internacion > .epicrisis-encabezado-ficha {
+  padding: 8px 14px 12px;
+}
+.epicrisis-internacion > :is(.epicrisis-apartado, .epicrisis-resumen) {
+  margin: 0;
+  padding: 14px;
+}
+.epicrisis-internacion .epicrisis-apartado > .epicrisis-resumen {
+  margin: 0;
+}
+.epicrisis-internacion > .epicrisis-resumen textarea,
+.epicrisis-internacion > .epicrisis-apartado > .epicrisis-resumen textarea {
+  height: 7rem;
+  min-height: 7rem;
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+@supports (field-sizing: content) {
+  .epicrisis-internacion > .epicrisis-resumen textarea,
+  .epicrisis-internacion > .epicrisis-apartado > .epicrisis-resumen textarea {
+    field-sizing: content;
+    height: auto;
+  }
+}

@@ -1,23 +1,27 @@
 /* Jerarquia visual comun para las vistas clinicas. */
 .sistema-app[data-theme="light"] {
-  --ui-bg: #edf5fc;
+  --ui-bg: #f5f9fc;
   --ui-surface: #fff;
-  --ui-surface-soft: #f5faff;
-  --ui-border: #cbdfee;
-  --ui-border-strong: #a8cce6;
-  --ui-heading: #10375d;
-  --ui-text: #1d3b56;
-  --ui-muted: #526e85;
-  --ui-blue: #1769b5;
-  --ui-blue-dark: #10548f;
-  --ui-blue-soft: #e5f2fb;
+  --ui-surface-soft: #f8fbfd;
+  --ui-border: #d7e5ed;
+  --ui-border-strong: #b8d2df;
+  --ui-heading: #14384e;
+  --ui-text: #1d3b50;
+  --ui-muted: #526b7b;
+  --ui-blue: #24698f;
+  --ui-blue-dark: #1d5878;
+  --ui-blue-soft: #e8f2fa;
+  --ui-accent: #59b3d0;
+  --ui-accent-soft: #eaf5f8;
+  --accent: var(--ui-accent);
+  --accent-soft: var(--ui-accent-soft);
   --blue-page: var(--ui-bg);
   --blue-surface: var(--ui-surface-soft);
   --blue-line: var(--ui-border);
-  --primary: #1769b5;
-  --primary-strong: #10548f;
-  --primary-soft: #e5f2fb;
-  --primary-gradient: linear-gradient(135deg, #10548f, #1875c4);
+  --primary: var(--ui-blue);
+  --primary-strong: #1d5878;
+  --primary-soft: #e8f2fa;
+  --primary-gradient: linear-gradient(135deg, #1d5878, #24698f);
   --text: var(--ui-text);
   --heading: var(--ui-heading);
   --muted: var(--ui-muted);
@@ -312,16 +316,20 @@
   --ui-heading: #f3f9fd;
   --ui-text: #dcebf5;
   --ui-muted: #a8c0d2;
-  --ui-blue: #73c5f4;
-  --ui-blue-dark: #42a5e0;
-  --ui-blue-soft: #17405d;
+  --ui-blue: #59b3d0;
+  --ui-blue-dark: #24698f;
+  --ui-blue-soft: #123849;
+  --ui-accent: #59b3d0;
+  --ui-accent-soft: #123849;
+  --accent: var(--ui-accent);
+  --accent-soft: var(--ui-accent-soft);
   --blue-page: var(--ui-bg);
   --blue-surface: var(--ui-surface-soft);
   --blue-line: var(--ui-border);
   --primary: var(--ui-blue);
   --primary-strong: var(--ui-blue-dark);
   --primary-soft: var(--ui-blue-soft);
-  --primary-gradient: linear-gradient(135deg, #125f99, #1c80bf);
+  --primary-gradient: linear-gradient(135deg, #24698f, #1d5878);
   --text: var(--ui-text);
   --heading: var(--ui-heading);
   --muted: var(--ui-muted);
@@ -362,7 +370,7 @@
 }
 .sistema-app[data-theme="dark"] .sistema-nav .nav-modulo.activo {
   color: #fff;
-  border-color: #398fca;
+  border-color: var(--ui-accent);
   background: var(--primary-gradient);
 }
 .sistema-app[data-theme="dark"] .sistema-nav .nav-modulo:hover:not(.activo) {
@@ -520,7 +528,7 @@
     .caja-cobrar
   ) {
   color: #fff;
-  border-color: #398fca;
+  border-color: var(--ui-accent);
   background: var(--primary-gradient);
 }
 .sistema-app[data-theme="dark"]
@@ -547,7 +555,7 @@
   border-color: var(--ui-border);
 }
 .sistema-app :is(button, input, select, textarea):focus-visible {
-  outline: 2px solid var(--primary, #1769b5);
+  outline: 2px solid var(--primary, #24698f);
   outline-offset: 2px;
 }
 .sistema-app .caja-columna-principal {
@@ -697,8 +705,8 @@
 .sistema-app .sistema-topbar,
 .sistema-app.sidebar-replegado .sistema-topbar {
   color: #fff;
-  border-color: #056aab;
-  background: #087fc0;
+  border-color: #59b3d0;
+  background: #24698f;
 }
 .sistema-app
   .sistema-topbar

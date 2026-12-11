@@ -191,18 +191,18 @@
   box-sizing: border-box;
 }
 .em-medica-cabecera-acciones .em-actualizar {
-  border-color: #85c9e7;
-  color: #086e9f;
-  background: #e7f6fc;
-  box-shadow: 0 5px 14px rgba(8, 127, 183, 0.1);
+  border-color: var(--border-strong);
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+  box-shadow: 0 5px 14px rgba(36, 105, 143, 0.1);
 }
 .em-medica-cabecera-acciones .em-actualizar:hover:not(:disabled) {
-  border-color: #087fb7;
+  border-color: var(--primary-strong);
   color: #fff;
-  background: #1598c9;
+  background: var(--primary-strong);
 }
 .em-medica-cabecera-acciones .em-primario {
-  box-shadow: 0 7px 15px rgba(8, 127, 183, 0.18);
+  box-shadow: 0 7px 15px rgba(36, 105, 143, 0.18);
 }
 .em-medica-cabecera-acciones .em-iniciar-atencion svg {
   flex: 0 0 auto;

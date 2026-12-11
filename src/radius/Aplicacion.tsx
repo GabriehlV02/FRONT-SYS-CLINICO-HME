@@ -1395,7 +1395,7 @@ export default function Aplicacion() {
         <div className="sistema-marca">
           <span className="marca-icono">
             <img
-              src="/logo-hospital-original.png"
+              src="/logo-hospital-original.png?v=clinico-azul-24698f"
               alt="Logo Hospital Maria Esperanza"
             />
           </span>
@@ -2726,7 +2726,7 @@ export default function Aplicacion() {
             ) : !modulo ? (
               <section className="inicio-clinico" aria-labelledby="inicio-clinico-titulo">
                 <header className="inicio-clinico-bienvenida">
-                  <img className="inicio-clinico-logo" src="/logo-hospital-original.png" alt="Hospital María Esperanza" />
+                  <img className="inicio-clinico-logo" src="/logo-hospital-original.png?v=clinico-azul-24698f" alt="Hospital María Esperanza" />
                   <span>SISTEMA CLÍNICO</span>
                   <h1 id="inicio-clinico-titulo">Bienvenido, {sesion.usuario.nombre}</h1>
                   <p>Selecciona un módulo para comenzar tu jornada.</p>

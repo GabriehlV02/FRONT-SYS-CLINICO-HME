@@ -2,24 +2,26 @@
    Cambiar colores aqui afecta shell, flujos, formularios, tablas y modales. */
 :root {
   color-scheme: light;
-  --app-bg: #eaf1ff;
+  --app-bg: #f5f9fc;
   --app-bg-pattern: none;
   --shell: #ffffff;
   --shell-2: #f7fbff;
   --panel: #ffffff;
-  --panel-2: #f7fbff;
-  --panel-3: #eaf1ff;
-  --field: #f7fbff;
+  --panel-2: #f8fbfd;
+  --panel-3: #e8f2fa;
+  --field: #f8fbfd;
   --field-strong: #ffffff;
-  --text: #10233d;
-  --heading: #071831;
-  --muted: #395574;
-  --subtle: #415d7b;
-  --border: #d9e3f2;
-  --border-strong: #b9cbeb;
-  --primary: #2563eb;
-  --primary-strong: #1e40af;
-  --primary-soft: #eaf1ff;
+  --text: #1d3b50;
+  --heading: #14384e;
+  --muted: #526b7b;
+  --subtle: #607989;
+  --border: #d7e5ed;
+  --border-strong: #b8d2df;
+  --primary: #24698f;
+  --primary-strong: #1d5878;
+  --primary-soft: #e8f2fa;
+  --accent: #59b3d0;
+  --accent-soft: #eaf5f8;
   --primary-text: #ffffff;
   --success: #216757;
   --success-bg: #e5f4f1;
@@ -29,8 +31,8 @@
   --danger-bg: #fae7e7;
   --shadow: 0 10px 26px rgba(15, 35, 65, 0.07);
   --shadow-strong: 0 18px 46px rgba(15, 35, 65, 0.1);
-  --focus: 0 0 0 3px rgba(37, 99, 235, 0.18);
-  --primary-gradient: linear-gradient(135deg, #1e40af, #2f7df6);
+  --focus: 0 0 0 3px rgba(89, 179, 208, 0.28);
+  --primary-gradient: linear-gradient(135deg, #1d5878, #24698f);
   --sidebar-gradient: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
   --surface-gradient: linear-gradient(110deg, var(--panel), var(--panel-2));
 }
@@ -53,9 +55,11 @@
   --subtle: #7f9ab2;
   --border: #244763;
   --border-strong: #315d7d;
-  --primary: #1aa7e8;
-  --primary-strong: #2f73ff;
-  --primary-soft: #103d63;
+  --primary: #59b3d0;
+  --primary-strong: #24698f;
+  --primary-soft: #123849;
+  --accent: #59b3d0;
+  --accent-soft: #123849;
   --primary-text: #ffffff;
   --success: #9be8d0;
   --success-bg: #10483f;
@@ -65,12 +69,8 @@
   --danger-bg: #47202a;
   --shadow: 0 12px 34px #0000002e;
   --shadow-strong: 0 22px 60px #00000045;
-  --focus: 0 0 0 3px #1aa7e82b;
-  --primary-gradient: linear-gradient(
-    105deg,
-    var(--primary-strong),
-    var(--primary)
-  );
+  --focus: 0 0 0 3px #59b3d044;
+  --primary-gradient: linear-gradient(105deg, var(--primary-strong), #1d5878);
   --sidebar-gradient: linear-gradient(
     180deg,
     #12354f 0%,
@@ -184,10 +184,10 @@ textarea:focus-visible {
   background: var(--panel-2);
 }
 .sistema-nav .nav-modulo.activo {
-  color: #002bad;
-  border-color: #b9cbeb;
-  background: #eaf1ff;
-  box-shadow: none;
+  color: var(--primary-strong);
+  border-color: var(--border-strong);
+  background: var(--primary-soft);
+  box-shadow: inset 3px 0 var(--accent);
 }
 .nav-icono {
   border-color: var(--border);

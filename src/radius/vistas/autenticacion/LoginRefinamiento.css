@@ -1,7 +1,7 @@
 /* Capa única del acceso clínico: azul institucional con acentos celestes. */
 .login-page.login-page-clinico {
-  --azul: #087fc0;
-  --celeste: #28bde7;
+  --azul: #24698f;
+  --celeste: #59b3d0;
   height: 100dvh;
   min-height: 100dvh;
   box-sizing: border-box;
@@ -180,7 +180,7 @@
   margin: 0 !important;
   border: 1px solid #cceaf4 !important;
   border-radius: 15px !important;
-  color: #087fc0 !important;
+  color: #24698f !important;
   background: linear-gradient(145deg, #e6f8fd, #f8fdff) !important;
   box-shadow: 0 9px 21px rgba(8, 129, 186, 0.11) !important;
 }
@@ -204,7 +204,7 @@
 }
 .login-page-clinico .login-kicker {
   margin: 0 0 9px !important;
-  color: #087fc0 !important;
+  color: #24698f !important;
   text-align: left !important;
   font-size: 10px !important;
   font-weight: 850 !important;
@@ -249,7 +249,7 @@
   color: #173f62 !important;
 }
 .login-page-clinico .login-input button {
-  color: #087fc0 !important;
+  color: #24698f !important;
 }
 .login-page-clinico .login-opciones {
   margin: 20px 0 25px !important;
@@ -257,10 +257,10 @@
   font-size: 11px !important;
 }
 .login-page-clinico .login-opciones input {
-  accent-color: #078bc7 !important;
+  accent-color: #59b3d0 !important;
 }
 .login-page-clinico .login-ayuda-link {
-  color: #087fc0 !important;
+  color: #24698f !important;
 }
 .login-page-clinico .login-submit {
   height: 57px !important;
@@ -420,7 +420,7 @@
   border: 0;
   border-radius: 9px;
   color: #fff;
-  background: #087fc0;
+  background: #24698f;
   font: inherit;
   font-size: 10px;
   font-weight: 800;
@@ -559,9 +559,9 @@
   height: 60px !important;
   background: linear-gradient(
     105deg,
-    #07558e 0%,
-    #087fc0 54%,
-    #24bbe0 100%
+    #1d5878 0%,
+    #24698f 54%,
+    #59b3d0 100%
   ) !important;
   box-shadow:
     0 14px 27px rgba(5, 103, 170, 0.27),
@@ -602,7 +602,7 @@
 /* Concepto visual v2: escena hospitalaria inmersiva + hoja de acceso flotante. */
 .login-page.login-page-clinico {
   padding: 22px !important;
-  background: linear-gradient(135deg, #e8f8ff, #bcecff) !important;
+  background: linear-gradient(135deg, #f5f9fc, #e8f2fa) !important;
 }
 .login-page-clinico > .triangulo-fondo,
 .login-page-clinico > .mini-triangulo,
@@ -629,9 +629,9 @@
   padding: clamp(54px, 6.5vw, 104px) !important;
   background: linear-gradient(
     90deg,
-    rgba(0, 104, 173, 0.82),
-    rgba(0, 154, 211, 0.34) 64%,
-    rgba(0, 154, 211, 0.08)
+    rgba(36, 105, 143, 0.96),
+    rgba(36, 105, 143, 0.52) 64%,
+    rgba(89, 179, 208, 0.16)
   ) !important;
 }
 .login-page-clinico .login-presentacion:before {
@@ -749,7 +749,7 @@
 .login-page-clinico .login-submit {
   height: 59px !important;
   border-radius: 15px !important;
-  background: linear-gradient(105deg, #064b83, #087ebc 57%, #24bbdc) !important;
+  background: linear-gradient(105deg, #1d5878, #24698f 57%, #59b3d0) !important;
 }
 .login-page-clinico .login-helper {
   margin-top: 20px !important;
@@ -777,7 +777,7 @@
 @media (max-width: 900px) {
   .login-page.login-page-clinico {
     padding: 14px !important;
-    background: #dff5ff !important;
+    background: #f5f9fc !important;
   }
   .login-page-clinico .login-shell {
     display: block !important;
@@ -939,12 +939,12 @@
   line-height: 1.4;
 }
 .login-page-clinico .login-opciones input {
-  accent-color: #087fc0;
+  accent-color: #59b3d0;
 }
 .login-page-clinico .login-ayuda-link {
   padding: 2px 0;
   border: 0;
-  color: #087fc0;
+  color: #24698f;
   background: transparent;
   font: inherit;
   font-weight: 750;
@@ -972,7 +972,7 @@
 .login-page-clinico .login-submit {
   height: 56px;
   border-radius: 11px;
-  background: linear-gradient(105deg, #075184, #087fc0);
+  background: linear-gradient(105deg, #1d5878, #24698f);
   box-shadow: 0 11px 22px rgba(3, 91, 145, 0.2);
 }
 .login-page-clinico .login-submit:hover:not(:disabled) {
@@ -1226,7 +1226,7 @@ body:has(.login-page-clinico),
   cursor: pointer;
 }
 .login-page-clinico .login-recuperacion-volver:hover {
-  color: #087fc0;
+  color: #24698f;
 }
 .login-page-clinico .login-recuperacion-volver:focus-visible,
 .login-page-clinico .login-recuperacion-reenviar:focus-visible {
@@ -1317,7 +1317,7 @@ body:has(.login-page-clinico),
 }
 .login-page-clinico .login-recuperacion-progreso .activo b {
   color: #fff;
-  background: #087fc0;
+  background: #24698f;
 }
 .login-page-clinico .login-recuperacion-vista {
   display: grid;
@@ -1406,7 +1406,7 @@ body:has(.login-page-clinico),
   border: 0;
   border-radius: 12px;
   color: #fff;
-  background: linear-gradient(105deg, #07558e, #087fc0 62%, #23b7da);
+  background: linear-gradient(105deg, #1d5878, #24698f 62%, #59b3d0);
   box-shadow: 0 10px 22px rgba(5, 103, 170, 0.18);
   font: inherit;
   font-size: 14px;
@@ -1522,7 +1522,7 @@ body:has(.login-page-clinico),
   left: 20px;
   width: 10px;
   height: 10px;
-  border: 2px solid #087fc0;
+  border: 2px solid #24698f;
   border-bottom: 0;
   border-radius: 8px 8px 0 0;
   content: "";
@@ -1534,7 +1534,7 @@ body:has(.login-page-clinico),
   width: 20px;
   height: 15px;
   border-radius: 4px;
-  background: #087fc0;
+  background: #24698f;
   box-shadow: inset 0 -3px rgba(3, 75, 125, 0.16);
   content: "";
 }

@@ -36,7 +36,7 @@
   margin: 8px 0 6px;
   padding-top: 8px;
   border-top: 1px dotted #d7dbe3;
-  color: #0084bd;
+  color: var(--primary);
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 1.35px;
@@ -61,17 +61,17 @@
     transform 0.16s ease;
 }
 .sistema-nav .nav-modulo:hover {
-  color: #076bb7;
+  color: var(--primary-strong);
   border-color: #e3f0fb;
-  background: #f2f9ff;
+  background: var(--primary-soft);
   box-shadow: none;
   transform: translateX(2px);
 }
 .sistema-nav .nav-modulo.activo {
-  color: #075da8;
-  border-color: #d8eafb;
-  background: #eaf5ff;
-  box-shadow: inset 3px 0 #168bd0;
+  color: var(--primary-strong);
+  border-color: var(--border-strong);
+  background: var(--primary-soft);
+  box-shadow: 0 5px 13px rgba(36, 105, 143, 0.1);
 }
 .sistema-nav .nav-modulo.activo:before {
   display: block;
@@ -80,7 +80,7 @@
   bottom: 0;
   width: 5px;
   border-radius: 8px 0 0 8px;
-  background: linear-gradient(#159fe5, #075da8);
+  background: var(--accent);
 }
 .nav-icono,
 .nav-modulo.activo .nav-icono,
@@ -107,11 +107,11 @@
   gap: 11px;
   margin: auto 16px 12px;
   padding: 12px;
-  border: 1px solid #aee4ee;
+  border: 1px solid var(--border-strong);
   border-radius: 16px;
-  color: #132947;
-  background: linear-gradient(110deg, #f1fbff, #e6fbfd);
-  box-shadow: 0 8px 19px rgba(20, 161, 187, 0.08);
+  color: var(--text);
+  background: linear-gradient(110deg, var(--primary-soft), var(--accent-soft));
+  box-shadow: 0 8px 19px rgba(36, 105, 143, 0.08);
 }
 .sidebar-sesion-avatar {
   width: 42px;
@@ -121,8 +121,8 @@
   border: 2px solid #fff;
   border-radius: 50%;
   color: #fff;
-  background: linear-gradient(145deg, #2078e9, #11c6c1);
-  box-shadow: 0 3px 10px rgba(25, 151, 184, 0.23);
+  background: var(--primary-strong);
+  box-shadow: 0 3px 10px rgba(36, 105, 143, 0.23);
 }
 .sidebar-sesion div {
   min-width: 0;
@@ -152,8 +152,8 @@
   background: #fff;
 }
 .boton-salir:hover {
-  color: #075da8;
-  background: #eef8ff;
+  color: var(--primary-strong);
+  background: var(--primary-soft);
 }
 .boton-salir .nav-icono {
   width: 20px;
@@ -168,8 +168,8 @@
   border: 3px solid #fff !important;
   border-radius: 50% !important;
   color: #fff !important;
-  background: linear-gradient(145deg, #20aae1, #009cae) !important;
-  box-shadow: 0 8px 20px rgba(3, 134, 158, 0.3) !important;
+  background: var(--primary) !important;
+  box-shadow: 0 8px 20px rgba(36, 105, 143, 0.24) !important;
 }
 .replegar-menu:hover {
   color: #fff !important;
@@ -195,8 +195,8 @@
     border: 3px solid #fff !important;
     border-radius: 50% !important;
     color: #fff !important;
-    background: linear-gradient(145deg, #20aae1, #009cae) !important;
-    box-shadow: 0 9px 22px rgba(3, 134, 158, 0.38) !important;
+    background: var(--primary) !important;
+    box-shadow: 0 9px 22px rgba(36, 105, 143, 0.28) !important;
   }
   .sidebar-replegado .replegar-menu {
     left: 63px !important;
@@ -321,7 +321,7 @@
   font-size: 10px !important;
   line-height: 1.2 !important;
   letter-spacing: 1.25px !important;
-  color: #0084bd !important;
+  color: var(--primary) !important;
 }
 .sistema-nav section:first-child p {
   padding-top: 0 !important;
@@ -338,20 +338,20 @@
   font-weight: 750 !important;
 }
 .sistema-nav .nav-modulo:hover {
-  color: #075da8 !important;
-  background: #eef8ff !important;
+  color: var(--primary-strong) !important;
+  background: var(--primary-soft) !important;
 }
 .sistema-nav .nav-modulo.activo {
-  color: #075da8 !important;
-  background: #e7f5ff !important;
-  box-shadow: 0 5px 13px rgba(7, 105, 181, 0.1) !important;
+  color: var(--primary-strong) !important;
+  background: var(--primary-soft) !important;
+  box-shadow: 0 5px 13px rgba(36, 105, 143, 0.1) !important;
 }
 .sistema-nav .nav-modulo.activo:before {
   top: 7px !important;
   bottom: 7px !important;
   width: 4px !important;
   border-radius: 0 9px 9px 0 !important;
-  background: linear-gradient(180deg, #20aae1, #075da8) !important;
+  background: var(--accent) !important;
 }
 .sistema-nav .nav-icono {
   width: 22px !important;
@@ -378,8 +378,8 @@
   font-weight: 800 !important;
 }
 .boton-salir:hover {
-  color: #075da8 !important;
-  background: #eef8ff !important;
+  color: var(--primary-strong) !important;
+  background: var(--primary-soft) !important;
 }
 .sidebar-sesion {
   margin: 14px 16px 10px !important;
@@ -557,7 +557,7 @@
 }
 
 .sistema-sidebar {
-  --sidebar-control-blue: #096bb5;
+  --sidebar-control-blue: var(--primary);
 }
 
 /* Overrides finales del tema oscuro: este archivo se carga después de la
@@ -594,7 +594,7 @@
   border-top: 0 !important;
 }
 .sistema-app[data-theme="dark"] .sistema-nav section p {
-  color: #70c9ff !important;
+  color: var(--accent) !important;
   border-top-color: #315d7d !important;
 }
 
@@ -616,29 +616,27 @@
 .sistema-app[data-theme="dark"] .sistema-nav .nav-modulo:hover,
 .sistema-app[data-theme="dark"] .sistema-sidebar .boton-salir:hover {
   color: #fff !important;
-  background: #143e5b !important;
+  background: var(--primary-soft) !important;
   border-color: #315d7d !important;
 }
 .sistema-app[data-theme="dark"] .sistema-nav .nav-modulo.activo {
   color: #fff !important;
-  background: #155273 !important;
-  border-color: #1a9ddd !important;
-  box-shadow:
-    inset 3px 0 #52c7ff,
-    0 6px 16px #0000002e !important;
+  background: var(--primary-soft) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 6px 16px #0000002e !important;
 }
 .sistema-app[data-theme="dark"] .sistema-nav .nav-modulo.activo:before {
-  background: #52c7ff !important;
+  background: var(--accent) !important;
 }
 .sistema-app[data-theme="dark"] .sistema-nav .nav-icono {
-  color: #70c9ff !important;
-  background: #123a55 !important;
+  color: var(--accent) !important;
+  background: var(--primary-soft) !important;
   border-color: #315d7d !important;
 }
 .sistema-app[data-theme="dark"] .sistema-nav .nav-modulo.activo .nav-icono {
   color: #fff !important;
-  background: linear-gradient(145deg, #147eb2, #0b4f78) !important;
-  border-color: #52c7ff !important;
+  background: var(--primary-strong) !important;
+  border-color: var(--accent) !important;
 }
 .sistema-app[data-theme="dark"] .sistema-sidebar .sidebar-sesion {
   color: #dff5ff !important;
@@ -654,8 +652,8 @@
 }
 .sistema-app[data-theme="dark"] .sistema-sidebar .replegar-menu {
   color: #fff !important;
-  background: #0878bd !important;
-  border-color: #52c7ff !important;
+  background: var(--primary-strong) !important;
+  border-color: var(--accent) !important;
 }
 .sistema-app[data-theme="dark"] .sistema-sidebar .boton-salir {
   border-top-color: #315d7d !important;
@@ -663,11 +661,11 @@
 .sistema-app[data-theme="dark"]
   .sistema-sidebar
   :is(.sidebar-scroll, .sistema-nav) {
-  scrollbar-color: #0878bd transparent;
+  scrollbar-color: var(--accent) transparent;
 }
 .sistema-app[data-theme="dark"] .sistema-topbar {
-  background: #087fbd !important;
-  border-color: #0a5e8d !important;
+  background: #24698f !important;
+  border-color: var(--accent) !important;
   color: #fff !important;
 }
 .sistema-app[data-theme="dark"] .sistema-topbar .topbar-titulo h1 {
@@ -684,12 +682,12 @@
   ) {
   border-color: #b9e5f6 !important;
   background: #f2fbff !important;
-  color: #0870ae !important;
+  color: var(--primary-strong) !important;
 }
 .sistema-app[data-theme="dark"] .sistema-topbar .busqueda-global {
   border-color: #b9e5f6 !important;
   background: #f2fbff !important;
-  color: #0870ae !important;
+  color: var(--primary-strong) !important;
 }
 .sistema-app[data-theme="dark"] .sistema-topbar .busqueda-global input {
   color: #12365c !important;
@@ -833,7 +831,7 @@
 }
 .sistema-app[data-theme="dark"] .cliente-acciones button:last-child {
   border-color: #087fbd !important;
-  background: linear-gradient(100deg, #0b91d2, #2563eb) !important;
+  background: var(--primary-gradient) !important;
 }
 .sistema-app[data-theme="dark"] .cliente-coincidencias {
   border-color: #315d7d !important;
@@ -1048,13 +1046,8 @@
 /* Al contraer el menú, la cabecera acompaña el nuevo estado con azul clínico. */
 @media (min-width: 761px) {
   .sidebar-replegado .sistema-topbar {
-    border-bottom-color: #075a9f !important;
-    background: linear-gradient(
-      105deg,
-      #075b9f,
-      #0879bd 58%,
-      #1596d2
-    ) !important;
+    border-bottom-color: #59b3d0 !important;
+    background: #24698f !important;
     box-shadow: 0 6px 18px rgba(5, 84, 150, 0.22) !important;
   }
 
@@ -1158,7 +1151,7 @@
     margin-top: 0 !important;
     margin-bottom: 14px !important;
     padding: 0 0 8px !important;
-    background: #d4e5fb;
+    background: var(--blue-page);
     box-shadow: 0 7px 10px -10px rgba(7, 63, 113, 0.55);
   }
 

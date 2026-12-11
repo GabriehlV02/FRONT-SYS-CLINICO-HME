@@ -9,8 +9,8 @@ export function Brand({
   subtitle: string;
   name: string;
 }) {
-  const logoCompleto = "/logo-hospital-original.png";
-  const logoCompacto = "/brand.svg?v=clinico-azul-vital";
+  const logoCompleto = "/logo-hospital-original.png?v=clinico-azul-24698f";
+  const logoCompacto = "/brand.svg?v=clinico-azul-24698f";
 
   return (
     <div className={sidebar ? "sistema-marca" : "login-brand"}>

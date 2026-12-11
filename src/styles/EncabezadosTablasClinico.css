@@ -1,6 +1,6 @@
 /* Estilo común para encabezados de tablas del sistema clínico. */
 .sistema-app table:not(.em-signos-evolucion-matriz) thead {
-  background: linear-gradient(105deg, #0875a9 0%, #0a86b5 58%, #12a5c7 100%) !important;
+  background: transparent !important;
 }
 
 .sistema-app table:not(.em-signos-evolucion-matriz) thead tr {
@@ -8,13 +8,16 @@
 }
 
 .sistema-app table:not(.em-signos-evolucion-matriz) thead th {
-  height: 36px !important;
+  box-sizing: border-box;
+  height: 44px !important;
   padding: 6px 10px !important;
   color: #fff !important;
-  background: transparent !important;
-  font-size: 12px !important;
-  font-weight: 800 !important;
-  text-align: center !important;
+  background: #24698f !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase;
+  text-align: left !important;
   vertical-align: middle !important;
 }
 
@@ -58,15 +61,20 @@
     .uci-registro-cabecera,
     .registro-intra-fila.registro-intra-cabecera
   ) {
-  min-height: 36px !important;
-  height: 36px !important;
+  min-height: 44px !important;
+  box-sizing: border-box;
+  height: 44px !important;
   padding-top: 3px !important;
   padding-bottom: 3px !important;
   color: #fff !important;
-  background: linear-gradient(105deg, #0875a9 0%, #0a86b5 58%, #12a5c7 100%) !important;
-  font-size: 12px !important;
-  font-weight: 800 !important;
-  text-align: center !important;
+  background: #24698f !important;
+  border-radius: 12px 12px 0 0 !important;
+  border-bottom: 3px solid #59b3d0 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase;
+  text-align: left !important;
 }
 
 .sistema-app
@@ -111,5 +119,16 @@
   ) > * {
   color: #fff !important;
   background: transparent !important;
-  text-align: center !important;
+  text-align: left !important;
+}
+
+/* Pintar las celdas permite redondear también tablas con bordes colapsados. */
+.sistema-app table:not(.em-signos-evolucion-matriz) thead tr:first-child th:first-child {
+  border-top-left-radius: 12px;
+}
+.sistema-app table:not(.em-signos-evolucion-matriz) thead tr:first-child th:last-child {
+  border-top-right-radius: 12px;
+}
+.sistema-app table:not(.em-signos-evolucion-matriz) thead tr:last-child th {
+  border-bottom: 3px solid #59b3d0 !important;
 }

@@ -480,16 +480,6 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               className="internacion-evolucion-panel"
               aria-label="Evolución clínica del paciente"
             >
-              <header>
-                <div>
-                  <span>EVOLUCIÓN CLÍNICA</span>
-                  <h3>Evolución médica</h3>
-                  <p>
-                    Registra la valoración médica y consulta el seguimiento
-                    clínico durante la internación.
-                  </p>
-                </div>
-              </header>
               <article className="internacion-evolucion-medica">
                 <header>
                   <div>

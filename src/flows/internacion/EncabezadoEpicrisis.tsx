@@ -69,7 +69,8 @@ export function EncabezadoEpicrisis({tratamiento,diagnosticos,estudios,datos:ini
     if(id==='fechaIngreso'||id==='fechaEgreso') {const [dia,hora]=valor.split('T');return `${dia.split('-').reverse().join('/')} · ${hora||'Hora sin registrar'}`;}
     return valor;
   };
-  return <section className="epicrisis-encabezado" aria-label="Encabezado de la epicrisis">
+  const esInternacion = episodio.startsWith('internacion:');
+  return <section className={esInternacion ? 'epicrisis-encabezado epicrisis-internacion' : 'epicrisis-encabezado'} aria-label="Encabezado de la epicrisis">
     <div className="epicrisis-encabezado-barra"><span>{cargando?'Cargando datos del paciente…':'Datos del encabezado'}</span>{!editando && <button type="button" disabled={cargando} onClick={()=>{setBorrador({...datos});setEditando(true);onEdicionChange?.(true);setMensaje('');}}>{campos.some(c=>sinDato(datos[c.id]))?'Completar / editar datos':'Editar datos'}</button>}</div>
     {!editando && (iniciales.fechaEgreso ? <div className="epicrisis-encabezado-hoja">
       <h2>EPICRISIS</h2><h3>SERVICIO DE ATENCIÓN: {mostrar('servicio')}</h3>

@@ -81,9 +81,9 @@
   cursor: not-allowed;
 }
 :is(.emergencias-vista, .em-registro-signos) button.em-primario {
-  background: #087fb7;
+  background: var(--primary-strong, #1d5878);
   color: #fff;
-  border-color: #087fb7;
+  border-color: var(--primary-strong, #1d5878);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -103,7 +103,7 @@
   box-sizing: border-box;
 }
 :is(.emergencias-vista, .em-registro-signos) :focus-visible {
-  outline: 2px solid #0798d7;
+  outline: 2px solid var(--accent, #59b3d0);
   outline-offset: 2px;
 }
 :is(.emergencias-vista, .em-registro-signos) label {
@@ -1065,8 +1065,8 @@
 }
 :is(.emergencias-vista, .em-registro-signos) button.em-primario:hover:not(:disabled) {
   color: #fff;
-  background: #066b9b;
-  border-color: #066b9b;
+  background: var(--primary, #24698f);
+  border-color: var(--primary, #24698f);
 }
 
 /* El formulario se abre como panel lateral para no desplazar la atención. */
@@ -3069,10 +3069,10 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 1px solid #c4e4f2;
+  border: 1px solid var(--border-strong);
   border-radius: 7px;
-  color: #087fc0;
-  background: #eaf7fd;
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 .emergencias-vista .em-cabecera .em-subvistas > button strong {
   color: inherit;
@@ -3082,16 +3082,16 @@
   white-space: nowrap;
 }
 .emergencias-vista .em-cabecera .em-subvistas > button:hover:not(:disabled) {
-  border-color: #b8dcec;
-  color: #075f9d;
-  background: #f1f9fd;
+  border-color: var(--border-strong);
+  color: var(--primary-strong);
+  background: var(--primary-soft);
   transform: translateY(-1px);
 }
 .emergencias-vista .em-cabecera .em-subvistas > button.activo {
-  border-color: #087fc0;
+  border-color: var(--primary-strong);
   color: #fff;
-  background: linear-gradient(115deg, #086eaf, #0796c6 70%, #19aecb);
-  box-shadow: 0 6px 15px rgba(5, 111, 170, 0.22);
+  background: var(--primary-gradient);
+  box-shadow: 0 6px 15px rgba(36, 105, 143, 0.22);
 }
 .emergencias-vista .em-cabecera .em-subvistas > button.activo::after {
   position: absolute;
@@ -3100,7 +3100,7 @@
   left: 9px;
   height: 2px;
   border-radius: 3px 3px 0 0;
-  background: #9be9f4;
+  background: var(--accent, #59b3d0);
   content: "";
 }
 .emergencias-vista .em-cabecera .em-subvistas > button.activo > span {
@@ -3113,8 +3113,8 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border-color: #9dccdf;
-  color: #087fc0;
+  border-color: var(--border-strong);
+  color: var(--primary);
   box-shadow: 0 4px 12px rgba(6, 71, 115, 0.17);
 }
 /* Las cuentas de Recepción se muestran como un listado horizontal, como Internación. */
@@ -6090,20 +6090,7 @@
   grid-column:auto;
   grid-row:auto;
 }
-.sistema-app .emergencias-vista .em-lista-triaje-cabecera {
-  min-height: 36px !important;
-  height: 36px !important;
-  padding-block: 3px !important;
-  color: #fff !important;
-  background: linear-gradient(105deg, #0875a9 0%, #0a86b5 58%, #12a5c7 100%) !important;
-  font-size: 12px !important;
-  font-weight: 800 !important;
-  text-align: center !important;
-}
-.sistema-app .emergencias-vista .em-lista-triaje-cabecera > span {
-  color: #fff !important;
-  text-align: center !important;
-}
+
 
 /* La cabecera y las filas comparten exactamente la misma cuadrícula. */
 @media(min-width:1025px) {
@@ -6164,8 +6151,8 @@
   border-color: #d4e6f1; background: #fff; color: var(--primary, #087fc0);
 }
 .sistema-app .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button.activo {
-  border: 1px solid #078ac7; border-radius: 8px; color: #fff;
-  background: linear-gradient(110deg, #078ac7, #0b9dc9); box-shadow: 0 2px 6px #087fc020;
+  border: 1px solid var(--primary-strong, #1d5878); border-radius: 8px; color: #fff;
+  background: var(--primary-gradient); box-shadow: inset 0 -2px var(--accent, #59b3d0), 0 2px 6px #24698f20;
 }
 .sistema-app .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button.activo::after { content: none; }
 .sistema-app .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button .em-pestana-icono {
@@ -6175,12 +6162,12 @@
   color: #fff; background: #ffffff20; border: 0;
 }
 .sistema-app .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button:focus-visible {
-  outline: 2px solid var(--primary, #087fc0); outline-offset: 2px;
+  outline: 2px solid var(--accent, #59b3d0); outline-offset: 2px;
 }
 .sistema-app[data-theme="dark"] .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica { border-color: #355772; background: #102c43; }
 .sistema-app[data-theme="dark"] .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button:not(.activo) { color: #c3d9e8; }
 .sistema-app[data-theme="dark"] .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button:not(.activo):hover { background: #1b405c; border-color: #426680; }
-.sistema-app[data-theme="dark"] .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button:not(.activo) .em-pestana-icono { color: #8ed7f5; background: #1b405c; }
+.sistema-app[data-theme="dark"] .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button:not(.activo) .em-pestana-icono { color: var(--accent); background: #1b405c; }
 @media (max-width: 650px) {
   .sistema-app .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .sistema-app .area-trabajo .emergencias-vista .em-atencion-clinica .em-paginacion-clinica button { min-width: 0; min-height: 48px; padding: 9px; font-size: 12px; white-space: normal; text-align: left; justify-content: flex-start; }

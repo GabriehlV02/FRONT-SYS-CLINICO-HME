@@ -1,29 +1,47 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Icon from "../../radius/componentes/Icono";
 import type { CirugiaProgramada } from "./cronogramaQuirofano";
+import { leerPasoPorQuirofano } from "./RegistroIntraoperatorio";
+import { fechaISOEnBolivia } from "../../utils/fechaBolivia";
 import "./HistorialQuirofanoView.css";
-
-const fechaLocal = () => {
-  const hoy = new Date();
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
-};
 
 export function HistorialQuirofanoView({
   cirugias,
+  historias = false,
 }: {
   cirugias: CirugiaProgramada[];
+  historias?: boolean;
 }) {
   const [busqueda, setBusqueda] = useState("");
   const [quirofano, setQuirofano] = useState("");
   const [desde, setDesde] = useState("");
-  const [hasta, setHasta] = useState(fechaLocal());
+  const [hasta, setHasta] = useState(fechaISOEnBolivia);
+  const [versionRegistro, setVersionRegistro] = useState(0);
+  useEffect(() => {
+    if (!historias) return;
+    const actualizar = () => setVersionRegistro(version => version + 1);
+    window.addEventListener("storage", actualizar);
+    window.addEventListener("hme:quirofano:registro-actualizado", actualizar);
+    return () => {
+      window.removeEventListener("storage", actualizar);
+      window.removeEventListener("hme:quirofano:registro-actualizado", actualizar);
+    };
+  }, [historias]);
+  const registradas = useMemo(() => {
+    void versionRegistro;
+    return cirugias.flatMap(item => {
+      if (!historias) return [{ ...item, estado: "Realizada" }];
+      const paso = leerPasoPorQuirofano(item.id);
+      return paso ? [{ ...item, hora: paso.hora || item.hora, estado: paso.estado }] : [];
+    });
+  }, [cirugias, historias, versionRegistro]);
   const salas = useMemo(
-    () => [...new Set(cirugias.map((item) => item.quirofano))].sort(),
-    [cirugias],
+    () => [...new Set(registradas.map((item) => item.quirofano))].sort(),
+    [registradas],
   );
   const historial = useMemo(() => {
     const ahora = new Date();
-    return cirugias
+    return registradas
       .filter((item) => {
         const fechaCirugia = new Date(
           `${item.fecha}T${item.hora || "00:00"}:00`,
@@ -31,7 +49,7 @@ export function HistorialQuirofanoView({
         const texto =
           `${item.paciente} ${item.ci} ${item.cuenta} ${item.tipo} ${item.medico}`.toLowerCase();
         return (
-          fechaCirugia <= ahora &&
+          (historias || fechaCirugia <= ahora) &&
           texto.includes(busqueda.toLowerCase()) &&
           (!quirofano || item.quirofano === quirofano) &&
           (!desde || item.fecha >= desde) &&
@@ -41,18 +59,17 @@ export function HistorialQuirofanoView({
       .sort((a, b) =>
         `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`),
       );
-  }, [cirugias, busqueda, quirofano, desde, hasta]);
+  }, [registradas, historias, busqueda, quirofano, desde, hasta]);
 
   return (
     <section className="historial-q" aria-labelledby="historial-q-titulo">
       <header className="historial-q-cabecera">
         <div>
-          <p>QUIRÓFANO · REGISTROS</p>
-          <h2 id="historial-q-titulo">Historial de quirófano</h2>
-          <small>
+          <h2 id="historial-q-titulo">{historias ? "Historias de cirugías" : "Historial de quirófano"}</h2>
+          {!historias && <small>
             Consulta las cirugías realizadas, sus pacientes, responsables y
             salas.
-          </small>
+          </small>}
         </div>
         <span>
           <Icon name="fileText" size={17} />
@@ -129,7 +146,7 @@ export function HistorialQuirofanoView({
                   <td>{item.cuenta}</td>
                   <td>
                     <span className="historial-q-estado">
-                      <Icon name="check" size={14} /> Realizada
+                      <Icon name={item.estado === "Finalizada" || !historias ? "check" : "clipboardMedical"} size={14} /> {item.estado}
                     </span>
                   </td>
                 </tr>
@@ -142,8 +159,9 @@ export function HistorialQuirofanoView({
           <Icon name="fileText" size={28} />
           <strong>No hay registros en el historial</strong>
           <small>
-            {cirugias.length
+            {registradas.length
               ? "Ajusta los filtros o el rango de fechas para consultar otros registros."
+              : historias ? "Las cirugías aparecen al guardar la hora de ingreso, inicio o fin en el registro intraoperatorio."
               : "Las cirugías aparecerán aquí después de su fecha y hora programadas."}
           </small>
         </div>

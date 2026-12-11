@@ -40,3 +40,21 @@
 .ficha-consumos-acciones button { padding: 7px 10px; border: 1px solid #b9d7e9; border-radius: 7px; background: #fff; color: #086fa6; cursor: pointer; font: inherit; }
 .ficha-consumos-acciones button:disabled { opacity: .5; cursor: not-allowed; }
 .ficha-consumos-acciones button:focus-visible { outline: 2px solid #087fc0; outline-offset: 2px; }
+.ficha-paciente-consumos .ficha-consumos-acciones { flex-wrap: wrap; }
+.ficha-exportar-movimientos { width: min(440px, calc(100% - 24px)); padding: 0; border: 1px solid #c7deee; border-radius: 13px; background: #fff; color: #193e59; box-shadow: 0 18px 56px #15354d44; }
+.ficha-exportar-movimientos::backdrop { background: #102d466e; }
+.ficha-exportar-movimientos form { display: grid; gap: 14px; padding: 16px; }
+.ficha-exportar-movimientos :is(header, footer) { display: flex; align-items: center; gap: 8px; }
+.ficha-exportar-movimientos header { justify-content: space-between; }
+.ficha-exportar-movimientos footer { justify-content: flex-end; flex-wrap: wrap; }
+.ficha-exportar-movimientos :is(h3, p) { margin: 0; }
+.ficha-exportar-fechas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; }
+.ficha-exportar-fechas label { display: grid; gap: 4px; font-weight: 650; }
+.ficha-exportar-fechas input,
+.ficha-exportar-movimientos button { min-width: 0; padding: 7px 10px; border: 1px solid #b9d7e9; border-radius: 7px; background: #fff; color: #193e59; font: inherit; }
+.ficha-exportar-movimientos button { cursor: pointer; }
+.ficha-exportar-movimientos button:disabled { cursor: default; opacity: .6; }
+.ficha-consumos-acciones button.ficha-exportar-principal,
+.ficha-exportar-movimientos button.ficha-exportar-principal { display: inline-flex; align-items: center; gap: 5px; border-color: #086f9f; background: #086f9f; color: #fff; font-weight: 650; }
+.sistema-app[data-theme="dark"] .ficha-exportar-movimientos,
+.sistema-app[data-theme="dark"] .ficha-exportar-movimientos :is(input, button:not(.ficha-exportar-principal)) { color-scheme: dark; background: #17334a; color: #e3f1fb; border-color: #406481; }

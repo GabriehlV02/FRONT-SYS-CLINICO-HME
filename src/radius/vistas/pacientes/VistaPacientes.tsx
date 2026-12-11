@@ -10,6 +10,7 @@ import ModalRegistroPaciente, {
 } from "./ModalRegistroPaciente";
 import { listarPacientes, pacienteParaVista } from "./pacientesApi";
 import { useEstudiosPacientes } from "./useEstudiosPacientes";
+import ExportarMovimientosPaciente from "./ExportarMovimientosPaciente";
 import {
   guardarArchivoEstudio,
   guardarPacientes,
@@ -167,7 +168,8 @@ function FichaPacienteCompleta({
   const [revisionMovimientos, setRevisionMovimientos] = useState(0);
   const [cargandoMovimientos, setCargandoMovimientos] = useState(true);
   const [errorMovimientos, setErrorMovimientos] = useState("");
-  useEffect(() => { setPaginaMovimientos(1); setMovimientoDetalle(null); }, [paciente.id]);
+  const [exportacionAbierta, setExportacionAbierta] = useState(false);
+  useEffect(() => { setPaginaMovimientos(1); setMovimientoDetalle(null); setExportacionAbierta(false); }, [paciente.id]);
   useEffect(() => {
     const controller = new AbortController();
     setCargandoMovimientos(true); setErrorMovimientos(""); setHistorialRemoto([]); setTotalMovimientos(0);
@@ -379,7 +381,10 @@ function FichaPacienteCompleta({
             </div>
             <small>{totalMovimientos} movimientos</small>
           </header>
-          <div className="ficha-consumos-acciones"><button type="button" disabled={cargandoMovimientos} onClick={() => setRevisionMovimientos(valor => valor + 1)}>Actualizar movimientos</button></div>
+          <div className="ficha-consumos-acciones">
+            <button type="button" disabled={cargandoMovimientos} onClick={() => setRevisionMovimientos(valor => valor + 1)}>Actualizar movimientos</button>
+            <button type="button" className="ficha-exportar-principal" onClick={() => setExportacionAbierta(true)}><Icon name="download" size={16} /> Exportar reporte</button>
+          </div>
           {cargandoMovimientos ? <p role="status">Cargando consumos y pagos…</p> : errorMovimientos ? <p role="alert">{errorMovimientos}</p> : historial.length ? (
             <div className="ficha-consumos-lista">
               <div className="ficha-consumos-resumen">
@@ -431,6 +436,15 @@ function FichaPacienteCompleta({
           {ultimaPaginaMovimientos > 1 && !errorMovimientos && <nav className="ficha-consumos-acciones" aria-label="Páginas de consumos y pagos"><button type="button" disabled={cargandoMovimientos || paginaMovimientos <= 1} onClick={() => setPaginaMovimientos(valor => valor - 1)}>Anterior</button><span>{paginaMovimientos} de {ultimaPaginaMovimientos}</span><button type="button" disabled={cargandoMovimientos || paginaMovimientos >= ultimaPaginaMovimientos} onClick={() => setPaginaMovimientos(valor => valor + 1)}>Siguiente</button></nav>}
         </aside>
       </div>
+      {exportacionAbierta && (
+        <ExportarMovimientosPaciente
+          key={paciente.id}
+          id={paciente.id}
+          nombre={nombreCompleto(paciente)}
+          documento={[paciente.tipoDocumento, paciente.numeroDocumento].filter(Boolean).join(" ")}
+          onCerrar={() => setExportacionAbierta(false)}
+        />
+      )}
       {movimientoDetalle && (
         <div
           className="ficha-detalle-movimiento-fondo"

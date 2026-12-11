@@ -44,12 +44,10 @@ export async function crearEpicrisisEmergenciaPdf(datos: Record<string, string>,
       const textoX = margen + 49;
       fuente(true, 18, [29, 57, 110]);
       pdf.text('Epicrisis', textoX, 15);
-      fuente(true, 7.5, [22, 126, 167]);
-      pdf.text('RESUMEN CLÍNICO DE EGRESO', textoX, 20);
       fuente(false, 8.5, [91, 110, 128]);
       const servicio = pdf.splitTextToSize(`Servicio de atención: ${datos.servicioEgreso || 'Sin registrar'}`, 193 - textoX) as string[];
-      pdf.text(servicio, textoX, 25);
-      const separador = Math.max(31, 22 + servicio.length * 3.8);
+      pdf.text(servicio, textoX, 21);
+      const separador = Math.max(28, 21 + servicio.length * 3.8);
       pdf.setDrawColor(207, 222, 232);
       pdf.setLineWidth(.35);
       pdf.line(margen, separador, 194, separador);

@@ -58,6 +58,7 @@ import type { SignoVitalConfig } from "../flows/triaje/ConfiguracionSignosVitale
 import { HorizontalSubvistaNav } from "../ui/components/HorizontalSubvistaNav";
 import { InstrumentistaPreparacionView } from "../flows/quirofano/InstrumentistaPreparacionView";
 import { CirculanteAsistenciaView } from "../flows/quirofano/CirculanteAsistenciaView";
+import { HistorialQuirofanoView } from "../flows/quirofano/HistorialQuirofanoView";
 import { AlmacenQuirofanoView } from "../flows/quirofano/AlmacenQuirofanoView";
 import { MedicoQuirofanoView } from "../flows/quirofano/MedicoQuirofanoView";
 import {
@@ -330,7 +331,7 @@ const signosVitalesIniciales: SignoVitalConfig[] = [
 }));
 
 type Modulo = { id: string; nombre: string; icono: IconName; grupo: string };
-type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "almacen" | "insumos" | "activos";
+type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "almacen" | "insumos" | "activos" | "historias";
 type TemaSistema = "light" | "dark";
 type CirugiaProgramada = {
   id: string;
@@ -777,18 +778,36 @@ export default function Aplicacion() {
       .filter(Boolean)
       .join(" "),
   );
-  const cirugiasVisiblesEnfermeria = cirugiasProgramadas.filter((cirugia) => {
+  const cronogramaEnfermeria = leerCronograma();
+  const cirugiasDelCronograma: CirugiaProgramada[] = cronogramaEnfermeria.map(cirugia => ({
+    id: cirugia.id,
+    hora: cirugia.hora,
+    sala: cirugia.quirofano,
+    paciente: cirugia.paciente,
+    procedimiento: cirugia.tipo,
+    cirujano: cirugia.medico,
+    estado: "Programada",
+    historia: "",
+    ci: cirugia.ci,
+    edad: "",
+    diagnostico: "",
+    anestesiologo: "",
+    ayudante: "",
+    instrumentista: "",
+    circulante: "",
+  }));
+  const rolAsignacion = modulo === "enfermera-instrumentista" ? "instrumentista" : "circulante";
+  const cirugiasVisiblesEnfermeria = [...cirugiasDelCronograma, ...cirugiasProgramadas].filter((cirugia) => {
     if (esAdministrador) return true;
     if (rolEnfermeriaQuirofano === "almacen") return true;
     const asignacion = buscarAsignacionQuirofano(cirugia);
-    const responsable =
-      rolEnfermeriaQuirofano === "instrumentista"
-        ? asignacion?.instrumentista || cirugia.instrumentista
-        : asignacion?.circulante || cirugia.circulante;
+    const responsable = asignacion?.[rolAsignacion] || cirugia[rolAsignacion];
     return Boolean(
       nombreSesion && normalizarNombre(responsable) === nombreSesion,
     );
   });
+  const idsVisiblesEnfermeria = new Set(cirugiasVisiblesEnfermeria.map(cirugia => cirugia.id));
+  const historiasEnfermeria = cronogramaEnfermeria.filter(cirugia => idsVisiblesEnfermeria.has(cirugia.id));
   void versionAsignaciones;
   const cirugiaSeleccionadaReal =
     cirugiasVisiblesEnfermeria.find(
@@ -2344,6 +2363,16 @@ export default function Aplicacion() {
               <MedicoVisitanteInternacionView area="uci" />
             ) : modulo === "enfermera-quirofano" || modulo === "enfermera-instrumentista" ? (
               <section className="enfermeria-quirofano-vista">
+                {modulo === "enfermera-instrumentista" && (
+                  <HorizontalSubvistaNav className="enfermeria-q-subvistas recepcion-subvistas" ariaLabel="Vistas de enfermería instrumentista">
+                    <button type="button" className={rolEnfermeriaQuirofano === "instrumentista" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "instrumentista" ? "page" : undefined} onClick={() => { setCirugiaInstrumentista(null); setRolEnfermeriaQuirofano("instrumentista"); }}>
+                      <Icon name="calendar" size={17} /> Cirugías programadas
+                    </button>
+                    <button type="button" className={rolEnfermeriaQuirofano === "historias" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "historias" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("historias")}>
+                      <Icon name="fileText" size={17} /> Historias de cirugías
+                    </button>
+                  </HorizontalSubvistaNav>
+                )}
                 {modulo === "enfermera-quirofano" && <div className="enfermeria-inventario-barra"><nav
                   className="enfermeria-q-subvistas recepcion-subvistas"
                   aria-label="Funciones de enfermería de quirófano"
@@ -2377,9 +2406,12 @@ export default function Aplicacion() {
                   </button>
                   <button type="button" className={rolEnfermeriaQuirofano === "insumos" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "insumos" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("insumos")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
                   <button type="button" className={rolEnfermeriaQuirofano === "activos" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "activos" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
+                  <button type="button" className={rolEnfermeriaQuirofano === "historias" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "historias" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("historias")}><span><Icon name="fileText" size={17} /></span><strong>Historias de cirugías</strong></button>
                 </nav><div className="internacion-subvistas-acciones" ref={setAccionesActivosServicios} /></div>}
                 <section className={`enfermeria-q-panel ${rolEnfermeriaQuirofano === "insumos" || rolEnfermeriaQuirofano === "activos" ? "enfermeria-q-panel-inventario" : ""}`}>
-                  {(
+                  {rolEnfermeriaQuirofano === "historias" ? (
+                    <HistorialQuirofanoView cirugias={historiasEnfermeria} historias />
+                  ) : (
                     ["instrumentista", "circulante"] as RolEnfermeriaQuirofano[]
                   ).includes(rolEnfermeriaQuirofano) ? (
                     cirugiaSeleccionadaReal ? (

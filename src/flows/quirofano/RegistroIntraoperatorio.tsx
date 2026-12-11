@@ -94,6 +94,26 @@ const datosIniciales: Datos = {
 const clave = (cirugiaId: string) =>
   `hme:quirofano:registro-intraoperatorio:${cirugiaId}`;
 
+function leerRegistroIntraoperatorio(cirugiaId: string): { consumos?: Consumo[]; datos?: Datos } | null {
+  try {
+    return JSON.parse(localStorage.getItem(clave(cirugiaId)) || "null");
+  } catch {
+    return null;
+  }
+}
+
+export function leerPasoPorQuirofano(cirugiaId: string) {
+  const datos = leerRegistroIntraoperatorio(cirugiaId)?.datos;
+  const ingreso = datos?.ingreso?.trim();
+  const inicio = datos?.inicio?.trim();
+  const fin = datos?.fin?.trim();
+  if (!ingreso && !inicio && !fin) return null;
+  return {
+    hora: ingreso || inicio || fin || "",
+    estado: fin ? "Finalizada" : inicio ? "Iniciada" : "Ingreso registrado",
+  };
+}
+
 export function RegistroIntraoperatorio({
   cirugiaId,
   rol,
@@ -108,16 +128,9 @@ export function RegistroIntraoperatorio({
 
   useEffect(() => {
     const recuperar = () => {
-      try {
-        const registro = JSON.parse(
-          localStorage.getItem(clave(cirugiaId)) || "null",
-        );
-        setConsumos(registro?.consumos || consumosIniciales);
-        setDatos(registro?.datos || datosIniciales);
-      } catch {
-        setConsumos(consumosIniciales);
-        setDatos(datosIniciales);
-      }
+      const registro = leerRegistroIntraoperatorio(cirugiaId);
+      setConsumos(registro?.consumos || consumosIniciales);
+      setDatos(registro?.datos || datosIniciales);
     };
     recuperar();
     window.addEventListener("storage", recuperar);

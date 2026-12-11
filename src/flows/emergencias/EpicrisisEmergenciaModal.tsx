@@ -172,7 +172,7 @@ export function EpicrisisEmergenciaModal({cuenta,onCerrar,abrirSignos}:{cuenta:C
   async function finalizarEpicrisis() {
     if(cargandoFinalizacion||finalizada||encabezadoEditando||errorFuentes||inicialFinal.error) return;
     if(!await confirmar({
-      titulo:'Finalizar epicrisis',
+      variante:'epicrisis', titulo:'Finalizar epicrisis',
       mensaje:'Se guardará una copia final en este navegador y ya no se podrá editar desde esta vista.',
       detalle:'La atención seguirá abierta.',
       textoConfirmar:'Finalizar epicrisis',

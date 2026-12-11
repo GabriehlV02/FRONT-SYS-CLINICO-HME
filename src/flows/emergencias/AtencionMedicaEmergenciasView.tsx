@@ -1716,7 +1716,7 @@ function AtencionPaciente({
                 tiempo de estadía.
               </small>
             </div>
-            <div className="em-cierre-botones"><button type="button" className="em-realizar-epicrisis" onClick={()=>setEpicrisisAbierta(true)}><Icon name="fileText" size={21}/><span>Realizar epicrisis<small>Resumen clínico e indicaciones de egreso</small></span></button>
+            <div className="em-cierre-botones"><button type="button" className="em-realizar-epicrisis" onClick={()=>setEpicrisisAbierta(true)}><Icon name="fileText" size={21}/><span>Realizar epicrisis</span></button>
             {!cuenta.fin && !cierre && (
               <button
                 className="em-finalizar-atencion"

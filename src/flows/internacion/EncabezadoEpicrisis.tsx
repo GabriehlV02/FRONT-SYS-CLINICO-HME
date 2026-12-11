@@ -5,6 +5,10 @@ import { apiFetch } from '../../radius/api';
 import { edadEncabezado, type DatosEncabezadoEpicrisis } from './datosEncabezadoEpicrisis';
 import type { PacienteRegistrado } from '../../radius/vistas/pacientes/ModalRegistroPaciente';
 import './EncabezadoEpicrisis.css';
+import { confirmar } from '../../radius/componentes/Notificaciones';
+import { crearEpicrisisEmergenciaPdf } from '../emergencias/epicrisisEmergenciaPdf';
+import { claveFinalEpicrisis, construirDatosEpicrisisFinal, leerRegistroEpicrisisFinal, type RegistroEpicrisisFinal } from '../emergencias/epicrisisEmergenciaFinal';
+import { ordenarPorFecha } from './epicrisisEstructura';
 
 const campos: {id:keyof DatosEncabezadoEpicrisis;titulo:string;tipo?:string}[] = [
   {id:'servicio',titulo:'Servicio de atención'}, {id:'paciente',titulo:'Nombre completo del paciente'},
@@ -15,7 +19,7 @@ const campos: {id:keyof DatosEncabezadoEpicrisis;titulo:string;tipo?:string}[] =
 ];
 const sinDato = (valor:string) => !valor.trim() || /^(paciente sin identificar|sin registrar|sin número de historia|no registrada)$/i.test(valor.trim());
 
-export function EncabezadoEpicrisis({tratamiento,diagnosticos,estudios,datos:iniciales,episodio,pacienteId,documento='',examenIngreso,signosIngreso,signosEgreso,completarExamen,completarSignos,onEdicionChange}:{tratamiento:string[];diagnosticos?:DiagnosticosEpicrisis;estudios:EstudioEpicrisis[];completarExamen?:()=>void;completarSignos?:()=>void;onEdicionChange?:(editando:boolean)=>void;examenIngreso:string;signosIngreso:string;signosEgreso:string;datos:DatosEncabezadoEpicrisis;episodio:string;pacienteId?:string|null;documento?:string}) {
+export function EncabezadoEpicrisis({medico,tratamiento,diagnosticos,estudios,datos:iniciales,episodio,pacienteId,documento='',examenIngreso,signosIngreso,signosEgreso,completarExamen,completarSignos,onEdicionChange}:{medico?:string;tratamiento:string[];diagnosticos?:DiagnosticosEpicrisis;estudios:EstudioEpicrisis[];completarExamen?:()=>void;completarSignos?:()=>void;onEdicionChange?:(editando:boolean)=>void;examenIngreso:string;signosIngreso:string;signosEgreso:string;datos:DatosEncabezadoEpicrisis;episodio:string;pacienteId?:string|null;documento?:string}) {
   const clave=`hme:epicrisis:encabezado:v1:${episodio}`;
   const claveEgreso = `hme:epicrisis:examen-egreso:v1:${episodio}`;
   const [egreso, setEgreso] = useState(() => {
@@ -70,7 +74,73 @@ export function EncabezadoEpicrisis({tratamiento,diagnosticos,estudios,datos:ini
     return valor;
   };
   const esInternacion = episodio.startsWith('internacion:');
-  return <section className={esInternacion ? 'epicrisis-encabezado epicrisis-internacion' : 'epicrisis-encabezado'} aria-label="Encabezado de la epicrisis">
+  const cuentaId = episodio.slice('internacion:'.length);
+  const panel = useRef<HTMLElement>(null);
+  const [final, setFinal] = useState<RegistroEpicrisisFinal | null>(null);
+  const [errorFinal, setErrorFinal] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => {
+    if (!esInternacion) return;
+    const leer = () => {
+      try { setFinal(leerRegistroEpicrisisFinal(localStorage, cuentaId, episodio)); }
+      catch { setErrorFinal('No se pudo recuperar la copia final guardada.'); }
+    };
+    leer();
+    const actualizar = (e: StorageEvent) => { if (e.key === claveFinalEpicrisis(episodio)) leer(); };
+    window.addEventListener('storage', actualizar);
+    return () => window.removeEventListener('storage', actualizar);
+  }, [cuentaId, episodio, esInternacion]);
+
+  async function emitir() {
+    if (ocupado) return;
+    setOcupado(true);
+    setErrorFinal('');
+    try {
+      let registro = leerRegistroEpicrisisFinal(localStorage, cuentaId, episodio);
+      if (!registro) {
+        if (panel.current?.querySelector('[role="alert"]:not(.epicrisis-error-final)')) throw new Error('Revisa los errores de guardado antes de finalizar.');
+        if (!await confirmar({ variante:'epicrisis', titulo:'Finalizar epicrisis', mensaje:'Se guardará una copia final en este navegador y se bloqueará su edición.', detalle:'La internación seguirá abierta.', textoConfirmar:'Finalizar epicrisis', peligrosa:true })) return;
+        const redaccion = (campo: string) => localStorage.getItem(`hme:epicrisis:redaccion:v1:${episodio}:${campo}`) || '';
+        const signos = (momento: string, fuente: string) => {
+          const ajuste = JSON.parse(localStorage.getItem(`hme:epicrisis:signos-${momento}:v1:${episodio}`) || 'null');
+          return ajuste?.fuente === fuente && typeof ajuste.texto === 'string' ? ajuste.texto : fuente;
+        };
+        const complementarios = ordenarPorFecha(estudios.filter(e => ['laboratorio','imagenologia'].includes(e.tipo)));
+        const copia = construirDatosEpicrisisFinal({
+          almacen:localStorage, episodio, pacienteId:pacienteId || '', documento,
+          datosBase:{...datos, medico:medico || '', estudios:complementarios.map(e => [e.fecha,e.nombre,e.resultado].filter(Boolean).join(' · ')).join('\n')},
+          diagnosticosIngreso:redaccion('diagnosticosIngreso'), diagnosticosEgreso:redaccion('diagnosticosEgreso'), examenIngreso,
+          signosIngreso:signos('ingreso',signosIngreso), signosEgreso:signos('egreso',signosEgreso),
+          tratamiento:[...tratamiento,redaccion('notaTratamiento')].filter(Boolean), estudiosImagen:complementarios.filter(e => e.tipo === 'imagenologia'),
+        });
+        copia.servicioEgreso = copia.servicio;
+        registro = { version:1, cuentaId, episodio, finalizadaEn:new Date().toISOString(), datos:copia };
+      }
+      const { blob } = await crearEpicrisisEmergenciaPdf(registro.datos);
+      const existente = leerRegistroEpicrisisFinal(localStorage, cuentaId, episodio);
+      if (existente && existente.finalizadaEn !== registro.finalizadaEn) {
+        setFinal(existente);
+        throw new Error('Otra pestaña ya finalizó la epicrisis. Descarga la copia guardada.');
+      }
+      if (!existente) localStorage.setItem(claveFinalEpicrisis(episodio), JSON.stringify(registro));
+      setFinal(registro);
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(blob);
+      enlace.download = `Epicrisis-${registro.datos.historiaClinica || cuentaId}.pdf`;
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
+    } catch (causa) { setErrorFinal(causa instanceof Error ? causa.message : 'No se pudo emitir la epicrisis.'); }
+    finally { setOcupado(false); }
+  }
+  const acciones = esInternacion && <footer className="epicrisis-acciones">
+    <div role="status">{final ? `Epicrisis finalizada · ${final.datos.paciente}` : 'La copia final se guarda en este navegador.'}</div>
+    <button className="epicrisis-guardar" type="button" disabled={ocupado || (!final && (editando || cargando || Boolean(error)))} onClick={() => void emitir()}>
+      {ocupado ? 'Preparando documento…' : final ? 'Descargar PDF final' : 'Finalizar epicrisis'}
+    </button>
+    {errorFinal && <p role="alert" className="epicrisis-error-final">{errorFinal}</p>}
+  </footer>;
+  if (esInternacion && final) return <section className="epicrisis-encabezado">{acciones}</section>;
+  return <section ref={panel} className={esInternacion ? 'epicrisis-encabezado epicrisis-internacion' : 'epicrisis-encabezado'} aria-label="Encabezado de la epicrisis">
     <div className="epicrisis-encabezado-barra"><span>{cargando?'Cargando datos del paciente…':'Datos del encabezado'}</span>{!editando && <button type="button" disabled={cargando} onClick={()=>{setBorrador({...datos});setEditando(true);onEdicionChange?.(true);setMensaje('');}}>{campos.some(c=>sinDato(datos[c.id]))?'Completar / editar datos':'Editar datos'}</button>}</div>
     {!editando && (iniciales.fechaEgreso ? <div className="epicrisis-encabezado-hoja">
       <h2>EPICRISIS</h2><h3>SERVICIO DE ATENCIÓN: {mostrar('servicio')}</h3>
@@ -135,6 +205,7 @@ export function EncabezadoEpicrisis({tratamiento,diagnosticos,estudios,datos:ini
       <SignosEpicrisis momento="egreso" episodio={episodio} fuente={signosEgreso} completarSignos={completarSignos} />    </section>
     <EstudiosEpicrisis episodio={episodio} estudios={estudios}/>
     <RedaccionEpicrisis tratamiento={tratamiento} diagnosticos={diagnosticos} episodio={episodio}/>
+    {acciones}
   </section>;
 }
 

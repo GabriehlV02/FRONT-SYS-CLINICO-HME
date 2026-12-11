@@ -27,15 +27,21 @@ export async function crearEpicrisisEmergenciaPdf(datos: Record<string, string>,
     let y = 0;
     const fuente = (negrita = false, size = tamano) => { pdf.setFont('helvetica', negrita ? 'bold' : 'normal'); pdf.setFontSize(size); pdf.setTextColor(25); };
     const encabezado = () => {
+      pdf.setFillColor(29, 57, 110);
+      pdf.rect(0, 0, 210, 1.5, 'F');
       if (logo) {
         const medidas = pdf.getImageProperties(logo);
         const escala = Math.min(43 / medidas.width, 15 / medidas.height);
         pdf.addImage(logo, 'PNG', margen, 10, medidas.width * escala, medidas.height * escala);
-      } else { fuente(true, 10); pdf.text('HOSPITAL MARÍA ESPERANZA', margen, 17); }
-      fuente(true, 14); pdf.text('EPICRISIS', 105, 20, { align: 'center' });
-      fuente(true, 10); const servicio=pdf.splitTextToSize(`SERVICIO DE ATENCIÓN: ${datos.servicioEgreso || 'Sin registrar'}`, ancho); pdf.text(servicio, 105, 26, {align:'center'});
-      pdf.setDrawColor(140); pdf.setLineWidth(.25); pdf.line(margen, 31, 193, 31);
-      y = 36;
+      } else { fuente(true, 9); pdf.setTextColor(29, 57, 110); pdf.text(['HOSPITAL','MARÍA ESPERANZA'], margen, 15); }
+      const textoX = margen + 49;
+      fuente(true, 16); pdf.setTextColor(29, 57, 110); pdf.text('Epicrisis', textoX, 16);
+      fuente(false, 10); pdf.setTextColor(93, 111, 134);
+      const servicio = pdf.splitTextToSize(`Servicio de atención: ${datos.servicioEgreso || 'Sin registrar'}`, 193 - textoX);
+      pdf.text(servicio, textoX, 22);
+      const separador = Math.max(29, 24 + servicio.length * 4.2);
+      pdf.setDrawColor(214, 224, 237); pdf.setLineWidth(.25); pdf.line(margen, separador, 193, separador);
+      y = separador + 6;
     };
     const nueva = () => { pdf.addPage(); encabezado(); };
     const espacio = (alto: number) => { if (y + alto > limite) nueva(); };
@@ -49,8 +55,8 @@ export async function crearEpicrisisEmergenciaPdf(datos: Record<string, string>,
       const alto = 9 + Math.max(...celdas.map(c => c.lineas.length)) * 3.8;
       let x = margen;
       celdas.forEach(c => {
-        pdf.setDrawColor(80); pdf.rect(x, y, c.ancho, alto);
-        fuente(true, 7); pdf.text(c.etiqueta, x + c.ancho / 2, y + 3.5, {align:'center'});
+        pdf.setDrawColor(214, 224, 237); pdf.setFillColor(246, 249, 253); pdf.rect(x, y, c.ancho, alto, 'FD');
+        fuente(true, 7); pdf.setTextColor(29, 57, 110); pdf.text(c.etiqueta, x + 2.5, y + 3.5);
         fuente(false, 9); pdf.text(c.lineas, x + 2.5, y + 9);
         x += c.ancho;
       });
@@ -58,15 +64,13 @@ export async function crearEpicrisisEmergenciaPdf(datos: Record<string, string>,
     }
     y += 7;
     for (const [indice, [id, titulo]] of camposEpicrisisEmergencia.entries()) {
-      // El bloque de diagnósticos abre la segunda hoja como en el modelo.
-      if (id === 'diagnosticosIngreso' && pdf.getNumberOfPages() === 1) nueva();
       espacio(interlineado * 3);
-      fuente(true); pdf.text(`${indice+1}.  ${titulo.toLocaleUpperCase('es')}:`, margen, y); y += interlineado + 1;
+      fuente(true); pdf.setTextColor(29, 57, 110); pdf.text(`${indice+1}.  ${titulo.toLocaleUpperCase('es')}:`, margen, y); y += interlineado + 1;
       fuente();
       const lineas = pdf.splitTextToSize(contenidoEpicrisis(datos,id).trim() || 'Sin registrar', ancho) as string[];
       for (const linea of lineas) {
         if (y + interlineado > limite) {
-          nueva(); fuente(true, tamano - .5); pdf.text(`${titulo.toLocaleUpperCase('es')} (CONTINUACIÓN)`, margen, y); y += interlineado + 1;
+          nueva(); fuente(true, tamano - .5); pdf.setTextColor(29, 57, 110); pdf.text(`${titulo.toLocaleUpperCase('es')} (CONTINUACIÓN)`, margen, y); y += interlineado + 1;
         }
         fuente(); pdf.text(linea, margen, y); y += interlineado;
       }
@@ -76,17 +80,12 @@ export async function crearEpicrisisEmergenciaPdf(datos: Record<string, string>,
     fuente(false, 8); pdf.text(datos.medico || 'Médico responsable', 158, y + 4, { align: 'center' }); pdf.text(`Firma y sello · Matrícula: ${datos.matricula || 'Sin registrar'}`,158,y+8,{align:'center'});
     const total = pdf.getNumberOfPages();
     for (let i = 1; i <= total; i++) {
-      pdf.setPage(i); fuente(false, 7); pdf.setDrawColor(180); pdf.line(margen, 281, 193, 281);
+      pdf.setPage(i); fuente(false, 7); pdf.setTextColor(93, 111, 134); pdf.setDrawColor(214, 224, 237); pdf.line(margen, 281, 193, 281);
       pdf.text(`H.C. ${datos.historiaClinica || 'Sin registrar'} · Epicrisis`, margen, 286);
       pdf.text(`Página ${i} de ${total}`, 193, 286, { align: 'right' });
     }
     return pdf;
   };
-  let documento = construir(10.5);
-  for (const size of [10, 9.5]) {
-    if (documento.getNumberOfPages() <= 3) break;
-    documento = construir(size);
-  }
-  if (documento.getNumberOfPages() > 3) throw new Error('El contenido supera las 3 hojas con letra legible. Resume los apartados extensos para imprimir; no se ha recortado ningún texto.');
+  const documento = construir(10.5);
   return { blob: documento.output('blob'), paginas: documento.getNumberOfPages() };
 }

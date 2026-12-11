@@ -10,7 +10,7 @@ type Confirmacion = {
   mensaje: string;
   detalle?: string;
   textoConfirmar?: string;
-  variante?: "salida";
+  variante?: "salida" | "epicrisis";
   peligrosa?: boolean;
   resolver: (valor: boolean) => void;
 };
@@ -104,7 +104,7 @@ export default function CentroNotificaciones() {
           onMouseDown={() => responder(false)}
         >
           <section
-            className={`confirmacion-modal ${dialogo.peligrosa ? "peligrosa" : ""} ${dialogo.variante === "salida" ? "confirmacion-salida" : ""}`}
+            className={`confirmacion-modal ${dialogo.peligrosa ? "peligrosa" : ""} ${dialogo.variante ? `confirmacion-${dialogo.variante}` : ""}`}
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirmacion-titulo"

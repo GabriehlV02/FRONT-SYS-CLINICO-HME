@@ -336,3 +336,16 @@
     padding-inline: 15px;
   }
 }
+
+.confirmacion-modal.confirmacion-epicrisis {
+  box-sizing: border-box;
+  width: min(600px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+.confirmacion-epicrisis header small { font-size: 11px; }
+.confirmacion-epicrisis h3 { font-size: 22px; }
+.confirmacion-epicrisis .confirmacion-contenido > p { font-size: 16px; }
+.confirmacion-epicrisis .confirmacion-contenido > div { font-size: 14px; }
+.confirmacion-epicrisis footer { flex-wrap: wrap; }
+.confirmacion-epicrisis footer button { min-height: 44px; font-size: 14px; }

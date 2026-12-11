@@ -387,20 +387,44 @@
   background: #e97808;
 }
 .internacion-atencion-acciones .internacion-accion-traslado:hover { border-color:#c85e05; background:#c85e05; }
-.internacion-traslado-fondo { position:fixed; inset:0; z-index:2500; display:grid; place-items:center; padding:18px; background:rgb(11 35 53 / 48%); }
-.internacion-traslado-modal { width:min(500px,100%); padding:22px; border:1px solid #d1e2ec; border-radius:14px; background:#fff; box-shadow:0 22px 65px rgb(12 42 62 / 24%); }
-.internacion-traslado-modal > header { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
-.internacion-traslado-modal > header span { color:#087bb6; font-size:10px; font-weight:900; letter-spacing:.1em; }
-.internacion-traslado-modal > header h3 { margin:4px 0 0; color:#173e61; font-size:20px; }
-.internacion-traslado-modal > header button { width:34px; height:34px; border:1px solid #d4e4ed; border-radius:8px; color:#52718a; background:white; font-size:20px; cursor:pointer; }
-.internacion-traslado-modal > p { color:#648095; font-size:12px; }
-.internacion-traslado-campos { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.internacion-traslado-campos label { display:grid; gap:6px; color:#42657c; font-size:11px; font-weight:750; }
-.internacion-traslado-campos input { box-sizing:border-box; width:100%; min-width:0; height:40px; padding:0 10px; border:1px solid #c9dce8; border-radius:8px; color:#254b67; background:#fff; }
-.internacion-traslado-error { color:#a12b2b!important; }
-.internacion-traslado-modal footer { display:flex; justify-content:flex-end; gap:9px; margin-top:18px; }
-.internacion-traslado-modal footer button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:0 12px; border:1px solid #cbdfe9; border-radius:8px; color:#42657c; background:#fff; font-weight:750; cursor:pointer; }
-.internacion-traslado-modal footer button[type="submit"] { border-color:#087fc0; color:#fff; background:#087fc0; }
+.internacion-traslado-fondo { position:fixed; inset:0; z-index:2500; display:grid; place-items:center; padding:18px; background:rgb(8 28 45 / 60%); backdrop-filter:blur(4px); }
+.internacion-traslado-modal { box-sizing:border-box; width:min(760px,100%); max-height:min(92vh,850px); overflow-y:auto; padding:26px; border:1px solid #d7e5ed; border-radius:18px; background:#fff; box-shadow:0 28px 80px rgb(12 42 62 / 30%); }
+.internacion-traslado-cabecera { display:grid; grid-template-columns:48px minmax(0,1fr) 36px; align-items:center; gap:13px; margin-bottom:19px; }
+.internacion-traslado-icono { display:grid; width:48px; height:48px; place-items:center; border-radius:13px; color:#e97808; background:#fff3e8; }
+.internacion-traslado-etiqueta { color:#1680ad; font-size:10px; font-weight:900; letter-spacing:.12em; }
+.internacion-traslado-cabecera h3 { margin:4px 0 0; color:#173e61; font-size:22px; font-weight:850; }
+.internacion-traslado-cabecera > button { width:36px; height:36px; border:1px solid #d4e4ed; border-radius:10px; color:#52718a; background:#fff; font-size:22px; line-height:1; cursor:pointer; }
+.internacion-traslado-cabecera > button:hover { color:#173e61; background:#f2f7fa; }
+.internacion-traslado-cabecera > button:disabled { cursor:not-allowed; opacity:.55; }
+.internacion-traslado-actual { margin:-8px 0 16px; color:#6b8495; font-size:12px; }
+.internacion-traslado-resumen { display:grid; grid-template-columns:1fr .8fr 1.4fr; overflow:hidden; margin-bottom:22px; border:1px solid #deebf1; border-radius:12px; background:#f5f9fb; }
+.internacion-traslado-resumen article { display:grid; align-content:start; gap:6px; min-width:0; padding:13px 15px; }
+.internacion-traslado-resumen article + article { border-left:1px solid #dce8ee; }
+.internacion-traslado-resumen small { color:#71899a; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.internacion-traslado-resumen strong { overflow-wrap:anywhere; color:#244b66; font-size:13px; font-weight:750; }
+.internacion-traslado-destinos { display:grid; grid-template-columns:1fr 1fr; gap:12px; min-width:0; margin:0 0 20px; padding:0; border:0; }
+.internacion-traslado-destinos legend { grid-column:1/-1; margin-bottom:10px; color:#234a66; font-size:14px; font-weight:850; }
+.internacion-traslado-destinos label { position:relative; display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:12px; min-height:76px; padding:13px 40px 13px 14px; border:1px solid #d8e5ec; border-radius:12px; color:#31566f; background:#fff; cursor:pointer; transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease; }
+.internacion-traslado-destinos label:hover { border-color:#a9c8d8; background:#f8fbfc; }
+.internacion-traslado-destinos label.seleccionado { border-color:#e97808; background:#fffaf5; box-shadow:0 0 0 2px rgb(233 120 8 / 12%); }
+.internacion-traslado-destinos input { position:absolute; top:15px; right:14px; width:17px; height:17px; margin:0; accent-color:#e97808; cursor:pointer; }
+.internacion-traslado-destino-icono { display:grid; width:44px; height:44px; place-items:center; border-radius:11px; color:#1680ad; background:#e9f5fa; }
+.internacion-traslado-destinos label.seleccionado .internacion-traslado-destino-icono { color:#e97808; background:#fff0df; }
+.internacion-traslado-destinos label > span:last-child { display:grid; gap:5px; }
+.internacion-traslado-destinos strong { color:#244b66; font-size:13px; font-weight:850; }
+.internacion-traslado-destinos small { color:#71899a; font-size:11px; }
+.internacion-traslado-campos { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.internacion-traslado-campos label { display:grid; gap:7px; color:#365a72; font-size:11px; font-weight:800; }
+.internacion-traslado-campos select { box-sizing:border-box; width:100%; min-width:0; height:44px; padding:0 12px; border:1px solid #cbdde7; border-radius:9px; outline:none; color:#254b67; background:#fff; font:inherit; font-size:13px; }
+.internacion-traslado-campos select:focus { border-color:#1680ad; box-shadow:0 0 0 3px rgb(22 128 173 / 13%); }
+.internacion-traslado-campos select:disabled { color:#8399a7; background:#f3f7f9; cursor:not-allowed; }
+.internacion-traslado-error { margin:14px 0 0; padding:10px 12px; border:1px solid #f1cece; border-left:3px solid #c83d3d; border-radius:8px; color:#a12b2b!important; background:#fff6f6; font-size:12px; }
+.internacion-traslado-modal footer { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; padding-top:17px; border-top:1px solid #e6eef2; }
+.internacion-traslado-modal footer button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:42px; padding:0 16px; border:1px solid #cbdfe9; border-radius:9px; color:#42657c; background:#fff; font-size:12px; font-weight:800; cursor:pointer; transition:background-color .15s ease,border-color .15s ease; }
+.internacion-traslado-modal footer button:hover:not(:disabled) { border-color:#a8c4d2; background:#f5f9fb; }
+.internacion-traslado-modal footer button[type="submit"] { border-color:#e97808; color:#fff; background:#e97808; }
+.internacion-traslado-modal footer button[type="submit"]:hover:not(:disabled) { border-color:#c85e05; background:#c85e05; }
+.internacion-traslado-modal footer button:disabled { cursor:not-allowed; opacity:.56; }
 @media (max-width: 620px) {
   .internacion-atencion-info .internacion-atencion-contexto {
     flex-direction: column;
@@ -415,6 +439,12 @@
   }
   .internacion-atencion-info .internacion-atencion-datos article.internacion-atencion-acciones { border-left:0; }
   .internacion-traslado-campos { grid-template-columns:1fr; }
+  .internacion-traslado-modal { padding:20px; }
+  .internacion-traslado-resumen { grid-template-columns:1fr; }
+  .internacion-traslado-resumen article + article { border-top:1px solid #dce8ee; border-left:0; }
+  .internacion-traslado-destinos { grid-template-columns:1fr; }
+  .internacion-traslado-modal footer { flex-direction:column-reverse; }
+  .internacion-traslado-modal footer button { width:100%; }
 }
 .internacion-medica {
   display: grid;
@@ -971,3 +1001,9 @@
   .internacion-dietas-catalogo > header { flex-direction: column; }
   .internacion-dietas-catalogo h2 { font-size: 19px; }
 }
+
+.internacion-estudios-cronologia { list-style: none; margin: 0; padding: 0 16px; }
+.internacion-estudios-cronologia li { padding: 12px 0; border-bottom: 1px solid #d8e7ef; overflow-wrap: anywhere; }
+.internacion-estudios-cronologia li:last-child { border-bottom: 0; }
+.internacion-estudios-cronologia small { display: block; margin-top: 3px; }
+.internacion-estudios-cronologia p { white-space: pre-line; margin: 6px 0; }

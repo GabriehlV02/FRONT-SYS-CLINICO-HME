@@ -313,3 +313,21 @@
     justify-content: center;
   }
 }
+
+.almacen-q-filtros, .almacen-q-paginacion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+}
+.almacen-q-filtros label { display: grid; gap: 5px; color: #365e77; font-size: 12px; font-weight: 650; }
+.almacen-q-filtros label:first-child { flex: 1 1 240px; }
+.almacen-q-filtros :is(input, select), .almacen-q-paginacion button {
+  box-sizing: border-box; min-width: 0; min-height: 36px; padding: 6px 10px;
+  border: 1px solid #b5d4e5; border-radius: 7px; background: white; color: #245779; font: inherit;
+}
+.almacen-q-paginacion { justify-content: space-between; border-top: 1px solid #dce8ef; font-size: 12px; }
+.almacen-q-paginacion nav { display: flex; gap: 10px; align-items: center; }
+.almacen-q-paginacion button:not(:disabled) { cursor: pointer; }
+.almacen-q-paginacion button:disabled { opacity: .5; }

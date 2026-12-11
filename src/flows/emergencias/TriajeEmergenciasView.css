@@ -6195,3 +6195,183 @@
   .em-activos-tabla th { padding: 14px 12px; }
   .em-activos-vacio { justify-items: start; text-align: left; padding: 24px 4px; }
 }
+
+.sistema-app .em-modal-inicio {
+  background: linear-gradient(135deg, rgba(6, 23, 40, 0.78), rgba(15, 57, 83, 0.68));
+  backdrop-filter: blur(6px);
+}
+.sistema-app .em-inicio-atencion.em-panel {
+  max-height: min(820px, calc(100dvh - 48px));
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 32px 82px rgba(5, 24, 40, 0.34);
+}
+.sistema-app .em-inicio-atencion::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 4px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(90deg, var(--primary-strong), var(--primary), var(--accent));
+  content: "";
+  pointer-events: none;
+}
+.sistema-app .em-inicio-atencion .em-inicio-cabecera {
+  gap: 16px;
+  padding: 28px 30px 24px;
+  border-color: var(--border);
+  background: linear-gradient(125deg, var(--primary-soft), var(--panel) 88%);
+}
+.sistema-app .em-inicio-atencion .em-inicio-cabecera h3 {
+  color: var(--heading);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+.sistema-app .em-inicio-atencion .em-inicio-cabecera small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.sistema-app .em-inicio-atencion .em-selector-cubiculo > button {
+  min-height: 48px;
+  border-color: var(--border-strong);
+  border-radius: 11px;
+  color: var(--primary-strong);
+  background: var(--panel);
+  box-shadow: 0 4px 12px rgba(36, 105, 143, 0.07);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.sistema-app .em-inicio-atencion .em-selector-cubiculo > button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 5px 14px rgba(36, 105, 143, 0.1);
+}
+.sistema-app .em-inicio-atencion > .em-fecha-hora-ingreso {
+  gap: 14px;
+  padding-top: 20px;
+}
+.sistema-app .em-inicio-atencion > .em-fecha-hora-ingreso label {
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.sistema-app .em-inicio-atencion > .em-fecha-hora-ingreso input {
+  min-height: 46px;
+  border-color: var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--field-strong);
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.sistema-app .em-inicio-atencion > .em-fecha-hora-ingreso label:focus-within input {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.sistema-app .em-inicio-atencion > .em-datos-iniciales {
+  border-color: var(--border-strong);
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--panel-2), var(--accent-soft));
+}
+.sistema-app .em-inicio-atencion > .em-datos-iniciales legend {
+  border-radius: 999px;
+  color: var(--primary-strong);
+  background: var(--panel);
+}
+.sistema-app .em-inicio-atencion .internacion-buscador > label {
+  color: var(--text);
+  font-weight: 600;
+}
+.sistema-app .em-inicio-atencion .internacion-buscador-control input {
+  min-height: 48px;
+  border-color: var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--field-strong);
+  box-shadow: 0 1px 3px rgba(24, 63, 87, 0.04);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.sistema-app .em-inicio-atencion .internacion-buscador-control:focus-within input {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.sistema-app .em-inicio-atencion .internacion-buscador-pie button {
+  min-height: 48px;
+  border-color: var(--border-strong);
+  border-radius: 10px;
+  color: var(--primary-strong);
+  background: var(--panel);
+  font-weight: 650;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.sistema-app .em-inicio-atencion .internacion-buscador-pie button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sistema-app .em-inicio-atencion .em-acompanante-toggle > button {
+  min-height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+  font-weight: 650;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.sistema-app .em-inicio-atencion .em-acompanante-toggle > button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sistema-app .em-inicio-atencion > .em-acciones {
+  margin: 18px 0 0;
+  padding: 16px 26px 18px;
+  border-color: var(--border);
+  background: var(--panel-2);
+}
+.sistema-app .em-inicio-atencion > .em-acciones button {
+  min-height: 44px;
+  border-radius: 10px;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.sistema-app .em-inicio-atencion > .em-acciones button:not(.em-primario) {
+  border-color: var(--border-strong);
+  color: var(--primary-strong);
+  background: var(--panel);
+}
+.sistema-app .em-inicio-atencion > .em-acciones button:not(.em-primario):hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sistema-app .em-inicio-atencion > .em-acciones .em-primario {
+  border-color: var(--primary-strong);
+  background: var(--primary-gradient);
+  box-shadow: 0 7px 16px rgba(36, 105, 143, 0.2);
+}
+.sistema-app .em-inicio-atencion > .em-acciones button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.sistema-app .em-inicio-atencion :is(input, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .sistema-app .em-inicio-atencion.em-panel {
+    max-height: calc(100dvh - 20px);
+    border-radius: 17px;
+  }
+  .sistema-app .em-inicio-atencion .em-inicio-cabecera {
+    padding: 23px 18px 19px;
+  }
+  .sistema-app .em-inicio-atencion .em-inicio-cabecera h3 {
+    font-size: 21px;
+  }
+  .sistema-app .em-inicio-atencion > .em-acciones {
+    padding: 14px 18px 16px;
+  }
+}

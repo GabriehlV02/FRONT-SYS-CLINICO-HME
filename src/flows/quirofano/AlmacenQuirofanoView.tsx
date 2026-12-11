@@ -8,22 +8,22 @@ type ItemSolicitado = { nombre: string; tipo: string; cantidad: number };
 
 const inventario = {
   "quirofano-1": [
-    ["Guantes estériles talla 7", "Insumo", "48 pares"],
-    ["Gasas estériles 10 × 10 cm", "Insumo", "120 paquetes"],
-    ["Jeringas de 10 ml", "Insumo", "75 unidades"],
-    ["Suturas absorbibles 2-0", "Insumo", "36 unidades"],
-    ["Bisturí eléctrico", "Equipo", "1 disponible"],
-    ["Monitor multiparámetro", "Equipo", "1 disponible"],
-    ["Kit de cirugía general", "Instrumental", "3 kits"],
+    ["Guantes estériles talla 7", "Insumo", 48, "pares"],
+    ["Gasas estériles 10 × 10 cm", "Insumo", 120, "paquetes"],
+    ["Jeringas de 10 ml", "Insumo", 75, "unidades"],
+    ["Suturas absorbibles 2-0", "Insumo", 36, "unidades"],
+    ["Bisturí eléctrico", "Equipo", 1, "disponible"],
+    ["Monitor multiparámetro", "Equipo", 1, "disponible"],
+    ["Kit de cirugía general", "Instrumental", 3, "kits"],
   ],
   "quirofano-2": [
-    ["Guantes estériles talla 7.5", "Insumo", "42 pares"],
-    ["Campos quirúrgicos estériles", "Insumo", "28 juegos"],
-    ["Catéter intravenoso N.º 20", "Insumo", "60 unidades"],
-    ["Suturas no absorbibles 3-0", "Insumo", "24 unidades"],
-    ["Torre de laparoscopía", "Equipo", "1 disponible"],
-    ["Aspirador quirúrgico", "Equipo", "1 disponible"],
-    ["Set de laparoscopía", "Instrumental", "2 sets"],
+    ["Guantes estériles talla 7.5", "Insumo", 42, "pares"],
+    ["Campos quirúrgicos estériles", "Insumo", 28, "juegos"],
+    ["Catéter intravenoso N.º 20", "Insumo", 60, "unidades"],
+    ["Suturas no absorbibles 3-0", "Insumo", 24, "unidades"],
+    ["Torre de laparoscopía", "Equipo", 1, "disponible"],
+    ["Aspirador quirúrgico", "Equipo", 1, "disponible"],
+    ["Set de laparoscopía", "Instrumental", 2, "sets"],
   ],
 } as const;
 
@@ -44,6 +44,9 @@ const catalogoSolicitud = [
   ["Set de laparoscopía", "Instrumental"],
 ] as const;
 
+const porPagina = 5;
+const normalizar = (texto: string) => texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
 export function AlmacenQuirofanoView() {
   const [quirofano, setQuirofano] = useState<Quirofano>("quirofano-1");
   const [solicitudAbierta, setSolicitudAbierta] = useState(false);
@@ -51,6 +54,20 @@ export function AlmacenQuirofanoView() {
   const [solicitud, setSolicitud] = useState<ItemSolicitado[]>([]);
   const [mensajeSolicitud, setMensajeSolicitud] = useState("");
   const nombre = quirofano === "quirofano-1" ? "Quirófano 1" : "Quirófano 2";
+  const [consulta, setConsulta] = useState("");
+  const [estado, setEstado] = useState("todos");
+  const [pagina, setPagina] = useState(1);
+  const termino = normalizar(consulta);
+  const filtrados = inventario[quirofano].filter(([articulo, tipo, cantidad]) =>
+    normalizar(articulo + " " + tipo).includes(termino) &&
+    (estado === "todos" || estado === (cantidad > 0 ? "disponible" : "agotado"))
+  );
+  const paginas = Math.ceil(filtrados.length / porPagina);
+  const inicio = (pagina - 1) * porPagina;
+  function cambiarSala(sala: Quirofano) {
+    setQuirofano(sala);
+    setPagina(1);
+  }
   const coincidencias = catalogoSolicitud
     .filter(([articulo]) =>
       articulo.toLocaleLowerCase().includes(busqueda.toLocaleLowerCase()),
@@ -97,7 +114,7 @@ export function AlmacenQuirofanoView() {
         <button
           type="button"
           className={quirofano === "quirofano-1" ? "activo" : ""}
-          onClick={() => setQuirofano("quirofano-1")}
+          onClick={() => cambiarSala("quirofano-1")}
         >
           <span>
             <Icon name="package" size={16} />
@@ -107,7 +124,7 @@ export function AlmacenQuirofanoView() {
         <button
           type="button"
           className={quirofano === "quirofano-2" ? "activo" : ""}
-          onClick={() => setQuirofano("quirofano-2")}
+          onClick={() => cambiarSala("quirofano-2")}
         >
           <span>
             <Icon name="package" size={16} />
@@ -132,6 +149,19 @@ export function AlmacenQuirofanoView() {
             <Icon name="plus" size={16} /> Solicitar
           </button>
         </header>
+        <div className="almacen-q-filtros">
+          <label>Buscar artículo
+            <input type="search" placeholder="Nombre o tipo de artículo" value={consulta}
+              onChange={e => { setConsulta(e.target.value); setPagina(1); }} />
+          </label>
+          <label>Estado
+            <select value={estado} onChange={e => { setEstado(e.target.value); setPagina(1); }}>
+              <option value="todos">Todos los estados</option>
+              <option value="disponible">Disponible</option>
+              <option value="agotado">Agotado</option>
+            </select>
+          </label>
+        </div>
         {mensajeSolicitud && <AvisoTemporal mensaje={mensajeSolicitud} />}
         <div
           className="almacen-q-tabla"
@@ -143,14 +173,22 @@ export function AlmacenQuirofanoView() {
             <span>Tipo</span>
             <span>Disponible</span>
           </div>
-          {inventario[quirofano].map(([articulo, tipo, disponibilidad]) => (
+          {filtrados.slice(inicio, inicio + porPagina).map(([articulo, tipo, cantidad, unidad]) => (
             <div className="almacen-q-fila" role="row" key={articulo}>
               <strong>{articulo}</strong>
               <span>{tipo}</span>
-              <span>{disponibilidad}</span>
+              <span>{cantidad} {unidad}</span>
             </div>
           ))}
         </div>
+        <footer className="almacen-q-paginacion">
+          <span role="status">{filtrados.length ? `${inicio + 1}–${Math.min(inicio + porPagina, filtrados.length)} de ${filtrados.length} artículos` : "Sin artículos para esta búsqueda y estado."}</span>
+          {paginas > 0 && <nav aria-label="Páginas de existencias">
+            <button type="button" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>Anterior</button>
+            <span>{pagina} / {paginas}</span>
+            <button type="button" disabled={pagina >= paginas} onClick={() => setPagina(pagina + 1)}>Siguiente</button>
+          </nav>}
+        </footer>
       </section>
       {solicitudAbierta && (
         <div

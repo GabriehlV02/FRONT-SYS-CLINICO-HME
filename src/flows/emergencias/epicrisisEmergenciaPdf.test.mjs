@@ -9,8 +9,8 @@ const datos = (repeticiones) => Object.fromEntries(camposEpicrisisEmergencia.map
   id, 'Texto de prueba para verificar el orden, la legibilidad y los saltos de página del documento clínico. '.repeat(repeticiones),
 ]));
 
-test('la epicrisis breve ocupa dos páginas A4 y la extensa tres', async () => {
-  for (const [repeticiones, esperadas] of [[1, 2], [8, 3]]) {
+test('la epicrisis vacía y la breve caben en una hoja A4', async () => {
+  for (const [repeticiones, esperadas] of [[0, 1], [1, 1]]) {
     const resultado = await crearEpicrisisEmergenciaPdf(datos(repeticiones));
     const documento = await PDFDocument.load(await resultado.blob.arrayBuffer());
     assert.equal(resultado.paginas, esperadas);
@@ -22,10 +22,14 @@ test('la epicrisis breve ocupa dos páginas A4 y la extensa tres', async () => {
   }
 });
 
-test('avisa si se exceden tres páginas sin truncar ni alterar el borrador', async () => {
+test('pagina textos extensos sin límite de tres hojas y conserva el final del documento', async () => {
   const entrada = datos(30);
+  entrada.tratamientoAlta += ' FIN_DEL_TRATAMIENTO';
   const copia = structuredClone(entrada);
-  await assert.rejects(crearEpicrisisEmergenciaPdf(entrada), /supera las 3 hojas/);
+  const resultado = await crearEpicrisisEmergenciaPdf(entrada);
+  assert.ok(resultado.paginas > 3);
+  const pdf = await PDFDocument.load(await resultado.blob.arrayBuffer());
+  assert.ok(pdf.getPages().some(p => Buffer.from(decodePDFRawStream(p.node.Contents()).decode()).toString('latin1').includes('FIN_DEL_TRATAMIENTO')));
   assert.deepEqual(entrada, copia);
 });
 

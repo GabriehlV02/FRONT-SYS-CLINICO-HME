@@ -10,6 +10,7 @@ import {
   suscribirInternaciones,
   type RegistroInternacion,
 } from "./registroInternaciones";
+import { salasInternacion } from "./catalogoSalasInternacion";
 import "./EnfermeraInternacionView.css";
 import "./EnfermeraInternacionTabla.css";
 
@@ -22,14 +23,6 @@ const fechaAltaAISO = (fecha?: string) => {
     ? `${partes[3]}-${partes[2].padStart(2, "0")}-${partes[1].padStart(2, "0")}`
     : "";
 };
-const salasPrueba = [
-  { numero: "UCI", tipo: "Terapia intensiva", camas: ["A", "B", "C"] },
-  { numero: "Recuperación", tipo: "Recuperación", camas: ["A", "B"] },
-  ...[101, 102, 103].map((numero) => ({ numero: String(numero), tipo: "Sala VIP", camas: ["A"] })),
-  ...[105, 106, 107, 108, 109, 110].map((numero) => ({ numero: String(numero), tipo: "Sala compartida", camas: ["A", "B"] })),
-  ...[111, 112, 113].map((numero) => ({ numero: String(numero), tipo: "Habitación individual", camas: ["A"] })),
-];
-
 export function EnfermeraInternacionView({ subvista, unidad = "internacion", soloPendientes = false }: { subvista: Subvista; unidad?: "internacion" | "uci"; soloPendientes?: boolean }) {
   const registros = useInternacionesVinculadas();
   const registrosVista = registros.filter((registro) => unidad === "uci" ? esPacienteUci(registro) : !esPacienteUci(registro));
@@ -51,10 +44,10 @@ export function EnfermeraInternacionView({ subvista, unidad = "internacion", sol
   const [paginaAltas, setPaginaAltas] = useState(1);
   const [tamanoPaginaAltas, setTamanoPaginaAltas] = useState(10);
   const salasDisponibles = unidad === "uci"
-    ? salasPrueba.filter((item) => item.tipo === "Terapia intensiva")
+    ? salasInternacion.filter((item) => item.tipo === "Terapia intensiva")
     : seleccionada && /uci|terapia intensiva|recuperaci/i.test(`${seleccionada.servicio ?? ""} ${seleccionada.tipoSala ?? ""} ${seleccionada.sala ?? ""}`)
-      ? salasPrueba.filter((item) => item.tipo === "Terapia intensiva" || item.tipo === "Recuperación")
-      : salasPrueba.filter((item) => item.tipo !== "Terapia intensiva" && item.tipo !== "Recuperación");
+      ? salasInternacion.filter((item) => item.tipo === "Terapia intensiva" || item.tipo === "Recuperación")
+      : salasInternacion.filter((item) => item.tipo !== "Terapia intensiva" && item.tipo !== "Recuperación");
   const pendientes = registrosVista.filter(
     (item) => item.estado === "preinternacion",
   );

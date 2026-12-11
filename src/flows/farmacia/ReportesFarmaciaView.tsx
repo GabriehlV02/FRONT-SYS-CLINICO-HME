@@ -201,7 +201,38 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
 
   return (
     <section className="farmacia-reporte" aria-label={soloVentas ? "Historial de ventas de farmacia" : "Reportes de farmacia"}>
-      {soloVentas && <header className="farmacia-reporte-cabecera"><div><h2>Historial de ventas</h2><p>Consulta las ventas de Farmacia por fecha, producto o cliente.</p></div></header>}
+      <div className="farmacia-reporte-metricas">
+        <article>
+          <span>Ventas de farmacia</span>
+          <strong>
+            {error
+              ? "No disponible"
+              : cargando
+                ? "Cargando…"
+                : ventasFiltradas.length}
+          </strong>
+        </article>
+        <article>
+          <span>Total cobrado</span>
+          <strong>
+            {error ? "No disponible" : cargando ? "Cargando…" : moneda(total)}
+          </strong>
+        </article>
+        <article>
+          <span>Cantidad vendida</span>
+          <strong>
+            {error
+              ? "No disponible"
+              : cargando
+                ? "Cargando…"
+                : unidades.toLocaleString("es-BO")}
+          </strong>
+        </article>
+        {!soloVentas && <article>
+          <span>Ítems de descargos recibidos</span>
+          <strong>{descargosFiltrados.length}</strong>
+        </article>}
+      </div>
       <div
         className="farmacia-reporte-periodos"
         role="group"
@@ -282,38 +313,6 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
           Selecciona un rango de fechas válido.
         </p>
       )}
-      <div className="farmacia-reporte-metricas">
-        <article>
-          <span>Ventas de farmacia</span>
-          <strong>
-            {error
-              ? "No disponible"
-              : cargando
-                ? "Cargando…"
-                : ventasFiltradas.length}
-          </strong>
-        </article>
-        <article>
-          <span>Total cobrado</span>
-          <strong>
-            {error ? "No disponible" : cargando ? "Cargando…" : moneda(total)}
-          </strong>
-        </article>
-        <article>
-          <span>Cantidad vendida</span>
-          <strong>
-            {error
-              ? "No disponible"
-              : cargando
-                ? "Cargando…"
-                : unidades.toLocaleString("es-BO")}
-          </strong>
-        </article>
-        {!soloVentas && <article>
-          <span>Ítems de descargos recibidos</span>
-          <strong>{descargosFiltrados.length}</strong>
-        </article>}
-      </div>
       {error && (
         <p className="farmacia-reporte-error" role="alert">
           No se pudieron cargar las ventas: {error}

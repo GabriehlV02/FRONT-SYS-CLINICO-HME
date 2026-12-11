@@ -75,13 +75,17 @@ export const esInternacionPruebaLocal = (registro: RegistroInternacion) =>
   (idsPrueba.includes(registro.id) || registro.id.startsWith("prueba-internacion-"));
 
 export function esPacienteUci(registro: Pick<RegistroInternacion, "sala" | "tipoSala" | "servicio">) {
-  const ubicacion = [registro.sala, registro.tipoSala, registro.servicio]
-    .filter(Boolean)
-    .join(" ")
+  const normalizar = (valor: string) => valor
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("es");
-  return /\buci\b|terapia intensiva|cuidados intensivos|recuperacion/.test(ubicacion);
+  const coincideConUci = /\buci\b|terapia intensiva|cuidados intensivos|recuperacion/;
+  const tipoSala = registro.tipoSala?.trim();
+  if (tipoSala) return coincideConUci.test(normalizar(tipoSala));
+  const ubicacion = [registro.sala, registro.servicio]
+    .filter(Boolean)
+    .join(" ")
+  return coincideConUci.test(normalizar(ubicacion));
 }
 
 export function obtenerEjemplosInternacion(): RegistroInternacion[] { return []; }
@@ -391,7 +395,7 @@ export async function confirmarInternacion(
 
 export async function actualizarInternacion(
   id: string,
-  cambios: Pick<RegistroInternacion, "sala" | "cama" | "fechaIngreso">,
+  cambios: Pick<RegistroInternacion, "sala" | "cama" | "tipoSala" | "fechaIngreso">,
 ) {
   if (await modificarCompartida(id, cambios)) return;
   if (!camaDisponible(cambios.sala ?? "", cambios.cama ?? "", id))

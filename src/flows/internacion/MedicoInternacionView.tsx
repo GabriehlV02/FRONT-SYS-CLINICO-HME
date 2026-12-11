@@ -1,3 +1,4 @@
+import { ResultadosEstudiosInternacion } from "./ResultadosEstudiosInternacion";
 import { edadPaciente as edadParaReferencia } from "../../radius/vistas/pacientes/pacientesApi";
 import { TarjetaSigno } from "../emergencias/FormularioSignosVitales";
 import { useCamposSignosServicio } from "../triaje/ServiciosSignosVitales";
@@ -19,6 +20,7 @@ import {
   suscribirInternaciones,
   type RegistroInternacion,
 } from "./registroInternaciones";
+import { salasInternacion } from "./catalogoSalasInternacion";
 import { InternacionModal } from "../recepcion/subvistas/InternacionModal";
 import {
   HistoriaHojeable,
@@ -53,7 +55,88 @@ type EvolucionMedica = {
   medico?: string;
   especialidad?: string;
 };
+type SubvistaAtencion =
+  | "evolucion"
+  | "atencion"
+  | "resultados"
+  | "historia"
+  | "epicrisis";
+type AreaAtencion = "internacion" | "uci";
+type ContextoAtencion = {
+  pacienteId: string;
+  subvista: SubvistaAtencion;
+};
 const claveEvoluciones = "hme:internacion:evoluciones-medicas:v1";
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null && !Array.isArray(valor);
+}
+function esSubvistaAtencion(valor: unknown): valor is SubvistaAtencion {
+  return (
+    valor === "atencion" ||
+    valor === "evolucion" ||
+    valor === "resultados" ||
+    valor === "historia" ||
+    valor === "epicrisis"
+  );
+}
+function idUsuarioActual() {
+  const usuario = leerSesion()?.usuario;
+  if (!usuario) return null;
+  const identificador =
+    usuario.id ?? usuario.usuario ?? usuario.correo ?? usuario.nombre;
+  return identificador === undefined || identificador === null
+    ? null
+    : String(identificador).trim() || null;
+}
+function leerContextoAtencion(
+  estado: unknown,
+  area: AreaAtencion,
+): ContextoAtencion | null {
+  const usuarioId = idUsuarioActual();
+  if (!usuarioId || !esObjeto(estado) || !esObjeto(estado.clinico)) return null;
+  const atencion = estado.clinico.atencion;
+  if (
+    !esObjeto(atencion) ||
+    atencion.area !== area ||
+    atencion.usuarioId !== usuarioId ||
+    typeof atencion.pacienteId !== "string" ||
+    !esSubvistaAtencion(atencion.subvista)
+  ) return null;
+  return {
+    pacienteId: atencion.pacienteId,
+    subvista: atencion.subvista,
+  };
+}
+function guardarContextoAtencion(
+  area: AreaAtencion,
+  pacienteId: string,
+  subvista: SubvistaAtencion,
+  agregarEntrada = false,
+) {
+  const usuarioId = idUsuarioActual();
+  const estado = window.history.state;
+  if (!usuarioId || !esObjeto(estado) || !esObjeto(estado.clinico)) return;
+  const siguiente = {
+    ...estado,
+    clinico: {
+      ...estado.clinico,
+      atencion: { area, pacienteId, subvista, usuarioId },
+    },
+  };
+  if (agregarEntrada) window.history.pushState(siguiente, "");
+  else window.history.replaceState(siguiente, "");
+}
+function limpiarContextoAtencion() {
+  const estado = window.history.state;
+  if (
+    !esObjeto(estado) ||
+    !esObjeto(estado.clinico) ||
+    !("atencion" in estado.clinico)
+  ) return;
+  const clinico = { ...estado.clinico };
+  delete clinico.atencion;
+  window.history.replaceState({ ...estado, clinico }, "");
+}
 const fechaHoraActual = () => {
   const ahora = new Date();
   const parte = (numero: number) => String(numero).padStart(2, "0");
@@ -96,16 +179,20 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
   const [busqueda, setBusqueda] = useState("");
   const [pacienteSeleccionado, setPacienteSeleccionado] =
     useState<RegistroInternacion | null>(null);
-  const [atencionActiva, setAtencionActiva] =
-    useState<RegistroInternacion | null>(null);
+  const [contextoInicial] = useState(() => leerContextoAtencion(window.history.state, area));
+  const [atencionActivaId, setAtencionActivaId] = useState<string | null>(
+    contextoInicial?.pacienteId ?? null,
+  );
   const [trasladoAbierto, setTrasladoAbierto] = useState(false);
+  const [tipoDestinoTraslado, setTipoDestinoTraslado] = useState<"sala" | "uci">("sala");
   const [destinoTraslado, setDestinoTraslado] = useState({ sala: "", cama: "" });
   const [errorTraslado, setErrorTraslado] = useState("");
+  const [guardandoTraslado, setGuardandoTraslado] = useState(false);
   const [internandoPaciente, setInternandoPaciente] = useState(false);
   const [historiaClinicaAbierta, setHistoriaClinicaAbierta] = useState(false);
-  const [subvistaAtencion, setSubvistaAtencion] = useState<
-    "evolucion" | "atencion" | "resultados" | "historia" | "epicrisis"
-  >("atencion");
+  const [subvistaAtencion, setSubvistaAtencion] = useState<SubvistaAtencion>(
+    contextoInicial?.subvista ?? "atencion",
+  );
   const [busquedaOrden, setBusquedaOrden] = useState("");
   const [filtroOrden, setFiltroOrden] = useState<"todas" | TipoOrdenMedica>(
     "todas",
@@ -133,7 +220,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     setBorradorEvolucion({ texto: "", ...fechaHoraActual() });
     setErrorEvolucion("");
     setFiltrosNotas({ medico: "", desde: "", hasta: "" });
-  }, [atencionActiva?.id]);
+  }, [atencionActivaId]);
   useEffect(() => {
     try {
       setEvolucionesMedicas(leerEvoluciones());
@@ -152,13 +239,47 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
   );
   const historial = obtenerHistorialInternaciones(registros);
   const fuente = subvista === "internados" ? internados : historial;
-  const pacienteActual = atencionActiva
-    ? registros.find((registro) => registro.id === atencionActiva.id) || atencionActiva
+  const atencionActiva = atencionActivaId
+    ? registros.find((registro) => registro.id === atencionActivaId) ?? null
     : null;
+  const pacienteActual = atencionActiva;
+  const salasDestinoTraslado = tipoDestinoTraslado === "uci"
+    ? salasInternacion.filter((sala) => sala.tipo === "Terapia intensiva")
+    : salasInternacion.filter((sala) => sala.tipo !== "Terapia intensiva" && sala.tipo !== "Recuperación");
+  const salaDestinoTraslado = tipoDestinoTraslado === "uci" ? "UCI" : destinoTraslado.sala.trim();
+  const camasDestinoTraslado = salasDestinoTraslado.find((sala) => sala.numero === salaDestinoTraslado)?.camas ?? [];
+  const camaDestinoOcupada = Boolean(
+    salaDestinoTraslado &&
+    camasDestinoTraslado.includes(destinoTraslado.cama) &&
+    !camaDisponible(salaDestinoTraslado, destinoTraslado.cama, atencionActivaId ?? ""),
+  );
+  const salaDestinoSinCamas = Boolean(
+    salaDestinoTraslado &&
+    camasDestinoTraslado.length > 0 &&
+    camasDestinoTraslado.every((cama) => !camaDisponible(salaDestinoTraslado, cama, atencionActivaId ?? "")),
+  );
+  const ubicacionDestinoDisponible = Boolean(
+    salaDestinoTraslado &&
+    camasDestinoTraslado.includes(destinoTraslado.cama) &&
+    camaDisponible(salaDestinoTraslado, destinoTraslado.cama, atencionActivaId ?? ""),
+  );
   const diasInternacion = useDiasInternacion(pacienteActual?.fechaIngreso || pacienteActual?.fecha || "");
   useEffect(() => {
-    if (subvista === "altas") setAtencionActiva(null);
+    if (subvista === "altas") {
+      setAtencionActivaId(null);
+      setSubvistaAtencion("atencion");
+      limpiarContextoAtencion();
+    }
   }, [subvista]);
+  useEffect(() => {
+    const restaurarAtencion = (evento: PopStateEvent) => {
+      const contexto = leerContextoAtencion(evento.state, area);
+      setAtencionActivaId(contexto?.pacienteId ?? null);
+      setSubvistaAtencion(contexto?.subvista ?? "atencion");
+    };
+    window.addEventListener("popstate", restaurarAtencion);
+    return () => window.removeEventListener("popstate", restaurarAtencion);
+  }, [area]);
   useEffect(() => {
     const abrirRegistroDeSignos = (evento: MouseEvent) => {
       const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>(
@@ -188,27 +309,91 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
       return false;
     try { await registrarAltaInternacion(registro.id); return true; } catch (causa) { window.alert(causa instanceof Error ? causa.message : "No se pudo registrar el alta."); return false; }
   };
+  const abrirAtencion = (registro: RegistroInternacion) => {
+    guardarContextoAtencion(area, registro.id, "atencion", true);
+    setAtencionActivaId(registro.id);
+    setSubvistaAtencion("atencion");
+  };
+  const cambiarSubvistaAtencion = (siguiente: SubvistaAtencion) => {
+    if (atencionActivaId) guardarContextoAtencion(area, atencionActivaId, siguiente);
+    setSubvistaAtencion(siguiente);
+  };
+  const volverAListado = () => {
+    const contexto = leerContextoAtencion(window.history.state, area);
+    if (contexto?.pacienteId === atencionActivaId) {
+      window.history.back();
+      return;
+    }
+    limpiarContextoAtencion();
+    setAtencionActivaId(null);
+    setSubvistaAtencion("atencion");
+  };
+  const abrirTraslado = (registro: RegistroInternacion) => {
+    const esUci = esPacienteUci(registro);
+    const tipoDestino = esUci ? "uci" : "sala";
+    const salaActual = esUci
+      ? "UCI"
+      : salasInternacion.find((sala) => sala.numero === registro.sala)?.numero ?? "";
+    const camaActual = salaActual &&
+      (esUci || !esPacienteUci(registro)) &&
+      salasInternacion.find((sala) => sala.numero === salaActual)?.camas.includes(registro.cama ?? "")
+      ? registro.cama ?? ""
+      : "";
+    setTipoDestinoTraslado(tipoDestino);
+    setDestinoTraslado({ sala: salaActual, cama: camaActual });
+    setErrorTraslado("");
+    setTrasladoAbierto(true);
+  };
+  const cambiarTipoDestinoTraslado = (tipo: "sala" | "uci", registro: RegistroInternacion) => {
+    const esUci = esPacienteUci(registro);
+    const salaActual = tipo === "uci"
+      ? "UCI"
+      : !esUci
+        ? salasInternacion.find((sala) => sala.numero === registro.sala)?.numero ?? ""
+        : "";
+    const camaActual = salaActual && ((tipo === "uci" && esUci) || (tipo === "sala" && !esUci))
+      ? salasInternacion.find((sala) => sala.numero === salaActual)?.camas.includes(registro.cama ?? "")
+        ? registro.cama ?? ""
+        : ""
+      : "";
+    setTipoDestinoTraslado(tipo);
+    setDestinoTraslado({ sala: salaActual, cama: camaActual });
+    setErrorTraslado("");
+  };
+  const seleccionarSalaTraslado = (sala: string) => {
+    const primeraCamaDisponible = salasDestinoTraslado
+      .find((opcion) => opcion.numero === sala)
+      ?.camas.find((cama) => camaDisponible(sala, cama, atencionActivaId ?? ""));
+    setDestinoTraslado({ sala, cama: primeraCamaDisponible ?? "" });
+    setErrorTraslado("");
+  };
   const guardarTraslado = async (registro: RegistroInternacion) => {
-    const sala = destinoTraslado.sala.trim();
+    if (guardandoTraslado) return;
+    const sala = tipoDestinoTraslado === "uci" ? "UCI" : destinoTraslado.sala.trim();
     const cama = destinoTraslado.cama.trim();
     if (!sala || !cama) {
-      setErrorTraslado("Indica la sala o unidad de destino y la cama.");
+      setErrorTraslado("Selecciona la sala y una cama disponible.");
       return;
     }
     if (!camaDisponible(sala, cama, registro.id)) {
       setErrorTraslado("Esa cama ya está ocupada. Elige otra ubicación.");
       return;
     }
+    setGuardandoTraslado(true);
     try {
       await actualizarInternacion(registro.id, {
         sala,
         cama,
+        tipoSala: salasInternacion.find((opcion) => opcion.numero === sala)?.tipo ?? "Sala compartida",
         fechaIngreso: registro.fechaIngreso || registro.fecha,
       });
       setTrasladoAbierto(false);
       setErrorTraslado("");
+      if ((area === "uci") !== (tipoDestinoTraslado === "uci")) volverAListado();
     } catch (causa) {
       setErrorTraslado(causa instanceof Error ? causa.message : "No se pudo trasladar al paciente.");
+    } finally {
+      setGuardandoTraslado(false);
     }
   };
   const ordenesVisibles = useMemo(() => {
@@ -332,7 +517,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
         <button
           type="button"
           className="internacion-volver-listado"
-          onClick={() => setAtencionActiva(null)}
+          onClick={volverAListado}
         >
           <Icon name="chevronLeft" size={17} /> Volver a pacientes internados
         </button>
@@ -395,7 +580,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 type="button"
                 className="internacion-accion-alta"
                 onClick={async () => {
-                  if (await darAlta(pacienteActual)) setAtencionActiva(null);
+                  if (await darAlta(pacienteActual)) volverAListado();
                 }}
               >
                 <Icon name="check" size={16} /> Dar de alta al paciente
@@ -403,27 +588,117 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               <button
                 type="button"
                 className="internacion-accion-traslado"
-                onClick={() => {
-                  setDestinoTraslado({ sala: pacienteActual.sala || "", cama: pacienteActual.cama || "" });
-                  setErrorTraslado("");
-                  setTrasladoAbierto(true);
-                }}
+                onClick={() => abrirTraslado(pacienteActual)}
               >
                 <Icon name="bed" size={16} /> Traslado del paciente
               </button>
             </aside>
         </section>
-        {trasladoAbierto && (
-          <div className="internacion-traslado-fondo" role="presentation" onMouseDown={(evento) => { if (evento.target === evento.currentTarget) setTrasladoAbierto(false); }}>
-            <form className="internacion-traslado-modal" role="dialog" aria-modal="true" aria-labelledby="internacion-traslado-titulo" onSubmit={(evento) => { evento.preventDefault(); guardarTraslado(pacienteActual); }}>
-              <header><div><span>CAMBIO DE UBICACIÓN</span><h3 id="internacion-traslado-titulo">Traslado del paciente</h3></div><button type="button" aria-label="Cerrar" onClick={() => setTrasladoAbierto(false)}>×</button></header>
-              <p>{pacienteActual.paciente} · Ubicación actual: Sala {pacienteActual.sala || "—"} · Cama {pacienteActual.cama || "—"}</p>
+        {trasladoAbierto && pacienteActual && (
+          <div
+            className="internacion-traslado-fondo"
+            role="presentation"
+            onMouseDown={(evento) => {
+              if (!guardandoTraslado && evento.target === evento.currentTarget) setTrasladoAbierto(false);
+            }}
+          >
+            <form
+              className="internacion-traslado-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="internacion-traslado-titulo"
+              onSubmit={(evento) => {
+                evento.preventDefault();
+                void guardarTraslado(pacienteActual);
+              }}
+            >
+              <header className="internacion-traslado-cabecera">
+                <span className="internacion-traslado-icono"><Icon name="bed" size={22} /></span>
+                <div>
+                  <span className="internacion-traslado-etiqueta">DERIVACIÓN ASISTENCIAL</span>
+                  <h3 id="internacion-traslado-titulo">Traslado del paciente</h3>
+                </div>
+                <button type="button" aria-label="Cerrar" disabled={guardandoTraslado} onClick={() => setTrasladoAbierto(false)}>×</button>
+              </header>
+              <p className="internacion-traslado-actual">
+                Ubicación actual: Sala {pacienteActual.sala || "—"} · Cama {pacienteActual.cama || "—"}
+              </p>
+              <section className="internacion-traslado-resumen" aria-label="Datos del paciente">
+                <article><small>Paciente</small><strong>{pacienteActual.paciente}</strong></article>
+                <article><small>Documento</small><strong>{pacienteActual.ci || "Sin registro"}</strong></article>
+                <article><small>Diagnóstico / motivo</small><strong>{pacienteActual.motivo || "Sin registro"}</strong></article>
+              </section>
+              <fieldset className="internacion-traslado-destinos">
+                <legend>¿A dónde se trasladará?</legend>
+                <label className={tipoDestinoTraslado === "sala" ? "seleccionado" : ""}>
+                  <input
+                    type="radio"
+                    name="destino-traslado"
+                    checked={tipoDestinoTraslado === "sala"}
+                    onChange={() => cambiarTipoDestinoTraslado("sala", pacienteActual)}
+                  />
+                  <span className="internacion-traslado-destino-icono"><Icon name="bed" size={22} /></span>
+                  <span><strong>Sala de internación</strong><small>Traslado a una habitación</small></span>
+                </label>
+                <label className={tipoDestinoTraslado === "uci" ? "seleccionado" : ""}>
+                  <input
+                    type="radio"
+                    name="destino-traslado"
+                    checked={tipoDestinoTraslado === "uci"}
+                    onChange={() => cambiarTipoDestinoTraslado("uci", pacienteActual)}
+                  />
+                  <span className="internacion-traslado-destino-icono"><Icon name="bed" size={22} /></span>
+                  <span><strong>Unidad de cuidados intensivos</strong><small>Traslado interno a UCI</small></span>
+                </label>
+              </fieldset>
               <div className="internacion-traslado-campos">
-                <label>Sala o unidad de destino<input value={destinoTraslado.sala} onChange={(evento) => setDestinoTraslado((actual) => ({ ...actual, sala: evento.target.value }))} placeholder="Ej. Medicina interna o UCI" required /></label>
-                <label>Cama de destino<input value={destinoTraslado.cama} onChange={(evento) => setDestinoTraslado((actual) => ({ ...actual, cama: evento.target.value }))} placeholder="Ej. A" required /></label>
+                <label>
+                  {tipoDestinoTraslado === "uci" ? "Unidad de destino" : "Sala de destino"}
+                  <select
+                    value={salaDestinoTraslado}
+                    onChange={(evento) => seleccionarSalaTraslado(evento.target.value)}
+                    required
+                  >
+                    <option value="">Seleccionar sala</option>
+                    {salasDestinoTraslado.map((sala) => (
+                      <option key={sala.numero} value={sala.numero}>
+                        {tipoDestinoTraslado === "uci" ? sala.numero : `Sala ${sala.numero} · ${sala.tipo}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Cama de destino
+                  <select
+                    value={destinoTraslado.cama}
+                    onChange={(evento) => {
+                      setDestinoTraslado((actual) => ({ ...actual, cama: evento.target.value }));
+                      setErrorTraslado("");
+                    }}
+                    disabled={!salaDestinoTraslado}
+                    required
+                  >
+                    <option value="">Seleccionar cama</option>
+                    {camasDestinoTraslado.map((cama) => {
+                      const ocupada = !camaDisponible(salaDestinoTraslado, cama, pacienteActual.id);
+                      return <option key={cama} value={cama} disabled={ocupada}>Cama {cama}{ocupada ? " · Ocupada" : " · Disponible"}</option>;
+                    })}
+                  </select>
+                </label>
               </div>
-              {errorTraslado && <p className="internacion-traslado-error" role="alert">{errorTraslado}</p>}
-              <footer><button type="button" onClick={() => setTrasladoAbierto(false)}>Cancelar</button><button type="submit"><Icon name="bed" size={16} /> Confirmar traslado</button></footer>
+              {errorTraslado ? (
+                <p className="internacion-traslado-error" role="alert">{errorTraslado}</p>
+              ) : camaDestinoOcupada || salaDestinoSinCamas ? (
+                <p className="internacion-traslado-error" role="alert">
+                  {salaDestinoSinCamas ? "No hay camas disponibles en esta sala." : "Esta cama está ocupada. Selecciona una ubicación libre."}
+                </p>
+              ) : null}
+              <footer>
+                <button type="button" disabled={guardandoTraslado} onClick={() => setTrasladoAbierto(false)}>Cancelar</button>
+                <button type="submit" disabled={!ubicacionDestinoDisponible || guardandoTraslado}>
+                  <Icon name="bed" size={16} /> {guardandoTraslado ? "Guardando traslado..." : "Confirmar traslado"}
+                </button>
+              </footer>
             </form>
           </div>
         )}
@@ -438,35 +713,35 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
             <button
               type="button"
               className={subvistaAtencion === "atencion" ? "activa" : ""}
-              onClick={() => setSubvistaAtencion("atencion")}
+              onClick={() => cambiarSubvistaAtencion("atencion")}
             >
               <Icon name="userCheck" size={16} /> Atención
             </button>
             <button
               type="button"
               className={subvistaAtencion === "evolucion" ? "activa" : ""}
-              onClick={() => setSubvistaAtencion("evolucion")}
+              onClick={() => cambiarSubvistaAtencion("evolucion")}
             >
               <Icon name="fileText" size={16} /> Evolución
             </button>
             <button
               type="button"
               className={subvistaAtencion === "resultados" ? "activa" : ""}
-              onClick={() => setSubvistaAtencion("resultados")}
+              onClick={() => cambiarSubvistaAtencion("resultados")}
             >
               <Icon name="lab" size={16} /> Resultados
             </button>
             <button
               type="button"
               className={subvistaAtencion === "historia" ? "activa" : ""}
-              onClick={() => setSubvistaAtencion("historia")}
+              onClick={() => cambiarSubvistaAtencion("historia")}
             >
               <Icon name="fileText" size={16} /> Historia clínica
             </button>
             <button
               type="button"
               className={subvistaAtencion === "epicrisis" ? "activa" : ""}
-              onClick={() => setSubvistaAtencion("epicrisis")}
+              onClick={() => cambiarSubvistaAtencion("epicrisis")}
               aria-current={subvistaAtencion === "epicrisis" ? "page" : undefined}
             >
               <Icon name="clipboardMedical" size={16} /> Epicrisis
@@ -1143,54 +1418,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                   </p>
                 </div>
               </header>
-              <div className="internacion-resultados-grid">
-                <section className="internacion-resultado-tarjeta laboratorio">
-                  <header>
-                    <span>
-                      <Icon name="lab" size={20} />
-                    </span>
-                    <div>
-                      <h4>Resultados de laboratorio</h4>
-                      <small>Hematología, bioquímica y otros análisis</small>
-                    </div>
-                  </header>
-                  <div className="internacion-resultado-vacio">
-                    <Icon name="lab" size={25} />
-                    <strong>Sin resultados de laboratorio</strong>
-                    <p>Los análisis validados aparecerán aquí.</p>
-                  </div>
-                  <footer>
-                    <button type="button">
-                      <Icon name="lab" size={16} /> Ver resultados de
-                      laboratorio
-                    </button>
-                  </footer>
-                </section>
-                <section className="internacion-resultado-tarjeta imagenologia">
-                  <header>
-                    <span>
-                      <Icon name="image" size={20} />
-                    </span>
-                    <div>
-                      <h4>Resultados de imagenología</h4>
-                      <small>
-                        Radiografías, ecografías y estudios por imagen
-                      </small>
-                    </div>
-                  </header>
-                  <div className="internacion-resultado-vacio">
-                    <Icon name="image" size={25} />
-                    <strong>Sin resultados de imagenología</strong>
-                    <p>Los informes e imágenes disponibles aparecerán aquí.</p>
-                  </div>
-                  <footer>
-                    <button type="button">
-                      <Icon name="image" size={16} /> Ver resultados de
-                      imagenología
-                    </button>
-                  </footer>
-                </section>
-              </div>
+              <ResultadosEstudiosInternacion key={pacienteActual.id} paciente={pacienteActual} />
             </article>
           )}
           {subvistaAtencion === "historia" && (
@@ -1648,7 +1876,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                     }
                     onClick={() =>
                       subvista === "internados"
-                        ? setAtencionActiva(registro)
+                        ? abrirAtencion(registro)
                         : setPacienteSeleccionado(registro)
                     }
                   >

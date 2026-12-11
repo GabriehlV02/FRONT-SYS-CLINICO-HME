@@ -100,6 +100,20 @@
   transform: translateY(-1px);
 }
 
+.epicrisis-encabezado .epicrisis-acciones .epicrisis-guardar:not(:disabled):hover {
+  border-color: #056f99;
+  background: #056f99;
+  color: #fff;
+  box-shadow: 0 5px 12px rgb(7 80 114 / 20%);
+}
+
+.epicrisis-encabezado .epicrisis-acciones .epicrisis-guardar:not(:disabled):active {
+  border-color: #045d80;
+  background: #045d80;
+  transform: translateY(0);
+  box-shadow: none;
+}
+
 .epicrisis-encabezado .epicrisis-encabezado-ficha {
   padding: 14px 16px 18px;
   border-color: #c9e2ef;
@@ -306,7 +320,7 @@
   grid-column: auto;
 }
 .epicrisis-internacion > .epicrisis-apartado[aria-label="Estudios complementarios"],
-.epicrisis-internacion > .epicrisis-apartado:last-child {
+.epicrisis-internacion > .epicrisis-apartado:has(+ .epicrisis-acciones) {
   grid-column: 1 / -1;
 }
 .epicrisis-internacion > .epicrisis-encabezado-barra {

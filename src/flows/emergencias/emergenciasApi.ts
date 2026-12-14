@@ -164,11 +164,18 @@ async function solicitarEmergencias<T>(ruta = "", body?: object): Promise<T> {
   if (!respuesta.ok) {
     const error = datos as { message?: string; errors?: Record<string, string[]> } | null;
     const detalle = error?.errors && Object.values(error.errors).flat().find((mensaje) => typeof mensaje === "string");
-    throw new Error(detalle || error?.message || "El servicio de emergencias no está disponible.");
+    throw new ErrorEmergencias(detalle || error?.message || "El servicio de emergencias no está disponible.", error?.errors);
   }
   if (datos === null)
     throw new Error("El servicio de emergencias respondió sin información.");
   return datos as T;
+}
+
+/** Conserva los campos de validación para que la vista pueda reaccionar a cada error. */
+export class ErrorEmergencias extends Error {
+  constructor(mensaje: string, public readonly errores?: Record<string, string[]>) {
+    super(mensaje);
+  }
 }
 
 /** Comparte solicitudes iguales y conserva lecturas brevemente para evitar recargas duplicadas al navegar. */

@@ -11,7 +11,7 @@ const vistas: { id: string; nombre: string; icono: IconName }[] = [
   { id: 'configuracion', nombre: 'Configuración de enfermería', icono: 'settings' },
   { id: 'materiales', nombre: 'Inventario de materiales', icono: 'package' },
   { id: 'activos', nombre: 'Activos fijos', icono: 'asset' },
-  { id: 'insumos', nombre: 'Insumos de servicios', icono: 'package' },
+  { id: 'almacenes', nombre: 'Almacenes por servicio', icono: 'package' },
   { id: 'historial', nombre: 'Historial de atención', icono: 'clipboardMedical' },
 ];
 export default function EnfermeriaAdministradoraView({ children }: { children: ReactNode }) {
@@ -23,7 +23,7 @@ export default function EnfermeriaAdministradoraView({ children }: { children: R
     {vista === 'configuracion' && children}
     {vista === 'materiales' && <Suspense fallback={<p role="status">Cargando inventario de materiales…</p>}><InventarioMateriales permitirEliminar titulo="Inventario de materiales" subvistasVisibles={['inventario']} /></Suspense>}
     {vista === 'activos' && <InventariosServicios />}
-    {vista === 'insumos' && <InsumosServicios />}
+    {vista === 'almacenes' && <InsumosServicios />}
     {vista === 'historial' && <HistorialServicios />}
   </section>;
 }

@@ -7,7 +7,6 @@ import "./TriajeEmergenciasView.css";
 import "./InsumosEnfermeriaPanel.css";
 import Icon from "../../radius/componentes/Icono";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { leerSesion } from "../../radius/types/sesion";
 import { notificar } from "../../radius/componentes/Notificaciones";
 import { opcionesInsumos, stockInsumos, solicitudesInsumos, enviarSolicitudInsumos, type ItemInsumos, type OpcionesInsumos, type StockInsumos, type SolicitudInsumos } from "./insumosEnfermeriaApi";
 
@@ -29,9 +28,8 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
   const [buscarHistorial, setBuscarHistorial] = useState("");
   const [estadoHistorial, setEstadoHistorial] = useState("");
   const mostrarHistorial = contexto === "internacion" && subvistaAlmacen === "historial";
-  const claveAlmacen = `enfermeria:almacen:${contexto}:${leerSesion()?.usuario.id || "local"}`;
   const [opciones, setOpciones] = useState<OpcionesInsumos>({ almacenes: [], catalogo: [] });
-  const [almacen, setAlmacen] = useState(() => sessionStorage.getItem(claveAlmacen) || "");
+  const [almacen, setAlmacen] = useState("");
   useEffect(() => {
     const elegido = opciones.almacenes.find(item => String(item.id) === almacen);
     onAlmacenSeleccionado?.(elegido ? { id: elegido.id, nombre: `${elegido.sucursal} · ${elegido.nombre}` } : null);
@@ -79,28 +77,27 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
   useEffect(() => {
     let vigente = true;
     setCargando(true);
-    void opcionesInsumos().then((datos) => {
+    void opcionesInsumos(contexto).then((datos) => {
       if (!vigente) return;
       setOpciones(datos);
       if (!silenciarAlmacenNoAsignado && !datos.almacenes.length) {
-        notificar("advertencia", "No tienes almacenes asignados", "Solicita la asignación de tu almacén a Administración.");
+        notificar("advertencia", "Almacén de servicio no disponible", "Verifica la asignación del servicio y tu acceso al almacén.");
       }
       setAlmacen((actual) => datos.almacenes.some((a) => String(a.id) === actual) ? actual : datos.almacenes.length === 1 ? String(datos.almacenes[0].id) : "");
       setError("");
     }).catch((fallo: Error) => { if (vigente) setError(fallo.message); }).finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
-  }, [version, silenciarAlmacenNoAsignado]);
+  }, [contexto, version, silenciarAlmacenNoAsignado]);
   useEffect(() => {
     setStock([]);
     setSolicitudes([]);
     if (!almacen) return;
-    sessionStorage.setItem(claveAlmacen, almacen);
     let vigente = true, leyendo = false;
     const cargar = async () => {
       if (leyendo) return;
       leyendo = true;
       try {
-        const [existencias, pedidos] = await Promise.all([stockInsumos(Number(almacen)), solicitudesInsumos()]);
+        const [existencias, pedidos] = await Promise.all([stockInsumos(Number(almacen), contexto), solicitudesInsumos()]);
         if (vigente) { setStock(existencias.data); setSolicitudes(pedidos.data); setError(""); }
       } catch (fallo) { if (vigente) setError(fallo instanceof Error ? fallo.message : "No se pudo actualizar el stock."); }
       finally { leyendo = false; if (vigente) setCargando(false); }
@@ -111,7 +108,7 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
     window.addEventListener("enfermeria:stock-actualizado", cargar);
     window.addEventListener("storage", cargar);
     return () => { vigente = false; window.clearInterval(timer); window.removeEventListener("enfermeria:stock-actualizado", cargar); window.removeEventListener("storage", cargar); };
-  }, [almacen, claveAlmacen, version]);
+  }, [almacen, contexto, version]);
   const normalizar = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
   const visibles = stock.filter((item) =>
     (item.estado === "ACTIVO" && item.estado_producto === "ACTIVO") === (estado === "activos") &&
@@ -210,7 +207,7 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
     try {
       if (!almacen || !servicioSolicitud.trim() || !lineas.length || lineas.some((linea) => !linea.item_id || !Number.isFinite(Number(linea.cantidad)) || Number(linea.cantidad) <= 0) || new Set(lineas.map((linea) => linea.item_id)).size !== lineas.length) throw new Error("Indica el servicio y agrega al menos un insumo con cantidad válida.");
       const pacientes = pacientesSolicitud.split(/[\n,;]+/).map((paciente) => paciente.trim()).filter(Boolean);
-      await enviarSolicitudInsumos({ id: idSolicitud.current, almacen_destino_id: Number(almacen), servicio: servicioSolicitud.trim(), pacientes, detalles: lineas.map((linea) => ({ item_id: Number(linea.item_id), cantidad: Number(linea.cantidad) })), observacion });
+      await enviarSolicitudInsumos({ id: idSolicitud.current, almacen_destino_id: Number(almacen), area: contexto, servicio: servicioSolicitud.trim(), pacientes, detalles: lineas.map((linea) => ({ item_id: Number(linea.item_id), cantidad: Number(linea.cantidad) })), observacion });
       modal.current?.close(); setVersion((actual) => actual + 1);
       notificar("exito", "Solicitud enviada a Farmacia", "Las cantidades se sumarán a tu almacén cuando Farmacia confirme la dispensación.");
     } catch (fallo) { setErrorSolicitud(fallo instanceof Error ? fallo.message : "No se pudo enviar la solicitud."); }

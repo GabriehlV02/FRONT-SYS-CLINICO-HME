@@ -25,3 +25,111 @@
   .insumos-servicio-paginacion { align-items: flex-start; flex-direction: column; }
   .insumos-servicio-paginacion > div { flex-wrap: wrap; gap: 8px; }
 }
+
+.almacenes-servicio {
+  max-width: 1440px;
+  color: #153d57;
+}
+
+.almacenes-servicio-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #12436b, #087e98);
+  color: #fff;
+}
+
+.almacenes-servicio-icono,
+.almacenes-servicio-icono-area {
+  display: grid;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 9px;
+}
+
+.almacenes-servicio-icono { background: #ffffff24; }
+.almacenes-servicio-cabecera h2 { margin: 0; color: inherit; font-size: 1.25rem; }
+.almacenes-servicio-cabecera p { margin: 4px 0 0; color: #ecf8ff; }
+
+.almacenes-servicio-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.almacenes-servicio-fila {
+  --area-color: #11689b;
+  --area-fondo: #e8f5fc;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #cbddea;
+  border-top: 3px solid var(--area-color);
+  border-radius: 10px;
+  background: linear-gradient(var(--area-fondo), #fff 74px);
+}
+
+.almacenes-servicio-fila[data-servicio="emergencias"] { --area-color: #a12640; --area-fondo: #fcebf0; }
+.almacenes-servicio-fila[data-servicio="internacion"] { --area-color: #087464; --area-fondo: #e5f6f1; }
+.almacenes-servicio-fila[data-servicio="uci"] { --area-color: #6844a0; --area-fondo: #f1eafb; }
+.almacenes-servicio-fila[data-servicio="quirofano"] { --area-color: #8a560b; --area-fondo: #fff2dc; }
+
+.almacenes-servicio-identidad { display: flex; align-items: center; gap: 9px; }
+.almacenes-servicio-identidad strong { color: var(--area-color); }
+.almacenes-servicio-icono-area { width: 36px; height: 36px; background: var(--area-fondo); color: var(--area-color); }
+
+.almacenes-servicio-fila label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.almacenes-servicio-fila select,
+.almacenes-servicio-fila button {
+  min-height: 44px;
+  border: 1px solid #b8d4e6;
+  border-radius: 7px;
+  padding: 0 10px;
+  font: inherit;
+}
+
+.almacenes-servicio-fila select { width: 100%; background: #fff; color: #153d57; }
+.almacenes-servicio-fila button { background: var(--area-color); color: #fff; font-weight: 650; }
+.almacenes-servicio-fila button:disabled { background: #edf3f7; color: #526c7c; }
+.almacenes-servicio-fila :is(select, button):focus-visible { outline: 2px solid var(--area-color); outline-offset: 2px; }
+
+.almacenes-servicio-acciones { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.almacenes-servicio-estado { padding: 4px 8px; border-radius: 6px; background: #e6f5ed; color: #215e44; font-size: .75rem; font-weight: 650; }
+.almacenes-servicio-estado[data-estado="pendiente"] { background: #fff1d6; color: #774b0b; }
+.almacenes-servicio-estado[data-estado="sin-asignar"] { background: #edf3f7; color: #526c7c; }
+
+.almacenes-servicio-aviso,
+.almacenes-servicio-error {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 7px;
+}
+
+.almacenes-servicio-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border: 1px solid #acd9c4;
+  background: #edf8f1;
+  color: #215e44;
+}
+
+.almacenes-servicio-aviso strong { display: block; }
+.almacenes-servicio-error { border: 1px solid #efb9b9; background: #fff1f1; color: #8f2222; }

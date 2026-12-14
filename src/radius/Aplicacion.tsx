@@ -446,6 +446,14 @@ const subvistasPacientes: {
   { id: "historias", nombre: "Historias clínicas", icono: "fileText" },
 ];
 
+const modulosRegistroActivos = [
+  { id: "activos-consulta-ambulatoria", area: "triaje-ambulatorio", nombre: "Consulta ambulatoria", icono: "stethoscope", grupo: "ACTIVOS FIJOS" },
+  { id: "activos-emergencias", area: "emergencias", nombre: "Emergencias", icono: "ambulance", grupo: "ACTIVOS FIJOS" },
+  { id: "activos-internacion", area: "internacion", nombre: "Internación", icono: "bed", grupo: "ACTIVOS FIJOS" },
+  { id: "activos-terapia-intensiva", area: "uci", nombre: "Terapia intensiva", icono: "heartbeat", grupo: "ACTIVOS FIJOS" },
+  { id: "activos-quirofano", area: "quirofano", nombre: "Quirófano", icono: "asset", grupo: "ACTIVOS FIJOS" },
+] as const satisfies readonly (Modulo & { area: NonNullable<React.ComponentProps<typeof InventarioActivos>>["areaId"] })[];
+
 const modulos: Modulo[] = [
   {
     id: "recepcion",
@@ -1050,7 +1058,9 @@ export default function Aplicacion() {
     };
   }, [colaAtencionAbierta]);
   const accesoSoloInventario = sesion?.usuario.rol === "Inventario de esterilizacion";
-  const modulosVisibles = modulos.filter((item) => {
+  const accesoSoloActivos = sesion?.usuario.rol === 'Registro de activos fijos';
+  const inventarioActivo = modulosRegistroActivos.find((item) => item.id === modulo) ?? modulosRegistroActivos[0];
+  const modulosVisibles = accesoSoloActivos ? modulosRegistroActivos : modulos.filter((item) => {
     if (accesoSoloInventario) return item.id === "central-esterilizacion";
     const perfil = sesion?.usuario.perfilAtencion;
     if (perfil === "enfermera")
@@ -1328,8 +1338,8 @@ export default function Aplicacion() {
   const subvistaActual =
     subvistasImagenologia.find((item) => item.id === subvistaImagenologia) ??
     subvistasImagenologia[0];
-  const actual = moduloActual;
-  const opcionesBusqueda = accesoSoloInventario ? modulosVisibles : [...modulos, ...subvistasImagenologia];
+  const actual = accesoSoloActivos ? inventarioActivo : moduloActual;
+  const opcionesBusqueda = accesoSoloInventario || accesoSoloActivos ? modulosVisibles : [...modulos, ...subvistasImagenologia];
   const textoBusqueda = busqueda
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -1661,7 +1671,7 @@ export default function Aplicacion() {
               </section>
             )}
           </div>
-          {esMedico && (
+          {esMedico && !accesoSoloActivos && (
             <button
               className="cola-atencion-rapida"
               type="button"
@@ -2025,7 +2035,9 @@ export default function Aplicacion() {
                 </HorizontalSubvistaNav>
               </section>
             )}
-            {modulo === "recepcion" ? (
+            {accesoSoloActivos ? (
+              <InventarioActivos key={inventarioActivo.area} areaId={inventarioActivo.area} area={inventarioActivo.nombre} />
+            ) : modulo === "recepcion" ? (
               <RecepcionView
                 key={subvistaRecepcion}
                 initialSubview={subvistaRecepcion}

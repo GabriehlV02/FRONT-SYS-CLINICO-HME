@@ -1,4 +1,4 @@
-﻿import { jsPDF } from 'jspdf';
+import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { mensajeErrorExportacion } from "./mensajeErrorExportacion";
 import { ExportarReporteEmergencia } from "./ExportarReporteEmergencia";
@@ -1045,8 +1045,8 @@ export function TriajeEmergenciasView({
       setAviso(mensaje);
       return true;
     } catch (e) {
-      setError((e as Error).message);
       if (propagarError) throw e;
+      setError((e as Error).message);
       return false;
     } finally {
       operacionActiva.current = false;

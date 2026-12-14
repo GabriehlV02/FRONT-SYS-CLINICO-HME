@@ -7,7 +7,7 @@ import { apiFetch } from "../../radius/api";
 import "./InventarioActivos.css";
 
 type Activo = { id: number; nombre: string; tipo: string; cantidad: number; marca: string | null; medidas: string | null; codigo: string; piezas: number; observaciones: string | null; tiene_foto: number };
-type Pagina = { data: Activo[]; total: number; page: number; last_page: number; marcas: string[]; tipos: string[] };
+type Pagina = { data: Activo[]; total: number; page: number; last_page: number; marcas: string[]; tipos: string[]; almacen_id?: number | null };
 
 const columnas = ["Foto", "Nombre", "Cantidad", "Marca", "Dimensiones o medidas", "Código", "Piezas", "Descripción u observaciones"];
 
@@ -126,7 +126,8 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
       <label>Marca<select value={marca} onChange={e => { setMarca(e.target.value); setPagina(1); }}><option value="">Todas las marcas</option>{datos.marcas.map(m => <option key={m}>{m}</option>)}</select></label>
       <div className="ia-acciones">
       <button type="button" className="ia-exportar" onClick={() => void exportar()} disabled={exportando || cargando || Boolean(error)}><Icon name="fileText" size={17} />{exportando ? "Exportando…" : "Exportar reporte PDF"}</button>
-      <button ref={botonRegistrar} type="button" className="ia-registrar" onClick={() => { setErrorRegistro(""); setAbierto(true); }}><span aria-hidden="true">+</span> Registrar activo</button>
+      <button ref={botonRegistrar} type="button" className="ia-registrar" disabled={cargando || Boolean(error) || !datos.almacen_id} onClick={() => { setErrorRegistro(""); setAbierto(true); }}><span aria-hidden="true">+</span> Registrar activo fijo</button>
+      {!cargando && !error && !datos.almacen_id && <small role="status">Asigna un almacén al servicio en Enfermera administradora para registrar activos.</small>}
     </div>
       {filtrado && <button type="button" className="ia-limpiar" onClick={() => { setBuscar(""); setMarca(""); setTipo(""); setPagina(1); }}>Limpiar filtros</button>}
     </div>

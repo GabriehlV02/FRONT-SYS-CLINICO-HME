@@ -1,30 +1,26 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "../../../radius/componentes/Icono";
-import { apiContableFetch } from "../../../radius/api";
+import { apiFetch } from "../../../radius/api";
+import { leerSesion } from "../../../radius/types/sesion";
 import "./ReportesRecepcionView.css";
 
 type DetalleVenta = {
   id: string;
   codigo_item: string | null;
   nombre_item: string;
-  tipo_item: string | null;
   cantidad: string;
   precio_unitario: string;
-  descuento: string;
   total: string;
 };
 
 type Venta = {
   id: string;
   codigo: string;
-  estado: string;
-  moneda: string;
   subtotal: string;
   descuento: string;
   total: string;
   cobrada_en: string;
   cliente: {
-    id: string;
     nit_ci: string | null;
     nombre_razon_social: string;
     telefono: string | null;
@@ -33,11 +29,26 @@ type Venta = {
   detalles: DetalleVenta[];
 };
 
+type PaginaVentas = { data: Venta[]; total: number; last_page: number; monto: string | number; ultima: string | null };
+
+async function consultarVentas(desde: string, hasta: string, pagina: number, signal?: AbortSignal): Promise<PaginaVentas> {
+  const parametros = new URLSearchParams({ page: String(pagina) });
+  if (desde) parametros.set("fecha_desde", desde);
+  if (hasta) parametros.set("fecha_hasta", hasta);
+  const respuesta = await apiFetch(`/api/v1/recepcion/reportes/ventas-propias?${parametros}`, { signal, headers: { Accept: "application/json" } });
+  if (!respuesta.ok) {
+    const fallo = await respuesta.json().catch(() => ({})) as { message?: string; errors?: Record<string, string[]> };
+    throw new Error(Object.values(fallo.errors || {}).flat()[0] || fallo.message || "No se pudieron cargar las ventas.");
+  }
+  return respuesta.json();
+}
+
 const dinero = (valor: string | number) =>
   `Bs ${Number(valor).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const fechaVenta = (fecha: string) =>
   new Intl.DateTimeFormat("es-BO", {
+    timeZone: "America/La_Paz",
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -45,13 +56,18 @@ const fechaVenta = (fecha: string) =>
 
 const horaVenta = (fecha: string) =>
   new Intl.DateTimeFormat("es-BO", {
+    timeZone: "America/La_Paz",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   }).format(new Date(fecha));
 
 export function ReportesRecepcionView() {
-  const [ventas, setVentas] = useState<Venta[]>([]);
+  const [resultado, setResultado] = useState<PaginaVentas | null>(null);
+  const [pagina, setPagina] = useState(1);
+  const [revision, setRevision] = useState(0);
+  const [exportando, setExportando] = useState(false);
+  const [errorExportacion, setErrorExportacion] = useState("");
   const [fechaDesde, setFechaDesde] = useState("");
   const [fechaHasta, setFechaHasta] = useState("");
   const [ventaSeleccionada, setVentaSeleccionada] = useState<Venta | null>(
@@ -60,65 +76,73 @@ export function ReportesRecepcionView() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  const cargarVentas = useCallback(async () => {
-    setCargando(true);
-    setError("");
-    try {
-      const parametros = new URLSearchParams();
-      if (fechaDesde) parametros.set("fecha_desde", fechaDesde);
-      if (fechaHasta) parametros.set("fecha_hasta", fechaHasta);
-      const respuesta = await apiContableFetch(
-        `/v1/ventas${parametros.size ? `?${parametros}` : ""}`,
-      );
-      const resultado = (await respuesta.json()) as {
-        data?: Venta[];
-        message?: string;
-        errors?: Record<string, string[]>;
-      };
-      if (!respuesta.ok) {
-        const detalle = Object.values(resultado.errors || {}).flat()[0];
-        throw new Error(
-          detalle || resultado.message || "No se pudieron cargar las ventas.",
-        );
-      }
-      setVentas(resultado.data || []);
-      setVentaSeleccionada((actual) =>
-        actual
-          ? (resultado.data || []).find((venta) => venta.id === actual.id) ||
-            null
-          : null,
-      );
-    } catch (problema) {
-      setVentas([]);
-      setError(
-        problema instanceof Error
-          ? problema.message
-          : "No se pudieron cargar las ventas.",
-      );
-    } finally {
-      setCargando(false);
-    }
-  }, [fechaDesde, fechaHasta]);
+  const cargarVentas = () => setRevision(actual => actual + 1);
+  const ventas = resultado?.data ?? [];
 
   useEffect(() => {
-    void cargarVentas();
-  }, [cargarVentas]);
+    const controller = new AbortController();
+    setCargando(true);
+    setError("");
+    setErrorExportacion("");
+    setResultado(null);
+    setVentaSeleccionada(null);
+    void consultarVentas(fechaDesde, fechaHasta, pagina, controller.signal)
+      .then(datos => { if (!controller.signal.aborted) setResultado(datos); })
+      .catch(problema => {
+        if (!controller.signal.aborted) setError(problema instanceof Error ? problema.message : "No se pudieron cargar las ventas.");
+      })
+      .finally(() => { if (!controller.signal.aborted) setCargando(false); });
+    return () => controller.abort();
+  }, [fechaDesde, fechaHasta, pagina, revision]);
 
-  const montoTotal = useMemo(
-    () =>
-      ventas.reduce((acumulado, venta) => acumulado + Number(venta.total), 0),
-    [ventas],
-  );
+  async function exportarReporte() {
+    setExportando(true);
+    setErrorExportacion("");
+    try {
+      const [primera, { jsPDF }, { default: autoTable }] = await Promise.all([
+        consultarVentas(fechaDesde, fechaHasta, 1), import("jspdf"), import("jspdf-autotable"),
+      ]);
+      const todas = primera.data.slice();
+      for (let numero = 2; numero <= primera.last_page; numero++) {
+        todas.push(...(await consultarVentas(fechaDesde, fechaHasta, numero)).data);
+      }
+      const pdf = new jsPDF({ format: "a4" });
+      const operador = leerSesion()?.usuario;
+      const fechaPdf = (fecha: string) => fecha.split("-").reverse().join("/");
+      const periodo = [
+        fechaDesde ? `Desde ${fechaPdf(fechaDesde)}` : "",
+        fechaHasta ? `Hasta ${fechaPdf(fechaHasta)}` : "",
+      ].filter(Boolean).join(" · ") || "Todas las fechas";
+      pdf.setFontSize(16);
+      pdf.setTextColor(24, 59, 103);
+      pdf.text("Reporte de mis ventas", 14, 17);
+      pdf.setFontSize(10);
+      pdf.text(`Recepción · ${operador?.nombre || operador?.usuario || "Usuario en sesión"}`, 14, 25);
+      pdf.text(periodo, 14, 31);
+      pdf.text(`${todas.length} ventas · Total cobrado: ${dinero(todas.reduce((total, venta) => total + Number(venta.total), 0))}`, 14, 37);
+      autoTable(pdf, {
+        startY: 43,
+        head: [["Código", "Cliente", "Fecha", "Hora", "Monto pagado"]],
+        body: todas.map(venta => [venta.codigo, venta.cliente.nombre_razon_social, fechaVenta(venta.cobrada_en), horaVenta(venta.cobrada_en), dinero(venta.total)]),
+        headStyles: { fillColor: [10, 126, 171] },
+        columnStyles: { 4: { halign: "right" } },
+      });
+      pdf.save(`mis-ventas-${fechaDesde || "inicio"}-${fechaHasta || "actual"}.pdf`);
+    } catch (problema) {
+      setErrorExportacion(problema instanceof Error ? problema.message : "No se pudo generar el PDF.");
+    } finally {
+      setExportando(false);
+    }
+  }
 
   return (
     <section className="reporte-ventas" aria-label="Reporte de ventas">
       <header className="reporte-ventas-encabezado">
         <div>
           <span>REPORTES DE RECEPCI&Oacute;N</span>
-          <h2>Ventas realizadas</h2>
+          <h2>Mis ventas realizadas</h2>
           <p>
-            Consulta las ventas cobradas y revisa el detalle de cada
-            operaci&oacute;n.
+            Consulta tus ventas cobradas y descarga un reporte del periodo seleccionado.
           </p>
         </div>
         <button
@@ -138,7 +162,7 @@ export function ReportesRecepcionView() {
           </span>
           <div>
             <small>Ventas encontradas</small>
-            <strong>{ventas.length}</strong>
+            <strong>{resultado?.total ?? 0}</strong>
           </div>
         </article>
         <article>
@@ -147,7 +171,7 @@ export function ReportesRecepcionView() {
           </span>
           <div>
             <small>Monto cobrado</small>
-            <strong>{dinero(montoTotal)}</strong>
+            <strong>{dinero(resultado?.monto ?? 0)}</strong>
           </div>
         </article>
         <article>
@@ -157,7 +181,7 @@ export function ReportesRecepcionView() {
           <div>
             <small>&Uacute;ltima venta</small>
             <strong>
-              {ventas[0] ? fechaVenta(ventas[0].cobrada_en) : "Sin ventas"}
+              {resultado?.ultima ? fechaVenta(resultado.ultima) : "Sin ventas"}
             </strong>
           </div>
         </article>
@@ -173,7 +197,7 @@ export function ReportesRecepcionView() {
             type="date"
             value={fechaDesde}
             max={fechaHasta || undefined}
-            onChange={(evento) => setFechaDesde(evento.target.value)}
+            onChange={(evento) => { setPagina(1); setFechaDesde(evento.target.value); }}
           />
         </label>
         <label>
@@ -182,12 +206,13 @@ export function ReportesRecepcionView() {
             type="date"
             value={fechaHasta}
             min={fechaDesde || undefined}
-            onChange={(evento) => setFechaHasta(evento.target.value)}
+            onChange={(evento) => { setPagina(1); setFechaHasta(evento.target.value); }}
           />
         </label>
         <button
           type="button"
           onClick={() => {
+            setPagina(1);
             setFechaDesde("");
             setFechaHasta("");
           }}
@@ -195,7 +220,11 @@ export function ReportesRecepcionView() {
         >
           Limpiar fechas
         </button>
+        <button type="button" onClick={() => void exportarReporte()} disabled={cargando || exportando || !resultado?.total}>
+          <Icon name="fileText" size={16} /> {exportando ? "Generando PDF..." : "Exportar en PDF"}
+        </button>
       </section>
+      {errorExportacion && <p role="alert">{errorExportacion}</p>}
 
       <div className="reporte-ventas-tabla-contenedor">
         <table className="reporte-ventas-tabla">
@@ -265,6 +294,14 @@ export function ReportesRecepcionView() {
           </div>
         )}
       </div>
+
+      {(resultado?.last_page ?? 1) > 1 && (
+        <nav className="reporte-ventas-filtros" aria-label="Páginas de ventas">
+          <button type="button" disabled={pagina === 1} onClick={() => setPagina(pagina - 1)}>Anterior</button>
+          <span>Página {pagina} de {resultado?.last_page}</span>
+          <button type="button" disabled={pagina >= (resultado?.last_page ?? 1)} onClick={() => setPagina(pagina + 1)}>Siguiente</button>
+        </nav>
+      )}
 
       {ventaSeleccionada && (
         <div

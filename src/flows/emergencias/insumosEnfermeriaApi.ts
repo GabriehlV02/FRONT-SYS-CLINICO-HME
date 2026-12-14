@@ -13,12 +13,25 @@ async function solicitar<T>(path: string, body?: object): Promise<T> {
   if (!respuesta.ok) throw new Error(Object.values(datos.errors || {}).flat().join(" ") || datos.message || "No se pudo completar la operación.");
   return datos;
 }
-export const opcionesInsumos = () => solicitar<OpcionesInsumos>("/opciones");
-export const stockInsumos = (almacen: number) => solicitar<{ data: StockInsumos[] }>(`/stock?almacen_id=${almacen}`);
+export const opcionesInsumos = (area?: string) => solicitar<OpcionesInsumos>(area ? `/opciones?area=${encodeURIComponent(area)}` : "/opciones");
+export const stockInsumos = (almacen: number, area?: string) => {
+  const parametros = new URLSearchParams({ almacen_id: String(almacen), ...(area ? { area } : {}) });
+  return solicitar<{ data: StockInsumos[] }>(`/stock?${parametros}`);
+};
+const rutaAlmacenes = "/api/v1/enfermeria/almacenes-servicios";
+async function consultarAlmacenes<T>(servicio?: string, almacen?: number | null): Promise<T> {
+  const respuesta = await apiFetch(servicio ? `${rutaAlmacenes}/${encodeURIComponent(servicio)}` : rutaAlmacenes,
+    servicio ? { method: "PUT", body: JSON.stringify({ almacen_id: almacen }), headers: { Accept: "application/json" } } : {});
+  const datos = await respuesta.json();
+  if (!respuesta.ok) throw new Error(Object.values(datos.errors || {}).flat().join(" ") || datos.message || "No se pudieron consultar los almacenes.");
+  return datos;
+}
+export const almacenesServicios = () => consultarAlmacenes<{ servicios: { id: string; nombre: string; almacen_id: number | null }[]; almacenes: AlmacenInsumos[] }>();
+export const guardarAlmacenServicio = (servicio: string, almacen: number | null) => consultarAlmacenes<{ message: string }>(servicio, almacen);
 export const solicitudesInsumos = (farmacia = false, pagina = 1, filtros: { estado?: string; buscar?: string; servicio?: string } = {}) => {
   const parametros = new URLSearchParams({ ...(farmacia ? { farmacia: "1" } : {}), page: String(pagina), ...filtros });
   return solicitar<{ data: SolicitudInsumos[]; current_page?: number; last_page?: number; total?: number; per_page?: number; servicios?: string[]; almacenes?: AlmacenInsumos[] }>(`/solicitudes?${parametros}`);
 };
-export const enviarSolicitudInsumos = (body: { id: string; almacen_destino_id: number; servicio: string; pacientes: string[]; detalles: { item_id: number; cantidad: number }[]; observacion: string }) => solicitar("/solicitudes", body);
+export const enviarSolicitudInsumos = (body: { id: string; almacen_destino_id: number; area?: string; servicio: string; pacientes: string[]; detalles: { item_id: number; cantidad: number }[]; observacion: string }) => solicitar("/solicitudes", body);
 export const dispensarSolicitudInsumos = (id: string, almacen: number) => solicitar(`/solicitudes/${id}/dispensar`, { almacen_origen_id: almacen });
 export const anularSolicitudInsumos = (id: string) => solicitar(`/solicitudes/${id}/anular`, {});

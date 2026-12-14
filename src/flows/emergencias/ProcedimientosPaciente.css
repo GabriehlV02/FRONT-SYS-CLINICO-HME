@@ -29,3 +29,14 @@
 .sistema-app .em-tratamiento-resultados-unificados .em-insumos-enfermeria .em-insumos-buscar-contenedor .em-insumos-resultados { position: static; width: 100%; max-height: 250px; margin: 12px 0; box-shadow: none; box-sizing: border-box; }
 .em-tratamiento-resultados-unificados .em-insumos-buscar-contenedor > h4 { margin: 14px 0 8px; font-size: 13px; color: #075f94; }
 .em-tratamiento-resultados-unificados .em-procedimientos-paciente h4 { margin: 14px 0 8px; font-size: 13px; color: #075f94; }
+
+.em-procedimiento-aviso-stock {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #e7bd79;
+  border-radius: 8px;
+  background: #fff6e6;
+  color: #744606;
+}
+
+.em-procedimiento-aviso-stock p { margin: 4px 0 0; }

@@ -5,6 +5,7 @@ import Icon, { type IconName } from "../../radius/componentes/Icono";
 import { HorizontalSubvistaNav } from "../../ui/components/HorizontalSubvistaNav";
 import { EstadoVencimiento } from "../../ui/components/EstadoVencimiento";
 import { ReportesFarmaciaView } from "./ReportesFarmaciaView";
+import { RegistroMedicamentos } from "./RegistroMedicamentos";
 import "../recepcion/RecepcionView.css";
 import "../cocina/CocinaVentasView.css";
 import "./AdministracionFarmaciaView.css";
@@ -34,6 +35,7 @@ type ProductoFarmacia = {
   stock: number;
 };
 type Vista =
+  | "registro"
   | "items-venta"
   | "almacen"
   | "movimientos"
@@ -47,6 +49,7 @@ const subvistas: {
   icono: IconName;
   descripcion: string;
 }[] = [
+  { id: "registro", nombre: "Registro de medicamentos", icono: "package", descripcion: "Medicamentos, presentaciones y familias." },
   {
     id: "items-venta",
     nombre: "Ítems de venta",
@@ -116,6 +119,7 @@ export function AdministracionFarmaciaView() {
     <section className="recepcion-vista farmacia-admin-vista">
       <div className="cocina-subvista-cabecera">{navegacion}</div>
       {subvista === "items-venta" && <ItemsVenta />}
+      {subvista === "registro" && <RegistroMedicamentos />}
       {subvista === "almacen" && <Almacen />}
       {subvista === "movimientos" && <Movimientos />}
       {subvista === "ventas" && <Ventas />}
@@ -156,7 +160,7 @@ function ItemsVenta() {
 
     const controlador = new AbortController();
     setCargando(true);
-    void apiFetch("/api/farmacia/productos", { signal: controlador.signal })
+    void apiFetch("/api/v1/farmacia/productos", { signal: controlador.signal })
       .then(async (respuesta) => {
         const datos = await respuesta.json();
         if (!respuesta.ok)

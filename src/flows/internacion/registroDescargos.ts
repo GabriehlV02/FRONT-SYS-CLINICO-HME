@@ -1,3 +1,5 @@
+import type { EpisodioClinico } from "../consultorio/registroHistoria";
+
 export type EstadoDescargo = {
   estado: "pendiente" | "recibido" | "anulado";
   codigo?: string;
@@ -7,74 +9,51 @@ export type EstadoDescargo = {
   recibidoEn?: string;
 };
 
-type Descargos = Record<string, EstadoDescargo>;
+export type DescargoHistorico = {
+  id: string;
+  codigo: string;
+  estado: "recibido" | "anulado";
+  paciente: string;
+  ci: string | null;
+  medico: string | null;
+  fecha: string | null;
+  responsable: string | null;
+  fechaEstado: string | null;
+  medicamentos: { id: string; nombre: string; codigo: string | null; cantidad: string | null; dosis: string | null; frecuencia: string | null; via: string | null }[];
+};
 
-const clave = "hme:descargos-internacion";
-const evento = "internacion:descargos-actualizados";
-let cache: Descargos | null = null;
-
-function disponible() {
-  return typeof window !== "undefined";
-}
-
-export function leerDescargos(): Descargos {
-  if (cache) return cache;
-  if (!disponible()) return (cache = {});
-  try {
-    const guardados: unknown = JSON.parse(
-      window.localStorage.getItem(clave) ?? "{}",
-    );
-    return (cache =
-      guardados && typeof guardados === "object" && !Array.isArray(guardados)
-        ? (guardados as Descargos)
-        : {});
-  } catch {
-    return (cache = {});
+export function prepararDescargosHistoricos(episodios: EpisodioClinico[]) {
+  const contenido = window.localStorage.getItem("hme:descargos-internacion");
+  const estados: Record<string, EstadoDescargo> = contenido ? JSON.parse(contenido) : {};
+  if (!estados || typeof estados !== "object" || Array.isArray(estados)) {
+    throw new Error("El historial local no tiene un formato válido. Se conserva para su revisión.");
   }
-}
-
-export function registrarRecepcionDescargo(id: string, recibidoPor: string) {
-  if (leerDescargos()[id]?.estado === "anulado") throw new Error("No se puede descargar una solicitud anulada.");
-  if (leerDescargos()[id]?.estado === "recibido") return;
-  const descargos = {
-    ...leerDescargos(),
-    [id]: {
-      estado: "recibido" as const,
-      codigo: codigoDescargo(id),
-      recibidoPor,
-      recibidoEn: new Date().toISOString(),
-    },
-  };
-  window.localStorage.setItem(clave, JSON.stringify(descargos));
-  cache = descargos;
-  window.dispatchEvent(new Event(evento));
-}
-
-export function codigoDescargo(id: string): string {
-  return leerDescargos()[id]?.codigo || `DESC-${encodeURIComponent(id)}`;
-}
-
-export function anularDescargo(id: string, responsable: string) {
-  if (leerDescargos()[id]?.estado === "recibido") throw new Error("Un descargo realizado debe gestionarse mediante devoluciones.");
-  if (leerDescargos()[id]?.estado === "anulado") return;
-  const descargos: Descargos = { ...leerDescargos(), [id]: {
-    estado: "anulado", codigo: codigoDescargo(id), anuladoPor: responsable, anuladoEn: new Date().toISOString(),
-  } };
-  window.localStorage.setItem(clave, JSON.stringify(descargos));
-  cache = descargos;
-  window.dispatchEvent(new Event(evento));
-}
-
-export function suscribirDescargos(actualizar: () => void) {
-  if (!disponible()) return () => undefined;
-  const manejar = () => {
-    cache = null;
-    actualizar();
-  };
-  window.addEventListener(evento, manejar);
-  window.addEventListener("storage", manejar);
-  return () => {
-    window.removeEventListener(evento, manejar);
-    window.removeEventListener("storage", manejar);
-  };
+  const registros = new Map<string, DescargoHistorico>();
+  for (const episodio of episodios) {
+    episodio.recetas.forEach((documento, indice) => {
+      const receta = documento.receta;
+      if (!receta?.medicamentos.length) return;
+      const id = receta.id || `${episodio.episodioId}-${indice}`;
+      const estado = estados[id];
+      if (estado?.estado !== "recibido" && estado?.estado !== "anulado") return;
+      const registro: DescargoHistorico = {
+        id, codigo: estado.codigo || `DESC-${encodeURIComponent(id)}`, estado: estado.estado,
+        paciente: episodio.paciente.paciente, ci: episodio.paciente.ci || null,
+        medico: documento.medico || episodio.medico || null,
+        fecha: receta.fecha || documento.fecha || episodio.fecha || null,
+        responsable: (estado.estado === "recibido" ? estado.recibidoPor : estado.anuladoPor) || null,
+        fechaEstado: (estado.estado === "recibido" ? estado.recibidoEn : estado.anuladoEn) || null,
+        medicamentos: receta.medicamentos.map(item => ({
+          id: item.id, nombre: item.nombre, codigo: item.codigo || null, cantidad: item.cantidad || null,
+          dosis: item.dosis || null, frecuencia: item.frecuencia || null, via: item.via || null,
+        })),
+      };
+      if (registros.has(id) && JSON.stringify(registros.get(id)) !== JSON.stringify(registro)) {
+        throw new Error(`Hay registros locales distintos con el mismo identificador: ${id}. Revisa el historial antes de importarlo.`);
+      }
+      registros.set(id, registro);
+    });
+  }
+  const sinReceta = Object.keys(estados).filter(id => !registros.has(id) && (estados[id]?.estado === "recibido" || estados[id]?.estado === "anulado"));
+  return { registros: [...registros.values()], sinReceta };
 }

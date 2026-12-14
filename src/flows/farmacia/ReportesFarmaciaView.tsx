@@ -3,18 +3,9 @@ import {
   useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
 } from "react";
 import Icon from "../../radius/componentes/Icono";
 import { apiFetch } from "../../radius/api";
-import {
-  obtenerEpisodios,
-  suscribirEpisodios,
-} from "../consultorio/registroHistoria";
-import {
-  leerDescargos,
-  suscribirDescargos,
-} from "../internacion/registroDescargos";
 import "./ReportesFarmaciaView.css";
 
 type DetalleVenta = {
@@ -34,6 +25,7 @@ type Venta = {
   detalles: DetalleVenta[];
 };
 type TipoReporte = "todos" | "ventas" | "descargos";
+type FilaDescargo = { id: string; fecha: string; nombre: string; codigo: string; cantidad: string; paciente: string; responsable: string; origen: "solicitud" | "historico" };
 type Periodo = "hoy" | "semana" | "mes" | "personalizado";
 
 const fechaLocal = (fecha: Date) =>
@@ -72,16 +64,9 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const episodios = useSyncExternalStore(
-    suscribirEpisodios,
-    obtenerEpisodios,
-    obtenerEpisodios,
-  );
-  const descargos = useSyncExternalStore(
-    suscribirDescargos,
-    leerDescargos,
-    leerDescargos,
-  );
+  const [filasDescargo, setFilasDescargo] = useState<FilaDescargo[]>([]);
+  const [errorDescargos, setErrorDescargos] = useState("");
+  const [cargandoDescargos, setCargandoDescargos] = useState(false);
   const fechasValidas = Boolean(
     fechas.desde && fechas.hasta && fechas.desde <= fechas.hasta,
   );
@@ -144,30 +129,30 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
     setPeriodo(valor);
     setFechas(rango(valor));
   };
-  const filasDescargo = useMemo(
-    () =>
-      episodios.flatMap((episodio) =>
-        episodio.recetas.flatMap((documento, indice) => {
-          const receta = documento.receta;
-          if (!receta) return [];
-          const estado =
-            descargos[receta.id || `${episodio.episodioId}-${indice}`];
-          if (estado?.estado !== "recibido" || !estado.recibidoEn) return [];
-          const dia = fechaDeRegistro(estado.recibidoEn);
-          if (!dia || dia < fechas.desde || dia > fechas.hasta) return [];
-          return receta.medicamentos.map((medicamento) => ({
-            id: `${receta.id}-${medicamento.id}`,
-            fecha: estado.recibidoEn!,
-            nombre: medicamento.nombre,
-            codigo: medicamento.codigo || "",
-            cantidad: medicamento.cantidad || "Sin registrar",
-            paciente: episodio.paciente.paciente,
-            responsable: estado.recibidoPor || "Sin registro",
-          }));
-        }),
-      ),
-    [episodios, descargos, fechas.desde, fechas.hasta],
-  );
+  useEffect(() => {
+    if (soloVentas || !fechasValidas) { setFilasDescargo([]); setCargandoDescargos(false); setErrorDescargos(""); return; }
+    const controller = new AbortController();
+    let leyendo = false;
+    setFilasDescargo([]); setCargandoDescargos(true); setErrorDescargos("");
+    const cargar = async () => {
+      if (leyendo) return;
+      leyendo = true;
+      try {
+        const parametros = new URLSearchParams({ fecha_desde: fechas.desde, fecha_hasta: fechas.hasta });
+        const respuesta = await apiFetch(`/api/v1/farmacia/reportes/descargos?${parametros}`, { signal: controller.signal });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) throw new Error(resultado.message || "No se pudieron consultar los descargos.");
+        if (!controller.signal.aborted) { setFilasDescargo(resultado.data); setErrorDescargos(""); }
+      } catch (causa) {
+        if (!controller.signal.aborted) { setFilasDescargo([]); setErrorDescargos(causa instanceof Error ? causa.message : "No se pudieron consultar los descargos."); }
+      } finally { leyendo = false; if (!controller.signal.aborted) setCargandoDescargos(false); }
+    };
+    void cargar();
+    const intervalo = window.setInterval(() => { if (!document.hidden) void cargar(); }, 15000);
+    const enfocar = () => void cargar();
+    window.addEventListener("focus", enfocar);
+    return () => { controller.abort(); window.clearInterval(intervalo); window.removeEventListener("focus", enfocar); };
+  }, [fechas.desde, fechas.hasta, fechasValidas, soloVentas]);
   const coincide = useCallback(
     (valor: string) =>
       valor.toLocaleLowerCase().includes(busqueda.trim().toLocaleLowerCase()),
@@ -230,7 +215,7 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
         </article>
         {!soloVentas && <article>
           <span>Ítems de descargos recibidos</span>
-          <strong>{descargosFiltrados.length}</strong>
+          <strong>{errorDescargos ? "No disponible" : cargandoDescargos ? "Consultando…" : descargosFiltrados.length}</strong>
         </article>}
       </div>
       <div
@@ -378,6 +363,8 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
             <h3>Descargos recibidos</h3>
             <span>{descargosFiltrados.length} ítems</span>
           </header>
+          {errorDescargos && <p role="alert">{errorDescargos}</p>}
+          {cargandoDescargos && <p role="status">Consultando descargos…</p>}
           <div className="farmacia-reporte-tabla">
             <table>
               <thead>
@@ -386,7 +373,8 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
                   <th>Producto o insumo</th>
                   <th>Cantidad</th>
                   <th>Paciente</th>
-                  <th>Recibido por</th>
+                  <th>Responsable</th>
+                  <th>Origen</th>
                 </tr>
               </thead>
               <tbody>
@@ -400,19 +388,19 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
                     <td>{item.cantidad}</td>
                     <td>{item.paciente}</td>
                     <td>{item.responsable}</td>
+                    <td>{item.origen === "historico" ? "Historial importado" : "Dispensación"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!descargosFiltrados.length && (
+            {!descargosFiltrados.length && !errorDescargos && !cargandoDescargos && (
               <p className="farmacia-reporte-vacio">
                 No hay descargos recibidos para este período.
               </p>
             )}
           </div>
           <p className="farmacia-reporte-nota">
-            Los descargos de internación disponibles aquí se guardan en este
-            navegador.
+            Los descargos se consultan en el servidor. El historial antiguo debe importarse desde el navegador que conserva los registros originales.
           </p>
         </section>
       )}

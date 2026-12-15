@@ -616,6 +616,7 @@ export function CajaRecepcionView({
   const [consumoSeleccionado, setConsumoSeleccionado] =
     useState<ConsumoHistorial | null>(null);
   const [carritoAbierto, setCarritoAbierto] = useState(true);
+  const sugerenciasId = useId();
   const historialPaciente: ConsumoHistorial[] = ventasPaciente.map((venta) => {
     const pagos = venta.pagos;
     const fecha = new Date(venta.fecha.replace(" ", "T"));
@@ -1886,6 +1887,7 @@ export function CajaRecepcionView({
         >
           {cargandoCatalogo && <p role="status">Cargando catálogo…</p>}
           <div className="punto-busquedas" onBlur={evento => { if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) setBuscadorAbierto(false); }}>
+            <div className="punto-buscador-sugerencias">
             <label>
               <Icon name="search" size={17} />
               <input
@@ -1894,6 +1896,11 @@ export function CajaRecepcionView({
                 onFocus={() => { solicitarCatalogo(); setBuscadorAbierto(true); }}
                 onKeyDown={evento => {
                   if (evento.key === "Escape") setBuscadorAbierto(false);
+                  if (evento.key === "ArrowDown" && buscadorAbierto && busqueda.trim()) {
+                    const opcion = evento.currentTarget.closest(".punto-buscador-sugerencias")?.querySelector<HTMLButtonElement>('[role="option"]');
+                    if (opcion) { evento.preventDefault(); opcion.focus(); }
+                    return;
+                  }
                   if (evento.key !== "Enter" || evento.nativeEvent.isComposing || evento.repeat) return;
                   evento.preventDefault();
                   const codigo = busqueda.trim();
@@ -1907,46 +1914,50 @@ export function CajaRecepcionView({
                   }
                 }}
                 aria-expanded={Boolean(carritoAbierto && buscadorAbierto && busqueda.trim())}
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls={carritoAbierto && buscadorAbierto && busqueda.trim() ? sugerenciasId : undefined}
+                aria-label="Buscar producto o servicio"
                 placeholder="Buscar producto por nombre, código o categoría…"
               />
             </label>
             {carritoAbierto && buscadorAbierto && busqueda.trim() && (
               <div
                 className="punto-buscador-carrito-resultados"
+                id={sugerenciasId}
                 role="listbox"
                 aria-label="Productos encontrados"
               >
-                {Object.entries(
-                  resultados
-                    .slice(0, 14)
-                    .reduce<Record<string, Item[]>>((grupos, item) => {
-                      const grupo = item.categoria || item.tipo;
-                      (grupos[grupo] ||= []).push(item);
-                      return grupos;
-                    }, {}),
-                ).map(([categoria, items]) => (
-                  <div key={categoria}>
-                    <strong>{categoria}</strong>
-                    {items.map((item) => (
+                {resultados.slice(0, 14).map((item) => (
                       <button
                         type="button"
                         role="option"
                         key={item.id}
-                        className={item.tipo !== "Servicio" ? claseVencimiento(item.fechaVencimiento) : undefined}
+                        aria-selected={false}
+                        onKeyDown={evento => {
+                          const grupo = evento.currentTarget.closest(".punto-buscador-sugerencias");
+                          const opciones = Array.from(grupo?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? []);
+                          const indice = opciones.indexOf(evento.currentTarget);
+                          if (evento.key === "Escape" || (evento.key === "ArrowUp" && indice === 0)) {
+                            evento.preventDefault(); grupo?.querySelector<HTMLInputElement>("input")?.focus();
+                            if (evento.key === "Escape") setBuscadorAbierto(false);
+                          } else if (evento.key === "ArrowDown" || evento.key === "ArrowUp") {
+                            evento.preventDefault(); opciones[(indice + (evento.key === "ArrowDown" ? 1 : -1) + opciones.length) % opciones.length]?.focus();
+                          }
+                        }}
                         title={stockDisponible(item) <= 0 ? "Sin existencias: pulsa para ver el motivo" : undefined}
                         onClick={() => prepararAgregar(item)}
                       >
-                        <span>{item.nombre}{item.tipo !== "Servicio" && <VencimientoMedicamento fecha={item.fechaVencimiento} />}</span>
-                        <small>{dinero(item.precio)}{farmacia ? ` · Stock ${stockDisponible(item)}${stockDisponible(item) <= 0 ? " · Sin existencias" : ""}` : ""}</small>
+                        <span>{item.nombre}</span>
+                        <small>{dinero(item.precio)}</small>
                       </button>
-                    ))}
-                  </div>
                 ))}
                 {!resultados.length && (
                   <p>Sin coincidencias para esta búsqueda.</p>
                 )}
               </div>
             )}
+            </div>
             {!farmacia && !cocina && (
               <button
                 className="punto-accion-laboratorio"

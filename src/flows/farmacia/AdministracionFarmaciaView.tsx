@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { apiFetch } from "../../radius/api";
 import { leerSesion } from "../../radius/types/sesion";
@@ -122,12 +122,12 @@ export function AdministracionFarmaciaView() {
     </section>
   );
 }
-export function AlmacenFarmaciaView() {
+export function AlmacenFarmaciaView({ navegacion }: { navegacion?: ReactNode }) {
   const [registrando, setRegistrando] = useState(false);
   const [revisionAlmacen, setRevisionAlmacen] = useState(0);
 
   return <div className="farmacia-admin-vista">
-    <Almacen revision={revisionAlmacen} onRegistrar={() => setRegistrando(true)} />
+    <Almacen revision={revisionAlmacen} onRegistrar={() => setRegistrando(true)} navegacion={navegacion} />
     {registrando && <ModalRegistroItem onCerrar={() => setRegistrando(false)} onRegistrado={() => {
       setRegistrando(false);
       setRevisionAlmacen(n => n + 1);
@@ -346,7 +346,7 @@ function ItemsVenta() {
     </section>
   );
 }
-function Almacen({ onRegistrar, revision }: { onRegistrar: () => void; revision: number }) {
+function Almacen({ onRegistrar, revision, navegacion }: { onRegistrar: () => void; revision: number; navegacion?: ReactNode }) {
   const [itemDetalle, setItemDetalle] = useState<ExistenciaFarmacia | null>(null);
   const [sucursales, setSucursales] = useState<SucursalFarmacia[]>([]);
   const [sucursalId, setSucursalId] = useState("");
@@ -501,6 +501,8 @@ function Almacen({ onRegistrar, revision }: { onRegistrar: () => void; revision:
 
   return (
     <section className="cocina-subvista farmacia-admin-almacen">
+      <div className={navegacion ? "farmacia-almacen-cabecera" : "farmacia-almacen-controles"}>
+      {navegacion}
       <div className="farmacia-admin-almacen-filtros">
         <label className="farmacia-admin-sucursal">
           Sucursal
@@ -564,6 +566,7 @@ function Almacen({ onRegistrar, revision }: { onRegistrar: () => void; revision:
           )}
         </fieldset>
         </details>
+      </div>
       </div>
       {error && (
         <p className="farmacia-admin-almacen-error" role="alert">

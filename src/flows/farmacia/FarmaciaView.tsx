@@ -19,9 +19,9 @@ export function FarmaciaView({ solicitudesIniciales = false }: { solicitudesInic
       </>}
     </HorizontalSubvistaNav>;
   return <section>
-    {(solicitudesIniciales || vista !== "ventas") && navegacion}
+    {(solicitudesIniciales || (vista !== "ventas" && vista !== "almacen")) && navegacion}
     {solicitudesIniciales
       ? <SolicitudesEnfermeriaView descargos historial={vista === "historial"} />
-      : vista === "ventas" ? <CajaRecepcionView farmacia navegacion={navegacion} /> : vista === "almacen" ? <AlmacenFarmaciaView /> : <ReportesFarmaciaView soloVentas />}
+      : vista === "ventas" ? <CajaRecepcionView farmacia navegacion={navegacion} /> : vista === "almacen" ? <AlmacenFarmaciaView navegacion={navegacion} /> : <ReportesFarmaciaView soloVentas />}
   </section>;
 }

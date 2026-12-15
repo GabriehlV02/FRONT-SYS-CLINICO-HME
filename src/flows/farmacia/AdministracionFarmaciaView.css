@@ -1,6 +1,30 @@
 .farmacia-admin-almacen.cocina-subvista {
   margin-inline: 0;
 }
+.sistema-app .farmacia-almacen-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 20px;
+}
+.farmacia-almacen-controles { display: contents; }
+.sistema-app .farmacia-almacen-cabecera > .subvistas-carrusel {
+  margin: 0;
+  min-width: 0;
+}
+.sistema-app .farmacia-almacen-cabecera .recepcion-subvistas { margin: 0; }
+.sistema-app .farmacia-almacen-cabecera > .farmacia-admin-almacen-filtros {
+  margin: 0;
+  position: static;
+}
+@media (max-width: 760px) {
+  .sistema-app .farmacia-almacen-cabecera > .farmacia-admin-almacen-filtros {
+    width: 100%;
+    min-width: 0;
+  }
+}
 .farmacia-ver-item { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border: 1px solid #afd3e6; border-radius: 8px; background: #eaf5fc; color: #116e99; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .farmacia-detalle-item { width: min(900px,calc(100vw - 32px)); }
 .farmacia-detalle-cuerpo { padding: 24px; display: grid; gap: 20px; background: #f5f8fb; font: 14px 'Segoe UI',Arial,sans-serif; }

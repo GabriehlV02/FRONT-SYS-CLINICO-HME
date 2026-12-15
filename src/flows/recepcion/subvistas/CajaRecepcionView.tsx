@@ -22,6 +22,7 @@ import "./ConsultaModalVisual.css";
 import "./CarritoVentaVisual.css";
 import "./CajaProfesional.css";
 import { SelectorMetodoPago } from "./SelectorMetodoPago";
+import { SelectorLoteVenta, type LoteVenta } from "./SelectorLoteVenta";
 import { InternacionModal } from "./InternacionModal";
 import { SolicitudLaboratorioRecepcion } from "./SolicitudLaboratorioRecepcion";
 type Tipo = "Producto" | "Insumo" | "Servicio";
@@ -34,6 +35,8 @@ type Item = {
   stock?: number;
   stockMinimo?: number;
   fechaVencimiento?: string;
+  lotes?: LoteVenta[];
+  loteId?: number;
   categoria?: string;
   tipoServicio?: string;
   subcategoria?: string;
@@ -732,12 +735,22 @@ export function CajaRecepcionView({
     cambio = Math.max(Math.round((pagado - total) * 100), 0) / 100;
   usePagosAutomaticos(total, pagos, setPagos);
   usePagosAutomaticos(serviciosConsulta.find(servicio => servicio.id === servicioConsultaId)?.precio || 0, pagosConsulta, setPagosConsulta, !guardandoConsulta && !cobroConsultaPendiente);
+  const lotesDisponibles = (item: Item): LoteVenta[] => (catalogo.find(actual => actual.id === item.id)?.lotes ?? item.lotes ?? [])
+    .filter(lote => String(lote.almacenId) === almacenVentaId);
+  const loteSeleccionado = (item: Item): LoteVenta | undefined => {
+    const lotes = lotesDisponibles(item);
+    return item.loteId !== undefined ? lotes.find(lote => lote.id === item.loteId) : lotes.find(lote => lote.vendible && lote.stock > 0);
+  };
   const stockDisponible = (item: Item): number => {
-    if (!farmacia || item.tipo === "Servicio") return Infinity;
+    if (item.tipo === "Servicio") return Infinity;
+    const lote = loteSeleccionado(item);
+    if (lote) return lote.vendible ? Math.max(0, Math.floor(lote.stock)) : 0;
+    if (!farmacia) return Infinity;
     const stock = Number(catalogo.find(actual => actual.id === item.id)?.stock ?? 0);
     return Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0;
   };
-  const stockExcedido = farmacia ? lineas.find(linea => linea.cantidad > stockDisponible(linea)) : undefined;
+  const stockExcedido = lineas.find(linea => linea.cantidad > stockDisponible(linea));
+  const lotePendiente = !cocina ? lineas.find(linea => linea.tipo !== "Servicio" && !loteSeleccionado(linea)?.vendible) : undefined;
   const avisarStock = (item: Item) => {
     const disponible = stockDisponible(item);
     const enCarrito = lineas.find(linea => linea.id === item.id)?.cantidad ?? 0;
@@ -746,8 +759,9 @@ export function CajaRecepcionView({
       : `No se puede superar el stock de ${item.nombre}. Disponible: ${disponible} unidad(es). Ya tienes ${enCarrito} en el carrito.`, "advertencia");
   };
   const agregar = (i: Item) => {
-    const maximo = stockDisponible(i);
-    if ((lineas.find(linea => linea.id === i.id)?.cantidad ?? 0) + 1 > maximo) { avisarStock(i); return; }
+    const existente = lineas.find(linea => linea.id === i.id);
+    const maximo = stockDisponible(existente ?? i);
+    if ((existente?.cantidad ?? 0) + 1 > maximo) { avisarStock(existente ?? i); return; }
     setLineas((a) =>
       a.some((x) => x.id === i.id)
         ? a.map((x) => (x.id === i.id ? { ...x, cantidad: Math.min(maximo, x.cantidad + 1) } : x))
@@ -1038,6 +1052,7 @@ export function CajaRecepcionView({
   const realizarPreVenta = async () => {
     if (preventaEnCurso.current || cobrando || cargandoPreventa || !lineas.length) return;
     if (!clienteSeleccionado || !cajaVentaId || !almacenVentaId) return setMensaje("Selecciona el paciente, la caja y el almacen antes de guardar la preventa.", "advertencia");
+    if (lotePendiente) return setMensaje(`Selecciona un lote disponible de ${lotePendiente.nombre}.`, "advertencia");
     preventaEnCurso.current = true;
     setCargandoPreventa(true);
     try {
@@ -1047,7 +1062,7 @@ export function CajaRecepcionView({
         caja_id: Number(cajaVentaId), almacen_id: Number(almacenVentaId), descuento: rebaja,
         ...(farmacia ? { origen: "farmacia" } : {}),
         ...(preventaActiva ? { preventa_id: preventaActiva.id, preventa_revision: preventaActiva.revision } : {}),
-        detalles: lineas.map(linea => ({ ...(linea.tipo === 'Servicio' ? { servicio_id: linea.servicioIdConsulta ?? Number(linea.id.slice(9)) } : { item_id: Number(linea.id.slice(5)) }), cantidad: linea.cantidad, precio_unitario: linea.precio, ...(linea.citaId ? { cita_id: linea.citaId } : {}) })),
+        detalles: lineas.map(linea => ({ ...(linea.tipo === 'Servicio' ? { servicio_id: linea.servicioIdConsulta ?? Number(linea.id.slice(9)) } : { item_id: Number(linea.id.slice(5)), lote_id: loteSeleccionado(linea)?.id }), cantidad: linea.cantidad, precio_unitario: linea.precio, ...(linea.citaId ? { cita_id: linea.citaId } : {}) })),
         pagos: [],
       }) });
       const resultado = await respuesta.json();
@@ -1068,7 +1083,7 @@ export function CajaRecepcionView({
       const respuesta = await apiFetch(`/api/v1/recepcion/preventas/${encodeURIComponent(id)}`);
       const resultado = await respuesta.json();
       if (!respuesta.ok || !resultado.data) throw new Error(resultado.message || "No se pudo cargar la preventa.");
-      const borrador = resultado.data as { id: string; revision: number; cliente_id: string; caja_id: number; almacen_id: number; descuento: number; detalles: { item_id?: number; servicio_id?: number; cita_id?: number; cantidad: number; precio_unitario: number }[] };
+      const borrador = resultado.data as { id: string; revision: number; cliente_id: string; caja_id: number; almacen_id: number; descuento: number; detalles: { item_id?: number; servicio_id?: number; cita_id?: number; lote_id?: number; cantidad: number; precio_unitario: number }[] };
       if (borrador.cliente_id !== clienteSeleccionado?.id) throw new Error("Selecciona el paciente de esta preventa.");
       const catalogoRespuesta = await apiFetch(`/api/catalogo?almacen_id=${borrador.almacen_id}&solo_vendibles=1`);
       const catalogoDatos = await catalogoRespuesta.json();
@@ -1077,7 +1092,7 @@ export function CajaRecepcionView({
         const idItem = detalle.servicio_id ? `servicio-${detalle.servicio_id}` : `item-${detalle.item_id}`;
         const item = (catalogoDatos.data as (Omit<Item, 'tipo'> & { tipo: string })[]).find(item => item.id === idItem);
         if (!item) throw new Error("Un articulo de la preventa ya no esta disponible en el catalogo.");
-        return { ...item, tipo: item.tipo === "servicio" ? "Servicio" : item.tipo === "insumo" ? "Insumo" : "Producto", cantidad: detalle.cantidad, ...(detalle.cita_id ? { citaId: detalle.cita_id, servicioIdConsulta: detalle.servicio_id, pacienteIdConsulta: clienteSeleccionado.paciente_id ?? undefined } : {}) } as Linea;
+        return { ...item, loteId: detalle.lote_id, tipo: item.tipo === "servicio" ? "Servicio" : item.tipo === "insumo" ? "Insumo" : "Producto", cantidad: detalle.cantidad, ...(detalle.cita_id ? { citaId: detalle.cita_id, servicioIdConsulta: detalle.servicio_id, pacienteIdConsulta: clienteSeleccionado.paciente_id ?? undefined } : {}) } as Linea;
       });
       setCajaVentaId(String(borrador.caja_id)); setAlmacenVentaId(String(borrador.almacen_id));
       setPreventaActiva({ id: borrador.id, revision: borrador.revision });
@@ -1089,6 +1104,7 @@ export function CajaRecepcionView({
     finally { setCargandoPreventa(false); }
   };
   const cobrar = async () => {
+    if (lotePendiente) { setMensaje(`Selecciona un lote disponible de ${lotePendiente.nombre}.`, "advertencia"); return; }
     if (!lineas.length || (!cocina && pendiente > 0) || verificandoVenta || cobrando || cargandoPreventa) return;
     if (stockExcedido) { avisarStock(stockExcedido); return; }
     if (cocina && condicionCocina.aCuenta && !condicionCocina.usuarioId) {
@@ -1151,7 +1167,7 @@ export function CajaRecepcionView({
             .filter((pago) => Number(pago.monto) > 0)
             .map((pago) => ({ metodo: pago.metodo, monto: pago.monto })),
           detalles: lineas.map((linea) => ({
-            ...(linea.tipo === 'Servicio' ? { servicio_id: linea.servicioIdConsulta ?? Number(linea.id.slice(9)) } : { item_id: Number(linea.id.slice(5)) }),
+            ...(linea.tipo === 'Servicio' ? { servicio_id: linea.servicioIdConsulta ?? Number(linea.id.slice(9)) } : { item_id: Number(linea.id.slice(5)), lote_id: loteSeleccionado(linea)?.id }),
             cantidad: linea.cantidad,
             ...(linea.citaId ? { cita_id: linea.citaId } : {}),
             precio_unitario: linea.precio,
@@ -2034,7 +2050,10 @@ export function CajaRecepcionView({
                 {lineas.map((i) => (
                   <tr key={i.id}>
                     <td><div className="carrito-producto-identidad"><span className="carrito-producto-icono"><Icon name={i.tipo === "Servicio" ? "stethoscope" : i.tipo === "Insumo" ? "syringe" : "pill"} size={19} /></span><div><strong>{i.nombre}</strong><small>{i.tipo}{farmacia ? ` · Disponible: ${stockDisponible(i)}` : catalogo.find(item => item.id === i.id)?.categoria ? ` · ${catalogo.find(item => item.id === i.id)?.categoria}` : ""}</small></div></div></td>
-                    <td>{i.tipo !== "Servicio" ? <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} /> : <span className="carrito-venta-no-aplica">No aplica</span>}</td>
+                    <td>{i.tipo !== "Servicio" ? <SelectorLoteVenta producto={i.nombre} lotes={lotesDisponibles(i)} valor={loteSeleccionado(i)?.id} sinAlmacen={!almacenVentaId} onChange={loteId => {
+                      setLineas(actuales => actuales.map(linea => linea.id === i.id ? { ...linea, loteId } : linea));
+                      setErrorAviso("");
+                    }} /> : <span className="carrito-venta-no-aplica">No aplica</span>}</td>
                     <td className="carrito-venta-precio">{dinero(i.precio)}</td>
                     <td><div className="carrito-venta-cantidad">
                       <button type="button" aria-label={`Reducir cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
@@ -2528,13 +2547,14 @@ export function CajaRecepcionView({
           <button
             className="punto-cobrar"
             type="button"
-            disabled={!lineas.length || (cocina ? (total <= 0 || (condicionCocina.aCuenta && !condicionCocina.usuarioId)) : pendiente > 0) || cobrando || verificandoVenta || cargandoPreventa || Boolean(stockExcedido)}
+            disabled={!lineas.length || (cocina ? (total <= 0 || (condicionCocina.aCuenta && !condicionCocina.usuarioId)) : pendiente > 0) || cobrando || verificandoVenta || cargandoPreventa || Boolean(stockExcedido) || Boolean(lotePendiente)}
             onClick={() => void cobrar()}
           >
             <Icon name="check" size={17} />{" "}
             {cobrando ? "Registrando venta..." : cocina ? "Registrar venta" : farmacia ? "Cobrar venta" : "Confirmar cobro"}
           </button>
           {stockExcedido && <p role="alert">{cargandoCatalogo ? "Actualizando existencias…" : `Revisa ${stockExcedido.nombre}: disponible ${stockDisponible(stockExcedido)}, en el carrito ${stockExcedido.cantidad}. Reduce la cantidad o retira el producto.`}</p>}
+          {lotePendiente && <p role="alert">{!almacenVentaId ? "Selecciona el almacén para elegir los lotes de venta." : `Selecciona un lote disponible de ${lotePendiente.nombre}.`}</p>}
           {!cocina && <button
             className="punto-preventa"
             type="button"

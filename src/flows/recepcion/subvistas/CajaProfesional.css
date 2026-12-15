@@ -14,6 +14,14 @@
 #root .caja-profesional .punto-busquedas input { font-size: 12px; }
 #root .caja-profesional .punto-busquedas > button { min-height: 34px; height: 34px; padding: 0 10px; border: 1px solid #d6e1e8; border-radius: 6px; color: #4a6576; background: #f8fafb; box-shadow: none; font-size: 11px; }
 #root .caja-profesional .punto-busquedas > button:hover { color: #155779; background: #edf4f8; }
+#root .caja-profesional .punto-busquedas > .punto-accion-laboratorio { color: #fff; border-color: #7853bc; background: #7853bc; }
+#root .caja-profesional .punto-busquedas > .punto-accion-laboratorio:hover { color: #fff; border-color: #63429f; background: #63429f; }
+#root .caja-profesional .punto-busquedas > .punto-accion-consulta-externa { color: #fff; border-color: #078395; background: #078395; }
+#root .caja-profesional .punto-busquedas > .punto-accion-consulta-externa:hover { color: #fff; border-color: #066d7d; background: #066d7d; }
+#root .caja-profesional .punto-busquedas > .punto-accion-cirugia { color: #fff; border-color: #ad6905; background: #ad6905; }
+#root .caja-profesional .punto-busquedas > .punto-accion-cirugia:hover { color: #fff; border-color: #915704; background: #915704; }
+#root .caja-profesional .punto-busquedas > .punto-accion-internacion { color: #fff; border-color: #216eb2; background: #216eb2; }
+#root .caja-profesional .punto-busquedas > .punto-accion-internacion:hover { color: #fff; border-color: #195c98; background: #195c98; }
 #root .caja-profesional .punto-catalogo-filtros { margin-bottom: 12px; padding: 0; gap: 8px; flex-wrap: wrap; }
 #root .caja-profesional .punto-categorias { gap: 6px; flex-wrap: wrap; }
 #root .caja-profesional .punto-categorias > button,
@@ -47,6 +55,10 @@
 #root .caja-profesional .punto-cliente::before { display: none; }
 #root .caja-profesional .cliente-acciones { gap: 7px; }
 #root .caja-profesional .cliente-acciones button { min-height: 34px; padding: 6px 10px; border: 1px solid #d7e1e7; border-radius: 6px; background: #fff; color: #34617b; box-shadow: none; font-size: 12px; }
+#root .caja-profesional .cliente-acciones button:first-child { color: #17699c; border-color: #9ecae2; background: #eaf5fc; }
+#root .caja-profesional .cliente-acciones button:first-child:hover { border-color: #69afd4; background: #dceefa; }
+#root .caja-profesional .cliente-acciones button:last-child { color: #fff; border-color: #2476bc; background: #2476bc; }
+#root .caja-profesional .cliente-acciones button:last-child:hover { border-color: #1c62a0; background: #1c62a0; }
 #root .caja-profesional .cliente-tarjeta-seleccionada .cliente-cambiar { min-height: 28px; padding: 5px 8px; border: 0; background: transparent; color: #3f7187; box-shadow: none; font-size: 11px; }
 #root .caja-profesional .cliente-tarjeta-seleccionada .cliente-paciente-factura { padding-bottom: 10px; }
 #root .caja-profesional .cliente-tarjeta-seleccionada label > input { height: 34px; min-height: 34px; border-color: #d8e1e7; border-radius: 5px; background: #fff; font-size: 12px; }

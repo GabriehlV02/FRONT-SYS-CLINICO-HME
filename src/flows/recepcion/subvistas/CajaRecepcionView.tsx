@@ -21,6 +21,7 @@ import "./PagoRecepcionPanel.css";
 import "./ConsultaModalVisual.css";
 import "./CarritoVentaVisual.css";
 import "./CajaProfesional.css";
+import { SelectorMetodoPago } from "./SelectorMetodoPago";
 import { InternacionModal } from "./InternacionModal";
 import { SolicitudLaboratorioRecepcion } from "./SolicitudLaboratorioRecepcion";
 type Tipo = "Producto" | "Insumo" | "Servicio";
@@ -2455,22 +2456,16 @@ export function CajaRecepcionView({
             <div className="pago-recepcion-etiquetas" aria-hidden="true"><span>Método de pago</span><span>Monto (Bs)</span></div>
             {pagos.map((p) => (
               <div className="punto-pago-fila" key={p.id}>
-                <select
-                  aria-label="Método de pago"
-                  value={p.metodo}
-                  onChange={(e) =>
+                <SelectorMetodoPago
+                  valor={p.metodo}
+                  onChange={(valor) =>
                     setPagos((a) =>
                       a.map((x) =>
-                        x.id === p.id ? { ...x, metodo: e.target.value } : x,
+                        x.id === p.id ? { ...x, metodo: valor } : x,
                       ),
                     )
                   }
-                >
-                  <option>Efectivo</option>
-                  <option>QR</option>
-                  <option>Tarjeta</option>
-                  <option>Transferencia</option>
-                </select>
+                />
                 <input
                   aria-label={`Monto en bolivianos: ${p.metodo}`}
                   type="number"

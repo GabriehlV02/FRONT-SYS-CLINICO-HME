@@ -1,0 +1,24 @@
+.sistema-app .enfermeria-administracion {
+  display: grid;
+  gap: 8px !important;
+  padding-top: 0 !important;
+}
+.sistema-app .enfermeria-administracion > .subvistas-carrusel {
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+}
+.sistema-app .enfermeria-administracion > .subvistas-carrusel > .recepcion-subvistas {
+  margin-block: 0 !important;
+}
+.sistema-app .enfermeria-administracion .config-signos-servicios {
+  display: grid;
+  gap: 8px !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+.sistema-app .enfermeria-administracion .config-signos-subvistas {
+  margin-block: 0 !important;
+}
+.sistema-app .enfermeria-administracion .config-signos-servicios > :not(.config-signos-subvistas) {
+  margin-top: 0 !important;
+}

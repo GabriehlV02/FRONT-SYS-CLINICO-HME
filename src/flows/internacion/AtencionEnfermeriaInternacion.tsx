@@ -543,7 +543,7 @@ export function AtencionEnfermeriaInternacion({
         {seccionPaciente === "atencion" && <section className="enfermeria-paciente-subvistas">
         {errorLaboratorio && <p role="alert">{errorLaboratorio}</p>}
           <div className="enfermeria-atencion-seguimiento">
-            <InsumosEnfermeriaPanel contexto={unidad === "uci" ? "uci" : "internacion"} onUtilizar={async (item, cantidad) => {
+            <InsumosEnfermeriaPanel pacienteSolicitud={paciente.paciente} contexto={unidad === "uci" ? "uci" : "internacion"} onUtilizar={async (item, cantidad) => {
               try {
                 guardarEvolucionEnfermeriaInternacion(paciente.id, {
                   texto: `Insumo utilizado: ${item.nombre}. Cantidad: ${cantidad} ${item.unidad}.`,

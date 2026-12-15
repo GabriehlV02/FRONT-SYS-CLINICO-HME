@@ -23,6 +23,7 @@ import {
   type RecepcionMaterialSucio,
 } from "./almacenEsterilizacion";
 import "./EsterilizacionView.css";
+import { FiltroEstadoMaterial } from "./FiltroEstadoMaterial";
 import "./EsterilizacionNotificacion.css";
 import "./EsterilizacionImagenMaterial.css";
 import "./EsterilizacionInventario.css";
@@ -1068,18 +1069,7 @@ export function EsterilizacionView({
                   placeholder="Buscar por nombre, código o serie"
                 />
               </label>
-              <select
-                aria-label="Filtrar por estado"
-                value={filtroEstado}
-                onChange={(e) => setFiltroEstado(e.target.value)}
-              >
-                <option value="">Todos los estados</option>
-                {Object.entries(ETIQUETAS_ESTADO).map(([id, nombre]) => (
-                  <option key={id} value={id}>
-                    {nombre}
-                  </option>
-                ))}
-              </select>
+              <FiltroEstadoMaterial value={filtroEstado} onChange={(valor) => setFiltroEstado(valor)} />
               <select
                 aria-label="Filtrar por sector"
                 value={filtroSector}
@@ -1168,18 +1158,7 @@ export function EsterilizacionView({
                   <option key={item}>{item}</option>
                 ))}
             </select>
-            <select
-              aria-label="Filtrar por estado"
-              value={filtroEstado}
-              onChange={(e) => { setFiltroEstado(e.target.value); setPaginaInventario(1); }}
-            >
-              <option value="">Todos los estados</option>
-              {Object.entries(ETIQUETAS_ESTADO).map(([id, nombre]) => (
-                <option key={id} value={id}>
-                  {nombre}
-                </option>
-              ))}
-            </select>
+            <FiltroEstadoMaterial value={filtroEstado} onChange={(valor) => { setFiltroEstado(valor); setPaginaInventario(1); }} />
             <button
               className="est-exportar-inventario"
               type="button"

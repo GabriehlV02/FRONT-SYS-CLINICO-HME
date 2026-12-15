@@ -3379,13 +3379,13 @@ button:focus-visible {
   width: fit-content !important;
   max-width: 100%;
   align-items: stretch;
-  gap: 5px !important;
+  gap: 3px !important;
   overflow-x: auto;
-  padding: 4px !important;
-  border: 1px solid #bddbeb !important;
-  border-radius: 11px !important;
-  background: #f9fcff !important;
-  box-shadow: 0 4px 12px rgba(12, 74, 114, 0.08) !important;
+  padding: 5px !important;
+  border: 1px solid #c8e1ed !important;
+  border-radius: 15px !important;
+  background: linear-gradient(180deg, #ffffff, #f5fbfe) !important;
+  box-shadow: 0 8px 20px rgba(12, 74, 114, 0.12), inset 0 1px 0 #fff !important;
 }
 .sistema-app .triaje-ambulatorio-vista > .recepcion-subvistas > button,
 .sistema-app .triaje-ambulatorio-vista > .recepcion-subvistas > button.activo {
@@ -3393,12 +3393,13 @@ button:focus-visible {
   align-items: center;
   gap: 9px !important;
   flex: 0 0 auto !important;
-  min-height: 44px !important;
-  padding: 0 12px !important;
+  min-height: 46px !important;
+  padding: 0 15px !important;
   border: 1px solid transparent !important;
-  border-radius: 7px !important;
+  border-radius: 11px !important;
   color: #2a5a7b !important;
-  background: transparent !important;
+  background: #fff !important;
+  box-shadow: 0 1px 4px rgba(20, 86, 119, 0.05) !important;
   box-shadow: none !important;
   white-space: nowrap;
 }
@@ -3407,10 +3408,10 @@ button:focus-visible {
   background: #edf8fe !important;
 }
 .sistema-app .triaje-ambulatorio-vista > .recepcion-subvistas > button.activo {
-  border-color: #078fc8 !important;
+  border-color: #078fbd !important;
   color: #fff !important;
-  background: linear-gradient(110deg, #078dc2, #12aad1) !important;
-  box-shadow: 0 5px 11px rgba(7, 137, 191, 0.23) !important;
+  background: linear-gradient(135deg, #078bb8, #13abc5) !important;
+  box-shadow: 0 6px 14px rgba(7, 137, 191, 0.28), inset 0 1px 0 rgba(255,255,255,.2) !important;
 }
 .sistema-app .triaje-ambulatorio-vista > .recepcion-subvistas > button > span,
 .sistema-app
@@ -3440,7 +3441,8 @@ button:focus-visible {
 }
 .sistema-app .triaje-ambulatorio-vista > .recepcion-subvistas > button strong {
   color: currentColor !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
+  letter-spacing: .01em;
 }
 .uci-atencion-barra { display:flex; align-items:center; justify-content:space-between; gap:14px; min-width:0; }
 .uci-atencion-barra > .recepcion-subvistas { flex:0 1 auto; }

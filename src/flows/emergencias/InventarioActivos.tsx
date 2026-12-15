@@ -60,6 +60,11 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
     if (error) notificar("error", "Inventario de activos", error);
   }, [error]);
   useEffect(() => {
+    if (!cargando && !error && !datos.almacen_id) {
+      notificar("advertencia", "Almacén no asignado", "Asigna un almacén al servicio en Enfermera administradora para registrar activos.");
+    }
+  }, [cargando, error, datos.almacen_id]);
+  useEffect(() => {
     const controller = new AbortController();
     setCargando(true); setError("");
     const timer = window.setTimeout(() => {

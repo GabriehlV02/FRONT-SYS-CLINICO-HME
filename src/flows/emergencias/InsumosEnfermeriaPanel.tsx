@@ -6,11 +6,13 @@ import { createPortal } from "react-dom";
 import "./TriajeEmergenciasView.css";
 import "./InsumosEnfermeriaPanel.css";
 import Icon from "../../radius/componentes/Icono";
+import "./HistorialDescargosEmergencias.css";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { notificar } from "../../radius/componentes/Notificaciones";
 import { opcionesInsumos, stockInsumos, solicitudesInsumos, enviarSolicitudInsumos, type ItemInsumos, type OpcionesInsumos, type StockInsumos, type SolicitudInsumos } from "./insumosEnfermeriaApi";
 
 type InsumosEnfermeriaPanelProps = {
+  pacienteSolicitud?: string;
   requerirMotivoUso?: boolean;
   busquedaExterna?: string;
   onAlmacenSeleccionado?: (almacen: { id: number; nombre: string } | null) => void;
@@ -23,9 +25,14 @@ type InsumosEnfermeriaPanelProps = {
   contexto?: string;
 };
 
-export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExterna, onAlmacenSeleccionado, onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = false, busquedaExterna, onAlmacenSeleccionado, onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
   const [subvistaAlmacen, setSubvistaAlmacen] = useState<"insumos" | "historial">("insumos");
   const [buscarHistorial, setBuscarHistorial] = useState("");
+  const reporteModal = useRef<HTMLDialogElement>(null);
+  const [reporteDesde, setReporteDesde] = useState("");
+  const [reporteHasta, setReporteHasta] = useState("");
+  const [fechaReporte, setFechaReporte] = useState("solicitud");
+  const [generandoReporte, setGenerandoReporte] = useState(false);
   const [estadoHistorial, setEstadoHistorial] = useState("");
   const mostrarHistorial = contexto === "internacion" && subvistaAlmacen === "historial";
   const [opciones, setOpciones] = useState<OpcionesInsumos>({ almacenes: [], catalogo: [] });
@@ -62,7 +69,7 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
   const idSolicitud = useRef(crypto.randomUUID());
   const [lineas, setLineas] = useState<{ item_id: string; cantidad: string }[]>([]);
   const [observacion, setObservacion] = useState(""), [enviando, setEnviando] = useState(false), [errorSolicitud, setErrorSolicitud] = useState("");
-  const [servicioSolicitud, setServicioSolicitud] = useState(""), [pacientesSolicitud, setPacientesSolicitud] = useState("");
+  const servicioSolicitud = ({ emergencias: "Emergencias", "triaje-ambulatorio": "Triaje y signos vitales", internacion: "Internación", uci: "Terapia intensiva (UCI)", quirofano: "Quirófano" } as Record<string, string>)[contexto] || contexto;
   useEffect(() => {
     if (seleccionado) modalUso.current?.showModal();
   }, [seleccionado]);
@@ -139,12 +146,41 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
     normalizar(`${pedido.servicio || ""} ${pedido.solicitante || ""} ${pedido.detalles.map(detalle => detalle.nombre).join(" ")}`).includes(normalizar(buscarHistorial)),
   );
   const abrir = () => {
-    idSolicitud.current = crypto.randomUUID(); setLineas([]); setObservacion(""); setServicioSolicitud(""); setPacientesSolicitud(""); setBusqueda(""); setErrorSolicitud(""); modal.current?.showModal();
+    idSolicitud.current = crypto.randomUUID(); setLineas([]); setObservacion("");   setBusqueda(""); setErrorSolicitud(""); modal.current?.showModal();
     if (!almacen && !silenciarAlmacenNoAsignado) {
       notificar("advertencia", "Falta el almacén de destino", "Puedes preparar la lista. Para enviarla, solicita a Administración que te asigne un almacén.");
     }
     if (!cargando && !opciones.catalogo.length) {
       notificar("advertencia", "Catálogo sin insumos", "No hay insumos disponibles en el catálogo para solicitar.");
+    }
+  };
+  const exportarHistorial = async (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    if (reporteDesde && reporteHasta && reporteDesde > reporteHasta) {
+      notificar("advertencia", "Fechas incorrectas", "La fecha desde debe ser anterior o igual a la fecha hasta.");
+      return;
+    }
+    setGenerandoReporte(true);
+    try {
+      const filas = pedidosHistorial.filter(pedido => {
+        const fecha = fechaReporte === "dispensacion" ? pedido.dispensado_en : pedido.created_at;
+        if (!fecha) return false;
+        const dia = new Date(fecha).toLocaleDateString("sv-SE");
+        return (!reporteDesde || dia >= reporteDesde) && (!reporteHasta || dia <= reporteHasta);
+      });
+      const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+      const pdf = new jsPDF({ orientation: "landscape" });
+      pdf.setFontSize(16);
+      pdf.text("Historial de descargos - Internacion", 14, 18);
+      pdf.setFontSize(10);
+      pdf.text(`Periodo: ${reporteDesde || "Inicio"} / ${reporteHasta || "Actualidad"} | Fecha: ${fechaReporte} | Estado: ${estadoHistorial || "Todos"}`, 14, 27);
+      autoTable(pdf, { startY: 34, head: [["Solicitud", "Servicio", "Solicitante", "Insumos", "Estado", "Dispensacion"]], body: filas.map(pedido => [new Date(pedido.created_at).toLocaleString("es-BO"), pedido.servicio || "-", pedido.solicitante || "-", pedido.detalles.map(detalle => `${detalle.nombre} (${detalle.cantidad})`).join(", "), pedido.estado, pedido.dispensado_en ? new Date(pedido.dispensado_en).toLocaleString("es-BO") : "-"]), styles: { fontSize: 8 }, headStyles: { fillColor: [8, 126, 169] } });
+      pdf.save("descargos-internacion.pdf");
+      reporteModal.current?.close();
+    } catch {
+      notificar("error", "Reporte", "No se pudo generar el reporte.");
+    } finally {
+      setGenerandoReporte(false);
     }
   };
   const agregarSeleccionado = (item: ItemInsumos) => {
@@ -206,7 +242,7 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
     setEnviando(true); setErrorSolicitud("");
     try {
       if (!almacen || !servicioSolicitud.trim() || !lineas.length || lineas.some((linea) => !linea.item_id || !Number.isFinite(Number(linea.cantidad)) || Number(linea.cantidad) <= 0) || new Set(lineas.map((linea) => linea.item_id)).size !== lineas.length) throw new Error("Indica el servicio y agrega al menos un insumo con cantidad válida.");
-      const pacientes = pacientesSolicitud.split(/[\n,;]+/).map((paciente) => paciente.trim()).filter(Boolean);
+      const pacientes = pacienteSolicitud?.trim() ? [pacienteSolicitud.trim()] : [];
       await enviarSolicitudInsumos({ id: idSolicitud.current, almacen_destino_id: Number(almacen), area: contexto, servicio: servicioSolicitud.trim(), pacientes, detalles: lineas.map((linea) => ({ item_id: Number(linea.item_id), cantidad: Number(linea.cantidad) })), observacion });
       modal.current?.close(); setVersion((actual) => actual + 1);
       notificar("exito", "Solicitud enviada a Farmacia", "Las cantidades se sumarán a tu almacén cuando Farmacia confirme la dispensación.");
@@ -323,7 +359,18 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
             </tbody>
           </table>
         </div>
-        <footer className="em-insumos-resumen"><span>{pedidosHistorial.length} solicitudes{solicitudes.length >= 200 ? " · Últimas 200 solicitudes disponibles" : ""}</span></footer>
+        <footer className="em-insumos-resumen"><span>{pedidosHistorial.length} solicitudes{solicitudes.length >= 200 ? " · Últimas 200 solicitudes disponibles" : ""}</span><button type="button" className="em-descargos-exportar" disabled={cargando || !!error || !almacen} onClick={() => reporteModal.current?.showModal()}><Icon name="download" size={16} /> Exportar reporte</button></footer>
+        <dialog ref={reporteModal} className="em-descargos-reporte-modal" aria-label="Exportar historial de descargos">
+          <form onSubmit={exportarHistorial}>
+            <header><h3>Exportar reporte</h3><button type="button" aria-label="Cerrar" onClick={() => reporteModal.current?.close()}><Icon name="close" size={18} /></button></header>
+            <div className="em-descargos-reporte-cuerpo">
+              <label>Parámetro de fecha<select value={fechaReporte} onChange={e => setFechaReporte(e.target.value)}><option value="solicitud">Fecha de solicitud</option><option value="dispensacion">Fecha de dispensación</option></select></label>
+              <div className="em-descargos-reporte-fechas"><label>Fecha desde<input type="date" value={reporteDesde} onChange={e => setReporteDesde(e.target.value)} max={reporteHasta || undefined} /></label><label>Fecha hasta<input type="date" value={reporteHasta} onChange={e => setReporteHasta(e.target.value)} min={reporteDesde || undefined} /></label></div>
+              <p>Se aplicarán el almacén, la búsqueda y el estado seleccionados. Incluye las solicitudes cargadas en el historial (hasta 200).</p>
+            </div>
+            <footer><button type="button" onClick={() => reporteModal.current?.close()}>Cancelar</button><button type="submit" className="em-primario" disabled={generandoReporte}>{generandoReporte ? "Generando…" : "Generar PDF"}</button></footer>
+          </form>
+        </dialog>
       </section>}
       <dialog ref={modalUso} className="em-insumos-solicitud-modal em-insumos-uso-modal" aria-labelledby={tituloUso}
         onCancel={(evento) => { if (usoEnCurso.current) evento.preventDefault(); }}
@@ -345,8 +392,9 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
       </details>}
       <dialog ref={modal} className="em-insumos-solicitud-modal em-insumos-pedido" aria-label="Solicitar descargo a Farmacia" onCancel={(evento) => { if (enviando) evento.preventDefault(); }}>
         <form onSubmit={enviar}>
-          <header className="em-insumos-pedido-cabecera"><span className="em-insumos-pedido-icono"><Icon name="package" size={23} /></span><div><small>SOLICITUD DE INSUMOS</small><h3>Solicitar descargo a Farmacia</h3><p>{almacen ? `Destino: ${opciones.almacenes.find((a) => String(a.id) === almacen)?.nombre}` : "Prepara los insumos que necesita tu servicio."}</p></div><button type="button" disabled={enviando} aria-label="Cerrar solicitud" onClick={() => modal.current?.close()}><Icon name="close" size={18} /></button></header>
+          <header className="em-insumos-pedido-cabecera"><span className="em-insumos-pedido-icono"><Icon name="package" size={23} /></span><div><h3>Solicitar descargo a Farmacia</h3>{almacen && <p>Destino: {opciones.almacenes.find((a) => String(a.id) === almacen)?.nombre}</p>}</div><button type="button" disabled={enviando} aria-label="Cerrar solicitud" onClick={() => modal.current?.close()}><Icon name="close" size={18} /></button></header>
           <div className="em-insumos-pedido-cuerpo">
+          <div className="em-insumos-solicitud-contexto"><label>Servicio solicitante<input readOnly value={servicioSolicitud} /></label>{pacienteSolicitud && <label>Paciente<input readOnly value={pacienteSolicitud} /></label>}</div>
           <div className="em-insumos-solicitud-buscador">
             <label htmlFor="em-insumos-solicitud-busqueda">Buscar insumos para agregar</label>
             <div className="em-insumos-solicitud-campo-busqueda"><Icon name="search" size={17} /><input id="em-insumos-solicitud-busqueda" type="search" disabled={enviando || lineas.length >= 30 || !opciones.catalogo.length} value={busqueda} onChange={(evento) => setBusqueda(evento.target.value)} placeholder="Escribe el nombre, código o unidad" /></div>
@@ -369,7 +417,6 @@ export function InsumosEnfermeriaPanel({ requerirMotivoUso = false, busquedaExte
               </article>;
             })}</div> : <div className="em-insumos-solicitud-lista-vacia"><Icon name="package" size={25} /><strong>Aún no agregaste insumos</strong><span>Busca un insumo y elige “Agregar” para indicar la cantidad que necesitas.</span></div>}
           </section>
-          <div className="em-insumos-solicitud-contexto"><label>Servicio solicitante<input required maxLength={120} disabled={enviando} value={servicioSolicitud} onChange={(evento) => setServicioSolicitud(evento.target.value)} placeholder="Ej. Emergencias, Pediatría, UCI" /></label><label>Pacientes para quienes se solicita<textarea maxLength={1000} disabled={enviando} value={pacientesSolicitud} onChange={(evento) => setPacientesSolicitud(evento.target.value)} placeholder="Nombres separados por coma o línea" /></label></div>
           <label>Observación<textarea maxLength={1000} disabled={enviando} value={observacion} onChange={(evento) => setObservacion(evento.target.value)} placeholder="Motivo de la reposición (opcional)" /></label>
           <p className="em-insumos-pedido-nota">La solicitud quedará pendiente. El stock se actualizará cuando Farmacia dispense los insumos.</p>
           {errorSolicitud && <p role="alert" className="em-error">{errorSolicitud}</p>}

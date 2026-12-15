@@ -58,7 +58,7 @@ export function SolicitudesEnfermeriaView({ descargos = false, historial = false
   };
   const visibles = solicitudes;
   return <section className="farmacia-solicitudes-enfermeria" aria-label="Solicitudes de insumos de enfermería">
-    <header><div><h2>{historial ? "Historial de solicitudes de Farmacia" : "Solicitudes a Farmacia"}</h2><p>{historial ? "Solicitudes dispensadas y anuladas de todas las áreas." : "Medicamentos e insumos solicitados desde Emergencias, Internación y las demás áreas. Se actualiza automáticamente."}</p></div><span>{totalRegistros} solicitudes</span></header>
+    <header><span>{totalRegistros} solicitudes</span></header>
     <div className="farmacia-solicitudes-filtros">
       {!historial && <label>Almacén de origen<select value={origen} onChange={(evento) => setOrigen(evento.target.value)} disabled={!!ocupada}><option value="">Seleccionar almacén de Farmacia</option>{almacenes.map((almacen) => <option value={almacen.id} key={almacen.id}>{almacen.nombre} · {almacen.sucursal}</option>)}</select></label>}
       <label className="farmacia-solicitudes-buscar">Buscar solicitud<input type="search" maxLength={120} placeholder="Paciente, medicamento, almacén o solicitante" value={buscar} onChange={evento => { setBuscar(evento.target.value); setPagina(1); }} /></label>

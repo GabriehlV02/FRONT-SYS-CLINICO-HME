@@ -124,3 +124,4 @@
 .sistema-app .enfermeria-inventario-barra > :is(.subvistas-carrusel, nav) { min-width: 0; margin: 0; }
 .sistema-app .enfermeria-inventario-barra > .subvistas-carrusel > nav { margin-block: 0; }
 .sistema-app .enfermeria-quirofano-vista .enfermeria-q-panel-inventario { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.ia-acciones > small[role="status"] { display: none; }

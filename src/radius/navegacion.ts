@@ -18,6 +18,7 @@ export type SubvistaTriajeAmbulatorio =
   | "agenda"
   | "registro-uso"
   | "almacen"
+  | "almacen-consumo"
   | "almacen-uso-items"
   | "activos";
 export type SubvistaMedicoInternacion = "internados" | "altas" | "dietas";
@@ -79,7 +80,7 @@ export function normalizarUbicacion(
     subvistaAtencionAgenda: elegirSubvista(inicial.subvistaAtencionAgenda, ["pacientes", "cronograma", "informes"] as const, "pacientes"),
     subvistaTriajeAmbulatorio: elegirSubvista(
       inicial.subvistaTriajeAmbulatorio === "configuracion" ? "signos-vitales" : inicial.subvistaTriajeAmbulatorio,
-      ["signos-vitales", "agenda", "registro-uso", "almacen", "almacen-uso-items", "activos"] as const,
+      ["signos-vitales", "agenda", "registro-uso", "almacen", "almacen-consumo", "almacen-uso-items", "activos"] as const,
       "signos-vitales",
     ),
     subvistaMedicoInternacion: elegirSubvista(inicial.subvistaMedicoInternacion, ["internados", "altas", "dietas"] as const, "internados"),

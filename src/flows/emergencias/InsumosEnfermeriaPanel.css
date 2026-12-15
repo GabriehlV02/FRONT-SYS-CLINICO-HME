@@ -1,4 +1,23 @@
-.em-insumos-solicitud-modal.em-insumos-uso-modal { width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.em-insumos-solicitud-modal.em-insumos-uso-modal { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 1px solid #bedeea; border-radius: 20px; background: #fff; box-shadow: 0 24px 80px #123f5850; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal > form > header { padding: 22px; margin: 0 0 22px; border-radius: 14px; background: linear-gradient(110deg, #15557e, #078ca8); color: #fff; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal > form > header h3 { color: #fff; font-size: 22px; letter-spacing: -.02em; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal > form > header p { color: #e0f5fb; line-height: 1.5; font-size: 13px; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal > form > header button { color: #fff; border: 1px solid #ffffff66; background: #ffffff20; border-radius: 10px; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-producto { border: 1px solid #bce4e9; border-left: 4px solid #0ba5b5; border-radius: 14px; background: linear-gradient(100deg, #e9f9fc, #f2fbff); padding: 20px; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-producto > svg { box-sizing: content-box; padding: 12px; border-radius: 13px; color: #078dab; background: #d5f0f6; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-producto strong { font-size: 22px; color: #145473; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 18px; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-datos > div { min-width: 0; padding: 13px 15px; background: #f5f9fc; border: 1px solid #e0eaf1; border-radius: 11px; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-datos > div:last-child { background: #ebf9f3; border-color: #c5eadb; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-datos dt { font-size: 12px; color: #628196; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-datos dd { margin: 7px 0 0; overflow-wrap: anywhere; color: #235875; font-weight: 700; font-size: 14px; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-uso-datos > div:last-child dd { color: #147858; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal input[type="number"] { min-height: 52px; border: 1px solid #a9d5e4; border-radius: 10px; background: #f8fcff; font-size: 19px; font-weight: 700; color: #106583; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal input:focus-visible { outline: 3px solid #13a4bb30; outline-offset: 2px; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal .em-insumos-solicitud-aviso { border: 1px solid #f1d4a5; border-left: 4px solid #e9a642; border-radius: 10px; background: #fff8ec; color: #8e6228; line-height: 1.5; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal footer button { border-radius: 10px; min-height: 44px; padding-inline: 20px; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal footer button.em-primario { color: #fff; background: linear-gradient(110deg, #087fac, #0aa7b5); border-color: #0a98ad; }
+.em-insumos-solicitud-modal.em-insumos-uso-modal footer button:disabled { opacity: .45; cursor: not-allowed; }
 .em-insumos-enfermeria .em-insumos-paginacion { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding: 12px 14px; border: 1px solid #d7e7f1; border-radius: 10px; background: #f5faff; color: #52748d; font-size: 12px; }
 .em-insumos-paginacion > div { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .em-insumos-paginacion small { margin-right: 4px; color: #7290a4; font-size: 11px; }
@@ -10,6 +29,121 @@
   .em-insumos-enfermeria .em-insumos-paginacion { justify-content: center; }
   .em-insumos-paginacion > div { width: 100%; justify-content: center; }
   .em-insumos-paginacion small { display: none; }
+}
+
+/* Modal de solicitud: jerarquía visual más cálida y alineada al sistema clínico. */
+.em-insumos-solicitud-modal.em-insumos-pedido {
+  overflow: hidden;
+  border: 1px solid #b9ddea;
+  box-shadow: 0 28px 90px rgb(18 63 88 / 32%), 0 0 0 7px rgb(48 171 198 / 10%);
+}
+.em-insumos-pedido .em-insumos-pedido-cabecera {
+  position: relative;
+  padding: 24px 26px 23px;
+  border-bottom: 1px solid #c9e4ee;
+  background: linear-gradient(120deg, #edfaff 0%, #f4f3ff 56%, #fff4ed 100%);
+}
+.em-insumos-pedido .em-insumos-pedido-cabecera::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #079ac4, #5d75d6, #f09a62);
+}
+.em-insumos-pedido .em-insumos-pedido-icono {
+  width: 50px;
+  height: 50px;
+  border: 1px solid #a9e0ef;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #d8f6ff, #e5e5ff);
+  color: #087fae;
+  box-shadow: 0 7px 14px rgb(42 135 177 / 14%);
+}
+.em-insumos-pedido-cabecera > div > small {
+  color: #087fae;
+  letter-spacing: .13em;
+}
+.em-insumos-pedido .em-insumos-pedido-cabecera h3 {
+  color: #164f73;
+  font-size: 21px;
+}
+.em-insumos-pedido .em-insumos-pedido-cabecera p { color: #5c7e93; }
+.em-insumos-pedido .em-insumos-pedido-cabecera > button {
+  border-color: #c4ddea;
+  color: #39718b;
+  background: rgb(255 255 255 / 80%);
+  transition: transform .18s ease, background .18s ease, color .18s ease;
+}
+.em-insumos-pedido .em-insumos-pedido-cabecera > button:hover {
+  transform: rotate(6deg);
+  color: #d6635d;
+  background: #fff;
+}
+.em-insumos-pedido .em-insumos-pedido-cuerpo {
+  gap: 22px;
+  padding: 26px;
+  background: linear-gradient(180deg, #fff 0%, #fbfeff 100%);
+}
+.em-insumos-pedido .em-insumos-pedido-cuerpo > label,
+.em-insumos-pedido .em-insumos-solicitud-seleccionados > header h4 {
+  color: #275c79;
+}
+.em-insumos-pedido .em-insumos-pedido-cuerpo :is(input, textarea),
+.em-insumos-pedido .em-insumos-solicitud-campo-busqueda {
+  border-color: #b9ddec;
+  background: #fcfeff;
+  box-shadow: inset 0 1px 2px rgb(21 91 123 / 4%);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.em-insumos-pedido .em-insumos-pedido-cuerpo :is(input, textarea):focus,
+.em-insumos-pedido .em-insumos-solicitud-campo-busqueda:focus-within {
+  border-color: #13a0c4;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(19 160 196 / 13%);
+  outline: 0;
+}
+.em-insumos-pedido .em-insumos-solicitud-seleccionados {
+  padding: 15px;
+  border: 1px solid #d2e8ef;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f5fcff, #faf8ff);
+}
+.em-insumos-pedido .em-insumos-solicitud-seleccionados > header {
+  padding-bottom: 11px;
+  border-bottom-color: #d8eaf1;
+}
+.em-insumos-pedido .em-insumos-solicitud-seleccionados > header small {
+  border-color: #b9e0eb;
+  background: #eafaff;
+  color: #087fae;
+  font-weight: 700;
+}
+.em-insumos-pedido .em-insumos-solicitud-lista-vacia {
+  min-height: 108px;
+  border-color: #b9dfea;
+  background: rgb(255 255 255 / 72%);
+}
+.em-insumos-pedido .em-insumos-pedido-cuerpo > .em-insumos-pedido-nota {
+  border-left: 4px solid #f0a263;
+  background: linear-gradient(90deg, #fff5e9, #f3faff);
+  color: #58758a;
+}
+.em-insumos-pedido > form > footer {
+  padding: 17px 26px;
+  background: linear-gradient(90deg, #f8fcfe, #f8f7ff);
+}
+.em-insumos-pedido > form > footer > button {
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.em-insumos-pedido > form > footer > button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.em-insumos-pedido > form > footer > .em-primario {
+  border-color: #0798bf;
+  background: linear-gradient(110deg, #0784b4, #16b0c5);
+  box-shadow: 0 6px 14px rgb(8 145 183 / 22%);
 }
 
 /* Solicitud a Farmacia: misma retícula y proporción para todos los campos. */
@@ -199,10 +333,10 @@
 .sistema-app .triaje-ambulatorio-vista:has(> .em-insumos-internacion) > .internacion-subvistas-fila { margin-bottom: 14px; }
 .sistema-app .em-insumos-internacion { padding: 18px 20px; border-color: #d3e3ee; border-radius: 14px; box-shadow: 0 5px 20px #194a6c06; }
 .sistema-app .em-insumos-internacion .em-insumos-subvistas-fila { padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #e2edf5; }
-.sistema-app .em-insumos-internacion .em-insumos-subvistas { gap: 4px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.sistema-app .em-insumos-internacion .em-insumos-subvistas { gap: 4px; padding: 4px; border: 1px solid #c8e0ef; border-radius: 14px; background: #f8fcfe; box-shadow: 0 5px 16px rgb(30 89 116 / 9%); }
 .sistema-app .em-insumos-internacion .em-insumos-subvistas button { position: relative; min-height: 42px; padding: 10px 16px; border-radius: 8px; color: #577186; background: transparent; font-size: 14px; }
-.sistema-app .em-insumos-internacion .em-insumos-subvistas button[aria-current="page"] { color: #087dad; background: #eaf6fc; }
-.sistema-app .em-insumos-internacion .em-insumos-subvistas button[aria-current="page"]::after { content: ''; position: absolute; left: 15px; right: 15px; bottom: -13px; height: 3px; border-radius: 3px; background: #0794bf; }
+.sistema-app .em-insumos-internacion .em-insumos-subvistas button[aria-current="page"] { color: #fff; background: linear-gradient(110deg, #078ab7, #12abc2); box-shadow: 0 4px 10px rgb(8 139 183 / 22%); }
+.sistema-app .em-insumos-internacion .em-insumos-subvistas button[aria-current="page"]::after { content: ''; position: absolute; left: 15px; right: 15px; bottom: 4px; height: 3px; border-radius: 3px; background: #fff; }
 .sistema-app .em-insumos-internacion .em-insumos-actualizar { min-height: 38px; padding: 8px 12px; border-color: #d4e3ed; background: #fff; color: #48718b; box-shadow: none; }
 .sistema-app .em-insumos-internacion .em-insumos-actualizar:hover:not(:disabled) { background: #f0f8fc; border-color: #9acbdf; }
 .sistema-app .em-insumos-internacion .em-insumos-enfermeria-herramientas { gap: 14px; padding: 0; margin: 0 0 18px; border: 0; border-radius: 0; background: transparent; }

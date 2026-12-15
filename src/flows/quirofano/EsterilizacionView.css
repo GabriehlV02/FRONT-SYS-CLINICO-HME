@@ -1,3 +1,16 @@
+/* El selector conserva la semantica y el teclado del control nativo. */
+@supports (appearance: base-select) {
+  .est-vista select[aria-label="Filtrar por estado"],
+  .est-vista select[aria-label="Filtrar por estado"]::picker(select) { appearance: base-select; }
+  .est-vista select[aria-label="Filtrar por estado"] { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 10px 13px; border: 1px solid #bdd8e8; border-radius: 9px; color: #245575; background: #fff; cursor: pointer; font: 500 14px/1.4 'Segoe UI', Arial, sans-serif; }
+  .est-vista select[aria-label="Filtrar por estado"]::picker(select) { margin-top: 6px; padding: 6px; border: 1px solid #c8deeb; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px #173d6026; max-height: 320px; overflow-y: auto; }
+  .est-vista select[aria-label="Filtrar por estado"]::picker-icon { color: #087fad; }
+  .est-vista select[aria-label="Filtrar por estado"] option { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 10px 12px; border-radius: 7px; color: #315772; background: #fff; font: 400 14px/1.4 'Segoe UI', Arial, sans-serif; cursor: pointer; }
+  .est-vista select[aria-label="Filtrar por estado"] option:hover,
+  .est-vista select[aria-label="Filtrar por estado"] option:focus { background: #eaf5fc; color: #075f90; outline: none; }
+  .est-vista select[aria-label="Filtrar por estado"] option:checked { color: #fff; background: #087fac; font-weight: 600; }
+  .est-vista select[aria-label="Filtrar por estado"] option::checkmark { color: inherit; }
+}
 .est-vista {
   --est-fondo: #fff;
   --est-suave: #f8fcff;

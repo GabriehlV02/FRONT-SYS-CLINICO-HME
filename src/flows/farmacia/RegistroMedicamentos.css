@@ -1,4 +1,12 @@
 .registro-medicamentos { background: white; color: #183c52; border: 1px solid #ccdfeb; border-radius: 12px; padding: clamp(14px,2vw,28px); }
+.registro-medicamentos .rm-concentraciones-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: #628096; font-size: 13px; }
+.registro-medicamentos .rm-concentraciones-cabecera > button { margin: 0; background: #087eac; color: #fff; border-color: #087eac; font-weight: 600; }
+.registro-medicamentos .rm-concentracion { margin: 0 0 12px; padding: 14px; border: 1px solid #d6e5ef; border-radius: 11px; background: #f9fcfe; }
+.farmacia-registro-modal .registro-medicamentos .rm-concentracion .rm-fila { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media(max-width:560px) { .farmacia-registro-modal .registro-medicamentos .rm-concentracion .rm-fila { grid-template-columns: minmax(0,1fr); } }
+.registro-medicamentos .rm-concentracion > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: #225b7e; font-size: 14px; }
+.registro-medicamentos .rm-concentracion > header button { margin: 0; padding: 5px 10px; min-height: 30px; }
+.farmacia-registro-modal .registro-medicamentos .rm-concentracion .rm-fila { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
 .registro-medicamentos h2 { font-size: 1.2rem; margin: 0 0 18px; }
 .registro-medicamentos fieldset { margin: 0 0 16px; border: 1px solid #ccdfeb; border-radius: 8px; padding: 14px; min-width: 0; }
 .registro-medicamentos legend { font-weight: 700; padding: 0 6px; }
@@ -13,3 +21,12 @@
 .rm-catalogo { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 16px; padding: 14px; background: #edf7fb; }
 .registro-medicamentos [role=alert] { color: #932820; }
 .registro-medicamentos [role=status] { color: #126142; }
+.registro-medicamentos .rm-catalogo-modal { box-sizing: border-box; width: min(460px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #bed9e8; border-radius: 16px; background: #fff; color: #244f6d; box-shadow: 0 24px 80px #143f5a55; }
+.registro-medicamentos .rm-catalogo-modal::backdrop { background: #173b5870; backdrop-filter: blur(2px); }
+.registro-medicamentos .rm-catalogo-modal header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; background: linear-gradient(110deg,#17537d,#087fa6); color: #fff; }
+.registro-medicamentos .rm-catalogo-modal h3 { margin: 0; font: 700 19px 'Segoe UI',Arial,sans-serif; color: #fff; }
+.registro-medicamentos .rm-catalogo-modal header button { margin: 0; padding: 4px; width: 32px; min-height: 32px; background: #ffffff20; border-color: #ffffff55; color: #fff; font-size: 22px; }
+.registro-medicamentos .rm-catalogo-cuerpo { padding: 24px 20px; }
+.registro-medicamentos .rm-catalogo-modal footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; background: #f4f8fb; border-top: 1px solid #dbe7ef; }
+.registro-medicamentos .rm-catalogo-modal footer button { margin: 0; }
+.registro-medicamentos .rm-catalogo-modal footer button[type="button"] { background: #fff; color: #315d7c; border: 1px solid #bed5e5; box-shadow: none; }

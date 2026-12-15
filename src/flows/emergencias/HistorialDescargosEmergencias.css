@@ -10,3 +10,22 @@
 .em-historial-descargos small { display: block; margin-top: 4px; color: #718b9d; }
 .em-historial-descargos .em-descargos-vacio { height: 130px; text-align: center; }
 .em-descargos-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.em-descargos-exportar { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px; border: 1px solid #078fbd; border-radius: 9px; color: #fff; background: linear-gradient(110deg, #078ab7, #12abc2); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px rgb(8 139 183 / 18%); }
+.em-descargos-exportar:hover { filter: brightness(.96); transform: translateY(-1px); }
+.em-descargos-reporte-modal { width: min(520px, calc(100vw - 32px)); padding: 0; border: 1px solid #c5e0eb; border-radius: 16px; box-shadow: 0 24px 80px rgb(18 63 88 / 30%); }
+.em-descargos-reporte-modal::backdrop { background: rgb(18 53 76 / 48%); backdrop-filter: blur(2px); }
+.em-descargos-reporte-modal form { margin: 0; }
+.em-descargos-reporte-modal header, .em-descargos-reporte-modal footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; background: #f3fbfe; }
+.em-descargos-reporte-modal header { border-bottom: 1px solid #d7e9f0; }
+.em-descargos-reporte-modal header h3 { margin: 0; color: #174f70; font-size: 19px; }
+.em-descargos-reporte-modal header span { color: #638398; font-size: 12px; }
+.em-descargos-reporte-modal header button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #c9e0ea; border-radius: 9px; color: #48738a; background: #fff; cursor: pointer; }
+.em-descargos-reporte-cuerpo { display: grid; gap: 18px; padding: 24px 22px; }
+.em-descargos-reporte-cuerpo label { display: grid; gap: 7px; color: #406782; font-size: 12px; font-weight: 700; }
+.em-descargos-reporte-cuerpo select, .em-descargos-reporte-cuerpo input { min-height: 42px; padding: 8px 11px; border: 1px solid #c5deea; border-radius: 8px; color: #244e68; background: #fff; font: inherit; }
+.em-descargos-reporte-fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.em-descargos-reporte-cuerpo p { margin: 0; padding: 11px 13px; border-left: 3px solid #f0a263; border-radius: 0 8px 8px 0; color: #5d788b; background: #fff5e9; font-size: 12px; }
+.em-descargos-reporte-modal footer { justify-content: flex-end; border-top: 1px solid #d7e9f0; background: #fbfdfe; }
+.em-descargos-reporte-modal footer button { min-height: 40px; padding: 8px 15px; border: 1px solid #c5deea; border-radius: 8px; color: #416b82; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.em-descargos-reporte-modal footer .em-primario { border-color: #078fbd; color: #fff; background: linear-gradient(110deg, #078ab7, #12abc2); }
+@media (max-width: 650px) { .em-descargos-reporte-fechas { grid-template-columns: 1fr; } .em-descargos-exportar { width: 100%; justify-content: center; } }

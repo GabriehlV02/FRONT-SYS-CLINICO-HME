@@ -96,10 +96,6 @@ export function UnidadesMedidaView({
   return (
     <section className="unidades-vitales">
       <header>
-        <div>
-          <h2>Unidades de medida</h2>
-          <p>Registra las unidades y abreviaturas para los signos vitales.</p>
-        </div>
         <button
           type="button"
           onClick={() => {
@@ -109,6 +105,14 @@ export function UnidadesMedidaView({
         >
           {abierto ? "Cerrar" : "+ Nueva unidad"}
         </button>
+      <label className="unidades-vitales-busqueda">
+        <span>Buscar unidad</span>
+        <input
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Buscar por nombre o abreviatura"
+        />
+      </label>
       </header>
       {abierto && (
         <form className="unidades-vitales-form" onSubmit={guardar}>
@@ -147,14 +151,7 @@ export function UnidadesMedidaView({
           {mensaje}
         </p>
       )}
-      <label className="unidades-vitales-busqueda">
-        <span>Buscar unidad</span>
-        <input
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar por nombre o abreviatura"
-        />
-      </label>
+
       <div className="unidades-vitales-tabla">
         <table>
           <thead>

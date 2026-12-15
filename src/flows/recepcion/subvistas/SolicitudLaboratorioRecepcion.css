@@ -3,6 +3,42 @@
   gap: 16px;
   color: #071831;
 }
+
+/* Colores y jerarquia de la solicitud de laboratorio. */
+.recepcion-lab-modal .recepcion-lab {
+  background: radial-gradient(ellipse at top right, #e7f6fc, transparent 55%), #f7fafc;
+  gap: 18px;
+}
+.recepcion-lab .recepcion-lab-cabecera {
+  margin-top: 0;
+  padding: 22px;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #14517d, #087fac 65%, #10a4b5);
+  box-shadow: 0 8px 22px #086b8b20;
+}
+.recepcion-lab .recepcion-lab-cabecera h2 { color: #fff; font-size: 24px; letter-spacing: -.025em; }
+.recepcion-lab .recepcion-lab-cabecera p { color: #e1f5ff; font-size: 14px; line-height: 1.5; }
+.recepcion-lab .recepcion-lab-cabecera > div > span { width: 52px; height: 52px; color: #fff; background: #ffffff26; border: 1px solid #ffffff50; border-radius: 14px; }
+.recepcion-lab .recepcion-lab-cabecera .lab-boton { color: #fff; background: #ffffff18; border-color: #ffffff60; }
+.recepcion-lab .recepcion-lab-cabecera .lab-boton:hover { background: #ffffff30; }
+.recepcion-lab .recepcion-lab-local { padding: 12px 16px; border: 1px solid #bfe5e7; border-left: 4px solid #16a2a5; border-radius: 10px; background: #edfafa; color: #28677b; line-height: 1.5; }
+.recepcion-lab :is(.recepcion-lab-paciente, .recepcion-lab-examenes, .recepcion-lab-resumen) { border-radius: 14px; border-color: #cce0ec; box-shadow: 0 5px 18px #1a537b08; }
+.recepcion-lab :is(.recepcion-lab-paciente, .recepcion-lab-examenes) > header { background: linear-gradient(100deg, #eaf5fc, #f7fcff); border-radius: 14px 14px 0 0; border-bottom-color: #d4e7f2; }
+.recepcion-lab .recepcion-lab-paciente > header { border-left: 4px solid #159dba; }
+.recepcion-lab .recepcion-lab-examenes > header { border-left: 4px solid #4878d0; }
+.recepcion-lab .recepcion-lab-resumen { border-top: 4px solid #159daa; background: linear-gradient(180deg, #f0fbfc, #fff 65%); }
+.recepcion-lab .recepcion-lab-resumen > header { background: #e4f6f8; }
+.recepcion-lab .recepcion-lab-resumen > header h3 { color: #116b7b; }
+.recepcion-lab :is(input, select, textarea) { border-radius: 9px; }
+.recepcion-lab :is(input, select, textarea):focus-visible { outline: 3px solid #10a2bd35; outline-offset: 2px; border-color: #089bb5; }
+.recepcion-lab .recepcion-lab-vacio { margin: 16px; border: 1px dashed #c3dcec; border-radius: 12px; background: #f6fbff; }
+.recepcion-lab .recepcion-lab-vacio > svg { color: #3192bb; }
+.recepcion-lab .recepcion-lab-generar { background: linear-gradient(110deg, #087fb1, #11a5b5); color: #fff; border: 0; min-height: 46px; border-radius: 10px; box-shadow: 0 5px 12px #078cb321; }
+.recepcion-lab .recepcion-lab-generar:disabled { opacity: .5; box-shadow: none; }
+@media (max-width: 600px) {
+  .recepcion-lab .recepcion-lab-cabecera { padding: 16px; flex-wrap: wrap; }
+  .recepcion-lab .recepcion-lab-cabecera h2 { font-size: 20px; }
+}
 .recepcion-lab-cabecera {
   display: flex;
   align-items: center;

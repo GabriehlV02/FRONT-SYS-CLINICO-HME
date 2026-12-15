@@ -4,6 +4,7 @@ import { HorizontalSubvistaNav } from '../../ui/components/HorizontalSubvistaNav
 import InventariosServicios from './InventariosServicios';
 import InsumosServicios from './InsumosServicios';
 import HistorialServicios from './HistorialServicios';
+import './EnfermeriaAdministradoraView.css';
 
 const InventarioMateriales = lazy(() => import('../quirofano/EsterilizacionView').then(modulo => ({ default: modulo.EsterilizacionView })));
 

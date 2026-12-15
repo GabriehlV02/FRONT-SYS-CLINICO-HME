@@ -166,7 +166,6 @@ export default function ImagenologoView() {
 
   return (
     <main className="imagenologo-vista">
-      <header className="imagenologo-presentacion"><h2>Estudios asignados</h2><p>Consulta los estudios que te asignaron y carga el informe correspondiente. Los informes guardados pasan a la pestaña Informados.</p></header>
       <nav className="imagenologo-subvistas" aria-label="Informes de imagenología" role="tablist">
         {(["pendientes", "realizados"] as const).map((vista) => (
           <button

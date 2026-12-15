@@ -1,3 +1,8 @@
+.sistema-app .unidades-vitales > header { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 16px; }
+.sistema-app .unidades-vitales > header > button { flex: 0 0 auto; }
+.sistema-app .unidades-vitales > header .unidades-vitales-busqueda { display: flex; flex: 1 1 300px; align-items: center; gap: 10px; margin: 0; max-width: 650px; }
+.sistema-app .unidades-vitales > header .unidades-vitales-busqueda span { white-space: nowrap; }
+.sistema-app .unidades-vitales > header .unidades-vitales-busqueda input { flex: 1; min-width: 0; }
 .unidades-vitales {
   margin-top: 24px;
   padding: 22px;

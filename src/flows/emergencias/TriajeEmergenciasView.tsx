@@ -3126,6 +3126,7 @@ export function TriajeEmergenciasView({
                         <small>{almacenProcedimientos ? `Almacén: ${almacenProcedimientos.nombre}` : "Selecciona un almacén para registrar consumos."}</small>
                         <div className="em-tratamiento-resultados-unificados">
                         <InsumosEnfermeriaPanel
+                          pacienteSolicitud={nombrePaciente(cuenta)}
                           requerirMotivoUso
                           ocultarTitulo
                           busquedaExterna={buscarTratamiento}

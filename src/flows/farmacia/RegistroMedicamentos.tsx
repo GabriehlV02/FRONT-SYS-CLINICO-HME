@@ -15,16 +15,23 @@ async function consultar<T>(path: string, body?: object): Promise<T> {
   return data;
 }
 
-export function RegistroMedicamentos() {
+export function RegistroMedicamentos({ onOcupado, onRegistrado }: { onOcupado?: (ocupado: boolean) => void; onRegistrado?: () => void } = {}) {
   const [op, setOp] = useState<Opciones | null>(null);
   const [intento, setIntento] = useState(0);
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  useEffect(() => { onOcupado?.(ocupado); }, [ocupado, onOcupado]);
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
+  const modalCatalogo = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (catalogo && !modalCatalogo.current?.open) modalCatalogo.current?.showModal();
+    if (!catalogo && modalCatalogo.current?.open) modalCatalogo.current.close();
+  }, [catalogo]);
   const [nombreCatalogo, setNombreCatalogo] = useState("");
   const [presentacion, setPresentacion] = useState("");
   const [componentes, setComponentes] = useState([fila()]);
+  const [familia, setFamilia] = useState("");
   const [destino, setDestino] = useState(0);
   const solicitud = useRef({ datos: "", id: "" });
   const bloqueo = useRef(false);
@@ -37,8 +44,8 @@ export function RegistroMedicamentos() {
 
   const cambiar = (i: number, campo: keyof ReturnType<typeof fila>, valor: string) =>
     setComponentes(cs => cs.map((c, n) => n === i ? { ...c, [campo]: valor } : c));
-  function abrir(tipo: Catalogo, i = 0) {
-    setError(""); setAviso(""); setCatalogo(tipo); setDestino(i); setNombreCatalogo("");
+  function abrir(tipo: Catalogo) {
+    setError(""); setAviso(""); setCatalogo(tipo); setNombreCatalogo("");
   }
   async function guardarCatalogo(e: FormEvent) {
     e.preventDefault();
@@ -48,7 +55,7 @@ export function RegistroMedicamentos() {
       const nuevo = await consultar<Opcion>("/catalogos/" + catalogo, { nombre: nombreCatalogo.trim() });
       setOp(actual => actual && { ...actual, [catalogo]: [...actual[catalogo], nuevo].sort((a,b) => a.nombre.localeCompare(b.nombre)) });
       if (catalogo === "presentaciones") setPresentacion(String(nuevo.id));
-      else cambiar(destino, "familia", String(nuevo.id));
+      else setFamilia(String(nuevo.id));
       setCatalogo(null);
     } catch (e) { setError((e as Error).message); }
     finally { bloqueo.current = false; setOcupado(false); }
@@ -60,14 +67,15 @@ export function RegistroMedicamentos() {
     const d = Object.fromEntries(new FormData(form));
     const [anio, mes] = String(d.vence).split("-").map(Number);
     const vence = new Date(Date.UTC(anio, mes, 0)).toISOString().slice(0, 10);
-    const cuerpo = { ...d, vence, componentes, presentacion };
+    const cuerpo = { ...d, vence, componentes: componentes.map(c => ({ ...c, familia })), presentacion };
     const datos = JSON.stringify(cuerpo);
     bloqueo.current = true; setOcupado(true); setError(""); setAviso("");
     try {
       if (solicitud.current.datos !== datos) solicitud.current = { datos, id: crypto.randomUUID() };
       const r = await consultar<{ ingreso_id: number }>("", { ...cuerpo, solicitud: solicitud.current.id });
       setAviso("Medicamento registrado. Ingreso de inventario N.º " + r.ingreso_id);
-      solicitud.current = { datos: "", id: "" }; form.reset(); setPresentacion(""); setComponentes([fila()]);
+      solicitud.current = { datos: "", id: "" }; form.reset(); setPresentacion(""); setFamilia(""); setComponentes([fila()]);
+      onRegistrado?.();
     } catch (e) { setError((e as Error).message); }
     finally { bloqueo.current = false; setOcupado(false); }
   }
@@ -77,34 +85,39 @@ export function RegistroMedicamentos() {
     {error && <p role="alert">{error}</p>}
     {aviso && <p role="status">{aviso}</p>}
     {!op ? error ? <button type="button" onClick={() => setIntento(n => n + 1)}>Reintentar</button> : <p>Cargando catálogos…</p> : <>
-      {catalogo && <form className="rm-catalogo" onSubmit={guardarCatalogo}>
-        <label>{catalogo === "familias" ? "Nueva familia" : "Nueva presentación"}<input autoFocus required maxLength={100} value={nombreCatalogo} onChange={e => setNombreCatalogo(e.target.value)} /></label>
-        <button disabled={ocupado}>Guardar</button><button disabled={ocupado} type="button" onClick={() => setCatalogo(null)}>Cancelar</button>
-      </form>}
-      <form onSubmit={guardar}><fieldset disabled={ocupado || !!catalogo}><legend>Identificación</legend><div className="rm-grid">
+      <dialog ref={modalCatalogo} className="rm-catalogo-modal" aria-labelledby="rm-catalogo-titulo" onCancel={e => { e.preventDefault(); if (!ocupado) setCatalogo(null); }}>
+        {catalogo && <form onSubmit={guardarCatalogo}>
+          <header><h3 id="rm-catalogo-titulo">{catalogo === "familias" ? "Nueva familia" : "Nueva presentación"}</h3><button type="button" aria-label="Cerrar" disabled={ocupado} onClick={() => setCatalogo(null)}>×</button></header>
+          <div className="rm-catalogo-cuerpo"><label>Nombre<input autoFocus required disabled={ocupado} maxLength={100} value={nombreCatalogo} onChange={e => setNombreCatalogo(e.target.value)} placeholder={catalogo === "familias" ? "Nombre de la familia" : "Nombre de la presentación"} /></label>{error && <p role="alert">{error}</p>}</div>
+          <footer><button disabled={ocupado} type="button" onClick={() => setCatalogo(null)}>Cancelar</button><button type="submit" disabled={ocupado || !nombreCatalogo.trim()}>{ocupado ? "Guardando…" : "Guardar"}</button></footer>
+        </form>}
+      </dialog>
+      <form onSubmit={guardar}><fieldset disabled={ocupado || !!catalogo}><legend>Identificación</legend><div className="rm-grid rm-identificacion">
         <label>Nombre comercial (ítem impuestos)<input name="nombre" required maxLength={150} /></label>
-        <label>Descripción impuestos<input name="descripcion" required maxLength={1000} /></label>
         <label>Genérico<input name="generico" required maxLength={150} /></label>
         <label>Laboratorio<input name="laboratorio" required maxLength={100} /></label>
-        <div><label>Presentación<select required value={presentacion} onChange={e => setPresentacion(e.target.value)}><option value="">Seleccionar</option>{opciones(op.presentaciones)}</select></label><button type="button" onClick={() => abrir("presentaciones")}>+ Nueva presentación</button></div>
         <label>Código de barras<input name="barras" maxLength={100} /></label>
+        <label>Descripción impuestos<input name="descripcion" required maxLength={1000} /></label>
+        <div><label>Presentación<select required value={presentacion} onChange={e => setPresentacion(e.target.value)}><option value="">Seleccionar</option>{opciones(op.presentaciones)}</select></label><button type="button" onClick={() => abrir("presentaciones")}>+ Nueva presentación</button></div>
+        <div className="rm-familia-identificacion"><label>Familia<select required value={familia} onChange={e => setFamilia(e.target.value)}><option value="">Seleccionar</option>{opciones(op.familias)}</select></label><button type="button" onClick={() => abrir("familias")}>+ Nueva familia</button></div>
       </div></fieldset>
-      <fieldset disabled={ocupado || !!catalogo}><legend>Familia y concentración</legend>
-        {componentes.map((c,i) => <div className="rm-fila" key={i}>
-          <div><label>Familia<select required value={c.familia} onChange={e => cambiar(i,"familia",e.target.value)}><option value="">Seleccionar</option>{opciones(op.familias)}</select></label><button type="button" onClick={() => abrir("familias",i)}>+ Nueva familia</button></div>
+      <fieldset disabled={ocupado || !!catalogo}><legend>Concentraciones</legend>
+        <div className="rm-concentraciones-cabecera"><span>{componentes.length} {componentes.length === 1 ? "concentración" : "concentraciones"}</span><button type="button" disabled={componentes.length >= 20} onClick={() => setComponentes(cs => [...cs,fila()])}>+ Agregar concentración</button></div>
+        {componentes.map((c,i) => <article className="rm-concentracion" key={i}>
+          <header><strong>Concentración {i + 1}</strong>{componentes.length > 1 && <button type="button" aria-label={"Quitar concentración " + (i+1)} onClick={() => setComponentes(cs => cs.filter((_,n) => n !== i))}>Quitar</button>}</header>
+          <div className="rm-fila">
           <label>Concentración<input required placeholder="Ej. 40/5" maxLength={40} value={c.valor} onChange={e => cambiar(i,"valor",e.target.value)} /></label>
           <label>Tipo de concentración<input required placeholder="Ej. mg/ml" maxLength={40} value={c.unidad} onChange={e => cambiar(i,"unidad",e.target.value)} /></label>
-          {componentes.length > 1 && <button type="button" aria-label={"Quitar fila " + (i+1)} onClick={() => setComponentes(cs => cs.filter((_,n) => n !== i))}>Quitar</button>}
-        </div>)}
-        <button type="button" disabled={componentes.length >= 20} onClick={() => setComponentes(cs => [...cs,fila()])}>+ Agregar concentración</button>
+          </div>
+        </article>)}
       </fieldset>
       <fieldset disabled={ocupado || !!catalogo}><legend>Lote y existencias iniciales</legend><div className="rm-grid">
-        <label>Almacén<select required name="almacen" defaultValue=""><option value="">Seleccionar</option>{opciones(op.almacenes)}</select></label>
         <label>Cantidad<input type="number" name="cantidad" required step="1" min="1" max="99999999" /></label>
         <label>Lote<input name="lote" required maxLength={80} /></label>
         <label>Mes de vencimiento<input type="month" name="vence" required min="1900-01" max="9999-12" /></label>
-        <label>Venta 1 (Bs)<input name="venta1" type="number" min="0" max="99999999" step="0.01" /></label>
-        <label>Venta 2 (Bs)<input name="venta2" type="number" min="0" max="99999999" step="0.01" /></label>
+        <label>Almacén<select required name="almacen" defaultValue=""><option value="">Seleccionar</option>{opciones(op.almacenes)}</select></label>
+        <label>Precio de venta 1 (Bs) *<input name="venta1" required type="number" min="0" max="99999999" step="0.01" /></label>
+        <label>Precio de venta 2 (Bs) · Opcional<input name="venta2" type="number" min="0" max="99999999" step="0.01" /></label>
       </div></fieldset>
       <footer><button disabled={ocupado || !!catalogo || !op.almacenes.length}>Registrar medicamento</button></footer>
       {!op.almacenes.length && <p role="alert">Se necesita un almacén activo habilitado para productos.</p>}

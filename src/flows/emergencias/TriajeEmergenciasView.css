@@ -22,6 +22,107 @@
   min-height: 34px;
   padding-block: 6px;
 }
+
+/* Subnavegación del almacén: secundaria, ligera y alineada al nuevo azul clínico. */
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 930px);
+  box-sizing: border-box;
+  padding: 7px;
+  border: 4px solid #cfe3ed;
+  border-radius: 30px;
+  background: #f7fbfd;
+  box-shadow: 0 8px 22px rgb(30 89 116 / 11%);
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 45px;
+  padding: 9px 22px;
+  border: 0;
+  border-radius: 14px;
+  color: #4b7186;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  transition: color .18s ease, background .18s ease;
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button:hover:not([aria-current="page"]) {
+  color: #087da8;
+  background: #edf7fb;
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(120deg, #078ab7, #12abc2);
+  border: 3px solid #079abd;
+  box-shadow: inset 0 0 0 3px #dff8ff, 0 5px 12px rgb(8 139 183 / 24%);
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button[aria-current="page"]::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: 7px;
+  left: 18px;
+  height: 4px;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 55%);
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button:focus-visible {
+  outline: 2px solid #0b9fc4;
+  outline-offset: 2px;
+}
+
+/* Diseño compacto de las subvistas del almacén. */
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas {
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #c9e1eb;
+  border-radius: 14px;
+  background: #f8fcfe;
+  box-shadow: 0 5px 16px rgb(30 89 116 / 9%);
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button {
+  flex: 0 1 auto;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #496d82;
+  background: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button:hover:not([aria-current="page"]) {
+  color: #087da8;
+  background: #eef9fc;
+  border-color: #c7e8f0;
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(110deg, #078ab7, #12abc2);
+  border-color: #078ab7;
+  box-shadow: 0 4px 10px rgb(8 139 183 / 22%);
+}
+.sistema-app .emergencias-vista > .triaje-almacen-subvistas > button[aria-current="page"]::after {
+  right: 14px;
+  bottom: 4px;
+  left: 14px;
+  height: 3px;
+  background: #fff;
+  box-shadow: none;
+}
+@media (max-width: 650px) {
+  .sistema-app .emergencias-vista > .triaje-almacen-subvistas { width: 100%; overflow-x: auto; }
+  .sistema-app .emergencias-vista > .triaje-almacen-subvistas > button { flex: 0 0 auto; }
+}
 .sistema-app .em-inventario-general > .em-insumos-almacen {
   min-height: 0;
   padding: 12px;

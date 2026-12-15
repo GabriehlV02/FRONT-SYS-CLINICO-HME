@@ -107,10 +107,6 @@ export default function AgendaImagenologiaView() {
         <div>
           <span>AGENDA DIAGNÓSTICA</span>
           <h2>Atención y carga de estudios</h2>
-          <p>
-            Identifica la modalidad, el protocolo y la preparación antes de
-            iniciar cada toma. Carga el estudio y asigna al médico que elaborará su informe aquí.
-          </p>
         </div>
         <div
           className="agenda-imagenologia-resumen"

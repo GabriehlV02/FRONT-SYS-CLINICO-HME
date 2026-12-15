@@ -42,3 +42,54 @@
 .subvistas-carrusel > nav > button {
   flex-shrink: 0;
 }
+
+/* Tratamiento visual común para las barras horizontales clínicas. */
+.subvistas-carrusel > nav.recepcion-subvistas,
+.subvistas-carrusel > nav.consultorio-subvistas,
+.subvistas-carrusel > nav.imagenologia-subvistas,
+.subvistas-carrusel > nav.subvistas-nav {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  padding: 4px !important;
+  border: 1px solid #c9e1eb !important;
+  border-radius: 14px !important;
+  background: #f8fcfe !important;
+  box-shadow: 0 5px 16px rgb(30 89 116 / 9%) !important;
+}
+.subvistas-carrusel > nav.recepcion-subvistas > button,
+.subvistas-carrusel > nav.consultorio-subvistas > button,
+.subvistas-carrusel > nav.imagenologia-subvistas > button,
+.subvistas-carrusel > nav.subvistas-nav > button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: max-content !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 8px 15px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  color: #496d82 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+}
+.subvistas-carrusel > nav.recepcion-subvistas > button.activo,
+.subvistas-carrusel > nav.consultorio-subvistas > button.activo,
+.subvistas-carrusel > nav.imagenologia-subvistas > button.activo,
+.subvistas-carrusel > nav.subvistas-nav > button.activo {
+  color: #fff !important;
+  border-color: #078fbd !important;
+  background: linear-gradient(110deg, #078ab7, #12abc2) !important;
+  box-shadow: 0 4px 10px rgb(8 139 183 / 22%) !important;
+}
+.subvistas-carrusel > nav.recepcion-subvistas > button:hover:not(.activo),
+.subvistas-carrusel > nav.consultorio-subvistas > button:hover:not(.activo),
+.subvistas-carrusel > nav.imagenologia-subvistas > button:hover:not(.activo),
+.subvistas-carrusel > nav.subvistas-nav > button:hover:not(.activo) {
+  color: #087da8 !important;
+  background: #eef9fc !important;
+  border-color: #c7e8f0 !important;
+}

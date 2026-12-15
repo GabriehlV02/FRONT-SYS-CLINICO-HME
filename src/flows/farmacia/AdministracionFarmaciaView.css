@@ -1,6 +1,64 @@
 .farmacia-admin-almacen.cocina-subvista {
   margin-inline: 0;
 }
+.farmacia-ver-item { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border: 1px solid #afd3e6; border-radius: 8px; background: #eaf5fc; color: #116e99; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.farmacia-detalle-item { width: min(900px,calc(100vw - 32px)); }
+.farmacia-detalle-cuerpo { padding: 24px; display: grid; gap: 20px; background: #f5f8fb; font: 14px 'Segoe UI',Arial,sans-serif; }
+.farmacia-detalle-cuerpo section { padding: 18px; border: 1px solid #d8e5ee; border-radius: 12px; background: #fff; }
+.farmacia-detalle-cuerpo h3 { margin: 0 0 16px; color: #1b6488; font-size: 16px; }
+.farmacia-detalle-cuerpo dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 0; }
+.farmacia-detalle-cuerpo dt { color: #6a8194; font-size: 12px; margin-bottom: 6px; }
+.farmacia-detalle-cuerpo dd { margin: 0; color: #234d6b; font-weight: 600; overflow-wrap: anywhere; }
+.farmacia-detalle-stock { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px; border: 1px solid #b9deea; border-radius: 12px; background: #eaf7fc; color: #167ca3; }
+.farmacia-detalle-stock strong { display: block; margin-top: 5px; font-size: 23px; }
+@media(max-width:560px) { .farmacia-detalle-cuerpo dl { grid-template-columns: 1fr; } }
+.farmacia-registro-modal { box-sizing: border-box; width: min(1400px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); padding: 0; border: 1px solid #c6dfeb; border-radius: 18px; background: #fff; color: #204f70; box-shadow: 0 24px 80px #143f5a50; overflow: auto; }
+.farmacia-registro-modal::backdrop { background: #163a5680; backdrop-filter: blur(3px); }
+.farmacia-registro-modal-cabecera { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: #edf7fc; border-bottom: 1px solid #cce1ee; }
+.farmacia-registro-modal-cabecera h2 { margin: 0; font: 700 21px 'Segoe UI',Arial,sans-serif; }
+.farmacia-registro-modal-cabecera button { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #bdd8e8; border-radius: 9px; background: #fff; color: #236182; cursor: pointer; }
+.farmacia-registro-modal .registro-medicamentos { border: 0; border-radius: 0; }
+.farmacia-registro-modal .registro-medicamentos > header { display: none; }
+.farmacia-registro-modal { border: 1px solid #c4dce9; outline: none; border-radius: 20px; scrollbar-width: thin; scrollbar-color: #a5c5d7 #f4f8fb; }
+.farmacia-registro-modal .farmacia-registro-modal-cabecera { padding: 20px 26px; background: linear-gradient(110deg, #17537d, #087fa6); color: #fff; border-bottom: 0; }
+.farmacia-registro-modal .farmacia-registro-modal-cabecera h2 { color: #fff; font-size: 23px; letter-spacing: -.02em; }
+.farmacia-registro-modal .farmacia-registro-modal-cabecera button { color: #fff; background: #ffffff20; border-color: #ffffff60; border-radius: 11px; }
+.farmacia-registro-modal .registro-medicamentos { padding: 24px; background: #f5f8fb; font-family: 'Segoe UI',Arial,sans-serif; }
+.farmacia-registro-modal .registro-medicamentos fieldset { margin-bottom: 20px; padding: 18px; border: 1px solid #d5e2ed; border-radius: 13px; background: #fff; box-shadow: 0 3px 12px #173d6005; }
+.farmacia-registro-modal .registro-medicamentos legend { padding: 6px 12px; border: 1px solid #d2e5f1; border-radius: 7px; background: #ebf5fc; color: #1b5c83; font-size: 14px; font-weight: 700; }
+.farmacia-registro-modal .registro-medicamentos .rm-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; align-items: start; }
+.farmacia-registro-modal .registro-medicamentos .rm-grid.rm-identificacion { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.farmacia-registro-modal .registro-medicamentos .rm-identificacion > :nth-child(5),
+.farmacia-registro-modal .registro-medicamentos .rm-identificacion > :nth-child(6) { grid-column: auto; }
+.farmacia-registro-modal .registro-medicamentos .rm-identificacion > :nth-child(7) { grid-column: auto; }
+@media(max-width:900px) {
+  .farmacia-registro-modal .registro-medicamentos .rm-grid.rm-identificacion { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .farmacia-registro-modal .registro-medicamentos .rm-identificacion > :nth-child(n) { grid-column: auto; }
+}
+@media(max-width:560px) { .farmacia-registro-modal .registro-medicamentos .rm-grid.rm-identificacion { grid-template-columns: minmax(0,1fr); } }
+.farmacia-registro-modal .registro-medicamentos .rm-fila { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; padding-bottom: 14px; border-bottom: 1px solid #edf1f5; }
+.farmacia-registro-modal .registro-medicamentos label { color: #35556e; font-size: 13px; gap: 8px; line-height: 1.4; }
+.farmacia-registro-modal .registro-medicamentos :is(input,select) { height: 44px; min-height: 44px; padding: 10px 12px; border: 1px solid #bed3e2; border-radius: 9px; font: 400 14px/1.4 'Segoe UI',Arial,sans-serif; color: #24445f; background: #fcfdff; }
+.farmacia-registro-modal .registro-medicamentos :is(input,select):focus-visible { outline: 3px solid #1687b523; outline-offset: 1px; border-color: #1687b5; background: #fff; }
+.farmacia-registro-modal .registro-medicamentos button { min-height: 36px; padding: 8px 12px; margin-top: 8px; border-radius: 8px; font: 500 13px/1.4 'Segoe UI',Arial,sans-serif; color: #12678c; background: #edf6fc; border-color: #c1dceb; }
+.farmacia-registro-modal .registro-medicamentos button:hover:not(:disabled) { background: #dfedf8; border-color: #8fbed8; }
+.farmacia-registro-modal .registro-medicamentos footer { padding-top: 8px; }
+.farmacia-registro-modal .registro-medicamentos footer button { min-height: 46px; margin-top: 0; padding: 12px 24px; background: linear-gradient(110deg, #12628f, #078dac); color: #fff; border: 0; border-radius: 10px; font-size: 14px; font-weight: 700; box-shadow: 0 4px 12px #12628f25; }
+.farmacia-registro-modal .registro-medicamentos footer button:hover:not(:disabled) { background: #146d98; }
+.farmacia-registro-modal .registro-medicamentos [role="status"] { padding: 12px 15px; border: 1px solid #bcdcd1; border-radius: 9px; background: #eef8f3; }
+.farmacia-registro-modal .registro-medicamentos [role="alert"] { padding: 12px 15px; border: 1px solid #ebcbd0; border-radius: 9px; background: #fff4f5; }
+@media(max-width:900px) { .farmacia-registro-modal .registro-medicamentos :is(.rm-grid,.rm-fila) { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:560px) { .farmacia-registro-modal { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); } .farmacia-registro-modal .registro-medicamentos { padding: 14px; } .farmacia-registro-modal .registro-medicamentos :is(.rm-grid,.rm-fila) { grid-template-columns: minmax(0,1fr); } }
+@media (min-width: 1500px) {
+  .sistema-app .farmacia-admin-vista:has(.farmacia-admin-almacen) { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(480px, 1fr); align-items: center; gap: 12px; }
+  .sistema-app .farmacia-admin-vista:has(.farmacia-admin-almacen) > .cocina-subvista-cabecera { grid-column: 1; margin: 0; min-width: 0; }
+  .sistema-app .farmacia-admin-vista:has(.farmacia-admin-almacen) > .farmacia-admin-almacen { display: contents; }
+  .sistema-app .farmacia-admin-vista .farmacia-admin-almacen-filtros { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; margin: 0; align-items: center; }
+  .sistema-app .farmacia-admin-vista .farmacia-admin-sucursal { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .sistema-app .farmacia-admin-vista .farmacia-admin-sucursal select { min-width: 0; }
+  .sistema-app .farmacia-admin-vista .farmacia-almacenes-combo { min-width: 0; align-self: center; }
+  .sistema-app .farmacia-admin-vista .farmacia-admin-almacen > :not(.farmacia-admin-almacen-filtros) { grid-column: 1 / -1; }
+}
 .farmacia-admin-almacen-tabla th:first-child,
 .farmacia-admin-almacen-tabla td:first-child {
   padding-left: 0;
@@ -30,6 +88,17 @@
   background: #fff;
   font: inherit;
 }
+.farmacia-almacenes-combo { position: relative; flex: 1; min-width: 220px; align-self: end; }
+.farmacia-almacenes-combo > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 13px; box-sizing: border-box; border: 1px solid #bdd8e8; border-radius: 9px; background: #fff; color: #285875; font: 500 14px/1.4 'Segoe UI',Arial,sans-serif; cursor: pointer; list-style: none; }
+.farmacia-almacenes-combo > summary::-webkit-details-marker { display: none; }
+.farmacia-almacenes-combo[open] > summary { border-color: #0787b3; box-shadow: 0 0 0 3px #0787b318; }
+.farmacia-almacenes-combo > .farmacia-admin-almacenes { position: absolute; z-index: 50; top: calc(100% + 6px); left: 0; right: 0; min-width: 240px; max-height: 300px; overflow: auto; margin: 0; padding: 12px; border: 1px solid #c6dfeb; border-radius: 12px; background: #fff; box-shadow: 0 12px 30px #163d6026; }
+.farmacia-almacenes-combo .farmacia-admin-almacenes legend { padding: 0 5px; font-size: 12px; }
+.farmacia-almacenes-combo .farmacia-admin-almacenes-lista { display: grid; gap: 4px; }
+.farmacia-almacenes-combo .farmacia-admin-almacenes-lista label { padding: 10px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+.farmacia-almacenes-combo .farmacia-admin-almacenes-lista label:has(input:checked) { color: #086e98; background: #eaf6fc; }
+.farmacia-almacenes-combo input[type="checkbox"] { accent-color: #0787b3; width: 17px; height: 17px; }
+.farmacia-almacenes-combo summary:focus-visible { outline: 2px solid #0787b3; outline-offset: 2px; }
 .farmacia-admin-almacenes {
   min-width: 0;
   margin: 0;
@@ -96,12 +165,24 @@
   width: 100%;
   overflow-x: auto;
 }
+.sistema-app .farmacia-admin-vista .farmacia-admin-existencias-filtros:has(.farmacia-registrar-item) { grid-template-columns: minmax(0,1.7fr) minmax(260px,1fr) auto; }
+.sistema-app .farmacia-admin-vista .farmacia-registrar-item { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 17px; border: 1px solid #0785ad; border-radius: 9px; color: #fff; background: linear-gradient(110deg, #0786b2, #10a6bd); font: 650 14px/1.4 'Segoe UI',Arial,sans-serif; white-space: nowrap; cursor: pointer; box-shadow: 0 4px 10px #0786b21a; }
+.sistema-app .farmacia-admin-vista .farmacia-registrar-item:hover { background: #087fa7; }
+@media(max-width:800px) { .sistema-app .farmacia-admin-vista .farmacia-admin-existencias-filtros:has(.farmacia-registrar-item) { grid-template-columns: minmax(0,1fr); } }
 .farmacia-admin-existencias-filtros {
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(190px, .55fr);
   gap: 12px;
   margin: 0 0 12px;
 }
+.sistema-app .farmacia-admin-vista .farmacia-admin-existencias-filtros { align-items: center; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 14px; padding: 12px; border: 1px solid #dce7ef; border-radius: 12px; background: #f4f8fb; }
+.sistema-app .farmacia-admin-vista .farmacia-admin-existencias-filtros > label { margin: 0; min-width: 0; }
+.sistema-app .farmacia-admin-vista .farmacia-admin-existencias-busqueda { box-sizing: border-box; height: 46px; min-height: 46px; padding: 0 14px; gap: 10px; border-radius: 9px; }
+.sistema-app .farmacia-admin-vista .farmacia-admin-existencias-filtros > label:not(.farmacia-admin-existencias-busqueda) { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; }
+.sistema-app .farmacia-admin-vista .farmacia-admin-existencias-filtros select { flex: 1; box-sizing: border-box; height: 46px; min-height: 46px; border-radius: 9px; padding-inline: 12px; font-size: 14px; font-weight: 400; }
+.sistema-app .farmacia-admin-vista .farmacia-admin-existencias-busqueda input { height: 42px; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: 14px; font-weight: 400; }
+.sistema-app .farmacia-admin-vista .farmacia-admin-existencias-busqueda:focus-within { border-color: #1687b5; box-shadow: 0 0 0 3px #1687b518; }
+@media(max-width:800px) { .sistema-app .farmacia-admin-vista .farmacia-admin-existencias-filtros { grid-template-columns: minmax(0,1fr); } }
 .farmacia-admin-existencias-filtros > label:not(.farmacia-admin-existencias-busqueda) {
   display: grid;
   gap: 6px;

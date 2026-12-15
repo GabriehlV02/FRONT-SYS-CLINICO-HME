@@ -23,6 +23,29 @@
 .em-exportar-turno footer > span { margin-right:auto; color:#7590a3; font-size:11px; }
 .em-exportar-turno .em-exportar-generar { background:#0786b5; border-color:#0786b5; color:#fff; }
 .em-exportar-turno .em-exportar-generar:hover:not(:disabled) { background:#066f99; }
+.em-exportar-turno { width: min(680px, calc(100vw - 28px)); border-radius: 22px; border-color: #b9dce7; }
+.em-exportar-turno header { padding: 25px 26px; background: linear-gradient(115deg, #155479, #0787aa 70%, #10a5b3); border-bottom: 0; }
+.em-exportar-turno header span { display: inline-block; padding: 5px 9px; border: 1px solid #ffffff40; border-radius: 6px; color: #e4f8ff; background: #ffffff12; }
+.em-exportar-turno header h2 { margin-top: 10px; font-size: 25px; color: #fff; letter-spacing: -.025em; }
+.em-exportar-turno header .em-exportar-cerrar { color: #fff; background: #ffffff20; border-color: #ffffff50; border-radius: 11px; }
+.em-exportar-turno header .em-exportar-cerrar:hover { background: #ffffff35; }
+.em-exportar-turno .em-exportar-cuerpo { padding: 26px; gap: 24px; background: linear-gradient(180deg, #f4faff, #fff 50%); }
+.em-exportar-turno legend { font-size: 13px; color: #235672; font-weight: 700; margin-bottom: 12px; }
+.em-exportar-turno .em-exportar-modo label { min-height: 82px; padding: 17px; border-radius: 13px; box-shadow: 0 3px 10px #164d7005; }
+.em-exportar-turno .em-exportar-modo strong { font-size: 14px; }
+.em-exportar-turno .em-exportar-modo small { font-size: 12px; }
+.em-exportar-turno label.seleccionado { border-color: #20a4bc; background: linear-gradient(110deg, #e7f8fc, #f0fbfb); box-shadow: inset 0 0 0 1px #20a4bc20, 0 3px 10px #087f9b08; }
+.em-exportar-turno .em-exportar-hojas label { padding: 15px; border-radius: 11px; min-height: 50px; font-size: 13px; }
+.em-exportar-turno :is(.em-exportar-hojas, .em-exportar-modo) label:hover { border-color: #0b9eb7; background: #eaf8fc; }
+.em-exportar-turno input:is([type=radio],[type=checkbox]) { width: 19px; height: 19px; accent-color: #079bab; }
+.em-exportar-turno .em-exportar-fechas { padding: 16px; border: 1px solid #dbe8f1; border-radius: 13px; background: #f5f9fc; }
+.em-exportar-turno .em-exportar-fechas legend { margin-bottom: 0; padding-inline: 6px; }
+.em-exportar-turno .em-exportar-fechas label { font-size: 12px; color: #456b83; }
+.em-exportar-turno .em-exportar-fechas input { background: #fff; min-height: 46px; border-radius: 9px; font-size: 13px; }
+.em-exportar-turno footer { padding: 18px 26px; background: #f4f9fc; }
+.em-exportar-turno footer > span { padding: 7px 11px; border-radius: 20px; background: #e2f2f6; color: #1b7188; font-size: 12px; font-weight: 600; }
+.em-exportar-turno footer button { min-height: 44px; border-radius: 10px; padding-inline: 17px; font-size: 13px; }
+.em-exportar-turno .em-exportar-generar { background: linear-gradient(110deg, #0787b1, #0aa6b4); border-color: #078faa; box-shadow: 0 4px 12px #078aaa25; }
 .em-exportar-aviso,.em-exportar-error { margin:0; padding:11px 13px; border-radius:8px; font-size:12px; line-height:1.5; background:#fff7e8; color:#916827; }
 .em-exportar-error { background:#fff1f3; color:#a53e53; }
 .em-exportar-listo { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px; border:1px solid #bbdfce; border-radius:8px; color:#23755c; background:#effaf4; text-decoration:none; font-size:12px; font-weight:600; }

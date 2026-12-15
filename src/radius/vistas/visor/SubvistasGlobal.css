@@ -354,3 +354,149 @@
 .triaje-almacen-acciones:empty { display: none; }
 .triaje-almacen-acciones .em-insumos-actualizar { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 9px 15px; border: 1px solid #bbd9e9; border-radius: 9px; color: #26769d; background: #eaf5fc; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 .triaje-almacen-acciones .em-insumos-actualizar:disabled { opacity: .55; cursor: default; }
+
+/* Lenguaje compacto común para subvistas y sub-subvistas de todos los módulos. */
+.sistema-app :is(
+  .consultorio-subvistas,
+  .cocina-tabs,
+  .cocina-internacion-subvistas,
+  .farmacia-ia-subvistas,
+  .internacion-subvistas,
+  .internacion-subvistas-tabs,
+  .enfermeria-paciente-subvistas,
+  .mvi-subvistas,
+  .mvi-subsubvistas,
+  .mve-subvistas,
+  .mve-subsubvistas,
+  .medico-q-subvistas,
+  .enfermeria-q-subvistas,
+  .enfermeria-q-subsubvistas,
+  .instrumentista-subsubvistas,
+  .anestesia-subvistas,
+  .est-subvistas,
+  .dos-subvistas,
+  .tres-subvistas,
+  .cuatro-subvistas,
+  .recepcion-subvistas,
+  .config-pestanas,
+  .consulta-secciones,
+  .em-subvistas,
+  .triaje-almacen-subvistas
+) {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border: 1px solid #c9e1eb !important;
+  border-radius: 14px !important;
+  background: #f8fcfe !important;
+  box-shadow: 0 5px 16px rgb(30 89 116 / 9%) !important;
+  overflow-x: auto !important;
+}
+.sistema-app :is(
+  .consultorio-subvistas,
+  .cocina-tabs,
+  .cocina-internacion-subvistas,
+  .farmacia-ia-subvistas,
+  .internacion-subvistas,
+  .internacion-subvistas-tabs,
+  .mvi-subvistas,
+  .mvi-subsubvistas,
+  .mve-subvistas,
+  .mve-subsubvistas,
+  .medico-q-subvistas,
+  .enfermeria-q-subvistas,
+  .enfermeria-q-subsubvistas,
+  .instrumentista-subsubvistas,
+  .anestesia-subvistas,
+  .est-subvistas,
+  .dos-subvistas,
+  .tres-subvistas,
+  .cuatro-subvistas,
+  .recepcion-subvistas,
+  .config-pestanas,
+  .consulta-secciones,
+  .em-subvistas,
+  .triaje-almacen-subvistas
+) > button {
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 8px 15px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  color: #496d82 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+.sistema-app :is(
+  .consultorio-subvistas,
+  .cocina-tabs,
+  .cocina-internacion-subvistas,
+  .farmacia-ia-subvistas,
+  .internacion-subvistas,
+  .internacion-subvistas-tabs,
+  .mvi-subvistas,
+  .mvi-subsubvistas,
+  .mve-subvistas,
+  .mve-subsubvistas,
+  .medico-q-subvistas,
+  .enfermeria-q-subvistas,
+  .enfermeria-q-subsubvistas,
+  .instrumentista-subsubvistas,
+  .anestesia-subvistas,
+  .est-subvistas,
+  .dos-subvistas,
+  .tres-subvistas,
+  .cuatro-subvistas,
+  .recepcion-subvistas,
+  .config-pestanas,
+  .consulta-secciones,
+  .em-subvistas,
+  .triaje-almacen-subvistas
+) > button:is(.activo, .activa, [aria-current="page"]) {
+  color: #fff !important;
+  border-color: #078fbd !important;
+  background: linear-gradient(110deg, #078ab7, #12abc2) !important;
+  box-shadow: 0 4px 10px rgb(8 139 183 / 22%) !important;
+}
+.sistema-app :is(
+  .consultorio-subvistas,
+  .cocina-tabs,
+  .cocina-internacion-subvistas,
+  .farmacia-ia-subvistas,
+  .internacion-subvistas,
+  .internacion-subvistas-tabs,
+  .mvi-subvistas,
+  .mvi-subsubvistas,
+  .mve-subvistas,
+  .mve-subsubvistas,
+  .medico-q-subvistas,
+  .enfermeria-q-subvistas,
+  .enfermeria-q-subsubvistas,
+  .instrumentista-subsubvistas,
+  .anestesia-subvistas,
+  .est-subvistas,
+  .dos-subvistas,
+  .tres-subvistas,
+  .cuatro-subvistas,
+  .recepcion-subvistas,
+  .config-pestanas,
+  .consulta-secciones,
+  .em-subvistas,
+  .triaje-almacen-subvistas
+) > button:hover:not(:is(.activo, .activa, [aria-current="page"])) {
+  color: #087da8 !important;
+  background: #eef9fc !important;
+  border-color: #c7e8f0 !important;
+}
+@media (max-width: 650px) {
+  .sistema-app :is(.consultorio-subvistas, .cocina-tabs, .cocina-internacion-subvistas, .farmacia-ia-subvistas, .internacion-subvistas, .internacion-subvistas-tabs, .mvi-subvistas, .mvi-subsubvistas, .mve-subvistas, .mve-subsubvistas, .medico-q-subvistas, .enfermeria-q-subvistas, .enfermeria-q-subsubvistas, .instrumentista-subsubvistas, .anestesia-subvistas, .est-subvistas, .dos-subvistas, .tres-subvistas, .cuatro-subvistas, .recepcion-subvistas, .config-pestanas, .consulta-secciones, .em-subvistas, .triaje-almacen-subvistas) > button { min-height: 38px !important; height: 38px !important; padding-inline: 11px !important; font-size: 12px !important; }
+}

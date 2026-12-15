@@ -209,10 +209,6 @@ export function SolicitudLaboratorioRecepcion({
             <Icon name="close" size={18} /> Cerrar
           </button>
         </header>
-        <p className="recepcion-lab-local">
-          Vista local · Usa los tipos activos configurados en Laboratorio. Esta
-          solicitud no registra un cobro.
-        </p>
         {aviso &&
           (aviso.startsWith("Se retiraron") ? (
             <p className="lab-mensaje" role="status">

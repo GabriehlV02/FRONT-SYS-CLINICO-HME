@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { apiFetch } from "../../radius/api";
 import { leerSesion } from "../../radius/types/sesion";
 import Icon, { type IconName } from "../../radius/componentes/Icono";
@@ -6,6 +7,7 @@ import { HorizontalSubvistaNav } from "../../ui/components/HorizontalSubvistaNav
 import { EstadoVencimiento } from "../../ui/components/EstadoVencimiento";
 import { ReportesFarmaciaView } from "./ReportesFarmaciaView";
 import { RegistroMedicamentos } from "./RegistroMedicamentos";
+import { notificar } from "../../radius/componentes/Notificaciones";
 import "../recepcion/RecepcionView.css";
 import "../cocina/CocinaVentasView.css";
 import "./AdministracionFarmaciaView.css";
@@ -13,6 +15,8 @@ import "./AdministracionFarmaciaView.css";
 type SucursalFarmacia = { id: number; nombre: string };
 type AlmacenFarmacia = { id: number; nombre: string };
 type ExistenciaFarmacia = {
+  detalle?: { descripcion: string | null; presentacion: string; codigo_barras: string | null; precio_1: string; precio_2: string; generico: string };
+  concentraciones?: { familia: string; concentracion: string; unidad_concentracion: string }[];
   id: number;
   nombre: string;
   fabricante?: string | null;
@@ -35,8 +39,6 @@ type ProductoFarmacia = {
   stock: number;
 };
 type Vista =
-  | "registro"
-  | "items-venta"
   | "almacen"
   | "movimientos"
   | "ventas"
@@ -49,13 +51,6 @@ const subvistas: {
   icono: IconName;
   descripcion: string;
 }[] = [
-  { id: "registro", nombre: "Registro de medicamentos", icono: "package", descripcion: "Medicamentos, presentaciones y familias." },
-  {
-    id: "items-venta",
-    nombre: "Ítems de venta",
-    icono: "package",
-    descripcion: "Catálogo disponible para la dispensación.",
-  },
   {
     id: "almacen",
     nombre: "Almacén",
@@ -95,6 +90,8 @@ const subvistas: {
 ];
 export function AdministracionFarmaciaView() {
   const [subvista, setSubvista] = useState<Vista>("almacen");
+  const [registrando, setRegistrando] = useState(false);
+  const [revisionAlmacen, setRevisionAlmacen] = useState(0);
   const navegacion = (
     <HorizontalSubvistaNav
       className="recepcion-subvistas"
@@ -118,16 +115,36 @@ export function AdministracionFarmaciaView() {
   return (
     <section className="recepcion-vista farmacia-admin-vista">
       <div className="cocina-subvista-cabecera">{navegacion}</div>
-      {subvista === "items-venta" && <ItemsVenta />}
-      {subvista === "registro" && <RegistroMedicamentos />}
-      {subvista === "almacen" && <Almacen />}
+      {subvista === "almacen" && <Almacen revision={revisionAlmacen} onRegistrar={() => setRegistrando(true)} />}
       {subvista === "movimientos" && <Movimientos />}
       {subvista === "ventas" && <Ventas />}
       {subvista === "ingresos" && <Ingresos />}
       {subvista === "reportes" && <ReportesFarmaciaView />}
       {subvista === "configuracion" && <Configuracion />}
+      {registrando && <ModalRegistroItem onCerrar={() => setRegistrando(false)} onRegistrado={() => { setRegistrando(false); setRevisionAlmacen(n => n + 1); notificar("exito", "Ítem registrado", "Se registró el ítem y se actualizaron las existencias."); }} />}
     </section>
   );
+}
+function ModalRegistroItem({ onCerrar, onRegistrado }: { onCerrar: () => void; onRegistrado: () => void }) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => { modal.current?.showModal(); }, []);
+  return createPortal(<dialog ref={modal} className="farmacia-registro-modal" aria-label="Registrar ítem" onCancel={e => { e.preventDefault(); if (!ocupado) onCerrar(); }}>
+    <header className="farmacia-registro-modal-cabecera"><h2>Registrar ítem</h2><button type="button" aria-label="Cerrar registro" disabled={ocupado} onClick={onCerrar}><Icon name="close" size={20} /></button></header>
+    <RegistroMedicamentos onOcupado={setOcupado} onRegistrado={onRegistrado} />
+  </dialog>, document.body);
+}
+function DetalleItemFarmacia({ item, onCerrar }: { item: ExistenciaFarmacia; onCerrar: () => void }) {
+  const modal = useRef<HTMLDialogElement>(null);
+  useEffect(() => { modal.current?.showModal(); }, []);
+  const dato = (titulo: string, valor: string | number | null | undefined) => <div><dt>{titulo}</dt><dd>{valor ?? "No registrado"}</dd></div>;
+  return createPortal(<dialog ref={modal} className="farmacia-registro-modal farmacia-detalle-item" aria-label="Datos del ítem" onCancel={e => { e.preventDefault(); onCerrar(); }}>
+    <header className="farmacia-registro-modal-cabecera"><div><small>Información del ítem</small><h2>{item.nombre}</h2></div><button type="button" aria-label="Cerrar" onClick={onCerrar}><Icon name="close" size={20} /></button></header>
+    <div className="farmacia-detalle-cuerpo"><div className="farmacia-detalle-stock"><Icon name="package" size={28} /><div><small>Stock en los almacenes seleccionados</small><strong>{item.disponible.toLocaleString("es-BO")} {item.unidad}</strong></div><EstadoVencimiento fecha={item.fechaVencimiento} /></div>
+    <section><h3>Identificación</h3><dl>{dato("Nombre comercial",item.nombre)}{dato("Genérico",item.detalle?.generico)}{dato("Laboratorio / fabricante",item.fabricante)}{dato("Código de barras",item.detalle?.codigo_barras || item.codigo)}{dato("Descripción impuestos",item.detalle?.descripcion)}{dato("Presentación",item.detalle?.presentacion)}</dl></section>
+    <section><h3>Familia y concentraciones</h3>{item.concentraciones?.length ? <dl>{item.concentraciones.map((c,i) => <div key={i}><dt>{c.familia}</dt><dd>{c.concentracion} {c.unidad_concentracion}</dd></div>)}</dl> : <p>No se registraron concentraciones.</p>}</section>
+    <section><h3>Precios y existencias</h3><dl>{dato("Precio de venta 1",item.detalle ? "Bs " + Number(item.detalle.precio_1).toFixed(2) : null)}{dato("Precio de venta 2",item.detalle ? "Bs " + Number(item.detalle.precio_2).toFixed(2) : null)}{dato("Stock mínimo",item.minimo ?? "No definido")}{dato("Próximo vencimiento",item.fechaVencimiento || "Sin fecha")}</dl></section></div>
+  </dialog>, document.body);
 }
 function Vacio({
   icono,
@@ -205,13 +222,6 @@ function ItemsVenta() {
   return (
     <section className="cocina-subvista">
       <header>
-        <div>
-          <p>Ítems de venta</p>
-          <h2>Catálogo de farmacia</h2>
-          <small>
-            Administra los productos disponibles para dispensación y venta.
-          </small>
-        </div>
         <button type="button">
           <Icon name="plus" size={16} /> Nuevo producto
         </button>
@@ -326,7 +336,8 @@ function ItemsVenta() {
     </section>
   );
 }
-function Almacen() {
+function Almacen({ onRegistrar, revision }: { onRegistrar: () => void; revision: number }) {
+  const [itemDetalle, setItemDetalle] = useState<ExistenciaFarmacia | null>(null);
   const [sucursales, setSucursales] = useState<SucursalFarmacia[]>([]);
   const [sucursalId, setSucursalId] = useState("");
   const [almacenes, setAlmacenes] = useState<AlmacenFarmacia[]>([]);
@@ -448,7 +459,7 @@ function Almacen() {
         if (!controlador.signal.aborted) setCargandoExistencias(false);
       });
     return () => controlador.abort();
-  }, [sucursalId, idsSeleccionados]);
+  }, [sucursalId, idsSeleccionados, revision]);
 
   const alternarAlmacen = (id: string) =>
     setAlmacenesSeleccionados((actual) =>
@@ -480,16 +491,6 @@ function Almacen() {
 
   return (
     <section className="cocina-subvista farmacia-admin-almacen">
-      <header>
-        <div>
-          <p>ALMACÉN DE FARMACIA</p>
-          <h2>Existencias de productos e insumos</h2>
-          <small>
-            Selecciona una sucursal y uno o varios almacenes para consultar su
-            stock combinado.
-          </small>
-        </div>
-      </header>
       <div className="farmacia-admin-almacen-filtros">
         <label className="farmacia-admin-sucursal">
           Sucursal
@@ -510,6 +511,8 @@ function Almacen() {
             ))}
           </select>
         </label>
+        <details className="farmacia-almacenes-combo" onKeyDown={evento => { if (evento.key === "Escape") { evento.currentTarget.open = false; evento.currentTarget.querySelector("summary")?.focus(); } }} onBlur={evento => { if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) evento.currentTarget.open = false; }}>
+          <summary aria-label="Seleccionar almacenes"><span>{cargandoAlmacenes ? "Cargando almacenes…" : almacenesSeleccionados.length === 1 ? almacenes.find(a => almacenesSeleccionados.includes(String(a.id)))?.nombre || "1 almacén seleccionado" : almacenesSeleccionados.length ? `${almacenesSeleccionados.length} almacenes seleccionados` : "Seleccionar almacenes"}</span><Icon name="chevronDown" size={16} /></summary>
         <fieldset className="farmacia-admin-almacenes">
           <legend>
             Almacenes <span>{almacenesSeleccionados.length} seleccionados</span>
@@ -550,6 +553,7 @@ function Almacen() {
             </small>
           )}
         </fieldset>
+        </details>
       </div>
       {error && (
         <p className="farmacia-admin-almacen-error" role="alert">
@@ -574,6 +578,7 @@ function Almacen() {
             {fabricantes.map((fabricante) => <option key={fabricante} value={fabricante}>{fabricante}</option>)}
           </select>
         </label>
+        <button type="button" className="farmacia-registrar-item" onClick={onRegistrar}><Icon name="plus" size={17} /> Registrar ítem</button>
       </div>
       <div className="farmacia-admin-almacen-tabla">
         <table>
@@ -586,24 +591,25 @@ function Almacen() {
               <th>Mínimo</th>
               <th>Estado vencimiento</th>
               <th>Estado</th>
+              <th>Opciones</th>
             </tr>
           </thead>
           <tbody>
             {cargandoExistencias ? (
               <tr>
-                <td colSpan={7} className="farmacia-admin-almacen-mensaje">
+                <td colSpan={8} className="farmacia-admin-almacen-mensaje">
                   Consultando existencias…
                 </td>
               </tr>
             ) : error ? (
               <tr>
-                <td colSpan={7} className="farmacia-admin-almacen-mensaje">
+                <td colSpan={8} className="farmacia-admin-almacen-mensaje">
                   No se pudieron cargar las existencias.
                 </td>
               </tr>
             ) : !almacenesSeleccionados.length ? (
               <tr>
-                <td colSpan={7} className="farmacia-admin-almacen-mensaje">
+                <td colSpan={8} className="farmacia-admin-almacen-mensaje">
                   Selecciona al menos un almacén para consultar el stock.
                 </td>
               </tr>
@@ -634,11 +640,12 @@ function Almacen() {
                       {item.disponible > 0 ? "Disponible" : "Agotado"}
                     </span>
                   </td>
+                  <td><button type="button" className="farmacia-ver-item" onClick={() => setItemDetalle(item)}><Icon name="eye" size={16} /> Ver ítem</button></td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="farmacia-admin-almacen-mensaje">
+                <td colSpan={8} className="farmacia-admin-almacen-mensaje">
                   {existencias.length ? "No hay existencias que coincidan con los filtros." : "No hay existencias en los almacenes seleccionados."}
                 </td>
               </tr>
@@ -646,6 +653,7 @@ function Almacen() {
           </tbody>
         </table>
       </div>
+      {itemDetalle && <DetalleItemFarmacia item={itemDetalle} onCerrar={() => setItemDetalle(null)} />}
       {!cargandoExistencias && !error && coincidenciasExistencias.length > 0 && (
         <nav className="farmacia-admin-existencias-paginacion" aria-label="Paginación de existencias">
           <span>Mostrando {(paginaActual - 1) * 10 + 1}–{Math.min(paginaActual * 10, coincidenciasExistencias.length)} de {coincidenciasExistencias.length} productos</span>

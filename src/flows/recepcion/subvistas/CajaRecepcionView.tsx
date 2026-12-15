@@ -1351,9 +1351,6 @@ export function CajaRecepcionView({
               <div>
                 <span>CONSULTA AMBULATORIA</span>
                 <h3><span className="consulta-modal-emblema" aria-hidden="true"><Icon name="calendar" size={23} /></span>Agendar consulta</h3>
-                <small>
-                  Agenda y agrega al carrito, o agenda y cobra ahora.
-                </small>
               </div>
               <button
                 type="button"
@@ -1876,7 +1873,20 @@ export function CajaRecepcionView({
                 value={busqueda}
                 onChange={(e) => { setBusqueda(e.target.value); setBuscadorAbierto(true); }}
                 onFocus={() => { solicitarCatalogo(); setBuscadorAbierto(true); }}
-                onKeyDown={evento => { if (evento.key === "Escape") setBuscadorAbierto(false); }}
+                onKeyDown={evento => {
+                  if (evento.key === "Escape") setBuscadorAbierto(false);
+                  if (evento.key !== "Enter" || evento.nativeEvent.isComposing || evento.repeat) return;
+                  evento.preventDefault();
+                  const codigo = busqueda.trim();
+                  if (!codigo) return;
+                  const coincidencias = catalogo.filter(item => item.codigo === codigo && (!farmacia || item.tipo === "Producto" || item.tipo === "Insumo"));
+                  if (coincidencias.length === 1) {
+                    prepararAgregar(coincidencias[0]);
+                  } else {
+                    setBuscadorAbierto(true);
+                    setMensaje(cargandoCatalogo ? "El catálogo se está cargando. Vuelve a escanear en un momento." : coincidencias.length > 1 ? "Hay varios productos con ese código. Selecciona el producto en los resultados." : "No se encontró un producto con ese código en el catálogo disponible. Revisa la caja y el almacén seleccionados.", "advertencia");
+                  }
+                }}
                 aria-expanded={Boolean(carritoAbierto && buscadorAbierto && busqueda.trim())}
                 placeholder="Buscar producto por nombre, código o categoría…"
               />

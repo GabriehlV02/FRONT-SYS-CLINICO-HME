@@ -22,22 +22,24 @@
   color: #123b5d;
   background: #fff;
   border: 1px solid #c9e1f0;
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(16, 54, 82, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(16, 54, 82, 0.22);
 }
 
 .sistema-topbar .pulso-avisos header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 18px;
-  border-bottom: 1px solid #e1edf4;
+  padding: 18px 20px;
+  border-bottom: 1px solid #c5e7ef;
+  background: linear-gradient(110deg, #eaf7fc, #e4f8f5);
 }
 
 .sistema-topbar .pulso-avisos h2 {
   margin: 0;
-  color: #123b5d;
-  font-size: 16px;
+  color: #135d7b;
+  font-size: 17px;
+  letter-spacing: -.02em;
 }
 
 .sistema-topbar .pulso-avisos header button {
@@ -47,16 +49,16 @@
   height: 32px;
   padding: 0;
   border: 1px solid #c9e1f0;
-  border-radius: 8px;
-  color: #286483;
-  background: #f6fafc;
+  border-radius: 10px;
+  color: #187c94;
+  background: #ffffffc9;
   font-size: 22px;
   line-height: 1;
 }
 
 .sistema-topbar .pulso-avisos article {
   margin: 0;
-  padding: 14px 18px;
+  padding: 16px 20px;
   border-top: 0;
   border-bottom: 1px solid #e1edf4;
 }
@@ -71,10 +73,29 @@
 .sistema-topbar .pulso-avisos-vacio {
   display: grid;
   justify-items: center;
-  padding: 28px 18px;
+  gap: 12px;
+  padding: 30px 22px 34px;
   color: #1687bd;
+  background: radial-gradient(ellipse at top, #eefaff, #fff 80%);
   text-align: center;
 }
+
+.sistema-topbar .pulso-avisos-vacio > svg {
+  box-sizing: content-box;
+  width: 26px;
+  height: 26px;
+  padding: 17px;
+  color: #0795ac;
+  background: linear-gradient(135deg, #e1f5fc, #e1f8f1);
+  border: 1px solid #c4e9ee;
+  border-radius: 20px;
+  box-shadow: 0 5px 14px #087eac0d;
+}
+.sistema-topbar .pulso-avisos-vacio p { max-width: 250px; margin: 0; font-size: 13px; }
+.sistema-topbar .pulso-avisos header button { cursor: pointer; }
+.sistema-topbar .pulso-avisos header button:hover { background: #d5f0f5; border-color: #8fcbd9; }
+.sistema-topbar .pulso-avisos header button:focus-visible { outline: 3px solid #0c9abc66; outline-offset: 2px; }
+.sistema-topbar .pulso-avisos article:hover { background: #f4fbfe; }
 
 @media (max-width: 760px) {
   .sistema-topbar .topbar-notificaciones {

@@ -2081,7 +2081,6 @@ export function CajaRecepcionView({
               </section>
             </section>
           )}
-          {!farmacia && !cocina && carritoAbierto && <button type="button" className="caja-agregar-producto" onClick={() => { setBuscadorAbierto(true); document.querySelector<HTMLInputElement>(".caja-profesional .punto-busquedas input")?.focus(); }}><Icon name="plus" size={15} /> Agregar producto o servicio</button>}
           {(errorAviso || errorPacientes) && (
             <p className="punto-aviso" role="alert">
               {errorAviso || errorPacientes}

@@ -1868,7 +1868,6 @@ export function CajaRecepcionView({
           className={`punto-catalogo ${carritoAbierto ? "vista-carrito" : ""}`}
         >
           {cargandoCatalogo && <p role="status">Cargando catálogo…</p>}
-          {!farmacia && !cocina && <div className="caja-profesional-titulo"><h2>Carrito de compra</h2><span>{lineas.length} ítems</span></div>}
           <div className="punto-busquedas" onBlur={evento => { if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) setBuscadorAbierto(false); }}>
             <label>
               <Icon name="search" size={17} />

@@ -30,10 +30,10 @@
 }
 .sistema-app .punto-catalogo .punto-carrito-flotante > header strong { color: #164d72; font-size: 18px; }
 .sistema-app .punto-catalogo .punto-carrito-flotante > header small { display: block; margin-top: 5px; color: #55778c; font-size: 13px; }
-.sistema-app .punto-catalogo .punto-carrito-flotante .punto-carrito-lineas { gap: 12px; padding: 18px 20px; }
+.sistema-app .punto-catalogo .punto-carrito-flotante .punto-carrito-lineas { gap: 6px; padding: 8px 10px; }
 .sistema-app .punto-catalogo .punto-carrito-flotante .punto-carrito-lineas article {
-  min-height: 76px;
-  padding: 14px 16px;
+  min-height: 44px;
+  padding: 6px 12px;
   border: 1px solid #d7e5ef;
   border-left: 4px solid #21a5bd;
   border-radius: 13px;
@@ -81,9 +81,9 @@
 
 .carrito-venta-tabla-scroll { min-width: 0; overflow-x: auto; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla { width: 100%; min-width: 850px; table-layout: fixed; border-collapse: collapse; margin: 0; color: #263e52; font-size: 14px; }
-.sistema-app .punto-carrito-flotante .carrito-venta-tabla :is(th,td) { box-sizing: border-box; padding: 16px 14px; border-right: 1px solid #cddbe5; border-bottom: 1px solid #cddbe5; vertical-align: middle; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla :is(th,td) { box-sizing: border-box; padding: 6px 12px; border-right: 1px solid #cddbe5; border-bottom: 1px solid #cddbe5; vertical-align: middle; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla :is(th,td):last-child { border-right: 0; text-align: center; padding-inline: 7px; }
-.sistema-app .punto-carrito-flotante .carrito-venta-tabla th { padding-block: 14px; color: #fff; background: #284c68; border-color: #456780; font-size: 11px; font-weight: 700; letter-spacing: .035em; text-align: left; text-transform: uppercase; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla th { padding-block: 9px; color: #fff; background: #284c68; border-color: #456780; font-size: 11px; font-weight: 700; letter-spacing: .035em; text-align: left; text-transform: uppercase; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(2),
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(5) { text-align: right; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(4) { text-align: center; }
@@ -105,9 +105,9 @@
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla .punto-quitar:hover { background: #fbe4e8; border-color: #cd8c98; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla .punto-cantidad-input { box-sizing: border-box; width: 38px; min-width: 0; height: 34px; padding: 0; border: 1px solid #b6cbd9; border-radius: 5px; background: #fff; color: #253e53; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla .carrito-venta-vacio { padding: 32px 16px; text-align: center; color: #718397; }
-.sistema-app .punto-catalogo .punto-resumen-carrito { margin: 0; padding: 20px 24px; border: 0; border-top: 2px solid #b6cbd9; border-radius: 0; background: #edf2f6; }
+.sistema-app .punto-catalogo .punto-resumen-carrito { margin: 0; min-height: 0; padding: 10px 16px; border: 0; border-top: 2px solid #b6cbd9; border-radius: 0; background: #edf2f6; }
 .sistema-app .punto-resumen-carrito .punto-total > span { color: #3c566b; font-size: 14px; font-weight: 650; }
-.sistema-app .punto-resumen-carrito .punto-total > b { color: #203f58; font-size: 25px; font-variant-numeric: tabular-nums; }
+.sistema-app .punto-resumen-carrito .punto-total > b { color: #203f58; font-size: 21px; font-variant-numeric: tabular-nums; }
 .sistema-app[data-theme="dark"] .punto-carrito-flotante .carrito-venta-tabla tbody tr { background: #172d40; }
 .sistema-app[data-theme="dark"] .punto-carrito-flotante .carrito-venta-tabla tbody tr:nth-child(even),
 .sistema-app[data-theme="dark"] .punto-catalogo .punto-resumen-carrito { background: #21394d; }

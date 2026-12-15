@@ -2024,16 +2024,6 @@ export function CajaRecepcionView({
               role="dialog"
               aria-label="Carrito de venta"
             >
-              <header>
-                <span className="carrito-venta-emblema"><Icon name="asset" size={23} /></span>
-                <div>
-                  <strong>{preventaActiva ? "Carrito de venta - preventa cargada" : "Carrito de venta"}</strong>
-                  <small>
-                    {lineas.reduce((total, linea) => total + linea.cantidad, 0)}{" "}
-                    productos
-                  </small>
-                </div>
-              </header>
               <div className="punto-carrito-lineas">
                 {lineas.map((i) => (
                   <article key={i.id} className={i.tipo !== "Servicio" ? claseVencimiento(catalogo.find(item => item.id === i.id)?.fechaVencimiento) : undefined}>

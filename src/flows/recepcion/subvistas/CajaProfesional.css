@@ -1,0 +1,76 @@
+.carrito-producto-identidad { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.carrito-producto-icono { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 6px; background: #eef4f7; color: #4e7387; }
+.carrito-producto-identidad strong { display: block; color: #263644; line-height: 1.4; overflow-wrap: anywhere; }
+.carrito-producto-identidad small { display: block; margin-top: 3px; color: #75818b; font-size: 11px; line-height: 1.4; }
+#root .sistema-app .caja-profesional .punto-pos-layout { align-items: start; gap: 20px; }
+#root .sistema-app .caja-profesional .punto-catalogo,
+#root .sistema-app .caja-profesional .pago-recepcion-panel { min-height: 0; padding: 20px; border: 1px solid #dfe5e9; border-radius: 12px; background: #fff; box-shadow: 0 2px 5px #263b4c09; }
+#root .caja-profesional :is(.caja-profesional-titulo,.caja-pago-titulo) h2 { margin: 0; color: #202c38; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.caja-profesional-titulo { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; }
+.caja-profesional-titulo > span { padding: 3px 8px; border: 1px solid #e1e6ea; border-radius: 6px; background: #f6f8fa; color: #687783; font-size: 11px; }
+.caja-pago-titulo p { margin: 5px 0 0; color: #7b8690; font-size: 12px; }
+#root .caja-profesional .punto-busquedas { gap: 8px; margin-bottom: 8px; }
+#root .caja-profesional .punto-busquedas > label { min-width: 180px; height: 36px; min-height: 36px; border: 1px solid #d6e0e6; border-radius: 7px; background: #fff; }
+#root .caja-profesional .punto-busquedas input { font-size: 12px; }
+#root .caja-profesional .punto-busquedas > button { min-height: 34px; height: 34px; padding: 0 10px; border: 1px solid #d6e1e8; border-radius: 6px; color: #4a6576; background: #f8fafb; box-shadow: none; font-size: 11px; }
+#root .caja-profesional .punto-busquedas > button:hover { color: #155779; background: #edf4f8; }
+#root .caja-profesional .punto-catalogo-filtros { margin-bottom: 12px; padding: 0; gap: 8px; flex-wrap: wrap; }
+#root .caja-profesional .punto-categorias { gap: 6px; flex-wrap: wrap; }
+#root .caja-profesional .punto-categorias > button,
+#root .caja-profesional .punto-actualizar-catalogo { min-height: 29px; height: 29px; padding: 0 10px; border: 1px solid #dde3e8; border-radius: 16px; color: #52606d; background: #fff; box-shadow: none; font-size: 11px; font-weight: 550; }
+#root .caja-profesional .punto-categorias > button.activo { color: #fff; background: #263342; border-color: #263342; }
+#root .caja-profesional .punto-boton-carrito b { border-radius: 5px; font-size: 10px; }
+#root .caja-profesional .punto-carrito-flotante { margin-top: 0; border: 1px solid #e0e5e9; border-radius: 7px; box-shadow: none; }
+#root .caja-profesional .carrito-venta-tabla { min-width: 740px; font-size: 12px; }
+#root .caja-profesional .carrito-venta-tabla :is(th,td) { padding: 13px 12px; border-right: 0; border-bottom: 1px solid #e4e9ed; }
+#root .caja-profesional .carrito-venta-tabla thead th { height: 35px !important; padding: 8px 12px !important; color: #6a7682 !important; background: #f7f9fa !important; border-color: #e3e8ec !important; font-size: 11px !important; letter-spacing: 0 !important; text-transform: none; font-weight: 600 !important; }
+#root .caja-profesional .carrito-venta-tabla thead th:is(:nth-child(3),:nth-child(5)) { text-align: right !important; }
+#root .caja-profesional .carrito-venta-tabla thead th:nth-child(4) { text-align: center !important; }
+.caja-profesional .carrito-accion-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#root .caja-profesional .carrito-venta-tabla tbody tr { background: #fff; }
+#root .caja-profesional .carrito-venta-tabla tbody tr:hover { background: #f9fbfc; }
+#root .caja-profesional .carrito-venta-tabla .carrito-venta-importe { color: #273644; font-weight: 700; }
+#root .caja-profesional .carrito-venta-tabla .med-vencimiento { border-radius: 12px; font-size: 10px; padding: 3px 6px; font-weight: 500; }
+#root .caja-profesional .carrito-venta-cantidad { gap: 0; }
+#root .caja-profesional .carrito-venta-cantidad button { width: 27px; height: 29px; min-height: 29px; border-color: #d5dde3; border-radius: 0; background: #f8fafb; font-size: 15px; }
+#root .caja-profesional .carrito-venta-cantidad button:first-child { border-radius: 5px 0 0 5px; }
+#root .caja-profesional .carrito-venta-cantidad button:last-child { border-radius: 0 5px 5px 0; }
+#root .caja-profesional .carrito-venta-tabla .punto-cantidad-input { width: 32px; height: 29px; min-height: 29px; border-radius: 0; border-inline: 0; border-color: #d5dde3; font-size: 12px; }
+#root .caja-profesional .carrito-venta-tabla .punto-quitar { display: inline-grid; place-items: center; width: 26px; height: 26px; min-height: 26px; border-radius: 50%; background: #fff3f3; border-color: #f1d6d7; color: #b86a70; }
+#root .caja-profesional .punto-resumen-carrito { min-height: 0; margin: 14px 0 0; padding: 13px 12px; border: 0; border-top: 1px solid #e2e8ed; background: #f8fafb; }
+#root .caja-profesional .punto-total > span { color: #78838e; font-size: 12px; font-weight: 400; }
+#root .caja-profesional .punto-total > b { color: #294f68; font-size: 16px; }
+#root .caja-profesional .caja-agregar-producto { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 32px; margin-top: 14px; padding: 6px 10px; border: 1px solid #d9e0e4; border-radius: 6px; color: #76848e; background: #fff; font-size: 12px; cursor: pointer; }
+#root .caja-profesional .caja-agregar-producto:hover { border-color: #81b4c6; color: #23697e; }
+#root .caja-profesional .pago-recepcion-panel { gap: 16px; }
+#root .caja-profesional .punto-cliente { margin: 0; padding: 12px; border: 1px solid #e0e5e9; border-radius: 7px; background: #f8fafb; box-shadow: none; }
+#root .caja-profesional .punto-cliente::before { display: none; }
+#root .caja-profesional .cliente-acciones { gap: 7px; }
+#root .caja-profesional .cliente-acciones button { min-height: 34px; padding: 6px 10px; border: 1px solid #d7e1e7; border-radius: 6px; background: #fff; color: #34617b; box-shadow: none; font-size: 12px; }
+#root .caja-profesional .cliente-tarjeta-seleccionada .cliente-cambiar { min-height: 28px; padding: 5px 8px; border: 0; background: transparent; color: #3f7187; box-shadow: none; font-size: 11px; }
+#root .caja-profesional .cliente-tarjeta-seleccionada .cliente-paciente-factura { padding-bottom: 10px; }
+#root .caja-profesional .cliente-tarjeta-seleccionada label > input { height: 34px; min-height: 34px; border-color: #d8e1e7; border-radius: 5px; background: #fff; font-size: 12px; }
+#root .caja-profesional .punto-pago-mixto { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; gap: 12px; }
+#root .caja-profesional .punto-pago-mixto > header { display: none; }
+.caja-metodos-pago { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.caja-monto-a-pagar { display: grid; gap: 6px; color: #586774; font-size: 12px; }
+.caja-monto-a-pagar output { display: block; padding: 9px 10px; border: 1px solid #d5dfe6; border-radius: 5px; color: #334c5e; background: #fff; font-variant-numeric: tabular-nums; }
+#root .caja-profesional .caja-metodos-pago > button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 73px; padding: 10px 4px; border: 1px solid #d5dde3; border-radius: 7px; color: #445564; background: #fff; font-size: 11px; line-height: 1.3; cursor: pointer; }
+#root .caja-profesional .caja-metodos-pago > button[aria-pressed="true"] { color: #fff; background: #243749; border-color: #276d8b; box-shadow: 0 0 0 1px #276d8b; }
+#root .caja-profesional .caja-metodos-pago > button:hover:not(:disabled) { border-color: #4e90a8; }
+.caja-metodo-seleccionado { position: absolute; top: -5px; right: -4px; display: grid; place-items: center; width: 17px; height: 17px; border: 2px solid #fff; border-radius: 50%; background: #397a91; color: #fff; }
+#root .caja-profesional .pago-recepcion-etiquetas { color: #596774; font-size: 11px; font-weight: 500; }
+#root .caja-profesional .punto-pago-fila :is(input,select) { height: 35px; min-height: 35px; border: 1px solid #d5dfe6; border-radius: 5px; background: #fff; color: #3a4e5d; font-size: 12px; }
+#root .caja-profesional .punto-agregar-pago { min-height: 30px; border: 1px dashed #d5dfe6; border-radius: 5px; background: #fafcfd; color: #5e7c8b; font-size: 11px; }
+#root .caja-profesional .punto-pago-totales { gap: 0; margin: 0; padding: 8px 12px; border: 1px solid #e1e6eb; border-radius: 7px; background: #f8fafb; }
+#root .caja-profesional .punto-pago-totales > span { min-height: 0; padding: 8px 0; border: 0; border-radius: 0; color: #5d6b76; background: transparent; font-size: 12px; }
+#root .caja-profesional .punto-pago-totales > span b { color: #344b5d; font-size: 12px; font-weight: 600; }
+#root .caja-profesional .punto-pago-totales > .caja-total-facturado { margin-top: 3px; border-top: 1px solid #e0e6eb; font-weight: 700; }
+#root .caja-profesional .punto-pago-totales > .pago-recepcion-saldo.con-pendiente b { color: #a26a18; }
+#root .caja-profesional .punto-cobrar { min-height: 36px; border-radius: 6px; background: linear-gradient(100deg,#1e668a,#188f85); border-color: #237d8a; box-shadow: none; font-size: 12px; font-weight: 600; }
+#root .caja-profesional .punto-cobrar:disabled { background: #a1b9c2; border-color: #a1b9c2; }
+#root .caja-profesional .punto-preventa { min-height: 34px; border: 1px solid #d9e1e7; border-radius: 6px; color: #4c6172; background: #fff; box-shadow: none; font-size: 12px; font-weight: 500; }
+@media(min-width:1181px) { #root .caja-profesional .punto-pos-layout:not(.con-historial):not(.historial-plegado) { grid-template-columns: minmax(0,2fr) minmax(340px,1fr); } }
+@media(max-width:600px) { #root .sistema-app .caja-profesional :is(.punto-catalogo,.pago-recepcion-panel) { padding: 13px; } #root .caja-profesional .punto-busquedas > label { flex-basis: 100%; } }
+#root .sistema-app[data-theme="dark"] .caja-profesional :is(.punto-catalogo,.pago-recepcion-panel,.punto-pago-mixto,.carrito-venta-tabla tbody tr) { background: #172d40; color: #d8e7f1; border-color: #3d5365; }
+#root .sistema-app[data-theme="dark"] .caja-profesional :is(.caja-profesional-titulo h2,.caja-pago-titulo h2,.carrito-producto-identidad strong,.carrito-venta-importe) { color: #d8e7f1; }

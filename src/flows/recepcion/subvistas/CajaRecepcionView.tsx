@@ -20,6 +20,7 @@ import "./HistorialConsumoPanel.css";
 import "./PagoRecepcionPanel.css";
 import "./ConsultaModalVisual.css";
 import "./CarritoVentaVisual.css";
+import "./CajaProfesional.css";
 import { InternacionModal } from "./InternacionModal";
 import { SolicitudLaboratorioRecepcion } from "./SolicitudLaboratorioRecepcion";
 type Tipo = "Producto" | "Insumo" | "Servicio";
@@ -1201,7 +1202,7 @@ export function CajaRecepcionView({
   const detalleConsumoSeleccionado = consumoSeleccionado?.datos ?? null;
   return (
     <section
-      className={`punto-pos ${farmacia || cocina ? "punto-pos-farmacia" : ""}`}
+      className={`punto-pos ${farmacia || cocina ? "punto-pos-farmacia" : "caja-profesional"}`}
       onClickCapture={(evento) => {
         if ((evento.target as HTMLElement).closest("button"))
           replegarSidebarAlOperar();
@@ -1867,6 +1868,7 @@ export function CajaRecepcionView({
           className={`punto-catalogo ${carritoAbierto ? "vista-carrito" : ""}`}
         >
           {cargandoCatalogo && <p role="status">Cargando catálogo…</p>}
+          {!farmacia && !cocina && <div className="caja-profesional-titulo"><h2>Carrito de compra</h2><span>{lineas.length} ítems</span></div>}
           <div className="punto-busquedas" onBlur={evento => { if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) setBuscadorAbierto(false); }}>
             <label>
               <Icon name="search" size={17} />
@@ -2026,14 +2028,14 @@ export function CajaRecepcionView({
             >
               <div className="carrito-venta-tabla-scroll">
               <table className="carrito-venta-tabla" aria-label="Detalle de la venta">
-                <colgroup><col style={{width: '23%'}} /><col style={{width: '13%'}} /><col style={{width: '30%'}} /><col style={{width: '16%'}} /><col style={{width: '12%'}} /><col style={{width: '6%'}} /></colgroup>
-                <thead><tr><th scope="col">Producto / servicio</th><th scope="col">Precio unitario</th><th scope="col">Vencimiento</th><th scope="col">Cantidad</th><th scope="col">Importe</th><th scope="col">Quitar</th></tr></thead>
+                <colgroup><col style={{width: '30%'}} /><col style={{width: '24%'}} /><col style={{width: '13%'}} /><col style={{width: '16%'}} /><col style={{width: '12%'}} /><col style={{width: '5%'}} /></colgroup>
+                <thead><tr><th scope="col">Producto / servicio</th><th scope="col">Vencimiento</th><th scope="col">Precio unitario</th><th scope="col">Cantidad</th><th scope="col">Total</th><th scope="col"><span className="carrito-accion-label">Quitar</span></th></tr></thead>
                 <tbody>
                 {lineas.map((i) => (
                   <tr key={i.id}>
-                    <td><strong>{i.nombre}</strong>{farmacia && <small>Disponible: {stockDisponible(i)}</small>}</td>
-                    <td className="carrito-venta-precio">{dinero(i.precio)}</td>
+                    <td><div className="carrito-producto-identidad"><span className="carrito-producto-icono"><Icon name={i.tipo === "Servicio" ? "stethoscope" : i.tipo === "Insumo" ? "syringe" : "pill"} size={19} /></span><div><strong>{i.nombre}</strong><small>{i.tipo}{farmacia ? ` · Disponible: ${stockDisponible(i)}` : catalogo.find(item => item.id === i.id)?.categoria ? ` · ${catalogo.find(item => item.id === i.id)?.categoria}` : ""}</small></div></div></td>
                     <td>{i.tipo !== "Servicio" ? <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} /> : <span className="carrito-venta-no-aplica">No aplica</span>}</td>
+                    <td className="carrito-venta-precio">{dinero(i.precio)}</td>
                     <td><div className="carrito-venta-cantidad">
                       <button type="button" aria-label={`Reducir cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
                         −
@@ -2063,7 +2065,7 @@ export function CajaRecepcionView({
                           setLineas((a) => a.filter((x) => x.id !== i.id))
                         }
                       >
-                        ×
+                        <Icon name="trash" size={15} />
                       </button>
                     </td>
                   </tr>
@@ -2074,12 +2076,13 @@ export function CajaRecepcionView({
               </div>
               <section className="punto-resumen punto-resumen-carrito">
                 <div className="punto-total">
-                  <span>Subtotal a pagar</span>
-                  <b>{dinero(total)}</b>
+                  <span>{!farmacia && !cocina ? `Subtotal (${lineas.length} ítems)` : "Subtotal a pagar"}</span>
+                  <b>{!farmacia && !cocina ? "Total a pagar: " : ""}{dinero(total)}</b>
                 </div>
               </section>
             </section>
           )}
+          {!farmacia && !cocina && carritoAbierto && <button type="button" className="caja-agregar-producto" onClick={() => { setBuscadorAbierto(true); document.querySelector<HTMLInputElement>(".caja-profesional .punto-busquedas input")?.focus(); }}><Icon name="plus" size={15} /> Agregar producto o servicio</button>}
           {(errorAviso || errorPacientes) && (
             <p className="punto-aviso" role="alert">
               {errorAviso || errorPacientes}
@@ -2149,6 +2152,7 @@ export function CajaRecepcionView({
           </div>
         </section>
         <aside className="punto-carrito pago-recepcion-panel">
+          {!farmacia && !cocina && <div className="caja-pago-titulo"><h2>Procesar pago</h2><p>Método de pago y facturación</p></div>}
           <header>
             <div>
               <p>
@@ -2443,6 +2447,15 @@ export function CajaRecepcionView({
             </label>
           </section>
           {cocina ? <PagoCocina valor={condicionCocina} onChange={setCondicionCocina} total={total} disabled={cobrando || verificandoVenta} /> : <section className="punto-pago-mixto">
+            {!farmacia && <div className="caja-metodos-pago" role="group" aria-label="Seleccionar forma de pago">
+              {([{ metodo: "Efectivo", icono: "cash", nombre: "Efectivo" }, { metodo: "Tarjeta", icono: "asset", nombre: "Tarjeta" }, { metodo: "QR", icono: "monitorVitals", nombre: "QR / Transferencia" }, { metodo: "Mixto", icono: "plus", nombre: "Mixto" }] as const).map(opcion => {
+                const seleccionado = opcion.metodo === "Mixto" ? pagos.length > 1 : pagos.length === 1 && (pagos[0].metodo === opcion.metodo || (opcion.metodo === "QR" && pagos[0].metodo === "Transferencia"));
+                return <button key={opcion.metodo} type="button" aria-pressed={seleccionado} disabled={cobrando || verificandoVenta} onClick={() => {
+                  if (opcion.metodo === "Mixto") { if (pagos.length === 1) setPagos(actuales => [...actuales, { ...pagoNuevo(Date.now()), metodo: "QR" }]); }
+                  else setPagos(actuales => [{ ...actuales[0], metodo: opcion.metodo, monto: total.toFixed(2) }]);
+                }}><Icon name={opcion.icono} size={21} /><span>{opcion.nombre}</span>{seleccionado && <span className="caja-metodo-seleccionado"><Icon name="check" size={10} /></span>}</button>;
+              })}
+            </div>}
             <header>
               <div>
                 <strong>Pago mixto</strong>
@@ -2450,7 +2463,8 @@ export function CajaRecepcionView({
               </div>
               <span className="pago-recepcion-insignia"><Icon name="asset" size={21} /></span>
             </header>
-            <div className="pago-recepcion-etiquetas" aria-hidden="true"><span>Método de pago</span><span>Monto (Bs)</span></div>
+            {!farmacia && <div className="caja-monto-a-pagar"><span>Monto a pagar</span><output>{dinero(total)}</output></div>}
+            <div className="pago-recepcion-etiquetas" aria-hidden="true"><span>Método de pago</span><span>{!farmacia && pagos.length === 1 && pagos[0].metodo === "Efectivo" ? "Recibido (Bs)" : "Monto (Bs)"}</span></div>
             {pagos.map((p) => (
               <div className="punto-pago-fila" key={p.id}>
                 <select
@@ -2514,6 +2528,7 @@ export function CajaRecepcionView({
               </button>
             )}
             <div className="punto-pago-totales">
+              {!farmacia && <><span>Subtotal <b>{dinero(subtotal)}</b></span><span>Descuentos <b>{dinero(rebaja)}</b></span><span className="caja-total-facturado">Total de la venta <b>{dinero(total)}</b></span></>}
               <span className="pago-recepcion-pagado">
                 Total pagado <b>{dinero(pagado)}</b>
               </span>
@@ -2534,7 +2549,7 @@ export function CajaRecepcionView({
             onClick={() => void cobrar()}
           >
             <Icon name="check" size={17} />{" "}
-            {cobrando ? "Registrando venta..." : cocina ? "Registrar venta" : "Cobrar venta"}
+            {cobrando ? "Registrando venta..." : cocina ? "Registrar venta" : farmacia ? "Cobrar venta" : "Confirmar cobro"}
           </button>
           {stockExcedido && <p role="alert">{cargandoCatalogo ? "Actualizando existencias…" : `Revisa ${stockExcedido.nombre}: disponible ${stockDisponible(stockExcedido)}, en el carrito ${stockExcedido.cantidad}. Reduce la cantidad o retira el producto.`}</p>}
           {!cocina && <button
@@ -2543,7 +2558,7 @@ export function CajaRecepcionView({
             disabled={!lineas.length || cobrando || cargandoPreventa}
             onClick={() => void realizarPreVenta()}
           >
-            <Icon name="fileText" size={17} /> {cargandoPreventa ? "Guardando..." : preventaActiva ? "Guardar cambios de preventa" : "Realizar pre venta"}
+            <Icon name="fileText" size={17} /> {cargandoPreventa ? "Guardando..." : preventaActiva ? "Guardar cambios de preventa" : farmacia ? "Realizar pre venta" : "Generar preventa / cotización"}
             {pendiente > 0 ? ` · Falta ${dinero(pendiente)}` : ""}
           </button>}
         </aside>

@@ -84,7 +84,7 @@
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla :is(th,td) { box-sizing: border-box; padding: 6px 12px; border-right: 1px solid #cddbe5; border-bottom: 1px solid #cddbe5; vertical-align: middle; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla :is(th,td):last-child { border-right: 0; text-align: center; padding-inline: 7px; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla th { padding-block: 9px; color: #fff; background: #284c68; border-color: #456780; font-size: 11px; font-weight: 700; letter-spacing: .035em; text-align: left; text-transform: uppercase; }
-.sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(2),
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(3),
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(5) { text-align: right; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(4) { text-align: center; }
 .sistema-app .punto-carrito-flotante .carrito-venta-tabla tbody tr { background: #fff; }

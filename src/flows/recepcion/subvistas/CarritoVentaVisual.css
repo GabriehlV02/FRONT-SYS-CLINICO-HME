@@ -1,0 +1,80 @@
+.sistema-app .punto-catalogo .punto-carrito-flotante {
+  padding: 0;
+  gap: 0;
+  min-height: 280px;
+  border: 1px solid #c7dfea;
+  border-radius: 18px;
+  background: #f8fbfe;
+  box-shadow: 0 8px 24px #194e7010;
+  overflow: hidden;
+}
+.sistema-app .punto-catalogo .punto-carrito-flotante > header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  padding: 20px 22px;
+  margin: 0;
+  border-bottom: 1px solid #dceaf2;
+  background: linear-gradient(110deg, #edf5ff, #eafaf7);
+}
+.sistema-app .punto-carrito-flotante .carrito-venta-emblema {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #1873bd, #079baf);
+  box-shadow: 0 5px 12px #157eac25;
+}
+.sistema-app .punto-catalogo .punto-carrito-flotante > header strong { color: #164d72; font-size: 18px; }
+.sistema-app .punto-catalogo .punto-carrito-flotante > header small { display: block; margin-top: 5px; color: #55778c; font-size: 13px; }
+.sistema-app .punto-catalogo .punto-carrito-flotante .punto-carrito-lineas { gap: 12px; padding: 18px 20px; }
+.sistema-app .punto-catalogo .punto-carrito-flotante .punto-carrito-lineas article {
+  min-height: 76px;
+  padding: 14px 16px;
+  border: 1px solid #d7e5ef;
+  border-left: 4px solid #21a5bd;
+  border-radius: 13px;
+  box-shadow: 0 3px 10px #174b6b06;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sistema-app .punto-carrito-flotante .punto-carrito-lineas article > strong { color: #154567; font-size: 15px; white-space: normal; }
+.sistema-app .punto-carrito-flotante .punto-carrito-lineas article > small { color: #56778f; font-size: 13px; }
+.sistema-app .punto-carrito-flotante .punto-carrito-lineas article > div { gap: 6px; grid-template-columns: 34px 42px 34px auto 34px; }
+.sistema-app .punto-carrito-flotante .punto-carrito-lineas button {
+  height: 34px;
+  border: 1px solid #bfdced;
+  border-radius: 10px;
+  background: #eaf5fc;
+  color: #0c6f9e;
+  font-size: 19px;
+  transition: background .15s, box-shadow .15s;
+}
+.sistema-app .punto-carrito-flotante .punto-carrito-lineas button:hover:not(:disabled) { color: #fff; background: #137eae; box-shadow: 0 3px 8px #157ba325; }
+.sistema-app .punto-carrito-flotante .punto-carrito-lineas .punto-quitar { margin-left: 4px; color: #c23d53; border-color: #f3cbd2; background: #fff0f3; }
+.sistema-app .punto-carrito-flotante .punto-carrito-lineas .punto-quitar:hover:not(:disabled) { color: #fff; background: #ce4058; }
+.sistema-app .punto-carrito-flotante .punto-cantidad-input { width: 42px; height: 34px; border: 1px solid #d5e5ef; border-radius: 8px; background: #fff; color: #214c68; font-weight: 700; text-align: center; }
+.sistema-app .punto-carrito-flotante .punto-carrito-lineas article > div span { color: #12618b; padding-inline: 8px; font-size: 16px; }
+.sistema-app .punto-catalogo .punto-resumen-carrito { margin: 0 20px 20px; padding: 19px 20px; border: 1px solid #b8dedb; border-radius: 13px; background: linear-gradient(110deg, #e9f7f5, #edf5ff); }
+.sistema-app .punto-resumen-carrito .punto-total { align-items: center; gap: 14px; }
+.sistema-app .punto-resumen-carrito .punto-total > span { color: #235d69; font-size: 15px; font-weight: 600; }
+.sistema-app .punto-resumen-carrito .punto-total > b { color: #087f83; font-size: 27px; letter-spacing: -.6px; }
+.sistema-app .punto-catalogo .punto-catalogo-filtros { padding-block: 8px; gap: 12px; }
+.sistema-app .punto-catalogo .punto-categorias { gap: 8px; }
+.sistema-app .punto-catalogo .punto-categorias > button { min-height: 40px; border-radius: 11px; border-color: #d2e3ef; color: #45647d; background: #f7faff; }
+.sistema-app .punto-catalogo .punto-categorias > button.activo { color: #fff; border-color: #107eaa; background: linear-gradient(110deg, #126bb1, #079ab0); box-shadow: 0 4px 10px #1279a526; }
+.sistema-app .punto-catalogo .punto-categorias > button:hover:not(.activo) { background: #e9f5fb; border-color: #8ac6df; }
+.sistema-app .punto-catalogo .punto-categorias > button b { background: #fff; color: #0c769e; border-radius: 7px; padding: 2px 6px; }
+@media (max-width: 620px) {
+  .sistema-app .punto-catalogo .punto-carrito-flotante > header { padding: 16px; }
+  .sistema-app .punto-catalogo .punto-carrito-flotante .punto-carrito-lineas { padding: 12px; }
+  .sistema-app .punto-carrito-flotante .punto-carrito-lineas article > div { width: 100%; grid-template-columns: 34px 42px 34px 1fr 34px; }
+  .sistema-app .punto-catalogo .punto-resumen-carrito { margin: 0 12px 12px; padding: 16px; }
+}
+.sistema-app[data-theme="dark"] .punto-catalogo .punto-carrito-flotante { background: #142b3e; border-color: #37536b; }
+.sistema-app[data-theme="dark"] .punto-catalogo .punto-carrito-flotante > header,
+.sistema-app[data-theme="dark"] .punto-catalogo .punto-resumen-carrito { background: #1b3d52; border-color: #375e71; }
+.sistema-app[data-theme="dark"] .punto-carrito-flotante :is(header strong, header small, article > strong, article > small, .punto-total > span, .punto-total > b, article > div span) { color: #d6edf8; }

@@ -19,6 +19,7 @@ import "./CatalogoTarjetas.css";
 import "./HistorialConsumoPanel.css";
 import "./PagoRecepcionPanel.css";
 import "./ConsultaModalVisual.css";
+import "./CarritoVentaVisual.css";
 import { InternacionModal } from "./InternacionModal";
 import { SolicitudLaboratorioRecepcion } from "./SolicitudLaboratorioRecepcion";
 type Tipo = "Producto" | "Insumo" | "Servicio";
@@ -2024,6 +2025,7 @@ export function CajaRecepcionView({
               aria-label="Carrito de venta"
             >
               <header>
+                <span className="carrito-venta-emblema"><Icon name="asset" size={23} /></span>
                 <div>
                   <strong>{preventaActiva ? "Carrito de venta - preventa cargada" : "Carrito de venta"}</strong>
                   <small>
@@ -2039,7 +2041,7 @@ export function CajaRecepcionView({
                     <small>{dinero(i.precio)} c/u{farmacia ? ` · Disponible: ${stockDisponible(i)}` : ""}</small>
                     {i.tipo !== "Servicio" && <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} />}
                     <div>
-                      <button type="button" disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
+                      <button type="button" aria-label={`Reducir cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
                         −
                       </button>
                       <input
@@ -2053,13 +2055,14 @@ export function CajaRecepcionView({
                         onFocus={(e) => e.currentTarget.select()}
                         onChange={(e) => escribirCantidad(i.id, e.target.value)}
                       />
-                      <button type="button" disabled={Boolean(i.citaId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
+                      <button type="button" aria-label={`Aumentar cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
                         +
                       </button>
                       <span>{dinero(i.precio * i.cantidad)}</span>
                       <button
                         className="punto-quitar"
                         type="button"
+                        aria-label={`Quitar ${i.nombre} del carrito`}
                         onClick={() =>
                           setLineas((a) => a.filter((x) => x.id !== i.id))
                         }

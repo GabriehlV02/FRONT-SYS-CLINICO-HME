@@ -12,6 +12,62 @@
 #root .caja-profesional .punto-busquedas { gap: 8px; margin-bottom: 8px; }
 #root .caja-profesional .punto-busquedas > label { min-width: 180px; height: 36px; min-height: 36px; border: 1px solid #d6e0e6; border-radius: 7px; background: #fff; }
 #root .caja-profesional .punto-busquedas input { font-size: 12px; }
+#root .sistema-app .punto-catalogo .punto-busquedas > label:focus-within {
+  border-color: #8b72c7;
+  background: #fdfbff;
+  box-shadow: 0 0 0 3px #9479cd20;
+}
+#root .sistema-app .punto-catalogo .punto-busquedas > label:focus-within > svg { color: #8060b6; }
+#root .sistema-app .punto-buscador-carrito-resultados {
+  z-index: 45;
+  padding: 8px;
+  border: 2px solid #ad95d7;
+  border-top: 4px solid #8061b6;
+  border-radius: 12px;
+  background: #faf7ff;
+  box-shadow: 0 14px 32px #46326424, 0 3px 8px #46326412;
+  scrollbar-width: thin;
+  scrollbar-color: #b49dd4 #f6f0fc;
+}
+#root .sistema-app .punto-buscador-carrito-resultados > div + div { margin-top: 7px; padding-top: 7px; border-top: 1px solid #e0d6ee; }
+#root .sistema-app .punto-buscador-carrito-resultados > div > strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px 9px;
+  color: #7a5a9e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+#root .sistema-app .punto-buscador-carrito-resultados > div > strong::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #a38ac9; }
+#root .sistema-app .punto-buscador-carrito-resultados button {
+  min-height: 45px;
+  margin-bottom: 4px;
+  padding: 10px 11px;
+  border: 1px solid #e5ddee;
+  border-left: 3px solid #c7b6df;
+  border-radius: 8px;
+  color: #3d4059;
+  background: #fff;
+  font-size: 13px;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+#root .sistema-app .punto-buscador-carrito-resultados button:hover,
+#root .sistema-app .punto-buscador-carrito-resultados button:focus-visible {
+  color: #58407f;
+  border-color: #b69bd8;
+  border-left-color: #8661bb;
+  background: #f0e8fb;
+  box-shadow: 0 2px 6px #73549610;
+  outline: none;
+}
+#root .sistema-app .punto-buscador-carrito-resultados button > small { color: #71529b; background: #f1ebf8; border: 1px solid #e4d9ef; font-weight: 700; white-space: nowrap; }
+#root .sistema-app .punto-buscador-carrito-resultados > p { color: #8c77a1; background: transparent; }
+#root .sistema-app[data-theme="dark"] .punto-buscador-carrito-resultados { border-color: #9c80c6; background: #29233a; }
+#root .sistema-app[data-theme="dark"] .punto-buscador-carrito-resultados button { color: #e5dbf2; background: #342c46; border-color: #554467; }
+#root .sistema-app[data-theme="dark"] .punto-buscador-carrito-resultados button:is(:hover,:focus-visible) { color: #f0e6ff; background: #49395f; border-color: #a289c7; }
+#root .sistema-app[data-theme="dark"] .punto-buscador-carrito-resultados > div > strong { color: #c5abdf; }
 #root .caja-profesional .punto-busquedas > button { min-height: 34px; height: 34px; padding: 0 10px; border: 1px solid #d6e1e8; border-radius: 6px; color: #4a6576; background: #f8fafb; box-shadow: none; font-size: 11px; }
 #root .caja-profesional .punto-busquedas > button:hover { color: #155779; background: #edf4f8; }
 #root .caja-profesional .punto-busquedas > .punto-accion-laboratorio { color: #fff; border-color: #7853bc; background: #7853bc; }

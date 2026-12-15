@@ -2152,7 +2152,6 @@ export function CajaRecepcionView({
           </div>
         </section>
         <aside className="punto-carrito pago-recepcion-panel">
-          {!farmacia && !cocina && <div className="caja-pago-titulo"><h2>Procesar pago</h2><p>Método de pago y facturación</p></div>}
           <header>
             <div>
               <p>

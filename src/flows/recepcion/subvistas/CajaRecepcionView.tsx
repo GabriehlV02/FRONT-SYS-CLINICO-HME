@@ -2447,15 +2447,6 @@ export function CajaRecepcionView({
             </label>
           </section>
           {cocina ? <PagoCocina valor={condicionCocina} onChange={setCondicionCocina} total={total} disabled={cobrando || verificandoVenta} /> : <section className="punto-pago-mixto">
-            {!farmacia && <div className="caja-metodos-pago" role="group" aria-label="Seleccionar forma de pago">
-              {([{ metodo: "Efectivo", icono: "cash", nombre: "Efectivo" }, { metodo: "Tarjeta", icono: "asset", nombre: "Tarjeta" }, { metodo: "QR", icono: "monitorVitals", nombre: "QR / Transferencia" }, { metodo: "Mixto", icono: "plus", nombre: "Mixto" }] as const).map(opcion => {
-                const seleccionado = opcion.metodo === "Mixto" ? pagos.length > 1 : pagos.length === 1 && (pagos[0].metodo === opcion.metodo || (opcion.metodo === "QR" && pagos[0].metodo === "Transferencia"));
-                return <button key={opcion.metodo} type="button" aria-pressed={seleccionado} disabled={cobrando || verificandoVenta} onClick={() => {
-                  if (opcion.metodo === "Mixto") { if (pagos.length === 1) setPagos(actuales => [...actuales, { ...pagoNuevo(Date.now()), metodo: "QR" }]); }
-                  else setPagos(actuales => [{ ...actuales[0], metodo: opcion.metodo, monto: total.toFixed(2) }]);
-                }}><Icon name={opcion.icono} size={21} /><span>{opcion.nombre}</span>{seleccionado && <span className="caja-metodo-seleccionado"><Icon name="check" size={10} /></span>}</button>;
-              })}
-            </div>}
             <header>
               <div>
                 <strong>Pago mixto</strong>
@@ -2464,7 +2455,7 @@ export function CajaRecepcionView({
               <span className="pago-recepcion-insignia"><Icon name="asset" size={21} /></span>
             </header>
             {!farmacia && <div className="caja-monto-a-pagar"><span>Monto a pagar</span><output>{dinero(total)}</output></div>}
-            <div className="pago-recepcion-etiquetas" aria-hidden="true"><span>Método de pago</span><span>{!farmacia && pagos.length === 1 && pagos[0].metodo === "Efectivo" ? "Recibido (Bs)" : "Monto (Bs)"}</span></div>
+            <div className="pago-recepcion-etiquetas" aria-hidden="true"><span>Método de pago</span><span>Monto (Bs)</span></div>
             {pagos.map((p) => (
               <div className="punto-pago-fila" key={p.id}>
                 <select

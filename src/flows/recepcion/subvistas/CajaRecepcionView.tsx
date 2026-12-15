@@ -1992,7 +1992,7 @@ export function CajaRecepcionView({
               </button>
             )}
           </div>
-          <div className="punto-catalogo-filtros">
+          {(farmacia || cocina) && <div className="punto-catalogo-filtros">
             <div className="punto-categorias">
               <button
                 className={`punto-boton-carrito ${carritoAbierto ? "activo" : ""}`}
@@ -2035,7 +2035,7 @@ export function CajaRecepcionView({
             >
               <Icon name="refresh" size={15} /> Actualizar
             </button>
-          </div>
+          </div>}
           {carritoAbierto && (
             <section
               className="punto-carrito-flotante"

@@ -1,10 +1,10 @@
 .sistema-app .punto-catalogo .punto-carrito-flotante {
   padding: 0;
   gap: 0;
-  min-height: 280px;
+  min-height: 0;
   border: 1px solid #c7dfea;
-  border-radius: 18px;
-  background: #f8fbfe;
+  border-radius: 10px;
+  background: #fff;
   box-shadow: 0 8px 24px #194e7010;
   overflow: hidden;
 }
@@ -78,3 +78,40 @@
 .sistema-app[data-theme="dark"] .punto-catalogo .punto-carrito-flotante > header,
 .sistema-app[data-theme="dark"] .punto-catalogo .punto-resumen-carrito { background: #1b3d52; border-color: #375e71; }
 .sistema-app[data-theme="dark"] .punto-carrito-flotante :is(header strong, header small, article > strong, article > small, .punto-total > span, .punto-total > b, article > div span) { color: #d6edf8; }
+
+.carrito-venta-tabla-scroll { min-width: 0; overflow-x: auto; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla { width: 100%; min-width: 850px; table-layout: fixed; border-collapse: collapse; margin: 0; color: #263e52; font-size: 14px; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla :is(th,td) { box-sizing: border-box; padding: 16px 14px; border-right: 1px solid #cddbe5; border-bottom: 1px solid #cddbe5; vertical-align: middle; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla :is(th,td):last-child { border-right: 0; text-align: center; padding-inline: 7px; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla th { padding-block: 14px; color: #fff; background: #284c68; border-color: #456780; font-size: 11px; font-weight: 700; letter-spacing: .035em; text-align: left; text-transform: uppercase; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(2),
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(5) { text-align: right; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla th:nth-child(4) { text-align: center; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla tbody tr { background: #fff; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla tbody tr:nth-child(even) { background: #f3f6f9; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla tbody tr:hover { background: #edf3f8; }
+.carrito-venta-tabla td > strong { display: block; color: #213f58; line-height: 1.45; overflow-wrap: anywhere; }
+.carrito-venta-tabla td > small { display: block; color: #637b8e; margin-top: 5px; font-size: 12px; }
+.carrito-venta-tabla .carrito-venta-precio,
+.carrito-venta-tabla .carrito-venta-importe { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.carrito-venta-tabla .carrito-venta-importe { font-weight: 750; color: #213f58; }
+.carrito-venta-no-aplica { color: #7a8a98; font-size: 12px; }
+.sistema-app .punto-carrito-flotante .carrito-venta-cantidad { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla button { flex-shrink: 0; width: 30px; height: 32px; padding: 0; border: 1px solid #bfceda; border-radius: 5px; color: #31546e; background: #f4f7fa; font-size: 18px; font-weight: 600; cursor: pointer; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla button:hover:not(:disabled) { background: #e3edf5; border-color: #789bb6; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla button:disabled { opacity: .45; cursor: default; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla button:focus-visible { outline: 2px solid #2475a9; outline-offset: 2px; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla .punto-quitar { color: #b33f4c; border-color: #e4c7cd; background: #fff6f7; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla .punto-quitar:hover { background: #fbe4e8; border-color: #cd8c98; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla .punto-cantidad-input { box-sizing: border-box; width: 38px; min-width: 0; height: 34px; padding: 0; border: 1px solid #b6cbd9; border-radius: 5px; background: #fff; color: #253e53; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sistema-app .punto-carrito-flotante .carrito-venta-tabla .carrito-venta-vacio { padding: 32px 16px; text-align: center; color: #718397; }
+.sistema-app .punto-catalogo .punto-resumen-carrito { margin: 0; padding: 20px 24px; border: 0; border-top: 2px solid #b6cbd9; border-radius: 0; background: #edf2f6; }
+.sistema-app .punto-resumen-carrito .punto-total > span { color: #3c566b; font-size: 14px; font-weight: 650; }
+.sistema-app .punto-resumen-carrito .punto-total > b { color: #203f58; font-size: 25px; font-variant-numeric: tabular-nums; }
+.sistema-app[data-theme="dark"] .punto-carrito-flotante .carrito-venta-tabla tbody tr { background: #172d40; }
+.sistema-app[data-theme="dark"] .punto-carrito-flotante .carrito-venta-tabla tbody tr:nth-child(even),
+.sistema-app[data-theme="dark"] .punto-catalogo .punto-resumen-carrito { background: #21394d; }
+.sistema-app[data-theme="dark"] .punto-carrito-flotante .carrito-venta-tabla td { border-color: #3c5366; color: #d7e4ee; }
+.sistema-app[data-theme="dark"] .carrito-venta-tabla td > strong,
+.sistema-app[data-theme="dark"] .punto-carrito-flotante .carrito-venta-importe,
+.sistema-app[data-theme="dark"] .punto-resumen-carrito .punto-total > :is(span,b) { color: #d7e4ee; }

@@ -2024,13 +2024,17 @@ export function CajaRecepcionView({
               role="dialog"
               aria-label="Carrito de venta"
             >
-              <div className="punto-carrito-lineas">
+              <div className="carrito-venta-tabla-scroll">
+              <table className="carrito-venta-tabla" aria-label="Detalle de la venta">
+                <colgroup><col style={{width: '23%'}} /><col style={{width: '13%'}} /><col style={{width: '30%'}} /><col style={{width: '16%'}} /><col style={{width: '12%'}} /><col style={{width: '6%'}} /></colgroup>
+                <thead><tr><th scope="col">Producto / servicio</th><th scope="col">Precio unitario</th><th scope="col">Vencimiento</th><th scope="col">Cantidad</th><th scope="col">Importe</th><th scope="col">Quitar</th></tr></thead>
+                <tbody>
                 {lineas.map((i) => (
-                  <article key={i.id} className={i.tipo !== "Servicio" ? claseVencimiento(catalogo.find(item => item.id === i.id)?.fechaVencimiento) : undefined}>
-                    <strong>{i.nombre}</strong>
-                    <small>{dinero(i.precio)} c/u{farmacia ? ` · Disponible: ${stockDisponible(i)}` : ""}</small>
-                    {i.tipo !== "Servicio" && <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} />}
-                    <div>
+                  <tr key={i.id}>
+                    <td><strong>{i.nombre}</strong>{farmacia && <small>Disponible: {stockDisponible(i)}</small>}</td>
+                    <td className="carrito-venta-precio">{dinero(i.precio)}</td>
+                    <td>{i.tipo !== "Servicio" ? <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} /> : <span className="carrito-venta-no-aplica">No aplica</span>}</td>
+                    <td><div className="carrito-venta-cantidad">
                       <button type="button" aria-label={`Reducir cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
                         −
                       </button>
@@ -2048,7 +2052,9 @@ export function CajaRecepcionView({
                       <button type="button" aria-label={`Aumentar cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
                         +
                       </button>
-                      <span>{dinero(i.precio * i.cantidad)}</span>
+                    </div></td>
+                    <td className="carrito-venta-importe">{dinero(i.precio * i.cantidad)}</td>
+                    <td>
                       <button
                         className="punto-quitar"
                         type="button"
@@ -2059,9 +2065,12 @@ export function CajaRecepcionView({
                       >
                         ×
                       </button>
-                    </div>
-                  </article>
+                    </td>
+                  </tr>
                 ))}
+                {lineas.length === 0 && <tr><td colSpan={6} className="carrito-venta-vacio">Agrega productos o servicios para iniciar la venta.</td></tr>}
+                </tbody>
+              </table>
               </div>
               <section className="punto-resumen punto-resumen-carrito">
                 <div className="punto-total">

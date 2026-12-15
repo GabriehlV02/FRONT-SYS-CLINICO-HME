@@ -2,7 +2,7 @@ import { CajaRecepcionView } from "../recepcion/subvistas/CajaRecepcionView";
 import "../recepcion/RecepcionView.css";
 import { useState } from "react";
 import { ReportesFarmaciaView } from "./ReportesFarmaciaView";
-import { RegistroMedicamentos } from "./RegistroMedicamentos";
+import { AlmacenFarmaciaView } from "./AdministracionFarmaciaView";
 import { SolicitudesEnfermeriaView } from "./SolicitudesEnfermeriaView";
 import { HorizontalSubvistaNav } from "../../ui/components/HorizontalSubvistaNav";
 
@@ -15,13 +15,13 @@ export function FarmaciaView({ solicitudesIniciales = false }: { solicitudesInic
       </> : <>
         <button type="button" className={vista === "ventas" ? "activo" : ""} onClick={() => setVista("ventas")}>Ventas de Farmacia</button>
         <button type="button" className={vista === "historialVentas" ? "activo" : ""} onClick={() => setVista("historialVentas")}>Historial de ventas</button>
-        <button type="button" className={vista === "registro" ? "activo" : ""} onClick={() => setVista("registro")}>Registro de medicamentos</button>
+        <button type="button" className={vista === "almacen" ? "activo" : ""} onClick={() => setVista("almacen")}>Almacén</button>
       </>}
     </HorizontalSubvistaNav>;
   return <section>
     {(solicitudesIniciales || vista !== "ventas") && navegacion}
     {solicitudesIniciales
       ? <SolicitudesEnfermeriaView descargos historial={vista === "historial"} />
-      : vista === "ventas" ? <CajaRecepcionView farmacia navegacion={navegacion} /> : vista === "registro" ? <RegistroMedicamentos /> : <ReportesFarmaciaView soloVentas />}
+      : vista === "ventas" ? <CajaRecepcionView farmacia navegacion={navegacion} /> : vista === "almacen" ? <AlmacenFarmaciaView /> : <ReportesFarmaciaView soloVentas />}
   </section>;
 }

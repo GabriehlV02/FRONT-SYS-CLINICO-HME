@@ -90,8 +90,6 @@ const subvistas: {
 ];
 export function AdministracionFarmaciaView() {
   const [subvista, setSubvista] = useState<Vista>("almacen");
-  const [registrando, setRegistrando] = useState(false);
-  const [revisionAlmacen, setRevisionAlmacen] = useState(0);
   const navegacion = (
     <HorizontalSubvistaNav
       className="recepcion-subvistas"
@@ -115,15 +113,27 @@ export function AdministracionFarmaciaView() {
   return (
     <section className="recepcion-vista farmacia-admin-vista">
       <div className="cocina-subvista-cabecera">{navegacion}</div>
-      {subvista === "almacen" && <Almacen revision={revisionAlmacen} onRegistrar={() => setRegistrando(true)} />}
+      {subvista === "almacen" && <AlmacenFarmaciaView />}
       {subvista === "movimientos" && <Movimientos />}
       {subvista === "ventas" && <Ventas />}
       {subvista === "ingresos" && <Ingresos />}
       {subvista === "reportes" && <ReportesFarmaciaView />}
       {subvista === "configuracion" && <Configuracion />}
-      {registrando && <ModalRegistroItem onCerrar={() => setRegistrando(false)} onRegistrado={() => { setRegistrando(false); setRevisionAlmacen(n => n + 1); notificar("exito", "Ítem registrado", "Se registró el ítem y se actualizaron las existencias."); }} />}
     </section>
   );
+}
+export function AlmacenFarmaciaView() {
+  const [registrando, setRegistrando] = useState(false);
+  const [revisionAlmacen, setRevisionAlmacen] = useState(0);
+
+  return <div className="farmacia-admin-vista">
+    <Almacen revision={revisionAlmacen} onRegistrar={() => setRegistrando(true)} />
+    {registrando && <ModalRegistroItem onCerrar={() => setRegistrando(false)} onRegistrado={() => {
+      setRegistrando(false);
+      setRevisionAlmacen(n => n + 1);
+      notificar("exito", "Ítem registrado", "Se registró el ítem y se actualizaron las existencias.");
+    }} />}
+  </div>;
 }
 function ModalRegistroItem({ onCerrar, onRegistrado }: { onCerrar: () => void; onRegistrado: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);

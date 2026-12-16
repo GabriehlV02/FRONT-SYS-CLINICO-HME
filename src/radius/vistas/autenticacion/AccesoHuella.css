@@ -1,4 +1,3 @@
-.acceso-contable-form .login-huella, .login-card .login-huella { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 46px; margin-top: 12px; padding: 11px 16px; border: 1px solid #a9d2e4; border-radius: 12px; background: #f2faff; color: #14759c; box-shadow: none; cursor: pointer; font: 650 13px 'Segoe UI', Arial, sans-serif; }
-.acceso-contable-form .login-huella:hover:not(:disabled), .login-card .login-huella:hover:not(:disabled) { background: #e1f4fc; border-color: #65b5d3; }
-.login-huella:disabled { opacity: .6; cursor: wait; }
-.login-huella-aviso { padding: 10px 12px; color: #14759c; background: #eef8fc; border-radius: 9px; font: 400 12px/1.6 'Segoe UI', Arial, sans-serif; }
+.login-page-clinico .login-card:not(.login-card-recuperacion) {
+  animation: none !important;
+}

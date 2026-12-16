@@ -23,9 +23,10 @@ type InsumosEnfermeriaPanelProps = {
   ocultarTitulo?: boolean;
   accionesEn?: HTMLElement | null;
   contexto?: string;
+  controlStock?: boolean;
 };
 
-export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = false, busquedaExterna, onAlmacenSeleccionado, onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = false, busquedaExterna, onAlmacenSeleccionado, onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, controlStock = false, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
   const [subvistaAlmacen, setSubvistaAlmacen] = useState<"insumos" | "historial">("insumos");
   const [buscarHistorial, setBuscarHistorial] = useState("");
   const reporteModal = useRef<HTMLDialogElement>(null);
@@ -69,7 +70,7 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
   const idSolicitud = useRef(crypto.randomUUID());
   const [lineas, setLineas] = useState<{ item_id: string; cantidad: string }[]>([]);
   const [observacion, setObservacion] = useState(""), [enviando, setEnviando] = useState(false), [errorSolicitud, setErrorSolicitud] = useState("");
-  const servicioSolicitud = ({ emergencias: "Emergencias", "triaje-ambulatorio": "Triaje y signos vitales", internacion: "Internación", uci: "Terapia intensiva (UCI)", quirofano: "Quirófano" } as Record<string, string>)[contexto] || contexto;
+  const servicioSolicitud = ({ ambulancia: "Ambulancia", emergencias: "Emergencias", "triaje-ambulatorio": "Triaje y signos vitales", internacion: "Internación", uci: "Terapia intensiva (UCI)", quirofano: "Quirófano" } as Record<string, string>)[contexto] || contexto;
   useEffect(() => {
     if (seleccionado) modalUso.current?.showModal();
   }, [seleccionado]);
@@ -117,8 +118,10 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
     return () => { vigente = false; window.clearInterval(timer); window.removeEventListener("enfermeria:stock-actualizado", cargar); window.removeEventListener("storage", cargar); };
   }, [almacen, contexto, version]);
   const normalizar = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
+  const [filtroStock, setFiltroStock] = useState("todos");
   const visibles = stock.filter((item) =>
     (item.estado === "ACTIVO" && item.estado_producto === "ACTIVO") === (estado === "activos") &&
+    (!controlStock || filtroStock === "todos" || (filtroStock === "vencidos" ? Number(item.cantidadVencida ?? 0) > 0 : Number(item.cantidadVendible ?? item.cantidad) <= 0)) &&
     normalizar(`${item.nombre} ${item.codigo || ""} ${item.unidad}`).includes(normalizar(buscarStock)),
   );
   const filasPorPagina = 10;
@@ -127,9 +130,9 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
   const paginaActualStock = Math.min(paginaStock, paginasStock);
   const inicioStock = (paginaActualStock - 1) * filasPorPagina;
   const itemsPagina = visibles.slice(inicioStock, inicioStock + filasPorPagina);
-  useEffect(() => { setPaginaStock(1); }, [buscarStock, estado, almacen]);
+  useEffect(() => { setPaginaStock(1); }, [buscarStock, estado, almacen, filtroStock]);
   const resultadosBusqueda = buscarStock.trim()
-    ? opciones.catalogo.filter((item) =>
+    ? (controlStock ? visibles : opciones.catalogo).filter((item) =>
         normalizar(`${item.nombre} ${item.codigo || ""} ${item.unidad}`).includes(normalizar(buscarStock)) &&
         (estado === "activos" ? !stock.some((existencia) => existencia.id === item.id) || visibles.some((existencia) => existencia.id === item.id) : visibles.some((existencia) => existencia.id === item.id)),
       )
@@ -301,7 +304,14 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
             <option value="inactivos">Inactivos</option>
           </select>
         </label>}
-        {!soloBuscador && <button type="button" className="em-primario" onClick={abrir}>
+        {controlStock && <label className="em-insumos-filtro">Existencias
+          <select value={filtroStock} onChange={evento => setFiltroStock(evento.target.value)}>
+            <option value="todos">Todas</option>
+            <option value="sin-disponibles">Sin unidades utilizables</option>
+            <option value="vencidos">Con unidades vencidas</option>
+          </select>
+        </label>}
+        {!soloBuscador && !controlStock && <button type="button" className="em-primario" onClick={abrir}>
           <Icon name="package" size={16} /> Solicitar descargo
         </button>}
       </div>
@@ -311,12 +321,12 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
       <div className="em-insumos-tabla-scroll" role="region" aria-label="Existencias del almacén de insumos" tabIndex={0} aria-busy={cargando}>
         <table className="em-insumos-tabla em-insumos-tabla-existencias">
           <caption className="em-insumos-tabla-caption">Ítems y cantidades del almacén seleccionado</caption>
-          <thead><tr><th scope="col">Ítem</th><th scope="col">Código</th><th scope="col">Cantidad</th><th scope="col">Familia</th><th scope="col">Estado vencimiento</th><th scope="col">Acciones</th></tr></thead>
+          <thead><tr><th scope="col">Ítem</th><th scope="col">Código</th><th scope="col">{controlStock ? "Cantidad utilizable" : "Cantidad"}</th><th scope="col">Familia</th><th scope="col">Estado vencimiento</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
             {cargando || error || !almacen || !visibles.length ? <tr><td colSpan={6}><div className="em-insumos-tabla-vacia"><Icon name="package" size={30} /><strong>{cargando ? "Cargando insumos…" : error ? "No se pudieron consultar las existencias" : !almacen ? "Selecciona un almacén asignado para consultar sus insumos" : buscarStock.trim() ? "No hay insumos que coincidan con la búsqueda" : "No hay insumos disponibles con este filtro"}</strong></div></td></tr> : itemsPagina.map(item => <tr key={item.id} className={claseVencimiento(item.fechaVencimiento)}>
               <td><strong>{item.nombre}</strong><small>Vence: {fechaVencimientoVisible(item.fechaVencimiento)}</small>{Number(item.cantidadVencida || 0) > 0 && <span className="med-vencimiento med-vencimiento--azul">{Number(item.cantidadVencida)} unidad(es) vencidas · separar / retirar</span>}</td>
               <td className="em-insumos-tabla-codigo">{item.codigo || "Sin código"}</td>
-              <td><span className="em-insumos-tabla-cantidad">{Number(item.cantidad).toLocaleString("es-BO", { maximumFractionDigits: 3 })}</span> <small>{item.unidad}</small></td>
+              <td><span className="em-insumos-tabla-cantidad">{Number(controlStock ? item.cantidadVendible ?? item.cantidad : item.cantidad).toLocaleString("es-BO", { maximumFractionDigits: 3 })}</span> <small>{item.unidad}</small></td>
               <td>{item.familia || "Sin familia"}</td>
               <td><EstadoVencimiento fecha={item.fechaVencimiento} /></td>
               <td><button type="button" className="em-insumos-tabla-accion" onClick={() => agregarSeleccionado(item)}><Icon name={onUtilizar ? "package" : "eye"} size={16} />{onUtilizar ? "Utilizar" : "Ver detalle"}</button></td>

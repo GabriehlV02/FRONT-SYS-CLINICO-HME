@@ -5,10 +5,12 @@ import Icon from "../../radius/componentes/Icono";
 import { usePacientes } from "../../radius/vistas/pacientes/usePacientes";
 import { pacienteParaVista } from "../../radius/vistas/pacientes/pacientesApi";
 import type { PacienteDemo } from "../../radius/datos/almacenDemo";
+import { InsumosEnfermeriaPanel } from "../emergencias/InsumosEnfermeriaPanel";
+import { InventarioActivos } from "../emergencias/InventarioActivos";
 import "./AmbulanciaView.css";
 import "./AmbulanciaLayout.css";
 
-type Vista = "traslados" | "programar" | "historial" | "unidad";
+type Vista = "traslados" | "insumos" | "activos";
 type Estado = "Programado" | "En curso" | "Finalizado" | "Cancelado";
 type SolicitudAmbulancia = {
   cuentaId: string;
@@ -113,7 +115,6 @@ export function AmbulanciaView() {
   const [filtroTipo, setFiltroTipo] = useState("Todos");
   const [fechaDesde, setFechaDesde] = useState("");
   const [fechaHasta, setFechaHasta] = useState("");
-  const [busquedaSolicitudes, setBusquedaSolicitudes] = useState("");
   const [modalProgramacionAbierto, setModalProgramacionAbierto] = useState(false);
   const [aviso, setAviso] = useState("");
   const [formulario, setFormulario] = useState({
@@ -127,22 +128,6 @@ export function AmbulanciaView() {
   });
   const [pacienteSeleccionado, setPacienteSeleccionado] =
     useState<PacienteDemo | null>(null);
-  const [buscadorPacienteAbierto, setBuscadorPacienteAbierto] = useState(false);
-  const [insumo, setInsumo] = useState({
-    nombre: "",
-    categoria: "Emergencia",
-    cantidad: "",
-    minimo: "",
-    unidad: "unidades",
-    vence: "",
-  });
-  const [carga, setCarga] = useState({
-    fecha: hoy(),
-    litros: "",
-    importe: "",
-    kilometraje: "",
-    proveedor: "",
-  });
   const {
     pacientes: fichasPacientes,
     cargandoPacientes,
@@ -236,23 +221,9 @@ export function AmbulanciaView() {
     const intervalo = window.setInterval(refrescarSolicitudes, 500);
     return () => window.clearInterval(intervalo);
   }, []);
-  const activos = datos.traslados.filter(
-    (item) => item.estado === "Programado" || item.estado === "En curso",
-  );
-  const bajos = datos.insumos.filter((item) => item.cantidad <= item.minimo);
-  const solicitudesFiltradas = useMemo(() => {
-    const consulta = busquedaSolicitudes.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-    return [...solicitudes]
-      .filter((solicitud) =>
-        !consulta || `${solicitud.paciente} ${solicitud.ci} ${solicitud.destino} ${solicitud.motivo}`
-          .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(consulta),
-      )
-      .sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`));
-  }, [solicitudes, busquedaSolicitudes]);
   const historial = useMemo(
     () =>
       datos.traslados
-        .filter((item) => item.estado === "En curso" || item.estado === "Finalizado")
         .filter((item) => {
           const consulta = busqueda.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
           const contenido = `${item.paciente} ${item.origen} ${item.destino} ${item.responsable} ${item.tipo} ${item.estado}`
@@ -317,8 +288,8 @@ export function AmbulanciaView() {
       );
       return;
     }
-    if (!formulario.destino.trim() || !formulario.responsable.trim()) {
-      setAviso("Completa destino y responsable para registrar el traslado.");
+    if (!formulario.origen.trim() || !formulario.destino.trim() || !formulario.responsable.trim()) {
+      setAviso("Completa origen, destino y responsable para registrar el traslado.");
       return;
     }
     const km = Number(formulario.kilometrajeInicial || datos.kilometrajeActual);
@@ -331,9 +302,9 @@ export function AmbulanciaView() {
           ...formulario,
           paciente: solicitudSeleccionada?.paciente || formulario.paciente.trim(),
           solicitudId: solicitudSeleccionada?.cuentaId,
-          fecha: solicitudSeleccionada?.fecha || formulario.fecha,
+          fecha: formulario.fecha,
           origen: formulario.origen.trim(),
-          destino: (solicitudSeleccionada?.destino || formulario.destino).trim(),
+          destino: formulario.destino.trim(),
           tipo: solicitudSeleccionada ? "Traslado solicitado desde Emergencias" : formulario.tipo,
           responsable: formulario.responsable.trim(),
           kilometrajeInicial: km,
@@ -363,67 +334,9 @@ export function AmbulanciaView() {
       kilometrajeInicial: "",
     });
     setPacienteSeleccionado(null);
+    setModalProgramacionAbierto(false);
     setAviso("Traslado registrado y listo para ser despachado.");
   };
-  const registrarInsumo = (evento: FormEvent) => {
-    evento.preventDefault();
-    if (!insumo.nombre.trim() || !insumo.cantidad) return;
-    setDatos((actual) => ({
-      ...actual,
-      insumos: [
-        ...actual.insumos,
-        {
-          id: Date.now(),
-          ...insumo,
-          nombre: insumo.nombre.trim(),
-          cantidad: Number(insumo.cantidad),
-          minimo: Number(insumo.minimo || 0),
-          vence: insumo.vence || undefined,
-        },
-      ],
-    }));
-    setInsumo({
-      nombre: "",
-      categoria: "Emergencia",
-      cantidad: "",
-      minimo: "",
-      unidad: "unidades",
-      vence: "",
-    });
-    setAviso("Insumo agregado al control de la ambulancia.");
-  };
-  const registrarCarga = (evento: FormEvent) => {
-    evento.preventDefault();
-    const km = Number(carga.kilometraje);
-    if (!carga.litros || !carga.importe || !km) return;
-    if (km < datos.kilometrajeActual) {
-      setAviso("El kilometraje no puede ser menor al ultimo registro.");
-      return;
-    }
-    setDatos((actual) => ({
-      ...actual,
-      kilometrajeActual: km,
-      cargas: [
-        {
-          id: Date.now(),
-          ...carga,
-          litros: Number(carga.litros),
-          importe: Number(carga.importe),
-          kilometraje: km,
-        },
-        ...actual.cargas,
-      ],
-    }));
-    setCarga({
-      fecha: hoy(),
-      litros: "",
-      importe: "",
-      kilometraje: "",
-      proveedor: "",
-    });
-    setAviso("Carga de combustible y kilometraje registrados.");
-  };
-
   return (
     <section className="ambulancia-vista">
       <nav className="ambulancia-nav" aria-label="Funciones de ambulancia">
@@ -433,20 +346,16 @@ export function AmbulanciaView() {
         >
           <Icon name="ambulance" size={17} /> Transporte de pacientes
         </button>
-        <button
-          className={vista === "historial" ? "activo" : ""}
-          onClick={() => setVista("historial")}
-        >
-          <Icon name="calendar" size={17} /> Historial de transportes
+        <button type="button" className={vista === "insumos" ? "activo" : ""} aria-current={vista === "insumos" ? "page" : undefined} onClick={() => setVista("insumos")}>
+          <Icon name="package" size={17} /> Almacén de insumos
         </button>
-        <button
-          className={vista === "unidad" ? "activo" : ""}
-          onClick={() => setVista("unidad")}
-        >
-          <Icon name="package" size={17} /> Unidad e insumos
+        <button type="button" className={vista === "activos" ? "activo" : ""} aria-current={vista === "activos" ? "page" : undefined} onClick={() => setVista("activos")}>
+          <Icon name="asset" size={17} /> Inventario de activos
         </button>
       </nav>
-      {aviso &&
+      {vista === "insumos" && <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="ambulancia" ocultarTitulo />}
+      {vista === "activos" && <InventarioActivos area="Ambulancia" areaId="ambulancia" />}
+      {aviso && !modalProgramacionAbierto &&
         (/registrad[oa]|agregado/i.test(aviso) ? (
           <AvisoTemporal mensaje={aviso} />
         ) : (
@@ -458,103 +367,71 @@ export function AmbulanciaView() {
           </div>
         ))}
 
-      {vista === "traslados" && (
-        <div className="ambulancia-lista-programados">
-        <div className="ambulancia-herramientas">
-          <label><Icon name="search" size={17} /><input value={busquedaSolicitudes} onChange={(e) => setBusquedaSolicitudes(e.target.value)} placeholder="Buscar paciente, CI, destino o motivo" /></label>
-          <button type="button" className="ambulancia-primario" onClick={() => setModalProgramacionAbierto(true)}><Icon name="plus" size={16} /> Programar transporte</button>
-        </div>
-        <section className="ambulancia-cola panel" aria-label="Pacientes con traslado programado">
-          <header>
-            <span>HORARIO</span>
-            <span>PACIENTE</span>
-            <span>DESTINO</span>
-            <span>MOTIVO DEL TRASLADO</span>
-            <span>ESTADO</span>
-            <span>ACCIÓN</span>
-          </header>
-          {solicitudesFiltradas.length ? (
-            solicitudesFiltradas
-              .map((solicitud) => (
-                <article key={solicitud.cuentaId}>
-                  <time>
-                    <strong>{solicitud.hora || "Hora pendiente"}</strong>
-                    <small>{solicitud.fecha}</small>
-                  </time>
-                  <div>
-                    <strong>{solicitud.paciente}</strong>
-                    {solicitud.ci && <small>CI {solicitud.ci}</small>}
-                  </div>
-                  <div className="ambulancia-cola-destino">
-                    <strong>{solicitud.destino || "Destino no especificado"}</strong>
-                  </div>
-                  <div className="ambulancia-cola-motivo">
-                    <strong>{solicitud.motivo}</strong>
-                  </div>
-                  <span className="ambulancia-programado">Programado</span>
-                  <button type="button" className="ambulancia-programar-fila" onClick={() => { setSolicitudSeleccionada(solicitud); setVista("programar"); }}><Icon name="calendar" size={15} /> Programar</button>
-                </article>
-              ))
-          ) : (
-            <div className="ambulancia-cola-vacia" role="status">
-              <Icon name="ambulance" size={25} />
-              <strong>{solicitudes.length ? "No se encontraron pacientes" : "No hay pacientes con traslado programado"}</strong>
-              <small>{solicitudes.length ? "Prueba con otro nombre, CI, destino o motivo." : "Las solicitudes registradas en Emergencias aparecerán en esta lista."}</small>
-            </div>
-          )}
-        </section>
-        </div>
-      )}
-
-      {vista === "programar" && (
-        <section className="ambulancia-detalle-programacion" aria-label="Programar transporte">
-          {solicitudSeleccionada && (
-            <>
-              <header className="ambulancia-detalle-cabecera">
-                <span className="ambulancia-detalle-icono"><Icon name="patient" size={23} /></span>
-                <div><span>PROGRAMACIÓN DE TRANSPORTE</span><h2>Datos del paciente</h2><p>Revisa la solicitud de traslado seleccionada.</p></div>
-                <span className="ambulancia-programado">Traslado solicitado</span>
-              </header>
-              <article className="ambulancia-paciente-resumen">
-                <span className="ambulancia-paciente-avatar"><Icon name="patient" size={24} /></span>
-                <div><small>PACIENTE</small><h3>{solicitudSeleccionada.paciente}</h3>{solicitudSeleccionada.ci && <span>CI {solicitudSeleccionada.ci}</span>}</div>
-              </article>
-              <div className="ambulancia-detalle-datos">
-                <article><span className="ambulancia-dato-icono"><Icon name="calendar" size={18} /></span><div><small>FECHA Y HORA</small><strong>{solicitudSeleccionada.fecha}</strong><span>{solicitudSeleccionada.hora || "Hora pendiente"}</span></div></article>
-                <article><span className="ambulancia-dato-icono"><Icon name="ambulance" size={18} /></span><div><small>DESTINO</small><strong>{solicitudSeleccionada.destino || "No especificado"}</strong></div></article>
-                <article className="ambulancia-dato-motivo"><span className="ambulancia-dato-icono"><Icon name="fileText" size={18} /></span><div><small>MOTIVO DEL TRASLADO</small><strong>{solicitudSeleccionada.motivo}</strong></div></article>
-              </div>
-            </>
-          )}
-        </section>
-      )}
-
-      {modalProgramacionAbierto && (
-        <div className="ambulancia-modal-fondo" role="presentation" onMouseDown={(evento) => { if (evento.target === evento.currentTarget) setModalProgramacionAbierto(false); }}>
+      {vista === "traslados" && modalProgramacionAbierto && (
+        <div className="ambulancia-modal-fondo" onKeyDown={evento => {
+          if (evento.key === "Escape") setModalProgramacionAbierto(false);
+        }}>
           <section className="ambulancia-modal" role="dialog" aria-modal="true" aria-labelledby="ambulancia-modal-titulo">
-            <header><div><span>NUEVO TRASLADO</span><h3 id="ambulancia-modal-titulo">Programar transporte</h3></div><button type="button" aria-label="Cerrar" onClick={() => setModalProgramacionAbierto(false)}>×</button></header>
-            <p>Selecciona un paciente de la lista para abrir la programación con sus datos.</p>
-            <div className="ambulancia-modal-pacientes">
-              {solicitudesFiltradas.length ? solicitudesFiltradas.map((solicitud) => (
-                <article key={solicitud.cuentaId}><div><strong>{solicitud.paciente}</strong><small>{solicitud.ci ? `CI ${solicitud.ci} · ` : ""}{solicitud.fecha} · {solicitud.hora || "Hora pendiente"}</small><small>{solicitud.destino} · {solicitud.motivo}</small></div><button type="button" className="ambulancia-primario" onClick={() => { setSolicitudSeleccionada(solicitud); setModalProgramacionAbierto(false); setVista("programar"); }}>Seleccionar</button></article>
-              )) : <div className="ambulancia-cola-vacia"><strong>No hay pacientes programados para seleccionar</strong></div>}
-            </div>
+            <header>
+              <h3 id="ambulancia-modal-titulo">Registrar transporte</h3>
+              <button type="button" aria-label="Cerrar" onClick={() => setModalProgramacionAbierto(false)}>×</button>
+            </header>
+            <form className="ambulancia-formulario" onSubmit={registrarTraslado}>
+              {solicitudes.length > 0 && <label>Solicitud de Emergencias (opcional)
+                <select value={solicitudSeleccionada?.cuentaId ?? ""} onChange={evento => {
+                  const solicitud = solicitudes.find(item => item.cuentaId === evento.target.value) ?? null;
+                  setSolicitudSeleccionada(solicitud);
+                  setPacienteSeleccionado(null);
+                  setFormulario(actual => ({ ...actual, paciente: solicitud?.paciente ?? "", fecha: solicitud?.fecha || hoy(), destino: solicitud?.destino ?? "" }));
+                }}>
+                  <option value="">Seleccionar solicitud</option>
+                  {solicitudes.map(item => <option key={item.cuentaId} value={item.cuentaId}>{item.paciente} · {item.fecha}</option>)}
+                </select>
+              </label>}
+              <label>Paciente
+                <input autoFocus required readOnly={!!solicitudSeleccionada} value={formulario.paciente} onChange={evento => {
+                  setPacienteSeleccionado(null);
+                  setFormulario(actual => ({ ...actual, paciente: evento.target.value }));
+                }} />
+              </label>
+              {!solicitudSeleccionada && !pacienteSeleccionado && formulario.paciente.trim() && (
+                <div className="ambulancia-modal-pacientes">
+                  {coincidenciasPacientes.map(paciente => {
+                    const nombre = [paciente.nombres, paciente.primerApellido, paciente.segundoApellido].filter(Boolean).join(" ");
+                    return <button type="button" key={paciente.numeroDocumento + nombre} onClick={() => {
+                      setPacienteSeleccionado(paciente);
+                      setFormulario(actual => ({ ...actual, paciente: nombre }));
+                    }}>{nombre} · {paciente.numeroDocumento}</button>;
+                  })}
+                  {!coincidenciasPacientes.length && <p>{cargandoPacientes ? "Buscando pacientes…" : errorPacientes ? "No se pudo consultar a los pacientes." : "No se encontraron pacientes."}</p>}
+                </div>
+              )}
+              <label>Fecha<input type="date" required value={formulario.fecha} onChange={e => setFormulario({ ...formulario, fecha: e.target.value })} /></label>
+              <label>Origen<input required value={formulario.origen} onChange={e => setFormulario({ ...formulario, origen: e.target.value })} /></label>
+              <label>Destino<input required value={formulario.destino} onChange={e => setFormulario({ ...formulario, destino: e.target.value })} /></label>
+              <label>Tipo de traslado<input required value={formulario.tipo} onChange={e => setFormulario({ ...formulario, tipo: e.target.value })} /></label>
+              <label>Responsable<input required value={formulario.responsable} onChange={e => setFormulario({ ...formulario, responsable: e.target.value })} /></label>
+              <label>Kilometraje inicial<input type="number" min="0" value={formulario.kilometrajeInicial} onChange={e => setFormulario({ ...formulario, kilometrajeInicial: e.target.value })} /></label>
+              {aviso && <p role="alert">{aviso}</p>}
+              <button className="ambulancia-primario" type="submit">Guardar transporte</button>
+            </form>
           </section>
         </div>
       )}
 
-      {vista === "historial" && (
+      {vista === "traslados" && (
         <section className="ambulancia-panel">
           <header className="ambulancia-panel-busqueda">
             <div>
               <span>TRASLADOS REGISTRADOS</span>
               <h3>Historial de transporte de pacientes</h3>
             </div>
+            <button type="button" className="ambulancia-primario" onClick={() => { setAviso(""); setModalProgramacionAbierto(true); }}><Icon name="plus" size={16} /> Registrar transporte</button>
           </header>
           <div className="ambulancia-filtros-historial">
             <label className="ambulancia-busqueda-historial"><Icon name="search" size={17} /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar paciente, origen, destino o responsable" /></label>
-            <label><span>Estado</span><select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)}><option>Todos</option><option>En curso</option><option>Finalizado</option></select></label>
-            <label><span>Tipo de traslado</span><select value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)}><option>Todos</option>{[...new Set(datos.traslados.filter((item) => item.estado === "En curso" || item.estado === "Finalizado").map((item) => item.tipo))].map((tipo) => <option key={tipo}>{tipo}</option>)}</select></label>
+            <label><span>Estado</span><select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)}><option>Todos</option><option>Programado</option><option>Cancelado</option><option>En curso</option><option>Finalizado</option></select></label>
+            <label><span>Tipo de traslado</span><select value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)}><option>Todos</option>{[...new Set(datos.traslados.map((item) => item.tipo))].map((tipo) => <option key={tipo}>{tipo}</option>)}</select></label>
             <label><span>Desde</span><input type="date" value={fechaDesde} max={fechaHasta || undefined} onChange={(e) => setFechaDesde(e.target.value)} /></label>
             <label><span>Hasta</span><input type="date" value={fechaHasta} min={fechaDesde || undefined} onChange={(e) => setFechaHasta(e.target.value)} /></label>
             <button type="button" className="ambulancia-exportar-pdf" onClick={() => void exportarHistorialPdf()}><Icon name="download" size={16} /> Exportar PDF</button>
@@ -569,9 +446,7 @@ export function AmbulanciaView() {
             </div>
             {historial.length === 0 ? (
               <p className="ambulancia-vacio">
-                {datos.traslados.some((item) => item.estado === "Programado")
-                  ? "Los pacientes aparecerán aquí cuando la ambulancia salga."
-                  : "Aún no hay pacientes que hayan utilizado la ambulancia."}
+                {datos.traslados.length ? "No hay transportes con estos filtros." : "Aún no hay transportes registrados."}
               </p>
             ) : (
               historial.map((item) => (
@@ -589,6 +464,8 @@ export function AmbulanciaView() {
                     className={`estado ${item.estado.toLowerCase().replace(" ", "-")}`}
                   >
                     {item.estado}
+                    {item.estado === "Programado" && <button type="button" onClick={() => cambiarTraslado(item.id, "En curso")}>Iniciar</button>}
+                    {item.estado === "En curso" && <button type="button" onClick={() => cambiarTraslado(item.id, "Finalizado")}>Finalizar</button>}
                   </span>
                 </div>
               ))
@@ -597,194 +474,6 @@ export function AmbulanciaView() {
         </section>
       )}
 
-      {vista === "unidad" && (
-        <div className="ambulancia-unidad">
-          <section className="ambulancia-panel">
-            <header>
-              <div>
-                <span>INSUMOS Y EQUIPO</span>
-                <h3>Control de la ambulancia</h3>
-              </div>
-              <strong className={bajos.length ? "alerta" : ""}>
-                {bajos.length} bajo minimo
-              </strong>
-            </header>
-            <div className="ambulancia-insumos">
-              {datos.insumos.map((item) => (
-                <article key={item.id}>
-                  <div>
-                    <strong>{item.nombre}</strong>
-                    <small>
-                      {item.categoria}
-                      {item.vence ? ` · Vence ${item.vence}` : ""}
-                    </small>
-                  </div>
-                  <b className={item.cantidad <= item.minimo ? "bajo" : ""}>
-                    {item.cantidad} {item.unidad}
-                  </b>
-                  <span>Minimo: {item.minimo}</span>
-                </article>
-              ))}
-            </div>
-            <form
-              className="ambulancia-form compacto"
-              onSubmit={registrarInsumo}
-            >
-              <label>
-                Insumo
-                <input
-                  value={insumo.nombre}
-                  onChange={(e) =>
-                    setInsumo({ ...insumo, nombre: e.target.value })
-                  }
-                  placeholder="Ej.: Collar cervical"
-                />
-              </label>
-              <label>
-                Categoria
-                <select
-                  value={insumo.categoria}
-                  onChange={(e) =>
-                    setInsumo({ ...insumo, categoria: e.target.value })
-                  }
-                >
-                  <option>Emergencia</option>
-                  <option>Curacion</option>
-                  <option>Proteccion</option>
-                  <option>Equipo</option>
-                </select>
-              </label>
-              <label>
-                Cantidad
-                <input
-                  type="number"
-                  min="0"
-                  value={insumo.cantidad}
-                  onChange={(e) =>
-                    setInsumo({ ...insumo, cantidad: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Minimo
-                <input
-                  type="number"
-                  min="0"
-                  value={insumo.minimo}
-                  onChange={(e) =>
-                    setInsumo({ ...insumo, minimo: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Unidad
-                <input
-                  value={insumo.unidad}
-                  onChange={(e) =>
-                    setInsumo({ ...insumo, unidad: e.target.value })
-                  }
-                />
-              </label>
-              <button className="ambulancia-secundario" type="submit">
-                Agregar insumo
-              </button>
-            </form>
-          </section>
-          <section className="ambulancia-panel">
-            <header>
-              <div>
-                <span>COMBUSTIBLE Y RECORRIDO</span>
-                <h3>Bitacora de la unidad</h3>
-              </div>
-              <Icon name="calendar" size={22} />
-            </header>
-            <form
-              className="ambulancia-form compacto"
-              onSubmit={registrarCarga}
-            >
-              <label>
-                Fecha
-                <input
-                  type="date"
-                  value={carga.fecha}
-                  onChange={(e) =>
-                    setCarga({ ...carga, fecha: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Litros
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={carga.litros}
-                  onChange={(e) =>
-                    setCarga({ ...carga, litros: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Importe (Bs)
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={carga.importe}
-                  onChange={(e) =>
-                    setCarga({ ...carga, importe: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Kilometraje
-                <input
-                  type="number"
-                  min={datos.kilometrajeActual}
-                  value={carga.kilometraje}
-                  onChange={(e) =>
-                    setCarga({ ...carga, kilometraje: e.target.value })
-                  }
-                  placeholder={String(datos.kilometrajeActual)}
-                />
-              </label>
-              <label>
-                Proveedor
-                <input
-                  value={carga.proveedor}
-                  onChange={(e) =>
-                    setCarga({ ...carga, proveedor: e.target.value })
-                  }
-                  placeholder="Estacion de servicio"
-                />
-              </label>
-              <button className="ambulancia-primario" type="submit">
-                Registrar carga
-              </button>
-            </form>
-            <div className="ambulancia-cargas">
-              {datos.cargas.length === 0 ? (
-                <p className="ambulancia-vacio">
-                  Sin cargas de combustible registradas.
-                </p>
-              ) : (
-                datos.cargas.map((item) => (
-                  <article key={item.id}>
-                    <strong>
-                      {item.fecha} · {item.litros} L
-                    </strong>
-                    <span>
-                      Bs {item.importe.toFixed(2)} ·{" "}
-                      {item.kilometraje.toLocaleString("es-BO")} km
-                    </span>
-                    <small>{item.proveedor || "Proveedor no registrado"}</small>
-                  </article>
-                ))
-              )}
-            </div>
-          </section>
-        </div>
-      )}
     </section>
   );
 }

@@ -34,7 +34,7 @@ function FotoActivo({ activo, base }: { activo: Activo; base: string }) {
   return url ? <a href={url} target="_blank" rel="noreferrer" aria-label={`Ver foto de ${activo.nombre}`}><img className="ia-foto" src={url} alt={activo.nombre} /></a> : <span className="ia-sin-foto" title="Sin foto disponible"><Icon name="asset" size={22} /></span>;
 }
 
-export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", filasPorPagina = 50, accionesEn, ocultarTitulo = false }: { filasPorPagina?: 10 | 50; ocultarTitulo?: boolean; accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" | "uci" | "quirofano" } = {}) {
+export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", filasPorPagina = 50, accionesEn, ocultarTitulo = false }: { filasPorPagina?: 10 | 50; ocultarTitulo?: boolean; accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" | "uci" | "quirofano" | "ambulancia" } = {}) {
   const base = areaId === "emergencias" ? "/api/v1/emergencias/activos" : `/api/v1/inventario/${areaId}/activos`;
   const [buscar, setBuscar] = useState("");
   const [marca, setMarca] = useState("");

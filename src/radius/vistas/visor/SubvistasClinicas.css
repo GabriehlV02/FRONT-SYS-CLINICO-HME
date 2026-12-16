@@ -1,0 +1,98 @@
+/* Barra compacta de Ambulancia para las navegaciones de atención clínica. */
+.sistema-app .area-trabajo:is(
+  [data-modulo^="medico-"], [data-modulo^="enfermera-"],
+  [data-modulo="pacientes"], [data-modulo="recepcion"],
+  [data-modulo="triaje-ambulatorio"], [data-modulo="triaje-emergencias"],
+  [data-modulo="atencion-medica"], [data-modulo="atencion-urgencias"],
+  [data-modulo="central-esterilizacion"], [data-modulo="anestesiologia-quirofano"]
+) {
+  --subvistas-fondo: #fff;
+  --subvistas-borde: #d5e5ef;
+  --subvistas-texto: #52718a;
+  --subvistas-activa: #087fbd;
+
+  & :is(
+    .subvistas-carrusel > nav, .pacientes-subvistas, .recepcion-subvistas, .triaje-almacen-subvistas,
+    .consultorio-subvistas, .consulta-secciones, .enfermeria-flujo-nav,
+    .internacion-subvistas-tabs, .mvi-subvistas, .mvi-subsubvistas,
+    .mve-subvistas, .em-insumos-subvistas, .enfermeria-q-subsubvistas,
+    .instrumentista-subsubvistas, .medico-q-subvistas, .est-subvistas,
+    .cuenta-q-subvistas, [role="tablist"]
+  ) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100% !important;
+    max-width: 100%;
+    padding: 6px !important;
+    overflow-x: auto;
+    border: 1px solid var(--subvistas-borde) !important;
+    border-radius: 12px !important;
+    background: var(--subvistas-fondo) !important;
+    box-shadow: none !important;
+
+    & > :is(button, a) {
+      display: inline-flex !important;
+      flex: 0 0 auto !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      width: auto !important;
+      min-width: 0 !important;
+      min-height: 44px !important;
+      padding: 10px 14px !important;
+      border: 0 !important;
+      border-radius: 8px !important;
+      color: var(--subvistas-texto) !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      white-space: nowrap;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+
+      & > span:has(svg) {
+        display: inline-flex !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+        color: inherit !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+
+      & :is(svg, strong) { color: inherit !important; }
+      & > strong { font-size: inherit !important; font-weight: inherit !important; }
+      & > small { display: none !important; }
+
+      &:hover:not(:disabled, .activo, .activa, [aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) { background: color-mix(in srgb, var(--subvistas-activa) 9%, transparent) !important; }
+      &:is(.activo, .activa, [aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
+        color: #fff !important;
+        background: var(--subvistas-activa) !important;
+      }
+    }
+  }
+}
+
+.sistema-app[data-theme="dark"] .area-trabajo[data-modulo] {
+  --subvistas-fondo: #172a3a;
+  --subvistas-borde: #39536a;
+  --subvistas-texto: #bfd6e8;
+}
+
+.sistema-app .area-trabajo[data-modulo="triaje-emergencias"] .em-cabecera .subvistas-carrusel:has(> .em-subvistas),
+.sistema-app .area-trabajo[data-modulo="recepcion"] .recepcion-vista .subvistas-carrusel:has(> .recepcion-subvistas) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sistema-app .area-trabajo[data-modulo="recepcion"] .recepcion-vista .subvistas-carrusel:has(> .recepcion-subvistas) {
+  width: 100%;
+  backdrop-filter: none;
+}

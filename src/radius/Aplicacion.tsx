@@ -1,3 +1,4 @@
+import "./vistas/visor/SubvistasClinicas.css";
 import { useRecordatoriosInformes } from "./componentes/useRecordatoriosInformes";
 import EnfermeriaAdministradoraView from '../flows/triaje/EnfermeriaAdministradoraView';
 import { ErrorAplicacion } from "./componentes/ErrorAplicacion";
@@ -1880,6 +1881,7 @@ export default function Aplicacion() {
         )}
         <div
           className={`area-trabajo ${modulo === "imagenologia" && subvistaModalidad === "visor" ? "area-trabajo-visor" : ""}`}
+          data-modulo={modulo}
           onPointerDownCapture={replegarSidebarAlInteractuar}
           onFocusCapture={replegarSidebarAlInteractuar}
         >
@@ -1977,24 +1979,13 @@ export default function Aplicacion() {
                 {subvistasPacientes.map((vista) => (
                   <button
                     key={vista.id}
+                    type="button"
+                    aria-pressed={subvistaPacientes === vista.id}
                     className={subvistaPacientes === vista.id ? "activo" : ""}
                     onClick={() => setSubvistaPacientes(vista.id)}
                   >
-                    <Icon
-                      className="pacientes-subvista-icono"
-                      name={vista.icono}
-                      size={17}
-                    />
-                    <i className="pacientes-subvista-texto">
-                      <strong>{vista.nombre}</strong>
-                      <small>
-                        {vista.id === "pacientes"
-                          ? "Registro y búsqueda"
-                          : vista.id === "historias"
-                            ? "Expediente clínico"
-                            : "Resultados médicos"}
-                      </small>
-                    </i>
+                    <Icon name={vista.icono} size={17} />
+                    {vista.nombre}
                   </button>
                 ))}
               </nav>
@@ -2165,21 +2156,23 @@ export default function Aplicacion() {
                     <strong>Registro de atención</strong>
                   </button>
 
-                  <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-consumo" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-consumo" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
+                  <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-consumo" || subvistaTriajeAmbulatorio === "almacen-stock" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-consumo" || subvistaTriajeAmbulatorio === "almacen-stock" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
                   <button type="button" aria-current={subvistaTriajeAmbulatorio === "activos" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "activos" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                 </HorizontalSubvistaNav>
                 <div className="internacion-subvistas-acciones" ref={setAccionesActivosTriaje} />
                 </div>
-                {(subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-consumo" || subvistaTriajeAmbulatorio === "almacen-uso-items") && <>
+                {(subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-consumo" || subvistaTriajeAmbulatorio === "almacen-stock" || subvistaTriajeAmbulatorio === "almacen-uso-items") && <>
                   <div className="triaje-almacen-subvistas-fila">
                   <nav className="triaje-almacen-subvistas" aria-label="Subvistas de almacén de insumos">
                     <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><Icon name="package" size={16} /> Almacén de insumos</button>
+                    <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen-stock" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen-stock" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen-stock")}><Icon name="warehouse" size={16} /> Control de stock</button>
                     <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen-consumo" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen-consumo" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen-consumo")}><Icon name="fileText" size={16} /> Registro de consumo</button>
                     <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen-uso-items" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen-uso-items" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen-uso-items")}><Icon name="audit" size={16} /> Historial de descargos</button>
                   </nav>
                   <div className="triaje-almacen-acciones" ref={setAccionesAlmacenTriaje} />
                   </div>
                   {subvistaTriajeAmbulatorio === "almacen" && <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="triaje-ambulatorio" ocultarTitulo accionesEn={accionesAlmacenTriaje} />}
+                  {subvistaTriajeAmbulatorio === "almacen-stock" && <InsumosEnfermeriaPanel titulo="Control de stock" contexto="triaje-ambulatorio" controlStock accionesEn={accionesAlmacenTriaje} />}
                   {subvistaTriajeAmbulatorio === "almacen-consumo" && <HistorialDescargosAmbulatorio key="consumo" soloConsumo />}
                   {subvistaTriajeAmbulatorio === "almacen-uso-items" && <HistorialDescargosAmbulatorio />}
                 </>}

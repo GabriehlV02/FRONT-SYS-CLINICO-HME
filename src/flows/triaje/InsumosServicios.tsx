@@ -3,9 +3,10 @@ import Icon from '../../radius/componentes/Icono';
 import { almacenesServicios, guardarAlmacenServicio, type AlmacenInsumos } from '../emergencias/insumosEnfermeriaApi';
 import './InsumosServicios.css';
 
-const iconosServicio = { "triaje-ambulatorio": "stethoscope", emergencias: "ambulance", internacion: "bed", uci: "heartbeat", quirofano: "stethoscope" } as const;
+const iconosServicio = { ambulancia: "ambulance", "triaje-ambulatorio": "stethoscope", emergencias: "ambulance", internacion: "bed", uci: "heartbeat", quirofano: "stethoscope" } as const;
 
 const servicios = [
+  { id: 'ambulancia', nombre: 'Ambulancia' },
   { id: 'triaje-ambulatorio', nombre: 'Consulta ambulatoria' },
   { id: 'emergencias', nombre: 'Emergencias' },
   { id: 'internacion', nombre: 'Internación' },

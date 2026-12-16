@@ -1,6 +1,9 @@
 .registro-medicamentos { background: white; color: #183c52; border: 1px solid #ccdfeb; border-radius: 12px; padding: clamp(14px,2vw,28px); }
 .registro-medicamentos .rm-concentraciones-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: #628096; font-size: 13px; }
-.registro-medicamentos .rm-concentraciones-cabecera > button { margin: 0; background: #087eac; color: #fff; border-color: #087eac; font-weight: 600; }
+.registro-medicamentos .rm-concentraciones-cabecera > button,
+.farmacia-registro-modal .registro-medicamentos .rm-concentraciones-cabecera > button { margin: 0; background: #f59e0b; color: #533000; border-color: #e59309; font-weight: 700; }
+.registro-medicamentos .rm-concentraciones-cabecera > button:hover:not(:disabled),
+.farmacia-registro-modal .registro-medicamentos .rm-concentraciones-cabecera > button:hover:not(:disabled) { background: #e99308; border-color: #cf8006; color: #422600; }
 .registro-medicamentos .rm-concentracion { margin: 0 0 12px; padding: 14px; border: 1px solid #d6e5ef; border-radius: 11px; background: #f9fcfe; }
 .farmacia-registro-modal .registro-medicamentos .rm-concentracion .rm-fila { grid-template-columns: repeat(2,minmax(0,1fr)); }
 @media(max-width:560px) { .farmacia-registro-modal .registro-medicamentos .rm-concentracion .rm-fila { grid-template-columns: minmax(0,1fr); } }

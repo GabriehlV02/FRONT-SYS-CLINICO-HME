@@ -6,6 +6,8 @@ import "./AnimacionesLogin.css";
 import "./LoginRefinamiento.css";
 import "../../../ui/styles/LoginFields.css";
 import Icon from "../../componentes/Icono";
+import { accesoConHuella } from "./AccesoHuella";
+import "./AccesoHuella.css";
 import type { Sesion } from "../../types/sesion";
 
 type Props = { onLogin: (sesion: Sesion) => void };
@@ -60,6 +62,20 @@ export default function VistaInicioSesion({ onLogin }: Props) {
   const [form, setForm] = useState({ usuario: usuarioRecordado, password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [leyendoHuella, setLeyendoHuella] = useState(false);
+  async function ingresarConHuella() {
+    if (loading) return;
+    setLoading(true); setLeyendoHuella(true); setError('');
+    try {
+      const sesion = await accesoConHuella() as Sesion;
+      if (!sesion.token || !sesion.usuario) throw new Error('El servidor no pudo verificar la sesión.');
+      sessionStorage.removeItem('pulso_session');
+      localStorage.setItem('pulso_session', JSON.stringify(sesion));
+      onLogin(sesion);
+    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo verificar la huella.'); }
+    finally { setLoading(false); setLeyendoHuella(false); }
+  }
+
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [recordar, setRecordar] = useState(Boolean(usuarioRecordado));
   const [recuperacionVisible, setRecuperacionVisible] = useState(false);
@@ -389,6 +405,8 @@ export default function VistaInicioSesion({ onLogin }: Props) {
                 {loading ? "Ingresando…" : "Ingresar"}{" "}
                 {!loading && <Icon name="arrowRight" size={18} />}
               </button>
+              <button className="login-huella" type="button" disabled={loading} onClick={() => void ingresarConHuella()}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 16 0M5 18c2-3 2-5 2-7a5 5 0 0 1 10 0c0 4-.5 7-2 10M8 20c2-3 2-6 2-9a2 2 0 0 1 4 0c0 5-1 8-2 11M12 11c0 3-.5 6-1 8" /></svg>{leyendoHuella ? 'Esperando tu huella…' : 'Ingresar con huella dactilar'}</button>
+              {leyendoHuella && <p className="login-huella-aviso" role="status">Coloca uno de tus dedos registrados sobre el lector.</p>}
               <p className="login-helper">
                 <Icon name="asset" size={15} /> Tus credenciales son personales.
                 No las compartas.

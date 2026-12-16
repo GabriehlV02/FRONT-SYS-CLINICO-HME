@@ -32,7 +32,8 @@ export function RegistroMedicamentos({ onOcupado, onRegistrado }: { onOcupado?: 
   const [presentacion, setPresentacion] = useState("");
   const [componentes, setComponentes] = useState([fila()]);
   const [familia, setFamilia] = useState("");
-  const [destino, setDestino] = useState(0);
+  const [lotes, setLotes] = useState([0]);
+  const siguienteLote = useRef(1);
   const solicitud = useRef({ datos: "", id: "" });
   const bloqueo = useRef(false);
   useEffect(() => {
@@ -65,16 +66,20 @@ export function RegistroMedicamentos({ onOcupado, onRegistrado }: { onOcupado?: 
     if (bloqueo.current) return;
     const form = e.currentTarget;
     const d = Object.fromEntries(new FormData(form));
-    const [anio, mes] = String(d.vence).split("-").map(Number);
-    const vence = new Date(Date.UTC(anio, mes, 0)).toISOString().slice(0, 10);
-    const cuerpo = { ...d, vence, componentes: componentes.map(c => ({ ...c, familia })), presentacion };
+    const registros = lotes.map(id => {
+      const campos = Object.fromEntries(["cantidad", "lote", "vence", "almacen", "venta1", "venta2"].map(campo => [campo, d[campo + "_" + id]]));
+      const [anio, mes] = String(campos.vence).split("-").map(Number);
+      return { ...campos, vence: new Date(Date.UTC(anio, mes, 0)).toISOString().slice(0, 10) };
+    });
+    const cuerpo = { nombre: d.nombre, generico: d.generico, laboratorio: d.laboratorio, barras: d.barras, descripcion: d.descripcion,
+      lotes: registros, componentes: componentes.map(c => ({ ...c, familia })), presentacion };
     const datos = JSON.stringify(cuerpo);
     bloqueo.current = true; setOcupado(true); setError(""); setAviso("");
     try {
       if (solicitud.current.datos !== datos) solicitud.current = { datos, id: crypto.randomUUID() };
       const r = await consultar<{ ingreso_id: number }>("", { ...cuerpo, solicitud: solicitud.current.id });
       setAviso("Medicamento registrado. Ingreso de inventario N.º " + r.ingreso_id);
-      solicitud.current = { datos: "", id: "" }; form.reset(); setPresentacion(""); setFamilia(""); setComponentes([fila()]);
+      solicitud.current = { datos: "", id: "" }; form.reset(); setPresentacion(""); setFamilia(""); setComponentes([fila()]); setLotes([0]); siguienteLote.current = 1;
       onRegistrado?.();
     } catch (e) { setError((e as Error).message); }
     finally { bloqueo.current = false; setOcupado(false); }
@@ -111,14 +116,18 @@ export function RegistroMedicamentos({ onOcupado, onRegistrado }: { onOcupado?: 
           </div>
         </article>)}
       </fieldset>
-      <fieldset disabled={ocupado || !!catalogo}><legend>Lote y existencias iniciales</legend><div className="rm-grid">
-        <label>Cantidad<input type="number" name="cantidad" required step="1" min="1" max="99999999" /></label>
-        <label>Lote<input name="lote" required maxLength={80} /></label>
-        <label>Mes de vencimiento<input type="month" name="vence" required min="1900-01" max="9999-12" /></label>
-        <label>Almacén<select required name="almacen" defaultValue=""><option value="">Seleccionar</option>{opciones(op.almacenes)}</select></label>
-        <label>Precio de venta 1 (Bs) *<input name="venta1" required type="number" min="0" max="99999999" step="0.01" /></label>
-        <label>Precio de venta 2 (Bs) · Opcional<input name="venta2" type="number" min="0" max="99999999" step="0.01" /></label>
-      </div></fieldset>
+      {lotes.map((id, indice) => (
+      <fieldset key={id} disabled={ocupado || !!catalogo}><legend>Lote {indice + 1} y existencias iniciales</legend>
+        {indice === 0 && <div className="rm-concentraciones-cabecera"><span>{lotes.length} {lotes.length === 1 ? "lote" : "lotes"}</span><button type="button" disabled={lotes.length >= 20} onClick={() => { const nuevoId = siguienteLote.current++; setLotes(actuales => [...actuales, nuevoId]); }}>+ Agregar lote</button></div>}
+        <div className="rm-grid">
+        <label>Cantidad<input type="number" name={"cantidad_" + id} required step="1" min="1" max="99999999" /></label>
+        <label>Lote<input name={"lote_" + id} required maxLength={80} /></label>
+        <label>Mes de vencimiento<input type="month" name={"vence_" + id} required min="1900-01" max="9999-12" /></label>
+        <label>Almacén<select required name={"almacen_" + id} defaultValue=""><option value="">Seleccionar</option>{opciones(op.almacenes)}</select></label>
+        <label>Precio de venta 1 (Bs) *<input name={"venta1_" + id} required type="number" min="0" max="99999999" step="0.01" /></label>
+        <label>Precio de venta 2 (Bs) · Opcional<input name={"venta2_" + id} type="number" min="0" max="99999999" step="0.01" /></label>
+      </div>{lotes.length > 1 && <button type="button" onClick={() => setLotes(actuales => actuales.filter(loteId => loteId !== id))}>Quitar lote {indice + 1}</button>}</fieldset>
+      ))}
       <footer><button disabled={ocupado || !!catalogo || !op.almacenes.length}>Registrar medicamento</button></footer>
       {!op.almacenes.length && <p role="alert">Se necesita un almacén activo habilitado para productos.</p>}
       </form></>}

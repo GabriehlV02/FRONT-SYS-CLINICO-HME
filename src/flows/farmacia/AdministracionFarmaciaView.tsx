@@ -112,8 +112,8 @@ export function AdministracionFarmaciaView() {
   );
   return (
     <section className="recepcion-vista farmacia-admin-vista">
-      <div className="cocina-subvista-cabecera">{navegacion}</div>
-      {subvista === "almacen" && <AlmacenFarmaciaView />}
+      {subvista !== "almacen" && <div className="cocina-subvista-cabecera">{navegacion}</div>}
+      {subvista === "almacen" && <AlmacenFarmaciaView navegacion={navegacion} />}
       {subvista === "movimientos" && <Movimientos />}
       {subvista === "ventas" && <Ventas />}
       {subvista === "ingresos" && <Ingresos />}

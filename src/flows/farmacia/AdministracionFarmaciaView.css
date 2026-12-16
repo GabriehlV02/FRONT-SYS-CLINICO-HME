@@ -1,5 +1,10 @@
-.farmacia-admin-almacen.cocina-subvista {
+.sistema-app .farmacia-admin-almacen.cocina-subvista {
   margin-inline: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .sistema-app .farmacia-almacen-cabecera {
   display: grid;

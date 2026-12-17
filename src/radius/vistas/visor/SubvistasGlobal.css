@@ -361,7 +361,6 @@
   .cocina-tabs,
   .cocina-internacion-subvistas,
   .farmacia-ia-subvistas,
-  .internacion-subvistas,
   .internacion-subvistas-tabs,
   .enfermeria-paciente-subvistas,
   .mvi-subvistas,
@@ -401,7 +400,6 @@
   .cocina-tabs,
   .cocina-internacion-subvistas,
   .farmacia-ia-subvistas,
-  .internacion-subvistas,
   .internacion-subvistas-tabs,
   .mvi-subvistas,
   .mvi-subsubvistas,
@@ -441,7 +439,6 @@
   .cocina-tabs,
   .cocina-internacion-subvistas,
   .farmacia-ia-subvistas,
-  .internacion-subvistas,
   .internacion-subvistas-tabs,
   .mvi-subvistas,
   .mvi-subsubvistas,
@@ -472,7 +469,6 @@
   .cocina-tabs,
   .cocina-internacion-subvistas,
   .farmacia-ia-subvistas,
-  .internacion-subvistas,
   .internacion-subvistas-tabs,
   .mvi-subvistas,
   .mvi-subsubvistas,
@@ -498,5 +494,5 @@
   border-color: #c7e8f0 !important;
 }
 @media (max-width: 650px) {
-  .sistema-app :is(.consultorio-subvistas, .cocina-tabs, .cocina-internacion-subvistas, .farmacia-ia-subvistas, .internacion-subvistas, .internacion-subvistas-tabs, .mvi-subvistas, .mvi-subsubvistas, .mve-subvistas, .mve-subsubvistas, .medico-q-subvistas, .enfermeria-q-subvistas, .enfermeria-q-subsubvistas, .instrumentista-subsubvistas, .anestesia-subvistas, .est-subvistas, .dos-subvistas, .tres-subvistas, .cuatro-subvistas, .recepcion-subvistas, .config-pestanas, .consulta-secciones, .em-subvistas, .triaje-almacen-subvistas) > button { min-height: 38px !important; height: 38px !important; padding-inline: 11px !important; font-size: 12px !important; }
+  .sistema-app :is(.consultorio-subvistas, .cocina-tabs, .cocina-internacion-subvistas, .farmacia-ia-subvistas, .internacion-subvistas-tabs, .mvi-subvistas, .mvi-subsubvistas, .mve-subvistas, .mve-subsubvistas, .medico-q-subvistas, .enfermeria-q-subvistas, .enfermeria-q-subsubvistas, .instrumentista-subsubvistas, .anestesia-subvistas, .est-subvistas, .dos-subvistas, .tres-subvistas, .cuatro-subvistas, .recepcion-subvistas, .config-pestanas, .consulta-secciones, .em-subvistas, .triaje-almacen-subvistas) > button { min-height: 38px !important; height: 38px !important; padding-inline: 11px !important; font-size: 12px !important; }
 }

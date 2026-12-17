@@ -1,0 +1,13 @@
+.lab-valores-referencia > .lab-cabecera { margin: 18px 0; gap: 16px; }
+.lab-valores-referencia .lab-busqueda { display: grid; gap: 6px; flex: 1; font-size: 13px; }
+.lab-valores-referencia .lab-editor { margin-top: 18px; padding: 18px; }
+.lab-valores-referencia .lab-editor fieldset { display: grid; gap: 14px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.lab-valores-referencia .lab-editor legend { font-weight: 700; margin-bottom: 14px; color: #145778; }
+.lab-valores-referencia .lab-editor label { display: grid; gap: 6px; font-size: 13px; color: #31556f; }
+.lab-valores-referencia :is(input:not([type=checkbox]), select) { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #bdd7e7; border-radius: 7px; background: #fff; color: #1f4660; }
+.lab-valores-referencia .lab-editor footer { display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #d7e7f0; padding-top: 14px; }
+.lab-valores-referencia .lab-bandeja h3 { padding: 14px 18px; margin: 0; font-size: 14px; }
+.lab-valores-referencia .lab-bandeja table { min-width: 900px; }
+.lab-valores-referencia .lab-bandeja td { white-space: normal; overflow-wrap: anywhere; max-width: 300px; }
+.lab-valores-referencia textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #bdd7e7; border-radius: 7px; color: #1f4660; font: inherit; resize: vertical; }
+@media(max-width:600px) { .lab-valores-referencia > .lab-cabecera { align-items: stretch; flex-direction: column; } }

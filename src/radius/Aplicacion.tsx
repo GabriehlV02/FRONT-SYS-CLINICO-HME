@@ -846,7 +846,7 @@ export default function Aplicacion() {
   >("cargando");
   const [versionSignos, setVersionSignos] = useState(0);
   useEffect(() => {
-    if (!sesion?.token) return;
+    if (!sesion?.token || sesion.usuario.accesoLimitado === "almacen_farmacia") return;
 
     const controller = new AbortController();
     setEstadoSignos("cargando");
@@ -866,7 +866,7 @@ export default function Aplicacion() {
         if (!controller.signal.aborted) setEstadoSignos("error");
       });
     return () => controller.abort();
-  }, [sesion?.token, versionSignos]);
+  }, [sesion?.token, sesion?.usuario.accesoLimitado, versionSignos]);
   const actualizarSignosVitales = async (siguientes: SignoVitalConfig[]) => {
 
     const agregado = siguientes.find(
@@ -972,14 +972,18 @@ export default function Aplicacion() {
   const [avisos, setAvisos] = useState<{ titulo: string; mensaje: string }[]>(
     [],
   );
-  const recordatoriosInformes = useRecordatoriosInformes(sesion?.token, () => setVerAvisos(true));
+  const recordatoriosInformes = useRecordatoriosInformes(sesion?.usuario.accesoLimitado === "almacen_farmacia" ? undefined : sesion?.token, () => setVerAvisos(true));
   const esMedico =
     sesion?.usuario.perfilAtencion === "medico" ||
     /m[eé]dico/i.test(sesion?.usuario.rol ?? "") ||
     /administrador|admin/i.test(sesion?.usuario.rol ?? "") ||
     sesion?.usuario.permisos.some((permiso) => /medico|consulta/.test(permiso));
+  const suscribirInternacionesDeSesion = useCallback((actualizar: () => void) => {
+    if (sesion?.usuario.accesoLimitado === "almacen_farmacia") return () => {};
+    return suscribirInternaciones(actualizar);
+  }, [sesion?.usuario.accesoLimitado]);
   const internacionesActivas = useSyncExternalStore(
-    suscribirInternaciones,
+    suscribirInternacionesDeSesion,
     leerInternaciones,
     leerInternaciones,
   );
@@ -1060,8 +1064,10 @@ export default function Aplicacion() {
   }, [colaAtencionAbierta]);
   const accesoSoloInventario = sesion?.usuario.rol === "Inventario de esterilizacion";
   const accesoSoloActivos = sesion?.usuario.rol === 'Registro de activos fijos';
+  const accesoSoloFarmacia = sesion?.usuario.accesoLimitado === "almacen_farmacia";
   const inventarioActivo = modulosRegistroActivos.find((item) => item.id === modulo) ?? modulosRegistroActivos[0];
   const modulosVisibles = accesoSoloActivos ? modulosRegistroActivos : modulos.filter((item) => {
+    if (accesoSoloFarmacia) return item.id === "farmacia-movimientos";
     if (accesoSoloInventario) return item.id === "central-esterilizacion";
     const perfil = sesion?.usuario.perfilAtencion;
     if (perfil === "enfermera")
@@ -1340,7 +1346,7 @@ export default function Aplicacion() {
     subvistasImagenologia.find((item) => item.id === subvistaImagenologia) ??
     subvistasImagenologia[0];
   const actual = accesoSoloActivos ? inventarioActivo : moduloActual;
-  const opcionesBusqueda = accesoSoloInventario || accesoSoloActivos ? modulosVisibles : [...modulos, ...subvistasImagenologia];
+  const opcionesBusqueda = accesoSoloInventario || accesoSoloActivos || accesoSoloFarmacia ? modulosVisibles : [...modulos, ...subvistasImagenologia];
   const textoBusqueda = busqueda
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -1580,7 +1586,7 @@ export default function Aplicacion() {
               </div>
             </>
           )}
-          <label className="busqueda-global">
+          {!accesoSoloFarmacia && <label className="busqueda-global">
             <Icon name="search" size={18} />
             <input
               aria-label="Buscar módulo"
@@ -1629,8 +1635,8 @@ export default function Aplicacion() {
                 ) && <p>No se encontraron módulos.</p>}
               </div>
             )}
-          </label>
-          <div className="topbar-notificaciones">
+          </label>}
+          {!accesoSoloFarmacia && <div className="topbar-notificaciones">
             <button
               className="topbar-boton"
               aria-label="Notificaciones"
@@ -1671,8 +1677,8 @@ export default function Aplicacion() {
                 )}
               </section>
             )}
-          </div>
-          {esMedico && !accesoSoloActivos && (
+          </div>}
+          {esMedico && !accesoSoloActivos && !accesoSoloFarmacia && (
             <button
               className="cola-atencion-rapida"
               type="button"
@@ -1684,6 +1690,7 @@ export default function Aplicacion() {
           <button
             className="perfil"
             type="button"
+            disabled={accesoSoloFarmacia}
             onClick={() => {
               setModulo("configuracion");
               setSubvistaConfiguracion("usuario");
@@ -1709,7 +1716,7 @@ export default function Aplicacion() {
             <Icon name="logout" size={20} />
           </button>
         </header>
-        {colaAtencionAbierta && (
+        {colaAtencionAbierta && !accesoSoloFarmacia && (
           <div
             className="cola-atencion-modal"
             role="dialog"
@@ -2023,6 +2030,8 @@ export default function Aplicacion() {
             )}
             {accesoSoloActivos ? (
               <InventarioActivos key={inventarioActivo.area} areaId={inventarioActivo.area} area={inventarioActivo.nombre} />
+            ) : accesoSoloFarmacia ? (
+              <AdministracionFarmaciaView soloAlmacen />
             ) : modulo === "recepcion" ? (
               <RecepcionView
                 key={subvistaRecepcion}

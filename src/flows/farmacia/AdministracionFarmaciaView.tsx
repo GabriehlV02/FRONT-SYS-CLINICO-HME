@@ -11,12 +11,13 @@ import { notificar } from "../../radius/componentes/Notificaciones";
 import "../recepcion/RecepcionView.css";
 import "../cocina/CocinaVentasView.css";
 import "./AdministracionFarmaciaView.css";
+import "./RegistroMedicamentosCompacto.css";
 
 type SucursalFarmacia = { id: number; nombre: string };
 type AlmacenFarmacia = { id: number; nombre: string };
 type ExistenciaFarmacia = {
   detalle?: { descripcion: string | null; presentacion: string; codigo_barras: string | null; precio_1: string; precio_2: string; generico: string };
-  concentraciones?: { familia: string; concentracion: string; unidad_concentracion: string }[];
+  concentraciones?: { componente?: string | null; familia: string; concentracion: string; unidad_concentracion: string }[];
   id: number;
   nombre: string;
   fabricante?: string | null;
@@ -88,14 +89,14 @@ const subvistas: {
     descripcion: "Parámetros operativos del área.",
   },
 ];
-export function AdministracionFarmaciaView() {
+export function AdministracionFarmaciaView({ soloAlmacen = false }: { soloAlmacen?: boolean }) {
   const [subvista, setSubvista] = useState<Vista>("almacen");
   const navegacion = (
     <HorizontalSubvistaNav
       className="recepcion-subvistas"
       ariaLabel="Subvistas de Administración Farmacia"
     >
-      {subvistas.map((item) => (
+      {subvistas.filter(item => !soloAlmacen || item.id === "almacen").map((item) => (
         <button
           key={item.id}
           className={subvista === item.id ? "activo" : ""}
@@ -138,7 +139,7 @@ export function AlmacenFarmaciaView({ navegacion }: { navegacion?: ReactNode }) 
 function ModalRegistroItem({ onCerrar, onRegistrado }: { onCerrar: () => void; onRegistrado: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const [ocupado, setOcupado] = useState(false);
-  useEffect(() => { modal.current?.showModal(); }, []);
+  useEffect(() => { modal.current?.showModal(); requestAnimationFrame(() => { modal.current?.querySelector<HTMLButtonElement>(".farmacia-registro-modal-cabecera button")?.focus({ preventScroll: true }); const cuerpo = modal.current?.querySelector(".registro-medicamentos"); if (cuerpo) cuerpo.scrollTop = 0; }); }, []);
   return createPortal(<dialog ref={modal} className="farmacia-registro-modal" aria-label="Registrar ítem" onCancel={e => { e.preventDefault(); if (!ocupado) onCerrar(); }}>
     <header className="farmacia-registro-modal-cabecera"><h2>Registrar ítem</h2><button type="button" aria-label="Cerrar registro" disabled={ocupado} onClick={onCerrar}><Icon name="close" size={20} /></button></header>
     <RegistroMedicamentos onOcupado={setOcupado} onRegistrado={onRegistrado} />
@@ -146,13 +147,13 @@ function ModalRegistroItem({ onCerrar, onRegistrado }: { onCerrar: () => void; o
 }
 function DetalleItemFarmacia({ item, onCerrar }: { item: ExistenciaFarmacia; onCerrar: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
-  useEffect(() => { modal.current?.showModal(); }, []);
+  useEffect(() => { modal.current?.showModal(); requestAnimationFrame(() => { modal.current?.querySelector<HTMLButtonElement>(".farmacia-registro-modal-cabecera button")?.focus({ preventScroll: true }); const cuerpo = modal.current?.querySelector(".registro-medicamentos"); if (cuerpo) cuerpo.scrollTop = 0; }); }, []);
   const dato = (titulo: string, valor: string | number | null | undefined) => <div><dt>{titulo}</dt><dd>{valor ?? "No registrado"}</dd></div>;
   return createPortal(<dialog ref={modal} className="farmacia-registro-modal farmacia-detalle-item" aria-label="Datos del ítem" onCancel={e => { e.preventDefault(); onCerrar(); }}>
     <header className="farmacia-registro-modal-cabecera"><div><small>Información del ítem</small><h2>{item.nombre}</h2></div><button type="button" aria-label="Cerrar" onClick={onCerrar}><Icon name="close" size={20} /></button></header>
     <div className="farmacia-detalle-cuerpo"><div className="farmacia-detalle-stock"><Icon name="package" size={28} /><div><small>Stock en los almacenes seleccionados</small><strong>{item.disponible.toLocaleString("es-BO")} {item.unidad}</strong></div><EstadoVencimiento fecha={item.fechaVencimiento} /></div>
     <section><h3>Identificación</h3><dl>{dato("Nombre comercial",item.nombre)}{dato("Genérico",item.detalle?.generico)}{dato("Laboratorio / fabricante",item.fabricante)}{dato("Código de barras",item.detalle?.codigo_barras || item.codigo)}{dato("Descripción impuestos",item.detalle?.descripcion)}{dato("Presentación",item.detalle?.presentacion)}</dl></section>
-    <section><h3>Familia y concentraciones</h3>{item.concentraciones?.length ? <dl>{item.concentraciones.map((c,i) => <div key={i}><dt>{c.familia}</dt><dd>{c.concentracion} {c.unidad_concentracion}</dd></div>)}</dl> : <p>No se registraron concentraciones.</p>}</section>
+    <section><h3>Familia y concentraciones</h3>{item.concentraciones?.length ? <dl>{item.concentraciones.map((c,i) => <div key={i}><dt>{c.familia}</dt><dd>{c.componente && <strong>{c.componente} · </strong>}{c.concentracion} {c.unidad_concentracion}</dd></div>)}</dl> : <p>No se registraron concentraciones.</p>}</section>
     <section><h3>Precios y existencias</h3><dl>{dato("Precio de venta 1",item.detalle ? "Bs " + Number(item.detalle.precio_1).toFixed(2) : null)}{dato("Precio de venta 2",item.detalle ? "Bs " + Number(item.detalle.precio_2).toFixed(2) : null)}{dato("Stock mínimo",item.minimo ?? "No definido")}{dato("Próximo vencimiento",item.fechaVencimiento || "Sin fecha")}</dl></section></div>
   </dialog>, document.body);
 }

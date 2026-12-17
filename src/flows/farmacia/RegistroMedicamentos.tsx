@@ -6,7 +6,7 @@ type Opcion = { id: string | number; nombre: string; sucursal?: string };
 type Catalogo = "presentaciones" | "familias";
 type Opciones = Record<Catalogo | "almacenes", Opcion[]>;
 const ruta = "/api/v1/farmacia/medicamentos";
-const fila = () => ({ familia: "", valor: "", unidad: "" });
+const fila = () => ({ familia: "", componente: "", valor: "", unidad: "" });
 
 async function consultar<T>(path: string, body?: object): Promise<T> {
   const res = await apiFetch(ruta + path, { method: body ? "POST" : "GET", headers: { Accept: "application/json" }, body: body ? JSON.stringify(body) : undefined });
@@ -67,9 +67,9 @@ export function RegistroMedicamentos({ onOcupado, onRegistrado }: { onOcupado?: 
     const form = e.currentTarget;
     const d = Object.fromEntries(new FormData(form));
     const registros = lotes.map(id => {
-      const campos = Object.fromEntries(["cantidad", "lote", "vence", "almacen", "venta1", "venta2"].map(campo => [campo, d[campo + "_" + id]]));
+      const campos = Object.fromEntries(["cantidad", "lote", "vence"].map(campo => [campo, d[campo + "_" + id]]));
       const [anio, mes] = String(campos.vence).split("-").map(Number);
-      return { ...campos, vence: new Date(Date.UTC(anio, mes, 0)).toISOString().slice(0, 10) };
+      return { ...campos, almacen: d.almacen, venta1: d.venta1, venta2: d.venta2, vence: new Date(Date.UTC(anio, mes, 0)).toISOString().slice(0, 10) };
     });
     const cuerpo = { nombre: d.nombre, generico: d.generico, laboratorio: d.laboratorio, barras: d.barras, descripcion: d.descripcion,
       lotes: registros, componentes: componentes.map(c => ({ ...c, familia })), presentacion };
@@ -103,19 +103,25 @@ export function RegistroMedicamentos({ onOcupado, onRegistrado }: { onOcupado?: 
         <label>Laboratorio<input name="laboratorio" required maxLength={100} /></label>
         <label>Código de barras<input name="barras" maxLength={100} /></label>
         <label>Descripción impuestos<input name="descripcion" required maxLength={1000} /></label>
-        <div><label>Presentación<select required value={presentacion} onChange={e => setPresentacion(e.target.value)}><option value="">Seleccionar</option>{opciones(op.presentaciones)}</select></label><button type="button" onClick={() => abrir("presentaciones")}>+ Nueva presentación</button></div>
-        <div className="rm-familia-identificacion"><label>Familia<select required value={familia} onChange={e => setFamilia(e.target.value)}><option value="">Seleccionar</option>{opciones(op.familias)}</select></label><button type="button" onClick={() => abrir("familias")}>+ Nueva familia</button></div>
+        <div><label>Presentación<select required value={presentacion} onChange={e => setPresentacion(e.target.value)}><option value="">Seleccionar</option>{opciones(op.presentaciones)}</select></label><button type="button" onClick={() => abrir("presentaciones")} aria-label="Crear presentación">+ Nueva</button></div>
+        <div className="rm-familia-identificacion"><label>Familia<select required value={familia} onChange={e => setFamilia(e.target.value)}><option value="">Seleccionar</option>{opciones(op.familias)}</select></label><button type="button" onClick={() => abrir("familias")} aria-label="Crear familia">+ Nueva</button></div>
       </div></fieldset>
       <fieldset disabled={ocupado || !!catalogo}><legend>Concentraciones</legend>
         <div className="rm-concentraciones-cabecera"><span>{componentes.length} {componentes.length === 1 ? "concentración" : "concentraciones"}</span><button type="button" disabled={componentes.length >= 20} onClick={() => setComponentes(cs => [...cs,fila()])}>+ Agregar concentración</button></div>
         {componentes.map((c,i) => <article className="rm-concentracion" key={i}>
           <header><strong>Concentración {i + 1}</strong>{componentes.length > 1 && <button type="button" aria-label={"Quitar concentración " + (i+1)} onClick={() => setComponentes(cs => cs.filter((_,n) => n !== i))}>Quitar</button>}</header>
           <div className="rm-fila">
+          <label>Componente<input required maxLength={150} placeholder="Ej. Trimetoprima" value={c.componente} onChange={e => cambiar(i,"componente",e.target.value)} /></label>
           <label>Concentración<input required placeholder="Ej. 40/5" maxLength={40} value={c.valor} onChange={e => cambiar(i,"valor",e.target.value)} /></label>
           <label>Tipo de concentración<input required placeholder="Ej. mg/ml" maxLength={40} value={c.unidad} onChange={e => cambiar(i,"unidad",e.target.value)} /></label>
           </div>
         </article>)}
       </fieldset>
+      <fieldset disabled={ocupado || !!catalogo}><legend>Almacén y precios de venta</legend><div className="rm-grid">
+        <label>Almacén<select required name="almacen" defaultValue=""><option value="">Seleccionar</option>{opciones(op.almacenes)}</select></label>
+        <label>Precio de venta 1 (Bs) *<input name="venta1" required type="number" min="0" max="99999999" step="0.01" /></label>
+        <label>Precio de venta 2 (Bs) · Opcional<input name="venta2" type="number" min="0" max="99999999" step="0.01" /></label>
+      </div></fieldset>
       {lotes.map((id, indice) => (
       <fieldset key={id} disabled={ocupado || !!catalogo}><legend>Lote {indice + 1} y existencias iniciales</legend>
         {indice === 0 && <div className="rm-concentraciones-cabecera"><span>{lotes.length} {lotes.length === 1 ? "lote" : "lotes"}</span><button type="button" disabled={lotes.length >= 20} onClick={() => { const nuevoId = siguienteLote.current++; setLotes(actuales => [...actuales, nuevoId]); }}>+ Agregar lote</button></div>}
@@ -123,9 +129,6 @@ export function RegistroMedicamentos({ onOcupado, onRegistrado }: { onOcupado?: 
         <label>Cantidad<input type="number" name={"cantidad_" + id} required step="1" min="1" max="99999999" /></label>
         <label>Lote<input name={"lote_" + id} required maxLength={80} /></label>
         <label>Mes de vencimiento<input type="month" name={"vence_" + id} required min="1900-01" max="9999-12" /></label>
-        <label>Almacén<select required name={"almacen_" + id} defaultValue=""><option value="">Seleccionar</option>{opciones(op.almacenes)}</select></label>
-        <label>Precio de venta 1 (Bs) *<input name={"venta1_" + id} required type="number" min="0" max="99999999" step="0.01" /></label>
-        <label>Precio de venta 2 (Bs) · Opcional<input name={"venta2_" + id} type="number" min="0" max="99999999" step="0.01" /></label>
       </div>{lotes.length > 1 && <button type="button" onClick={() => setLotes(actuales => actuales.filter(loteId => loteId !== id))}>Quitar lote {indice + 1}</button>}</fieldset>
       ))}
       <footer><button disabled={ocupado || !!catalogo || !op.almacenes.length}>Registrar medicamento</button></footer>

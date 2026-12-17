@@ -1,3 +1,4 @@
+import { ValoresReferenciaView, cargarReferencias, type ReferenciaGuardada } from "./ValoresReferenciaView";
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "../../radius/componentes/Icono";
@@ -21,7 +22,7 @@ export function ConfiguracionLaboratorioView() {
     categorias: [],
     tipos: [],
   });
-  const [vista, setVista] = useState<"tipos" | "categorias">("tipos");
+  const [vista, setVista] = useState<"tipos" | "categorias" | "referencias">("tipos");
   const [busqueda, setBusqueda] = useState("");
   const [categoriaId, setCategoriaId] = useState("");
   const [estado, setEstado] = useState("todos");
@@ -167,7 +168,9 @@ export function ConfiguracionLaboratorioView() {
           <strong>Categorías</strong>
           <b>{catalogo.categorias.length}</b>
         </button>
+        <button type="button" aria-pressed={vista === "referencias"} className={vista === "referencias" ? "activo" : ""} onClick={() => cambiarVista("referencias")}><span><Icon name="settings" size={17} /></span><strong>Valores de referencia</strong></button>
       </nav>
+      {vista === "referencias" ? <ValoresReferenciaView /> : <>
       <div className="lab-filtros">
         <label className="lab-busqueda">
           <Icon name="search" size={17} />
@@ -448,6 +451,7 @@ export function ConfiguracionLaboratorioView() {
           />
         )}
       </div>
+      </>}
     </section>
   );
 }
@@ -472,6 +476,15 @@ function EditorTipo({
   onGuardado: () => void;
 }) {
   const [tipo, setTipo] = useState(() => structuredClone(inicial));
+  const [referencias, setReferencias] = useState<ReferenciaGuardada[]>([]);
+  const [seleccionReferencia, setSeleccionReferencia] = useState<Record<string, string>>({});
+  const [errorReferencias, setErrorReferencias] = useState("");
+  useEffect(() => {
+    let activo = true;
+    cargarReferencias().then(datos => { if (activo) setReferencias(datos.filter(r => r.activo)); })
+      .catch(e => { if (activo) setErrorReferencias(e.message); });
+    return () => { activo = false; };
+  }, []);
   const [error, setError] = useState("");
   const primerCampo = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -688,7 +701,21 @@ function EditorTipo({
                 })
               }
             />
-            <ReferenciaLaboratorio
+            <label>Valor de referencia guardado
+              <select value={seleccionReferencia[p.id] || ""} onChange={e => {
+                const id = e.target.value;
+                setSeleccionReferencia(actual => ({ ...actual, [p.id]: id }));
+                const ref = referencias.find(r => r.id === id);
+                if (ref) cambiar({ ...tipo, parametros: tipo.parametros.map(actual => actual.id === p.id
+                  ? { ...actual, unidad: ref.unidad, referencia: ref.referencia, rangoReferencia: ref.rango ?? undefined }
+                  : actual) });
+              }}>
+                <option value="">Configurar manualmente</option>
+                {referencias.filter(r => r.numerico === (p.tipo === "numero")).map(r => <option key={r.id} value={r.id}>{r.nombre}{r.unidad ? " · " + r.unidad : ""}</option>)}
+              </select>
+            </label>
+            {errorReferencias && <p role="alert">{errorReferencias}</p>}
+            <ReferenciaLaboratorio key={p.id + (seleccionReferencia[p.id] || "")}
               referencia={p.referencia}
               rango={p.rangoReferencia}
               numerico={p.tipo === "numero"}

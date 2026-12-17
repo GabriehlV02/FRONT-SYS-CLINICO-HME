@@ -56,6 +56,7 @@ export type Sesion = {
     ci?: string;
     telefono?: string;
     rol: string;
+    accesoLimitado?: "almacen_farmacia" | null;
     permisos: Permiso[];
     tipoInicio?:
       | "ventas"

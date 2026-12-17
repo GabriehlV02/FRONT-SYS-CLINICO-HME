@@ -1060,6 +1060,8 @@ function AtencionPaciente({
     [error, setError] = useState(""),
     [mensaje, setMensaje] = useState("");
   const [historiaClinicaAbierta, setHistoriaClinicaAbierta] = useState(false);
+  const [subvistaClinica, setSubvistaClinica] = useState<"atencion" | "evolucion" | "resultados" | "historia" | "epicrisis">("atencion");
+  useEffect(() => setSubvistaClinica("atencion"), [cuenta.id]);
   useEffect(() => {
     setSignosEvolucion(vitalesGraficables.slice(0, 2).map(([id]) => id));
   }, [vitalesGraficables]);
@@ -1431,6 +1433,15 @@ function AtencionPaciente({
             )}
           </div>
         </div>
+        <section className="em-subvistas-clinicas" aria-label="Subvistas de atención de emergencia">
+          <nav className="em-subvistas-clinicas-tabs" aria-label="Secciones de atención">
+            <button type="button" className={subvistaClinica === "atencion" ? "activa" : ""} aria-current={subvistaClinica === "atencion" ? "page" : undefined} onClick={() => setSubvistaClinica("atencion")}><Icon name="userCheck" size={16} /> Atención médica</button>
+            <button type="button" className={subvistaClinica === "evolucion" ? "activa" : ""} aria-current={subvistaClinica === "evolucion" ? "page" : undefined} onClick={() => setSubvistaClinica("evolucion")}><Icon name="heartbeat" size={16} /> Evolución</button>
+            <button type="button" className={subvistaClinica === "resultados" ? "activa" : ""} aria-current={subvistaClinica === "resultados" ? "page" : undefined} onClick={() => setSubvistaClinica("resultados")}><Icon name="lab" size={16} /> Resultados</button>
+            <button type="button" className={subvistaClinica === "historia" ? "activa" : ""} aria-current={subvistaClinica === "historia" ? "page" : undefined} onClick={() => setSubvistaClinica("historia")}><Icon name="fileText" size={16} /> Historia clínica</button>
+            <button type="button" className={subvistaClinica === "epicrisis" ? "activa" : ""} aria-current={subvistaClinica === "epicrisis" ? "page" : undefined} onClick={() => setSubvistaClinica("epicrisis")}><Icon name="clipboardMedical" size={16} /> Epicrisis</button>
+          </nav>
+        </section>
         {error && (
           <div className="em-error" role="alert">
             {error}
@@ -1684,6 +1695,7 @@ function AtencionPaciente({
             </section>
           </div>
         )}
+        <div className="em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
         <AnamnesisEmergencia
           key={`anamnesis-${cuenta.id}`}
           cuentaId={cuenta.id}
@@ -1691,11 +1703,15 @@ function AtencionPaciente({
           inicial={cuenta.evaluaciones?.at(-1)?.campos.enfermedadActual}
         />
         <IndicacionesMedicasEmergencia key={`indicaciones-medicas-${cuenta.id}`} cuenta={cuenta} ocupado={ocupado} guardar={guardar} onBorradorChange={setHayIndicacionesBorrador} />
+        </div>
+        <div className="em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
         <RevisionEmergencia
           key={`revision-${cuenta.id}`}
           cuentaId={cuenta.id}
           cerrada={Boolean(cuenta.fin)}
         />
+        </div>
+        <div className="em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
         <section
           className="em-panel em-diagnostico-final"
           aria-labelledby="em-diagnostico-final-titulo"
@@ -1707,6 +1723,8 @@ function AtencionPaciente({
             inicial={cuenta.evaluaciones?.at(-1)?.campos.diagnostico || ""}
           />
         </section>
+        </div>
+        <div className="em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
         <section className="em-panel em-cierre-emergencia">
           <header className="em-panel-titulo">
             <div>
@@ -1878,6 +1896,7 @@ function AtencionPaciente({
             </div>
           ) : null}
         </section>
+        </div>
         <div
           ref={editorOrden}
           className={
@@ -2224,7 +2243,7 @@ function AtencionPaciente({
         </div>
       </main>
       <aside className="em-medica-datos">
-        <details className="em-panel em-signos-desplegable">
+        <details className="em-panel em-signos-desplegable em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
           <summary>
             <span>
               <strong>Signos vitales</strong>
@@ -2413,10 +2432,10 @@ function AtencionPaciente({
             )}
           </div>
         </details>
-        <div className="em-antecedentes-panel">
+        <div className="em-antecedentes-panel em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
           <AntecedentesConsulta value={antecedentes} onChange={setAntecedentes} onSave={() => void guardarAntecedentes()} disabled={Boolean(cuenta.fin)} saving={ocupado} />
         </div>
-        <details className="em-panel em-resultados-estudios em-resultados-desplegable" open>
+        <details className="em-panel em-resultados-estudios em-resultados-desplegable em-subvista-panel" hidden={subvistaClinica !== "atencion"} open>
           <summary className="em-panel-titulo">
             <div>
               <h3>Resultados de estudios</h3>
@@ -2458,7 +2477,8 @@ function AtencionPaciente({
           )}
         </details>
         <section
-          className="em-panel em-resultados-estudios em-resumen-ordenes"
+          className="em-panel em-resultados-estudios em-resumen-ordenes em-subvista-panel"
+          hidden={subvistaClinica !== "atencion"}
           aria-label="Órdenes y medicamentos"
         >
           <header className="em-panel-titulo">
@@ -2605,7 +2625,7 @@ function AtencionPaciente({
             <div className="em-ordenes-vacio"><span aria-hidden="true"><Icon name="fileText" size={18} /></span><strong>Sin indicaciones registradas</strong><small>Las órdenes y medicamentos del paciente aparecerán aquí.</small></div>
           )}
         </section>
-        <section className="em-panel">
+        <section className="em-panel em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
           <h3>Actividad de enfermería</h3>
           <small>{cuenta.consumos.length} consumos · {(cuenta.registrosEnfermeria || []).filter(registro => registro.tipo === 'medicamento').length} administraciones de medicamentos</small>
           {cuenta.consumos

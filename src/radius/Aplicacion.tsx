@@ -2173,7 +2173,7 @@ export default function Aplicacion() {
                     <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen-consumo" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen-consumo" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen-consumo")}><Icon name="fileText" size={16} /> Registro de consumo</button>
                     <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen-uso-items" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen-uso-items" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen-uso-items")}><Icon name="audit" size={16} /> Historial de descargos</button>
                   </nav>
-                  <div className="triaje-almacen-acciones" ref={setAccionesAlmacenTriaje} />
+                  <div className="triaje-almacen-acciones" ref={setAccionesAlmacenTriaje} hidden={subvistaTriajeAmbulatorio === "almacen-stock"} />
                   </div>
                   {subvistaTriajeAmbulatorio === "almacen" && <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="triaje-ambulatorio" ocultarTitulo accionesEn={accionesAlmacenTriaje} />}
                   {subvistaTriajeAmbulatorio === "almacen-stock" && <InsumosEnfermeriaPanel titulo="Control de stock" contexto="triaje-ambulatorio" controlStock accionesEn={accionesAlmacenTriaje} />}

@@ -516,3 +516,15 @@
 .sistema-app .sistema-sidebar .sistema-nav > section > p {
   margin-bottom: 8px;
 }
+
+/* Reduce el espacio vacío antes de los grupos y entre accesos del menú. */
+.sistema-app .sistema-sidebar .sistema-nav {
+  padding-top: 4px;
+}
+.sistema-app .sistema-sidebar .sistema-nav > section > p {
+  margin: 3px 12px 4px;
+}
+.sistema-app .sistema-sidebar .sistema-nav .nav-modulo {
+  min-height: 42px;
+  margin: 2px 0;
+}

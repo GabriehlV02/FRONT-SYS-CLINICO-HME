@@ -2240,6 +2240,54 @@
 .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) {
   gap: 16px !important;
 }
+.sistema-app .em-medica-atencion:has(.em-subvistas-clinicas) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.em-subvistas-clinicas {
+  min-width: 0;
+  margin: 0 0 2px;
+  border-bottom: 1px solid #d8e7f0;
+}
+.em-subvistas-clinicas-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 4px;
+  scrollbar-width: thin;
+}
+.em-subvistas-clinicas-tabs > button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 9px 9px 0 0;
+  background: transparent;
+  color: #53758e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.em-subvistas-clinicas-tabs > button:hover { background: #edf7fc; color: #087fb4; }
+.em-subvistas-clinicas-tabs > button.activa { border-bottom-color: #078fc2; background: #eaf6fc; color: #076e9b; }
+.em-subvista-panel[hidden] { display: none !important; }
+.em-historia-resumen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.em-historia-resumen-grid > div { display: grid; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid #d7e6ef; border-radius: 10px; background: #f7fbfe; }
+.em-historia-resumen-grid small { color: #658196; font-size: 12px; }
+.em-historia-resumen-grid strong { color: #294f69; font-size: 14px; overflow-wrap: anywhere; }
+.em-historia-resumen .em-panel-titulo { align-items: center; }
+@media (max-width: 620px) {
+  .em-subvistas-clinicas-tabs { gap: 2px; }
+  .em-subvistas-clinicas-tabs > button { min-height: 42px; padding: 9px 11px; font-size: 12px; }
+  .em-historia-resumen-grid { grid-template-columns: minmax(0, 1fr); }
+  .em-historia-resumen .em-panel-titulo { align-items: flex-start; flex-direction: column; }
+}
 .sistema-app .em-medica-atencion > .em-trabajo:has(> .em-medica-resumen) > .em-medica-resumen {
   height: auto;
   min-height: 176px;

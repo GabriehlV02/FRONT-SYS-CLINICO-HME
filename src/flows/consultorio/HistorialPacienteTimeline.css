@@ -32,24 +32,25 @@
 }
 
 .sistema-app .vista-paciente .vista-paciente-lista > article > button > svg { width: 18px; height: 18px; }
-.sistema-app .vista-paciente > .historia-cabecera-identidad { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 17px 28px; align-items: center; padding: 22px 26px 25px; background: radial-gradient(ellipse at right, #dbf0ff, transparent 65%), #f8fcff; border-top: 3px solid #1e97c6; }
-.sistema-app .historia-cabecera-identidad > .vista-paciente-volver { grid-column: 1; justify-self: start; margin: 0; min-height: 36px; padding: 7px 11px; border: 1px solid #c3deef; border-radius: 8px; color: #367495; background: #fff; font-size: 12px; }
-.sistema-app .historia-cabecera-identidad .historia-identidad-principal { display: flex; align-items: center; gap: 17px; grid-column: 1; min-width: 0; }
+.sistema-app .vista-paciente > .historia-cabecera-identidad { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 14px 22px 16px; background: radial-gradient(ellipse at right, #dbf0ff, transparent 65%), #f8fcff; border-top: 3px solid #1e97c6; }
+.sistema-app .historia-cabecera-identidad > .vista-paciente-volver { position: absolute; top: 12px; right: 20px; z-index: 1; justify-self: end; margin: 0; min-height: 30px; padding: 5px 9px; border: 1px solid #c3deef; border-radius: 8px; color: #367495; background: #fff; font-size: 11px; }
+.sistema-app .historia-cabecera-identidad .historia-identidad-principal { display: flex; align-items: center; gap: 15px; grid-column: 1; min-width: 0; }
 .sistema-app .historia-cabecera-identidad .historia-identidad-avatar { display: grid; place-items: center; box-sizing: border-box; flex: 0 0 66px; width: 66px; height: 66px; margin: 0; padding: 0; border: 1px solid #94cce9; border-radius: 18px; background: linear-gradient(140deg, #2574a3, #109ccc); color: #fff; box-shadow: 0 5px 14px #1d6c9820; font-size: 22px; font-weight: 750; letter-spacing: 0; }
 .sistema-app .historia-cabecera-identidad .historia-identidad-texto { min-width: 0; }
 .sistema-app .historia-cabecera-identidad .historia-identidad-texto > span { color: #4383a5; font-size: 10px; font-weight: 750; letter-spacing: .1em; }
-.sistema-app .vista-paciente .historia-cabecera-identidad h2 { margin: 7px 0 12px; font-size: clamp(20px, 1.8vw, 26px); color: #204e70; line-height: 1.35; }
-.sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { grid-column: 2; grid-row: 1 / 3; display: flex; align-items: center; gap: 9px; margin: 0; }
-.sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 11px 16px; border-radius: 10px; font-size: 13px; }
+.sistema-app .vista-paciente .historia-cabecera-identidad h2 { margin: 4px 0 8px; font-size: clamp(20px, 1.8vw, 26px); color: #204e70; line-height: 1.25; }
+.sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 8px; margin: 0; padding-top: 28px; }
+.sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 13px; border-radius: 9px; font-size: 12px; }
 .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones > .historia-file { border: 1px solid #087fb4; background: #087fb4; color: #fff; box-shadow: 0 3px 9px #087fb418; }
 @media (max-width: 1000px) {
-  .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { grid-row: 3; grid-column: 1; justify-self: start; }
+  .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { grid-row: 1; grid-column: 2; justify-self: end; }
 }
 @media (max-width: 600px) {
-  .sistema-app .vista-paciente > .historia-cabecera-identidad { padding: 17px; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  .sistema-app .vista-paciente > .historia-cabecera-identidad { padding: 52px 14px 14px; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .sistema-app .historia-cabecera-identidad > .vista-paciente-volver { top: 10px; right: 14px; }
   .sistema-app .historia-cabecera-identidad .historia-identidad-principal { align-items: flex-start; gap: 12px; }
   .sistema-app .historia-cabecera-identidad .historia-identidad-avatar { flex-basis: 46px; width: 46px; height: 46px; border-radius: 13px; font-size: 17px; }
-  .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { width: 100%; flex-wrap: wrap; }
+  .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones { grid-row: auto; grid-column: 1; justify-self: stretch; width: 100%; flex-wrap: wrap; padding-top: 0; }
   .sistema-app .historia-cabecera-identidad .vista-paciente-cabecera-acciones > button { flex: 1; }
 }
 .sistema-app .vista-paciente .historia-visita-numero { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; padding: 6px 10px; border: 1px solid #bcdff2; border-radius: 8px; color: #24729b; background: #eaf7ff; }

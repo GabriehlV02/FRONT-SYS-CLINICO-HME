@@ -254,7 +254,7 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
   };
   return (
     <section className={`em-panel em-insumos-enfermeria ${contexto === "internacion" ? "em-insumos-internacion" : ""} ${titulo === "Almacén de insumos" ? "em-insumos-almacen" : ""}`} aria-label={ocultarTitulo || contexto === "internacion" ? titulo : undefined} aria-labelledby={ocultarTitulo || contexto === "internacion" ? undefined : "em-insumos-enfermeria-titulo"}>
-      {accionesEn && createPortal(<button type="button" className="em-insumos-actualizar" disabled={cargando} onClick={() => setVersion(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button>, accionesEn)}
+      {accionesEn && !controlStock && createPortal(<button type="button" className="em-insumos-actualizar" disabled={cargando} onClick={() => setVersion(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button>, accionesEn)}
       {!ocultarTitulo && contexto !== "internacion" && <header className="em-panel-titulo">
         <div>
           <h3 id="em-insumos-enfermeria-titulo"><Icon name="package" size={22} />{titulo}</h3>

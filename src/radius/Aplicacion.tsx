@@ -1771,7 +1771,6 @@ export default function Aplicacion() {
                 >
                   <header>
                     <p>PACIENTES INTERNADOS</p>
-                    <small>Pacientes actualmente a tu cargo.</small>
                   </header>
                   {internacionesVisiblesCola.length ? (
                     internacionesVisiblesCola.map((internacion, indice) => (
@@ -1811,7 +1810,6 @@ export default function Aplicacion() {
                 >
                   <header>
                     <p>EMERGENCIAS</p>
-                    <small>Atenciones activas en cubículos.</small>
                   </header>
                   {cuentasEmergenciasCola.map((cuenta, indice) => (
                     <article key={cuenta.id}>
@@ -1850,9 +1848,6 @@ export default function Aplicacion() {
                 >
                   <header>
                     <p>TERAPIA INTENSIVA</p>
-                    <small>
-                      Pacientes que requieren seguimiento prioritario.
-                    </small>
                   </header>
                   {pacientesTerapiaCola.map((paciente, indice) => (
                     <article key={paciente.id}>

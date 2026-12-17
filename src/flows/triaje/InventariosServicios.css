@@ -13,6 +13,7 @@
 .inventarios-servicios-accesos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
 .inventarios-servicios-accesos button { min-height: 40px; padding: 8px 14px; border: 1px solid #bddff3; border-radius: 9px; color: #21678f; background: #fff; cursor: pointer; }
 .inventarios-servicios-accesos button:hover { background: #e3f3ff; border-color: #5eafd9; }
+.inventarios-servicios-accesos button[aria-pressed="true"] { background: #21678f; border-color: #21678f; color: #fff; }
 .inventarios-servicios-lista { display: grid; gap: 14px; }
 .inventario-servicio { min-width: 0; scroll-margin-top: 90px; overflow: hidden; border: 1px solid #c7dfef; border-radius: 15px; background: #fff; }
 .inventario-servicio > header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #cee4f3; background: linear-gradient(110deg, #e4f3ff, #f7fcff); }

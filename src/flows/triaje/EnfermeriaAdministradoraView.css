@@ -16,9 +16,9 @@
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
-.sistema-app .enfermeria-administracion .config-signos-subvistas {
+.sistema-app .enfermeria-administracion .config-signos-servicios > .subvistas-carrusel > .recepcion-subvistas {
   margin-block: 0 !important;
 }
-.sistema-app .enfermeria-administracion .config-signos-servicios > :not(.config-signos-subvistas) {
+.sistema-app .enfermeria-administracion .config-signos-servicios > :not(.subvistas-carrusel) {
   margin-top: 0 !important;
 }

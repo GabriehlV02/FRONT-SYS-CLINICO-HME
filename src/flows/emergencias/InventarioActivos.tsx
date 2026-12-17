@@ -34,12 +34,17 @@ function FotoActivo({ activo, base }: { activo: Activo; base: string }) {
   return url ? <a href={url} target="_blank" rel="noreferrer" aria-label={`Ver foto de ${activo.nombre}`}><img className="ia-foto" src={url} alt={activo.nombre} /></a> : <span className="ia-sin-foto" title="Sin foto disponible"><Icon name="asset" size={22} /></span>;
 }
 
-export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", filasPorPagina = 50, accionesEn, ocultarTitulo = false }: { filasPorPagina?: 10 | 50; ocultarTitulo?: boolean; accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" | "uci" | "quirofano" | "ambulancia" } = {}) {
+const tamanosPagina = [5, 10, 20] as const;
+type FilasPorPagina = (typeof tamanosPagina)[number] | 50;
+
+export function InventarioActivos({ area = "Triaje de emergencias", areaId = "emergencias", filasPorPagina: filasIniciales = 50, ajustarFilas = false, accionesEn, ocultarTitulo = false }: { filasPorPagina?: FilasPorPagina; ajustarFilas?: boolean; ocultarTitulo?: boolean; accionesEn?: HTMLElement | null; area?: string; areaId?: "emergencias" | "triaje-ambulatorio" | "internacion" | "uci" | "quirofano" | "ambulancia" } = {}) {
   const base = areaId === "emergencias" ? "/api/v1/emergencias/activos" : `/api/v1/inventario/${areaId}/activos`;
   const [buscar, setBuscar] = useState("");
   const [marca, setMarca] = useState("");
   const [tipo, setTipo] = useState("");
   const [pagina, setPagina] = useState(1);
+  const [filasElegidas, setFilasElegidas] = useState<FilasPorPagina>(filasIniciales);
+  const filasPorPagina = ajustarFilas ? filasElegidas : filasIniciales;
   const [revision, setRevision] = useState(0);
   const [datos, setDatos] = useState<Pagina>({ data: [], total: 0, page: 1, last_page: 1, marcas: [], tipos: [] });
   const [cargando, setCargando] = useState(true);
@@ -68,10 +73,24 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
     const controller = new AbortController();
     setCargando(true); setError("");
     const timer = window.setTimeout(() => {
-      void apiFetch(`${base}?${consulta}&page=${Math.ceil(pagina * filasPorPagina / 50)}`, { signal: controller.signal }).then(respuesta<Pagina>).then(d => {
+      const filasApi = 50;
+      const desplazamiento = (pagina - 1) * filasPorPagina;
+      const paginaApi = Math.floor(desplazamiento / filasApi) + 1;
+      const inicio = desplazamiento % filasApi;
+      const leerPagina = (numero: number) => apiFetch(`${base}?${consulta}&page=${numero}`, { signal: controller.signal }).then(respuesta<Pagina>);
+      void leerPagina(paginaApi).then(async d => {
+        const ultima = Math.max(1, Math.ceil(d.total / filasPorPagina));
+        if (controller.signal.aborted) return;
+        if (pagina > ultima) {
+          setPagina(ultima);
+          return;
+        }
+        // Una página de 20 puede cruzar el límite de 50 registros de la API.
+        const filas = inicio + filasPorPagina > filasApi && paginaApi < d.last_page
+          ? [...d.data, ...(await leerPagina(paginaApi + 1)).data]
+          : d.data;
         if (!controller.signal.aborted) {
-          const inicio = ((pagina - 1) * filasPorPagina) % 50;
-          setDatos({ ...d, data: d.data.slice(inicio, inicio + filasPorPagina), page: pagina, last_page: Math.max(1, Math.ceil(d.total / filasPorPagina)) });
+          setDatos({ ...d, data: filas.slice(inicio, inicio + filasPorPagina), page: pagina, last_page: ultima });
         }
       }).catch(e => { if (!controller.signal.aborted) setError(e.message); }).finally(() => { if (!controller.signal.aborted) setCargando(false); });
     }, 250);
@@ -142,7 +161,20 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
         {cargando || error || !datos.data.length ? <tr><td colSpan={8}><div className="em-activos-vacio" aria-label={!cargando && !error && !filtrado ? "Sin registros" : undefined}>{(cargando || error || filtrado) && <strong>{cargando ? "Cargando activos…" : error ? "No se pudo consultar el inventario" : "No hay activos con estos filtros"}</strong>}</div></td></tr> : datos.data.map(a => <tr key={a.id}><td><FotoActivo activo={a} base={base} /></td><td><strong>{a.nombre}</strong><small className="ia-tipo">{a.tipo}</small></td><td>{a.cantidad}</td><td>{a.marca || "—"}</td><td>{a.medidas || "—"}</td><td><span className="ia-codigo">{a.codigo}</span></td><td>{a.piezas}</td><td className="ia-observaciones">{a.observaciones || "—"}</td></tr>)}
       </tbody></table>
     </div>
-    <footer className="ia-paginacion"><span>{cargando ? "Consultando…" : `${datos.total} ${datos.total === 1 ? "activo" : "activos"}${filtrado ? " encontrados" : " registrados"}`}</span><div><button type="button" disabled={cargando || pagina <= 1} onClick={() => setPagina(p => p - 1)}>Anterior</button><span>Página {datos.page} de {datos.last_page}</span><button type="button" disabled={cargando || pagina >= datos.last_page} onClick={() => setPagina(p => p + 1)}>Siguiente</button></div></footer>
+    <footer className="ia-paginacion"><span>{cargando ? "Consultando…" : `${datos.total} ${datos.total === 1 ? "activo" : "activos"}${filtrado ? " encontrados" : " registrados"}`}</span><div>
+      {ajustarFilas && <label className="ia-filas-por-pagina">
+        Filas por página
+        <select aria-label={`Filas por página de ${area}`} value={filasPorPagina} onChange={evento => {
+          const seleccion = tamanosPagina.find(tamano => String(tamano) === evento.target.value);
+          if (seleccion === undefined) return;
+          setFilasElegidas(seleccion);
+          setPagina(1);
+        }}>
+          {tamanosPagina.map(tamano => <option key={tamano} value={tamano}>{tamano}</option>)}
+        </select>
+      </label>}
+      <button type="button" disabled={cargando || pagina <= 1} onClick={() => setPagina(p => p - 1)}>Anterior</button><span>Página {datos.page} de {datos.last_page}</span><button type="button" disabled={cargando || pagina >= datos.last_page} onClick={() => setPagina(p => p + 1)}>Siguiente</button>
+    </div></footer>
     {abierto && <dialog ref={modal} className="ia-modal" aria-labelledby="ia-registro-titulo" onCancel={e => { if (e.target !== e.currentTarget) return; e.preventDefault(); cerrar(); }}><form onSubmit={evento => void registrar(evento)}>
       <header><div><small>INVENTARIO DE ACTIVOS</small><h2 id="ia-registro-titulo">Registrar activo</h2></div><button type="button" aria-label="Cerrar registro" disabled={guardando} onClick={cerrar}>×</button></header>
       <div className="ia-modal-cuerpo"><fieldset disabled={guardando} className="ia-formulario"><legend className="em-activos-caption">Datos del activo</legend>

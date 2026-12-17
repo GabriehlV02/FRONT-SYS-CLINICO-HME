@@ -2,17 +2,9 @@ import { useEffect, useState } from 'react';
 import Icon from '../../radius/componentes/Icono';
 import { almacenesServicios, guardarAlmacenServicio, type AlmacenInsumos } from '../emergencias/insumosEnfermeriaApi';
 import './InsumosServicios.css';
+import { serviciosInventario as servicios } from './serviciosInventario';
 
 const iconosServicio = { ambulancia: "ambulance", "triaje-ambulatorio": "stethoscope", emergencias: "ambulance", internacion: "bed", uci: "heartbeat", quirofano: "stethoscope" } as const;
-
-const servicios = [
-  { id: 'ambulancia', nombre: 'Ambulancia' },
-  { id: 'triaje-ambulatorio', nombre: 'Consulta ambulatoria' },
-  { id: 'emergencias', nombre: 'Emergencias' },
-  { id: 'internacion', nombre: 'Internación' },
-  { id: 'uci', nombre: 'Terapia intensiva' },
-  { id: 'quirofano', nombre: 'Quirófano' },
-] as const;
 
 export default function InsumosServicios() {
 

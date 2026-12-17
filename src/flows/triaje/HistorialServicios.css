@@ -1,0 +1,117 @@
+.historial-servicios {
+  gap: 14px 16px;
+}
+
+.historial-servicios .inventarios-servicios-accesos {
+  gap: 6px;
+}
+
+.historial-servicios .inventarios-servicios-accesos button {
+  min-height: 38px;
+  border-color: #c9deeb;
+  background: #f8fcff;
+}
+
+.historial-servicios .inventarios-servicios-accesos button:hover {
+  background: #e7f4fd;
+}
+
+.historial-servicios .inventarios-servicios-lista {
+  gap: 20px;
+}
+
+.historial-servicio {
+  border-color: #cddfec;
+  box-shadow: 0 4px 14px #17466a0b;
+}
+
+.historial-servicio > .historial-servicio-cabecera {
+  flex-wrap: nowrap;
+  gap: 13px;
+  padding: 15px 20px;
+  background: linear-gradient(105deg, #e8f4fc, #f7fbfe);
+}
+
+.historial-servicio-icono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border: 1px solid #c3e2f4;
+  border-radius: 11px;
+  background: #f8fcff;
+  color: #176d99;
+}
+
+.historial-servicio-cabecera p {
+  margin: 3px 0 0;
+  color: #496b83;
+  font-size: 13px;
+}
+
+.historial-servicio .insumos-servicio-herramientas {
+  margin: 16px 20px;
+  padding: 12px;
+  border: 1px solid #dbe9f3;
+  border-radius: 11px;
+  background: #f5fafd;
+}
+
+.historial-servicio .insumos-servicio-herramientas label {
+  color: #365d79;
+  font-weight: 600;
+}
+
+.historial-servicio .insumos-servicio-herramientas input {
+  font-weight: 400;
+}
+
+.historial-servicio .insumos-servicio-tabla th {
+  color: #284e67;
+  background: #eaf4fa;
+  border-bottom: 1px solid #c9dfed;
+}
+
+.historial-servicio .insumos-servicio-tabla td {
+  padding: 12px 15px;
+}
+
+.historial-servicio .insumos-servicio-tabla tr:last-child td {
+  border-bottom: 0;
+}
+
+.historial-servicio .insumos-servicio-tabla tbody tr:hover {
+  background: #eaf6fd;
+}
+
+.historial-estado {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #e4f5ed;
+  color: #236247;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.historial-estado[data-programada="true"] {
+  background: #fff2db;
+  color: #774b11;
+}
+
+.historial-servicio .insumos-servicio-paginacion {
+  padding-block: 13px;
+}
+
+.historial-servicios :is(button, input, [tabindex]):focus-visible {
+  outline: 2px solid #176d99;
+  outline-offset: 2px;
+}
+
+@media (max-width: 800px) {
+  .historial-servicio > .historial-servicio-cabecera { padding-inline: 14px; }
+  .historial-servicio .insumos-servicio-herramientas { margin-inline: 14px; }
+  .historial-servicio .insumos-servicio-herramientas > label:first-child { flex-basis: 100%; min-width: 0; }
+  .historial-servicio .insumos-servicio-herramientas > label { flex: 1 1 130px; }
+}

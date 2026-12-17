@@ -3,14 +3,7 @@ import Icon from '../../radius/componentes/Icono';
 import { apiFetch } from '../../radius/api';
 import { InventarioActivos } from '../emergencias/InventarioActivos';
 import './InventariosServicios.css';
-
-const servicios = [
-  { id: 'triaje-ambulatorio', nombre: 'Consulta ambulatoria' },
-  { id: 'emergencias', nombre: 'Emergencias' },
-  { id: 'internacion', nombre: 'Internación' },
-  { id: 'uci', nombre: 'Terapia intensiva' },
-  { id: 'quirofano', nombre: 'Quirófano' },
-] as const;
+import { serviciosInventario as servicios } from './serviciosInventario';
 
 export default function InventariosServicios() {
   const [exportando, setExportando] = useState(false);
@@ -73,6 +66,6 @@ export default function InventariosServicios() {
     {progreso && <p role="status">{progreso}</p>}
     {error && <p role="alert" className="inventarios-servicios-error">{error}</p>}
     <nav className="inventarios-servicios-accesos" aria-label="Ir al inventario del servicio">{servicios.map(servicio => <button type="button" key={servicio.id} onClick={() => secciones.current.get(servicio.id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })}>{servicio.nombre}</button>)}</nav>
-    <div className="inventarios-servicios-lista">{servicios.map((servicio, indice) => <section key={servicio.id} ref={elemento => { if (elemento) secciones.current.set(servicio.id, elemento); else secciones.current.delete(servicio.id); }} className="inventario-servicio" aria-label={`Inventario de ${servicio.nombre}`}><header><span>{String(indice + 1).padStart(2, '0')}</span><h3>{servicio.nombre}</h3></header><InventarioActivos areaId={servicio.id} area={servicio.nombre} filasPorPagina={10} ocultarTitulo /></section>)}</div>
+    <div className="inventarios-servicios-lista">{servicios.map((servicio, indice) => <section key={servicio.id} ref={elemento => { if (elemento) secciones.current.set(servicio.id, elemento); else secciones.current.delete(servicio.id); }} className="inventario-servicio" aria-label={`Inventario de ${servicio.nombre}`}><header><span>{String(indice + 1).padStart(2, '0')}</span><h3>{servicio.nombre}</h3></header><InventarioActivos areaId={servicio.id} area={servicio.nombre} filasPorPagina={10} ajustarFilas ocultarTitulo /></section>)}</div>
   </section>;
 }

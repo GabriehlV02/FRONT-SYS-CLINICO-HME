@@ -30,6 +30,8 @@
 .ia-observaciones { white-space: pre-wrap; }
 .ia-paginacion, .ia-paginacion > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .ia-paginacion { margin-top: 15px; color: #638399; font-size: 12px; }
+.ia-filas-por-pagina { display: inline-flex; align-items: center; gap: 8px; }
+.ia-filas-por-pagina select { min-height: 40px; padding: 6px 10px; border: 1px solid #bddff3; border-radius: 9px; background: #fff; color: #21678f; font: inherit; }
 .ia-error, .ia-exito { margin: 14px 0; padding: 12px 15px; border-radius: 9px; font-size: 13px; line-height: 1.6; }
 .ia-error { background: #fff0f0; color: #a43645; }
 .ia-exito { background: #e7f7f0; color: #237058; }

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import Icon from "../../radius/componentes/Icono";
+import { HorizontalSubvistaNav } from "../../ui/components/HorizontalSubvistaNav";
 import { obtenerRangos, type RangoReferencia } from "./rangosReferencia";
 import { SelectorUnidad } from "./SelectorUnidad";
 import {
@@ -898,35 +899,38 @@ export function ConfiguracionSignosVitalesView({
       className="config-signos-servicios"
       aria-label="Configuración de signos vitales"
     >
-      <nav
-        className="config-signos-subvistas"
-        aria-label="Subvistas de configuración"
+      <HorizontalSubvistaNav
+        className="recepcion-subvistas"
+        ariaLabel="Subvistas de configuración"
       >
         <button
           type="button"
-          className={vistaConfiguracion === "servicios" ? "activa" : ""}
+          className={vistaConfiguracion === "servicios" ? "activo" : ""}
+          aria-current={vistaConfiguracion === "servicios" ? "page" : undefined}
           onClick={() => setVistaConfiguracion("servicios")}
         >
-          <span className="config-subvista-icono"><Icon name="stethoscope" size={19} /></span>
-          Servicios de atención
+          <span><Icon name="stethoscope" size={17} /></span>
+          <strong>Servicios de atención</strong>
         </button>
         <button
           type="button"
-          className={vistaConfiguracion === "signos" ? "activa" : ""}
+          className={vistaConfiguracion === "signos" ? "activo" : ""}
+          aria-current={vistaConfiguracion === "signos" ? "page" : undefined}
           onClick={() => setVistaConfiguracion("signos")}
         >
-          <span className="config-subvista-icono"><Icon name="heartbeat" size={19} /></span>
-          Signos vitales
+          <span><Icon name="heartbeat" size={17} /></span>
+          <strong>Signos vitales</strong>
         </button>
         <button
           type="button"
-          className={vistaConfiguracion === "unidades" ? "activa" : ""}
+          className={vistaConfiguracion === "unidades" ? "activo" : ""}
+          aria-current={vistaConfiguracion === "unidades" ? "page" : undefined}
           onClick={() => setVistaConfiguracion("unidades")}
         >
-          <span className="config-subvista-icono"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 6v5m5-5v3m5-3v5" /></svg></span>
-          Unidades de medida
+          <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 6v5m5-5v3m5-3v5" /></svg></span>
+          <strong>Unidades de medida</strong>
         </button>
-      </nav>
+      </HorizontalSubvistaNav>
       {vistaConfiguracion === "unidades" ? (
         <UnidadesMedidaView catalogo={catalogoUnidades} />
       ) : vistaConfiguracion === "signos" ? (

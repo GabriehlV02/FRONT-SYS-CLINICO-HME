@@ -64,6 +64,26 @@
 .lab-config-editor form {
   padding-top: 18px;
 }
+.lab-tipo-modal {
+  box-sizing: border-box;
+  width: min(1000px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #c7dce9;
+  border-radius: 14px;
+  background: #fff;
+  color: #234c67;
+  overflow-y: auto;
+  box-shadow: 0 24px 80px #12395450;
+}
+.lab-tipo-modal::backdrop { background: #173b5870; backdrop-filter: blur(3px); }
+.lab-tipo-modal .lab-config-editor { position: static; width: auto; max-height: none; margin: 0; padding: 0; border: 0; box-shadow: none; }
+.lab-tipo-modal .lab-config-editor > header { position: sticky; top: 0; z-index: 2; padding: 18px 22px; background: #f8fcff; border-bottom: 1px solid #d7e7f1; }
+.lab-tipo-modal .lab-config-editor form { padding: 18px 22px; }
+.lab-tipo-modal .lab-config-editor form > footer { position: sticky; bottom: -18px; padding: 12px 0; background: #fff; border-top: 1px solid #d7e7f1; }
+@media(max-width:560px) { .lab-tipo-modal { width: calc(100vw - 16px); max-width: calc(100vw - 16px); max-height: calc(100dvh - 20px); } .lab-tipo-modal .lab-config-editor form { padding: 14px; } }
 .lab-config-campos {
   display: grid;
   grid-template-columns: 1fr 1fr;

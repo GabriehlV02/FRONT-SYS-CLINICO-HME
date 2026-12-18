@@ -1,6 +1,7 @@
+import { createPortal } from "react-dom";
 import { ValoresReferenciaView, cargarReferencias, type ReferenciaGuardada } from "./ValoresReferenciaView";
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Icon from "../../radius/componentes/Icono";
 import {
   guardarCategoriaLaboratorio,
@@ -227,7 +228,7 @@ export function ConfiguracionLaboratorioView() {
       )}
       {mensaje && <AvisoTemporal mensaje={mensaje} />}
       <div
-        className={`lab-config-tablero ${tipo || categoria ? "con-editor" : ""}`}
+        className={`lab-config-tablero ${categoria ? "con-editor" : ""}`}
       >
         <section className="lab-bandeja panel">
           <header>
@@ -418,6 +419,7 @@ export function ConfiguracionLaboratorioView() {
           )}
         </section>
         {vista === "tipos" && tipo && (
+          <ModalTipoLaboratorio onCerrar={() => editarTipo(null)}>
           <EditorTipo
             key={tipo.id}
             inicial={tipo}
@@ -435,6 +437,7 @@ export function ConfiguracionLaboratorioView() {
               );
             }}
           />
+          </ModalTipoLaboratorio>
         )}
         {vista === "categorias" && categoria && (
           <EditorCategoria
@@ -453,6 +456,21 @@ export function ConfiguracionLaboratorioView() {
       </div>
       </>}
     </section>
+  );
+}
+
+function ModalTipoLaboratorio({ children, onCerrar }: { children: ReactNode; onCerrar: () => void }) {
+  const dialogo = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const elemento = dialogo.current;
+    elemento?.showModal();
+    return () => { elemento?.close(); };
+  }, []);
+  return createPortal(
+    <dialog ref={dialogo} className="lab-configuracion lab-tipo-modal" aria-label="Configurar tipo de laboratorio"
+      onCancel={e => { e.preventDefault(); onCerrar(); }}>
+      {children}
+    </dialog>, document.body,
   );
 }
 

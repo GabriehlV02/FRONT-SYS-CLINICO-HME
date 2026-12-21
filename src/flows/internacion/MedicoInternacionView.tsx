@@ -35,6 +35,7 @@ import "./MedicoInternacionAcciones.css";
 import { BalanceMedicoInternacion } from "./BalanceInternacion";
 import "./OrdenMedicaDialogo.css";
 import "./MedicoInternacionCabeceraVisual.css";
+import "./ConfirmarAlta.css";
 
 type Subvista = "internados" | "altas" | "dietas";
 type TipoOrdenMedica = "medicamentos" | "laboratorio" | "imagenologia" | "dieta";
@@ -303,15 +304,55 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
         .includes(termino),
     );
   }, [busqueda, fuente]);
-  const darAlta = async (registro: RegistroInternacion) => {
-    if (
-      !window.confirm(
-        `¿Registrar el alta de ${registro.paciente}? El paciente se moverá al listado de altas.`,
-      )
-    )
-      return false;
-    try { await registrarAltaInternacion(registro.id); return true; } catch (causa) { window.alert(causa instanceof Error ? causa.message : "No se pudo registrar el alta."); return false; }
+  const dialogoAlta = useRef<HTMLDialogElement>(null);
+  const [guardandoAlta, setGuardandoAlta] = useState(false);
+  const [errorAlta, setErrorAlta] = useState("");
+  const solicitarAlta = () => {
+    setErrorAlta("");
+    dialogoAlta.current?.showModal();
+    dialogoAlta.current?.querySelector<HTMLButtonElement>(".alta-cancelar")?.focus();
   };
+  const darAlta = async (registro: RegistroInternacion, alCompletar: () => void) => {
+    if (guardandoAlta || !dialogoAlta.current?.open) return;
+    setGuardandoAlta(true);
+    setErrorAlta("");
+    try {
+      await registrarAltaInternacion(registro.id);
+      dialogoAlta.current?.close();
+      alCompletar();
+    } catch (causa) {
+      setErrorAlta(causa instanceof Error ? causa.message : "No se pudo registrar el alta.");
+    } finally {
+      setGuardandoAlta(false);
+    }
+  };
+  const confirmacionAlta = (registro: RegistroInternacion, alCompletar: () => void) => (
+    <dialog ref={dialogoAlta} key={registro.id} className="internacion-confirmar-alta"
+      aria-labelledby="alta-titulo" aria-describedby="alta-paciente alta-mensaje"
+      onCancel={evento => { if (guardandoAlta) evento.preventDefault(); }}>
+      <div className="alta-cabecera">
+        <span><Icon name="userCheck" size={23} /></span>
+        <h3 id="alta-titulo">¿Confirmar el alta médica?</h3>
+        <button type="button" aria-label="Cerrar" disabled={guardandoAlta} onClick={() => dialogoAlta.current?.close()}>
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+      <div className="alta-contenido">
+        <div id="alta-paciente">
+          <strong>{registro.paciente}</strong>
+          <span>{[registro.ci && `CI ${registro.ci}`, registro.sala && `Sala ${registro.sala}`, registro.cama && `Cama ${registro.cama}`].filter(Boolean).join(" · ")}</span>
+        </div>
+        <p id="alta-mensaje">Al confirmar, el paciente pasará del listado de internados al historial de altas.</p>
+        {errorAlta && <p role="alert">{errorAlta}</p>}
+      </div>
+      <div className="alta-acciones">
+        <button type="button" className="alta-cancelar" disabled={guardandoAlta} onClick={() => dialogoAlta.current?.close()}>Cancelar</button>
+        <button type="button" disabled={guardandoAlta} onClick={() => void darAlta(registro, alCompletar)}>
+          <Icon name="check" size={17} /> {guardandoAlta ? "Registrando…" : "Confirmar alta"}
+        </button>
+      </div>
+    </dialog>
+  );
   const abrirAtencion = (registro: RegistroInternacion) => {
     guardarContextoAtencion(area, registro.id, "atencion", true);
     setAtencionActivaId(registro.id);
@@ -576,9 +617,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               <button
                 type="button"
                 className="internacion-accion-alta"
-                onClick={async () => {
-                  if (await darAlta(pacienteActual)) volverAListado();
-                }}
+                aria-haspopup="dialog"
+                onClick={solicitarAlta}
               >
                 <Icon name="check" size={16} /> Dar de alta al paciente
               </button>
@@ -591,6 +631,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               </button>
             </aside>
         </section>
+        {confirmacionAlta(pacienteActual, volverAListado)}
         {trasladoAbierto && pacienteActual && (
           <div
             className="internacion-traslado-fondo"
@@ -1582,6 +1623,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
           </div>
         )}
       </section>
+      {pacienteSeleccionado && confirmacionAlta(pacienteSeleccionado, () => setPacienteSeleccionado(null))}
       {pacienteSeleccionado && (
         <div
           className="internacion-medica-modal-fondo"
@@ -1664,9 +1706,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 <button
                   type="button"
                   className="internacion-medica-modal-primario"
-                  onClick={async () => {
-                    if (await darAlta(pacienteSeleccionado)) setPacienteSeleccionado(null);
-                  }}
+                  aria-haspopup="dialog"
+                  onClick={solicitarAlta}
                 >
                   <Icon name="check" size={16} /> Registrar alta
                 </button>

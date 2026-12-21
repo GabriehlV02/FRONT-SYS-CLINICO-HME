@@ -31,7 +31,42 @@ type Venta = {
 
 type PaginaVentas = { data: Venta[]; total: number; last_page: number; monto: string | number; ultima: string | null };
 
-async function consultarVentas(desde: string, hasta: string, pagina: number, signal?: AbortSignal): Promise<PaginaVentas> {
+function ventasPrueba(desde: string, hasta: string, pagina: number): PaginaVentas {
+  const clientes = ["Ana Rojas", "Luis Vega", "María Flores", "Diego Paz", "Elena Soto", "Bruno Ruiz"];
+  const servicios = [
+    ["Consulta externa", 120], ["Hemograma", 65], ["Ecografía", 180],
+    ["Radiografía", 145], ["Control médico", 80], ["Curación", 52.5],
+  ] as const;
+  const ventas = Array.from({ length: 12 }, (_, i): Venta => {
+    const codigo = `DEMO-${String(12 - i).padStart(3, "0")}`;
+    const [nombre, precio] = servicios[i % servicios.length];
+    const items: [string, number, number][] = [[nombre, precio, 1]];
+    if (i % 3 === 0) items.push(["Material de curación", 7.5, 2]);
+    const subtotal = items.reduce((s, [, p, n]) => s + p * n, 0);
+    const descuento = i % 4 === 0 ? 10 : 0;
+    return {
+      id: codigo, codigo, subtotal: subtotal.toFixed(2), descuento: descuento.toFixed(2),
+      total: (subtotal - descuento).toFixed(2),
+      cobrada_en: `2026-12-${21 - Math.floor(i / 3)}T${["16:35", "12:10", "08:45"][i % 3]}:00-04:00`,
+      cliente: { nombre_razon_social: clientes[i % clientes.length] + " (Prueba)", nit_ci: `DEMO-${i % clientes.length + 1}`, telefono: null, correo: null },
+      detalles: items.map(([nombre_item, p, n], j) => ({
+        id: `${codigo}-${j}`, codigo_item: null, nombre_item, cantidad: String(n),
+        precio_unitario: p.toFixed(2), total: (p * n).toFixed(2),
+      })),
+    };
+  }).filter(venta => {
+    const dia = venta.cobrada_en.slice(0, 10);
+    return (!desde || dia >= desde) && (!hasta || dia <= hasta);
+  });
+  return {
+    data: ventas.slice((pagina - 1) * 10, pagina * 10), total: ventas.length,
+    last_page: Math.max(1, Math.ceil(ventas.length / 10)),
+    monto: ventas.reduce((s, v) => s + Number(v.total), 0), ultima: ventas[0]?.cobrada_en ?? null,
+  };
+}
+
+async function consultarVentas(desde: string, hasta: string, pagina: number, demo: boolean, signal?: AbortSignal): Promise<PaginaVentas> {
+  if (demo) return ventasPrueba(desde, hasta, pagina);
   const parametros = new URLSearchParams({ page: String(pagina) });
   if (desde) parametros.set("fecha_desde", desde);
   if (hasta) parametros.set("fecha_hasta", hasta);
@@ -63,6 +98,7 @@ const horaVenta = (fecha: string) =>
   }).format(new Date(fecha));
 
 export function ReportesRecepcionView() {
+  const [demo, setDemo] = useState(false);
   const [resultado, setResultado] = useState<PaginaVentas | null>(null);
   const [pagina, setPagina] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -86,25 +122,25 @@ export function ReportesRecepcionView() {
     setErrorExportacion("");
     setResultado(null);
     setVentaSeleccionada(null);
-    void consultarVentas(fechaDesde, fechaHasta, pagina, controller.signal)
+    void consultarVentas(fechaDesde, fechaHasta, pagina, demo, controller.signal)
       .then(datos => { if (!controller.signal.aborted) setResultado(datos); })
       .catch(problema => {
         if (!controller.signal.aborted) setError(problema instanceof Error ? problema.message : "No se pudieron cargar las ventas.");
       })
       .finally(() => { if (!controller.signal.aborted) setCargando(false); });
     return () => controller.abort();
-  }, [fechaDesde, fechaHasta, pagina, revision]);
+  }, [fechaDesde, fechaHasta, pagina, revision, demo]);
 
   async function exportarReporte() {
     setExportando(true);
     setErrorExportacion("");
     try {
       const [primera, { jsPDF }, { default: autoTable }] = await Promise.all([
-        consultarVentas(fechaDesde, fechaHasta, 1), import("jspdf"), import("jspdf-autotable"),
+        consultarVentas(fechaDesde, fechaHasta, 1, demo), import("jspdf"), import("jspdf-autotable"),
       ]);
       const todas = primera.data.slice();
       for (let numero = 2; numero <= primera.last_page; numero++) {
-        todas.push(...(await consultarVentas(fechaDesde, fechaHasta, numero)).data);
+        todas.push(...(await consultarVentas(fechaDesde, fechaHasta, numero, demo)).data);
       }
       const pdf = new jsPDF({ format: "a4" });
       const operador = leerSesion()?.usuario;
@@ -115,7 +151,7 @@ export function ReportesRecepcionView() {
       ].filter(Boolean).join(" · ") || "Todas las fechas";
       pdf.setFontSize(16);
       pdf.setTextColor(24, 59, 103);
-      pdf.text("Reporte de mis ventas", 14, 17);
+      pdf.text(demo ? "Reporte de ventas · DATOS DE PRUEBA" : "Reporte de mis ventas", 14, 17);
       pdf.setFontSize(10);
       pdf.text(`Recepción · ${operador?.nombre || operador?.usuario || "Usuario en sesión"}`, 14, 25);
       pdf.text(periodo, 14, 31);
@@ -127,7 +163,7 @@ export function ReportesRecepcionView() {
         headStyles: { fillColor: [10, 126, 171] },
         columnStyles: { 4: { halign: "right" } },
       });
-      pdf.save(`mis-ventas-${fechaDesde || "inicio"}-${fechaHasta || "actual"}.pdf`);
+      pdf.save(`${demo ? "prueba-" : ""}mis-ventas-${fechaDesde || "inicio"}-${fechaHasta || "actual"}.pdf`);
     } catch (problema) {
       setErrorExportacion(problema instanceof Error ? problema.message : "No se pudo generar el PDF.");
     } finally {
@@ -137,23 +173,6 @@ export function ReportesRecepcionView() {
 
   return (
     <section className="reporte-ventas" aria-label="Reporte de ventas">
-      <header className="reporte-ventas-encabezado">
-        <div>
-          <span>REPORTES DE RECEPCI&Oacute;N</span>
-          <h2>Mis ventas realizadas</h2>
-          <p>
-            Consulta tus ventas cobradas y descarga un reporte del periodo seleccionado.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void cargarVentas()}
-          disabled={cargando}
-        >
-          <Icon name="audit" size={16} />{" "}
-          {cargando ? "Actualizando..." : "Actualizar"}
-        </button>
-      </header>
 
       <div className="reporte-ventas-resumen">
         <article>
@@ -223,6 +242,17 @@ export function ReportesRecepcionView() {
         <button type="button" onClick={() => void exportarReporte()} disabled={cargando || exportando || !resultado?.total}>
           <Icon name="fileText" size={16} /> {exportando ? "Generando PDF..." : "Exportar en PDF"}
         </button>
+        {["localhost", "127.0.0.1"].includes(window.location.hostname) && (
+          <button type="button" disabled={exportando} aria-pressed={demo} onClick={() => {
+            setPagina(1);
+            setFechaDesde("");
+            setFechaHasta("");
+            setResultado(null);
+            setDemo(!demo);
+          }}>
+            {demo ? "Salir de datos de prueba" : "Ver datos de prueba"}
+          </button>
+        )}
       </section>
       {errorExportacion && <p role="alert">{errorExportacion}</p>}
 

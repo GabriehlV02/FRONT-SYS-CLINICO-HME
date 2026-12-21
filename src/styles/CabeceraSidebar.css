@@ -32,6 +32,10 @@
   padding-top: calc(var(--clinico-topbar) + 16px) !important;
 }
 
+.sistema-app .area-trabajo[data-modulo="enfermera-internacion"] {
+  padding-top: calc(var(--clinico-topbar) + 3px) !important;
+}
+
 .sistema-app .menu-fondo {
   top: var(--clinico-topbar) !important;
 }

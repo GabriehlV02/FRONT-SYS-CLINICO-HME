@@ -13,16 +13,20 @@ function aniversario(fecha: string, anios: number) {
   return new Date(Date.UTC(anio + anios, mes - 1, Math.min(dia, ultimoDia))).toISOString().slice(0, 10);
 }
 
-export function controlEstatura(nacimiento: string, fechaMedicion: string, signos: readonly TomaSignosInternacion[]) {
+export function controlEstatura(nacimiento: string, fechaMedicion: string, signos: readonly TomaSignosInternacion[], internacionId: string) {
   const fecha = fechaCalendario(fechaMedicion);
   const fechaNacimiento = fechaCalendario(nacimiento);
-  const adulto = Boolean(fecha && fechaNacimiento && fecha >= aniversario(fechaNacimiento, 18));
+  const bienal = Boolean(fecha && fechaNacimiento &&
+    fecha >= aniversario(fechaNacimiento, 18) && fecha < aniversario(fechaNacimiento, 61));
   const ultima = signos.reduce<{ fecha: string; estatura: string } | null>((resultado, toma) => {
-    const fecha = fechaCalendario(toma.fecha);
+    // En las tomas, pacienteId identifica la internación y no la ficha personal.
+    if (!bienal && toma.pacienteId !== internacionId) return resultado;
+    const dia = fechaCalendario(toma.fecha);
     const estatura = toma.valores?.estatura;
-    if (!fecha || !estatura || !Number.isFinite(Number(estatura)) || Number(estatura) <= 0) return resultado;
-    return !resultado || fecha >= resultado.fecha ? { fecha, estatura } : resultado;
+    const cm = Number(String(estatura ?? "").replace(",", "."));
+    if (!dia || !estatura || !Number.isFinite(cm) || cm <= 0) return resultado;
+    return !resultado || dia >= resultado.fecha ? { fecha: dia, estatura } : resultado;
   }, null);
-  const siguiente = adulto && ultima ? aniversario(ultima.fecha, 1) : null;
-  return { adulto, ultima, siguiente, medir: !siguiente || Boolean(fecha && fecha >= siguiente) };
+  const siguiente = bienal && ultima ? aniversario(ultima.fecha, 2) : null;
+  return { ultima, siguiente, medir: !ultima || Boolean(siguiente && fecha && fecha >= siguiente) };
 }

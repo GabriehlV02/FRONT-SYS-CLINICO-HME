@@ -118,7 +118,17 @@ export function HistoriaDocumentosPaciente({ paciente, episodioId, onCerrar }: {
     }
   }}>
     <section className="historia-doc-modal" role="dialog" aria-modal="true" aria-labelledby="historia-doc-titulo">
-      <header><div><small>HISTORIA CLÍNICA · DOCUMENTOS DE ATENCIÓN</small><h2 id="historia-doc-titulo">{paciente.nombre}</h2><p>CI {paciente.ci}{episodioId ? ` · ${numeros.get(episodioId) || "Atención seleccionada"}` : " · Todas las atenciones"}</p></div><button type="button" ref={cerrarRef} onClick={onCerrar} aria-label="Cerrar historia clínica"><Icon name="close" size={20} /></button></header>
+      <header>
+        <div>
+          <small>HISTORIA CLÍNICA · DOCUMENTOS DE ATENCIÓN</small>
+          <h2 id="historia-doc-titulo">
+            <span>{paciente.nombre}</span>
+            {paciente.ci && <span className="historia-doc-ci">CI {paciente.ci}</span>}
+          </h2>
+          <p>{episodioId ? numeros.get(episodioId) || "Atención seleccionada" : "Todas las atenciones"}</p>
+        </div>
+        <button type="button" ref={cerrarRef} onClick={onCerrar} aria-label="Cerrar historia clínica"><Icon name="close" size={20} /></button>
+      </header>
       <div className="historia-doc-herramientas"><label><Icon name="search" size={17} /><input aria-label="Buscar documentos de la historia clínica" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} placeholder="Buscar hoja, receta, orden o reporte" /></label><button type="button" onClick={() => setRecarga(valor => valor + 1)}>Actualizar</button>{url && elegida && <a href={url} download={`${elegida.titulo.replace(/[^\p{L}\p{N} -]/gu, "") || "hoja-clinica"}.pdf`}>Descargar hoja</a>}</div>
       {(error || errorPacientes) && <p className="historia-doc-error" role="alert">{error || errorPacientes}</p>}
       <div className="historia-doc-contenido"><aside aria-label="Hojas clínicas disponibles"><strong>{episodioId ? "Hojas de esta atención" : "Documentos del paciente"}</strong><small>{visibles.length} hojas disponibles</small>{visibles.map((hoja, indice) => <button key={hoja.id} type="button" className={hoja.id === elegida?.id ? "activa" : ""} onClick={() => setSeleccion(hoja.id)}><span>{String(indice + 1).padStart(2, "0")}</span><div><b>{hoja.titulo}</b><small>{hoja.servicio} · {hoja.fecha.slice(0, 10) || "Sin fecha"}</small></div></button>)}</aside>

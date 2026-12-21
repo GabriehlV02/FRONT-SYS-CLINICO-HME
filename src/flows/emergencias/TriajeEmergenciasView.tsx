@@ -710,9 +710,11 @@ function ModalCobro({
 }
 export function TriajeEmergenciasView({
   recepcion = false,
+  cuentaInicial = "",
   camposConfigurados,
 }: {
   recepcion?: boolean;
+  cuentaInicial?: string;
   camposConfigurados?: SignoVitalConfig[];
 }) {
   const catalogoServicios = useServiciosSignosVitales();
@@ -738,7 +740,7 @@ export function TriajeEmergenciasView({
     "paciente" | "tratamiento" | "ingreso" | "reportes" | "signos" | "examen" | "descargos" | "equipos"
   >("ingreso");
   const [cuentas, setCuentas] = useState<Cuenta[]>([]),
-    [activa, setActiva] = useState("");
+    [activa, setActiva] = useState(cuentaInicial);
   const [trasladosAmbulancia, setTrasladosAmbulancia] = useState<Record<string, TrasladoAmbulanciaProgramado>>(() => {
     try { return JSON.parse(window.localStorage.getItem(CLAVE_TRASLADOS_AMBULANCIA) || "{}"); } catch { return {}; }
   });

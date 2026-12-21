@@ -60,7 +60,6 @@ import { HorizontalSubvistaNav } from "../ui/components/HorizontalSubvistaNav";
 import { InstrumentistaPreparacionView } from "../flows/quirofano/InstrumentistaPreparacionView";
 import { CirculanteAsistenciaView } from "../flows/quirofano/CirculanteAsistenciaView";
 import { HistorialQuirofanoView } from "../flows/quirofano/HistorialQuirofanoView";
-import { AlmacenQuirofanoView } from "../flows/quirofano/AlmacenQuirofanoView";
 import { MedicoQuirofanoView } from "../flows/quirofano/MedicoQuirofanoView";
 import {
   buscarAsignacionQuirofano,
@@ -332,7 +331,7 @@ const signosVitalesIniciales: SignoVitalConfig[] = [
 }));
 
 type Modulo = { id: string; nombre: string; icono: IconName; grupo: string };
-type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "almacen" | "insumos" | "activos" | "historias";
+type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "insumos" | "activos" | "historias";
 type TemaSistema = "light" | "dark";
 type CirugiaProgramada = {
   id: string;
@@ -455,6 +454,7 @@ const modulosRegistroActivos = [
   { id: "activos-quirofano", area: "quirofano", nombre: "Quirófano", icono: "asset", grupo: "ACTIVOS FIJOS" },
 ] as const satisfies readonly (Modulo & { area: NonNullable<React.ComponentProps<typeof InventarioActivos>>["areaId"] })[];
 
+const iaFarmaciaHabilitada = false;
 const modulos: Modulo[] = [
   {
     id: "recepcion",
@@ -472,13 +472,13 @@ const modulos: Modulo[] = [
     id: "atencion-medica",
     nombre: "Consultorio médico",
     icono: "stethoscope",
-    grupo: "ATENCIÓN AMBULATORIA",
+    grupo: "CONSULTA AMBULATORIA",
   },
   {
     id: "triaje-ambulatorio",
-    nombre: "Triaje y signos vitales",
+    nombre: "Triaje de consultorio",
     icono: "heartbeat",
-    grupo: "ATENCIÓN AMBULATORIA",
+    grupo: "CONSULTA AMBULATORIA",
   },
   {
     id: "triaje-emergencias",
@@ -625,12 +625,7 @@ const modulos: Modulo[] = [
     icono: "audit",
     grupo: "FARMACIA",
   },
-  {
-    id: "farmacia-ia",
-    nombre: "IA de farmacia",
-    icono: "sparkles",
-    grupo: "FARMACIA",
-  },
+  ...(iaFarmaciaHabilitada ? [{ id: "farmacia-ia", nombre: "IA de farmacia", icono: "sparkles", grupo: "FARMACIA" } satisfies Modulo] : []),
   { id: "cocina", nombre: "Cocina", icono: "utensils", grupo: "COCINA" },
   {
     id: "cocina-internacion",
@@ -808,7 +803,6 @@ export default function Aplicacion() {
   const rolAsignacion = modulo === "enfermera-instrumentista" ? "instrumentista" : "circulante";
   const cirugiasVisiblesEnfermeria = [...cirugiasDelCronograma, ...cirugiasProgramadas].filter((cirugia) => {
     if (esAdministrador) return true;
-    if (rolEnfermeriaQuirofano === "almacen") return true;
     const asignacion = buscarAsignacionQuirofano(cirugia);
     const responsable = asignacion?.[rolAsignacion] || cirugia[rolAsignacion];
     return Boolean(
@@ -2403,18 +2397,6 @@ export default function Aplicacion() {
                     </span>
                     <strong>Enfermera circulante</strong>
                   </button>
-                  <button
-                    type="button"
-                    className={
-                      rolEnfermeriaQuirofano === "almacen" ? "activo" : ""
-                    }
-                    onClick={() => setRolEnfermeriaQuirofano("almacen")}
-                  >
-                    <span>
-                      <Icon name="package" size={17} />
-                    </span>
-                    <strong>Almacén quirófano</strong>
-                  </button>
                   <button type="button" className={rolEnfermeriaQuirofano === "insumos" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "insumos" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("insumos")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
                   <button type="button" className={rolEnfermeriaQuirofano === "activos" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "activos" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                   <button type="button" className={rolEnfermeriaQuirofano === "historias" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "historias" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("historias")}><span><Icon name="fileText" size={17} /></span><strong>Historias de cirugías</strong></button>
@@ -2640,18 +2622,7 @@ export default function Aplicacion() {
                         </div>
                       </div>
                     )
-                  ) : rolEnfermeriaQuirofano === "insumos" ? <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="quirofano" ocultarTitulo accionesEn={accionesActivosServicios} /> : rolEnfermeriaQuirofano === "activos" ? <InventarioActivos area="Enfermería de quirófano" areaId="quirofano" accionesEn={accionesActivosServicios} /> : rolEnfermeriaQuirofano === "circulante" ? (
-                    <>
-                      <p>ASISTENCIA CIRCULANTE</p>
-                      <h3>Enfermera circulante</h3>
-                      <small>
-                        Verificación de sala y paciente, coordinación de
-                        insumos, apoyo al equipo y registro del procedimiento.
-                      </small>
-                    </>
-                  ) : (
-                    <AlmacenQuirofanoView />
-                  )}
+                  ) : rolEnfermeriaQuirofano === "insumos" ? <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="quirofano" ocultarTitulo accionesEn={accionesActivosServicios} /> : rolEnfermeriaQuirofano === "activos" ? <InventarioActivos area="Enfermería de quirófano" areaId="quirofano" accionesEn={accionesActivosServicios} /> : null}
                 </section>
               </section>
             ) : modulo === "medico-quirofano" ? (
@@ -2747,7 +2718,7 @@ export default function Aplicacion() {
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "visor" ? (
               <VistaRayosX modalidad={visorModalidad === "Tomografía" || visorModalidad === "Radiografía" || visorModalidad === "Ecografía" ? visorModalidad : undefined} />
-            ) : modulo === "farmacia-ia" ? (
+            ) : iaFarmaciaHabilitada && modulo === "farmacia-ia" ? (
               <AsistenteFarmaciaView />
             ) : modulo === "configuracion" ? (
               <VistaConfiguracion

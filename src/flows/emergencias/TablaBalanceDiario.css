@@ -182,3 +182,33 @@
   .em-balance-emergencias .em-balance-dia > header { align-items: flex-start; flex-direction: column; gap: 8px; padding: 14px; }
   .em-balance-emergencias .em-balance-dia > header h5 { font-size: 14px; }
 }
+
+/* Reservar el ancho del horario completo incluso al desplazar la tabla. */
+@media screen {
+  .em-balance-dia-tabla-scroll { min-width: 0; overflow-x: auto; }
+  .em-balance-dia table.em-balance-tabla-horaria {
+    table-layout: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .em-balance-dia table.em-balance-tabla-horaria tr > th:is([rowspan], [scope="row"]) {
+    box-sizing: border-box;
+    width: 136px;
+    min-width: 136px;
+    padding: 10px 12px;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1.4;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+  }
+  .em-balance-dia table.em-balance-tabla-horaria .em-balance-bloque-horas {
+    display: block;
+    margin-top: 3px;
+  }
+  .em-balance-dia table.em-balance-tabla-horaria :is(.em-balance-subtotal-6h, .em-balance-total-turno) td {
+    white-space: nowrap;
+    text-align: center;
+    padding-inline: 10px;
+  }
+}

@@ -3,7 +3,10 @@ import { leerSesion } from "../../radius/types/sesion";
 
 export type EstadoInternacion = "preinternacion" | "confirmada" | "alta";
 
+import type { DatosAntecedentesConsulta } from "../consultorio/AntecedentesConsulta";
+
 export type RegistroInternacion = {
+  antecedentes?: DatosAntecedentesConsulta;
   id: string;
   compartida?: boolean;
   revision?: number;
@@ -391,6 +394,16 @@ export async function confirmarInternacion(
         : item,
     ),
   );
+}
+
+export async function guardarAntecedentesInternacion(registro: RegistroInternacion, antecedentes: DatosAntecedentesConsulta) {
+  const actual = leerInternaciones().find(item => item.id === registro.id);
+  if (!actual || actual.estado !== "confirmada" || actual.revision !== registro.revision ||
+      JSON.stringify(actual.antecedentes) !== JSON.stringify(registro.antecedentes)) {
+    throw new Error("El ingreso cambió. Vuelve a abrir la atención y revisa los antecedentes.");
+  }
+  if (await modificarCompartida(registro.id, { antecedentes })) return;
+  guardar(leerInternaciones().map(item => item.id === registro.id ? { ...item, antecedentes } : item));
 }
 
 export async function actualizarInternacion(

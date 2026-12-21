@@ -1,3 +1,4 @@
+import { AntecedentesConsulta, antecedentesConsultaVacios } from "../consultorio/AntecedentesConsulta";
 import { ResultadosEstudiosInternacion } from "./ResultadosEstudiosInternacion";
 import { edadPaciente as edadParaReferencia } from "../../radius/vistas/pacientes/pacientesApi";
 import { TarjetaSigno } from "../emergencias/FormularioSignosVitales";
@@ -10,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Icon from "../../radius/componentes/Icono";
 import { leerSesion } from "../../radius/types/sesion";
 import {
+  guardarAntecedentesInternacion,
   guardarSignosInternacion,
   leerInternaciones,
   esPacienteUci,
@@ -171,6 +173,38 @@ const nombreTipoOrden: Record<TipoOrdenMedica, string> = {
 };
 
 const fecha = (valor?: string) => valor || "Sin registro";
+function AntecedentesIngreso({ registro }: { registro: RegistroInternacion }) {
+  const [borrador, setBorrador] = useState<RegistroInternacion["antecedentes"] | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
+  const [estado, setEstado] = useState("");
+  const base = useRef(registro);
+  async function guardarDatos() {
+    if (!borrador || guardando) return;
+    setGuardando(true);
+    setError("");
+    try {
+      await guardarAntecedentesInternacion(base.current, borrador);
+      setBorrador(null);
+      setEstado("Antecedentes guardados.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudieron guardar los antecedentes.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+  return <AntecedentesConsulta
+    value={borrador ?? registro.antecedentes ?? antecedentesConsultaVacios}
+    onChange={antecedentes => {
+      if (!borrador) base.current = registro;
+      setBorrador(antecedentes);
+      setEstado("");
+    }}
+    onSave={guardarDatos} saving={guardando} error={error} status={estado}
+    disabled={registro.estado !== "confirmada"}
+  />;
+}
+
 export function MedicoInternacionView({ subvista, area = "internacion" }: { subvista: Subvista; area?: "internacion" | "uci" }) {
   const registrosVinculados = useInternacionesVinculadas();
   const registros = registrosVinculados.filter((registro) =>
@@ -750,6 +784,9 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
           <div hidden={subvistaAtencion !== "epicrisis"}>
             <EpicrisisInternacionPanel key={pacienteActual.id} paciente={pacienteActual} activa={subvistaAtencion === "epicrisis"} ordenes={ordenesMedicas.filter(o=>o.pacienteId===pacienteActual.id)} />
           </div>
+          {area === "internacion" && <div hidden={subvistaAtencion !== "atencion"}>
+            <AntecedentesIngreso key={pacienteActual.id} registro={pacienteActual} />
+          </div>}
           {subvistaAtencion === "atencion" && (
             <article
               className="internacion-evolucion-panel"
@@ -1448,11 +1485,11 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                   <h4>Alertas y antecedentes</h4>
                   <div>
                     <span>ALERGIAS</span>
-                    <strong>Sin alergias registradas</strong>
+                    <strong>{pacienteActual.antecedentes?.alergicos || "Sin alergias registradas"}</strong>
                   </div>
                   <div>
                     <span>ANTECEDENTES RELEVANTES</span>
-                    <strong>Sin antecedentes relevantes registrados</strong>
+                    <strong>{Object.values(pacienteActual.antecedentes ?? {}).some(Boolean) ? "Ver antecedentes en Atención médica" : "Sin antecedentes relevantes registrados"}</strong>
                   </div>
                   <div>
                     <span>DIAGNÓSTICO DE INGRESO</span>

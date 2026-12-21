@@ -1,8 +1,4 @@
 import { AvisoTemporal } from "../../../radius/componentes/AvisoTemporal";
-import {
-  useProfesionales,
-  etiquetaProfesional,
-} from "../../../radius/profesionales";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../../../radius/componentes/Icono";
@@ -37,7 +33,6 @@ export function SolicitudLaboratorioRecepcion({
   onSeleccionar: (paciente: PacienteSolicitudLaboratorio) => void;
   onCerrar: () => void;
 }) {
-  const { medicos, resolver } = useProfesionales();
   const ventana = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialogo = ventana.current;
@@ -60,9 +55,6 @@ export function SolicitudLaboratorioRecepcion({
   const [busquedaPaciente, setBusquedaPaciente] = useState("");
   const [cambiarPaciente, setCambiarPaciente] = useState(!paciente);
   const [seleccion, setSeleccion] = useState<string[]>([]);
-  const [medico, setMedico] = useState("");
-  const [indicaciones, setIndicaciones] = useState("");
-  const [prioridad, setPrioridad] = useState<"normal" | "urgente">("normal");
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -95,12 +87,12 @@ export function SolicitudLaboratorioRecepcion({
     }
   }, [activos, seleccion]);
   const elegidos = activos.filter((t) => seleccion.includes(t.id));
+  const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const texto = normalizar(busqueda.trim());
   const visibles = activos.filter(
     (t) =>
       (!categoriaId || t.categoriaId === categoriaId) &&
-      `${t.codigo} ${t.nombre} ${t.tipoMuestra}`
-        .toLocaleLowerCase()
-        .includes(busqueda.trim().toLocaleLowerCase()),
+      normalizar(`${t.codigo} ${t.nombre} ${t.tipoMuestra}`).includes(texto),
   );
   const grupos = catalogo.categorias
     .filter((c) => c.activa)
@@ -113,10 +105,6 @@ export function SolicitudLaboratorioRecepcion({
     `${p.nombre} ${p.ci}`
       .toLocaleLowerCase()
       .includes(busquedaPaciente.trim().toLocaleLowerCase()),
-  );
-  const parametros = elegidos.reduce(
-    (total, t) => total + t.parametros.length,
-    0,
   );
   const elegir = (id: string) => {
     setSeleccion((actual) =>
@@ -148,19 +136,17 @@ export function SolicitudLaboratorioRecepcion({
     try {
       const creada = crearSolicitudLaboratorio(
         {
-          profesionalId: resolver(medico)?.id,
           pacienteId: paciente.id,
           paciente: paciente.nombre,
           ci: paciente.ci,
-          medico: medico.trim(),
+          medico: "",
           consultaId: `recepcion-${crypto.randomUUID()}`,
         },
         elegidos,
         "ambulatorio",
         {
           procedencia: "recepcion",
-          indicaciones: indicaciones.trim(),
-          prioridad,
+          prioridad: "normal",
           solicitadoPor: leerSesion()?.usuario.nombre || "Recepción",
         },
       );
@@ -179,7 +165,7 @@ export function SolicitudLaboratorioRecepcion({
   return createPortal(
     <dialog
       ref={ventana}
-      className="recepcion-lab-modal"
+      className={solicitud ? "recepcion-lab-modal" : "recepcion-lab-modal lab-selector"}
       aria-labelledby="recepcion-lab-titulo"
       onCancel={(e) => {
         e.preventDefault();
@@ -190,14 +176,13 @@ export function SolicitudLaboratorioRecepcion({
         className="recepcion-lab"
         aria-label="Solicitud de laboratorio desde Recepción"
       >
-        <header className="recepcion-lab-cabecera">
+        {solicitud ? <header className="recepcion-lab-cabecera">
           <div>
             <span>
               <Icon name="lab" size={23} />
             </span>
             <div>
               <h2 id="recepcion-lab-titulo">Solicitud de laboratorio</h2>
-              <p>Selecciona al paciente y los exámenes que necesita.</p>
             </div>
           </div>
           <button
@@ -208,7 +193,7 @@ export function SolicitudLaboratorioRecepcion({
           >
             <Icon name="close" size={18} /> Cerrar
           </button>
-        </header>
+        </header> : <h2 className="lab-sr" id="recepcion-lab-titulo">Solicitud de laboratorio</h2>}
         {aviso &&
           (aviso.startsWith("Se retiraron") ? (
             <p className="lab-mensaje" role="status">
@@ -306,9 +291,6 @@ export function SolicitudLaboratorioRecepcion({
                 onClick={() => {
                   setSolicitud(null);
                   setSeleccion([]);
-                  setIndicaciones("");
-                  setMedico("");
-                  setPrioridad("normal");
                   setAviso("");
                   setBusqueda("");
                   setCategoriaId("");
@@ -321,8 +303,7 @@ export function SolicitudLaboratorioRecepcion({
         ) : (
           <form onSubmit={generar} className="recepcion-lab-formulario">
             <section className="recepcion-lab-paciente">
-              <header>
-                <h3>Paciente de la solicitud</h3>
+              {paciente && !cambiarPaciente && <header>
                 {paciente && !cambiarPaciente && (
                   <button
                     className="recepcion-lab-enlace"
@@ -335,7 +316,7 @@ export function SolicitudLaboratorioRecepcion({
                     Cambiar paciente
                   </button>
                 )}
-              </header>
+              </header>}
               {paciente && !cambiarPaciente ? (
                 <div className="recepcion-lab-identidad">
                   <Icon name="patient" size={22} />
@@ -348,11 +329,10 @@ export function SolicitudLaboratorioRecepcion({
               ) : (
                 <div className="recepcion-lab-buscar-paciente">
                   <label>
-                    Buscar paciente por nombre o CI
                     <input
                       value={busquedaPaciente}
                       onChange={(e) => setBusquedaPaciente(e.target.value)}
-                      placeholder="Escribe un nombre o documento"
+                      aria-label="Buscar paciente" placeholder="Buscar paciente por nombre o CI"
                     />
                   </label>
                   {busquedaPaciente.trim() ? (
@@ -397,10 +377,6 @@ export function SolicitudLaboratorioRecepcion({
             </section>
             <div className="recepcion-lab-tablero">
               <section className="recepcion-lab-examenes">
-                <header>
-                  <h3>Exámenes disponibles</h3>
-                  <span>{activos.length} tipos activos</span>
-                </header>
                 <div className="recepcion-lab-filtros">
                   <label>
                     <span className="lab-sr">Buscar examen</span>
@@ -428,12 +404,11 @@ export function SolicitudLaboratorioRecepcion({
                   </select>
                 </div>
                 {grupos.length ? (
-                  <div className="recepcion-lab-grupos">
+                  <div className="lab-catalogo-scroll"><div className="recepcion-lab-grupos">
                     {grupos.map((c) => (
                       <section key={c.id}>
                         <header>
                           <h4>{c.nombre}</h4>
-                          <small>{c.tipos.length} exámenes</small>
                         </header>
                         {c.tipos.map((t) => (
                           <label
@@ -448,40 +423,25 @@ export function SolicitudLaboratorioRecepcion({
                               onChange={() => elegir(t.id)}
                             />
                             <span>
-                              <strong>{t.nombre}</strong>
-                              <small>
-                                {t.codigo} ·{" "}
-                                {t.tipoMuestra || "Muestra sin especificar"} ·{" "}
-                                {t.parametros.length}{" "}
-                                {t.parametros.length === 1
-                                  ? "parámetro"
-                                  : "parámetros"}
-                              </small>
-                              {t.descripcion && <small>{t.descripcion}</small>}
-                            </span>
+                              <strong title={[`${t.codigo} · ${t.tipoMuestra}`, t.descripcion].filter(Boolean).join(" — ")}>{t.nombre}</strong>
+                              <small>{t.codigo}</small></span>
                           </label>
                         ))}
                       </section>
                     ))}
-                  </div>
+                  </div></div>
                 ) : (
                   <div className="recepcion-lab-vacio">
                     <Icon name="lab" size={26} />
                     <strong>
-                      No hay exámenes disponibles con estos filtros
+                      {activos.length ? "No hay coincidencias" : "No hay exámenes activos"}
                     </strong>
-                    <p>
-                      {activos.length
-                        ? "Cambia la búsqueda o categoría."
-                        : "Crea y activa los tipos desde Laboratorio → Tipos de laboratorio."}
-                    </p>
                   </div>
                 )}
               </section>
               <aside className="recepcion-lab-resumen">
                 <header>
-                  <h3>Resumen de solicitud</h3>
-                  <span>{elegidos.length}</span>
+                  <h3>Exámenes seleccionados</h3>
                 </header>
                 {elegidos.length ? (
                   <div className="recepcion-lab-seleccionados">
@@ -489,9 +449,6 @@ export function SolicitudLaboratorioRecepcion({
                       <article key={t.id}>
                         <div>
                           <strong>{t.nombre}</strong>
-                          <small>
-                            {t.codigo} · {t.parametros.length} parámetros
-                          </small>
                         </div>
                         <button
                           type="button"
@@ -502,57 +459,15 @@ export function SolicitudLaboratorioRecepcion({
                         </button>
                       </article>
                     ))}
-                    <button
-                      className="recepcion-lab-enlace"
-                      type="button"
-                      onClick={() => setSeleccion([])}
-                    >
-                      Deseleccionar todos
-                    </button>
                   </div>
                 ) : (
                   <p className="recepcion-lab-sin-seleccion">
-                    Marca los exámenes que se incluirán en la solicitud.
+                    Sin selección
                   </p>
                 )}
-                <label>
-                  Médico solicitante
-                  <select
-                    value={medico}
-                    onChange={(e) => setMedico(e.target.value)}
-                  >
-                    <option value="">Sin médico asignado</option>
-                    {medicos.map((p) => (
-                      <option key={p.id}>{etiquetaProfesional(p)}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Prioridad
-                  <select
-                    value={prioridad}
-                    onChange={(e) =>
-                      setPrioridad(e.target.value as typeof prioridad)
-                    }
-                  >
-                    <option value="normal">Normal</option>
-                    <option value="urgente">Urgente</option>
-                  </select>
-                </label>
-                <label>
-                  Diagnóstico / indicaciones
-                  <textarea
-                    value={indicaciones}
-                    maxLength={2000}
-                    onChange={(e) => setIndicaciones(e.target.value)}
-                    placeholder="Indicaciones para el laboratorio (opcional)"
-                  />
-                </label>
-                <div className="recepcion-lab-conteo">
-                  <span>{elegidos.length} exámenes</span>
-                  <strong>{parametros} parámetros</strong>
-                </div>
-                <button
+                <div className="lab-decision">
+                  <button type="button" className="lab-boton" onClick={salir}>Cancelar</button>
+                  <button
                   className="lab-boton principal recepcion-lab-generar"
                   type="submit"
                   disabled={
@@ -564,11 +479,9 @@ export function SolicitudLaboratorioRecepcion({
                 >
                   {guardando
                     ? "Generando…"
-                    : "Generar solicitud de laboratorio"}
+                    : "Aceptar"}
                 </button>
-                <small className="recepcion-lab-pendiente">
-                  Se enviará a la bandeja de laboratorio con estado pendiente.
-                </small>
+                </div>
               </aside>
             </div>
           </form>

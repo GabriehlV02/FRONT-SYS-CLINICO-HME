@@ -93,6 +93,15 @@
 .lab-config-campos.una-columna {
   grid-template-columns: 1fr;
 }
+.lab-configuracion .lab-examen-inventario { position: relative; grid-column: 1 / -1; display: grid; gap: 6px; }
+.lab-configuracion .lab-examen-inventario > label { font-size: 12px; font-weight: 600; color: #395574; }
+.lab-configuracion .lab-examen-inventario > small { font-size: 12px; color: #526c82; }
+.lab-configuracion .lab-examen-inventario-resultados { position: absolute; z-index: 4; top: 65px; left: 0; right: 0; max-height: 270px; overflow-y: auto; border: 1px solid #bddbeb; border-radius: 8px; background: #fff; box-shadow: 0 12px 28px #163c5a24; }
+.lab-configuracion .lab-examen-inventario-resultados button { display: flex; align-items: center; justify-content: space-between; gap: 16px; box-sizing: border-box; width: 100%; padding: 12px; border: 0; border-bottom: 1px solid #edf3f7; background: #fff; color: #234c67; text-align: left; font: inherit; cursor: pointer; }
+.lab-configuracion .lab-examen-inventario-resultados button[aria-selected=true], .lab-configuracion .lab-examen-inventario-resultados button:hover { background: #eaf7fc; }
+.lab-configuracion .lab-examen-inventario-resultados button > span { display: grid; gap: 4px; }
+.lab-configuracion .lab-examen-inventario-resultados small { font-size: 12px; color: #526c82; }
+.lab-configuracion .lab-examen-inventario-resultados p { margin: 0; padding: 14px; font-size: 13px; }
 .lab-config-campos label {
   display: flex;
   flex-direction: column;
@@ -120,6 +129,19 @@
   justify-content: space-between;
   margin-top: 22px;
 }
+.lab-configuracion .lab-config-carga-multiple { margin-bottom: 16px; padding: 14px; border: 1px solid #bddbeb; border-radius: 8px; background: #f8fcff; }
+.lab-configuracion .lab-config-carga-multiple summary { cursor: pointer; font-weight: 600; color: #145778; }
+.lab-configuracion .lab-config-carga-multiple label { display: grid; gap: 6px; margin-top: 12px; font-size: 12px; }
+.lab-configuracion .lab-config-carga-multiple textarea, .lab-configuracion .lab-config-carga-multiple select { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #bfd7e7; border-radius: 6px; font: inherit; background: #fff; color: #234c67; }
+.lab-configuracion .lab-config-carga-multiple textarea { resize: vertical; }
+.lab-configuracion .lab-config-carga-acciones { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.lab-configuracion .lab-config-analisis-tabla { border: 1px solid #d7e7f1; border-radius: 8px; margin-bottom: 14px; }
+.lab-configuracion .lab-config-analisis-tabla table { min-width: 920px; width: 100%; }
+.lab-configuracion .lab-config-analisis-tabla :is(input,select) { box-sizing: border-box; width: 100%; min-width: 100px; border: 1px solid #bfd7e7; border-radius: 6px; padding: 9px; background: #fff; color: #234c67; font: inherit; font-size: 12px; }
+.lab-configuracion .lab-config-analisis-tabla td:nth-child(2) { min-width: 190px; }
+.lab-configuracion .lab-config-analisis-tabla td:nth-child(5) { min-width: 170px; }
+.lab-configuracion .lab-config-orden-fila { display: flex; align-items: center; gap: 6px; }
+.lab-configuracion .lab-config-orden-fila .lab-boton { padding: 7px 9px; white-space: nowrap; }
 .lab-config-parametros-titulo h4 {
   font-size: 14px;
   color: #064773;

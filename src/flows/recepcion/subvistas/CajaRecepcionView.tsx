@@ -32,6 +32,8 @@ type Item = {
   tipo: Tipo;
   codigo: string;
   precio: number;
+  marca?: string | null;
+  precioPendiente?: boolean;
   stock?: number;
   stockMinimo?: number;
   fechaVencimiento?: string;
@@ -313,6 +315,7 @@ type DetalleConsumo = {
 
 const formatoImporte = (valor: string | number) => Number(valor).toFixed(2);
 const dinero = (n: number) => `Bs ${n.toFixed(2)}`;
+const precioMostrado = (item: Item) => item.precioPendiente ? "Sin precio" : dinero(item.precio);
 const alertasInventario = (item: Item) => {
   const alertas: {
     tipo: "stock" | "vencimiento";
@@ -446,12 +449,15 @@ export function CajaRecepcionView({
           throw new Error(
             respuesta.message || "No se pudo consultar el catálogo compartido.",
           );
-        return respuesta.data as (Omit<Item, "tipo"> & { tipo: string })[];
+        return respuesta.data as (Omit<Item, "tipo"> & { tipo: string; fabricante?: string | null; laboratorio?: string | null; precio1?: string | number | null })[];
       })
       .then((datos) =>
         !controller.signal.aborted && setCatalogo([
           ...datos.map((i) => ({
             ...i,
+            marca: i.marca?.trim() || i.fabricante?.trim() || i.laboratorio?.trim() || null,
+            precio: Number(i.precio ?? 0),
+            precioPendiente: farmacia && i.tipo !== "servicio" && (i.precio1 === null || i.precio == null),
             tipo: (i.tipo === "servicio"
               ? "Servicio"
               : i.tipo === "insumo"
@@ -722,7 +728,7 @@ export function CajaRecepcionView({
             i.tipo === "Producto" ||
             i.tipo === "Insumo") &&
           (tipo === "Todos" || i.tipo === tipo) &&
-          `${i.nombre} ${i.codigo} ${i.tipo} ${i.categoria || ""}`
+          `${i.nombre} ${i.codigo} ${i.tipo} ${i.categoria || ""} ${i.marca || ""}`
             .toLowerCase()
             .includes(busqueda.toLowerCase()),
       ),
@@ -1574,6 +1580,7 @@ export function CajaRecepcionView({
       )}
       {mostrandoLaboratorio && (
         <SolicitudLaboratorioRecepcion
+          onVentaRegistrada={() => { setRevisionHistorial(n => n + 1); setRecargaCatalogo(n => n + 1); }}
           paciente={
             paciente && ciPaciente
               ? {
@@ -1918,7 +1925,7 @@ export function CajaRecepcionView({
                 aria-autocomplete="list"
                 aria-controls={carritoAbierto && buscadorAbierto && busqueda.trim() ? sugerenciasId : undefined}
                 aria-label="Buscar producto o servicio"
-                placeholder="Buscar producto por nombre, código o categoría…"
+                placeholder={farmacia ? "Buscar producto por nombre, código, laboratorio o categoría…" : "Buscar producto por nombre, código o categoría…"}
               />
             </label>
             {carritoAbierto && buscadorAbierto && busqueda.trim() && (
@@ -1948,8 +1955,8 @@ export function CajaRecepcionView({
                         title={stockDisponible(item) <= 0 ? "Sin existencias: pulsa para ver el motivo" : undefined}
                         onClick={() => prepararAgregar(item)}
                       >
-                        <span>{item.nombre}</span>
-                        <small>{dinero(item.precio)}</small>
+                        <span className={item.tipo !== "Servicio" ? "punto-producto-empresa" : undefined}>{item.nombre}{item.tipo !== "Servicio" && <small>Fabricante: {item.marca || "No registrado"}</small>}</span>
+                        <small>{precioMostrado(item)}</small>
                       </button>
                 ))}
                 {!resultados.length && (
@@ -2060,12 +2067,12 @@ export function CajaRecepcionView({
                 <tbody>
                 {lineas.map((i) => (
                   <tr key={i.id}>
-                    <td><div className="carrito-producto-identidad"><span className="carrito-producto-icono"><Icon name={i.tipo === "Servicio" ? "stethoscope" : i.tipo === "Insumo" ? "syringe" : "pill"} size={19} /></span><div><strong>{i.nombre}</strong><small>{i.tipo}{farmacia ? ` · Disponible: ${stockDisponible(i)}` : catalogo.find(item => item.id === i.id)?.categoria ? ` · ${catalogo.find(item => item.id === i.id)?.categoria}` : ""}</small></div></div></td>
+                    <td><div className="carrito-producto-identidad"><span className="carrito-producto-icono"><Icon name={i.tipo === "Servicio" ? "stethoscope" : i.tipo === "Insumo" ? "syringe" : "pill"} size={19} /></span><div><strong>{i.nombre}</strong>{i.tipo !== "Servicio" && <small>Fabricante: {i.marca || "No registrado"}</small>}<small>{i.tipo}{farmacia ? ` · Disponible: ${stockDisponible(i)}` : catalogo.find(item => item.id === i.id)?.categoria ? ` · ${catalogo.find(item => item.id === i.id)?.categoria}` : ""}</small></div></div></td>
                     <td>{i.tipo !== "Servicio" ? <SelectorLoteVenta producto={i.nombre} lotes={lotesDisponibles(i)} valor={loteSeleccionado(i)?.id} sinAlmacen={!almacenVentaId} onChange={loteId => {
                       setLineas(actuales => actuales.map(linea => linea.id === i.id ? { ...linea, loteId } : linea));
                       setErrorAviso("");
                     }} /> : <span className="carrito-venta-no-aplica">No aplica</span>}</td>
-                    <td className="carrito-venta-precio">{dinero(i.precio)}</td>
+                    <td className="carrito-venta-precio">{precioMostrado(i)}</td>
                     <td><div className="carrito-venta-cantidad">
                       <button type="button" aria-label={`Reducir cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
                         −
@@ -2085,7 +2092,7 @@ export function CajaRecepcionView({
                         +
                       </button>
                     </div></td>
-                    <td className="carrito-venta-importe">{dinero(i.precio * i.cantidad)}</td>
+                    <td className="carrito-venta-importe">{i.precioPendiente ? "Sin precio" : dinero(i.precio * i.cantidad)}</td>
                     <td>
                       <button
                         className="punto-quitar"
@@ -2124,6 +2131,7 @@ export function CajaRecepcionView({
                 <div className="punto-tarjeta-info">
                   <small>{i.codigo}</small>
                   <strong>{i.nombre}</strong>
+                  {i.tipo !== "Servicio" && <small>Fabricante: {i.marca || "No registrado"}</small>}
                   <div className="catalogo-clinico-detalles">
                     {i.stock !== undefined ? (
                       <span className="catalogo-clinico-vencimiento">
@@ -2164,7 +2172,7 @@ export function CajaRecepcionView({
                 </div>
                 <footer>
                   <div>
-                    <b>{dinero(i.precio)}</b>
+                    <b>{precioMostrado(i)}</b>
                     <small>Precio de venta</small>
                   </div>
                   <button
@@ -2427,7 +2435,8 @@ export function CajaRecepcionView({
               ? lineas.map((i) => (
                   <article key={i.id} className={i.tipo !== "Servicio" ? claseVencimiento(catalogo.find(item => item.id === i.id)?.fechaVencimiento) : undefined}>
                     <strong>{i.nombre}</strong>
-                    <small>{dinero(i.precio)} c/u{farmacia ? ` · Disponible: ${stockDisponible(i)}` : ""}</small>
+                    {i.tipo !== "Servicio" && <small>Fabricante: {i.marca || "No registrado"}</small>}
+                    <small>{precioMostrado(i)} c/u{farmacia ? ` · Disponible: ${stockDisponible(i)}` : ""}</small>
                     {i.tipo !== "Servicio" && <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} />}
                     <div>
                       <button type="button" disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
@@ -2447,7 +2456,7 @@ export function CajaRecepcionView({
                       <button type="button" disabled={Boolean(i.citaId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
                         +
                       </button>
-                      <span>{dinero(i.precio * i.cantidad)}</span>
+                      <span>{i.precioPendiente ? "Sin precio" : dinero(i.precio * i.cantidad)}</span>
                       <button
                         className="punto-quitar"
                         type="button"

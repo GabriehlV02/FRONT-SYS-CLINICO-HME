@@ -205,9 +205,14 @@
 .recepcion-lab-tablero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-areas: "paciente resumen" "examenes resumen";
+  grid-template-rows: auto 1fr;
   align-items: start;
   gap: 18px;
 }
+.recepcion-lab-tablero > .recepcion-lab-paciente { grid-area: paciente; }
+.recepcion-lab-tablero > .recepcion-lab-examenes { grid-area: examenes; }
+.recepcion-lab-tablero > .recepcion-lab-resumen { grid-area: resumen; }
 .recepcion-lab-examenes > header > span {
   font-size: 12px;
   color: #526c82;
@@ -246,6 +251,7 @@
   border-radius: 7px;
   overflow: hidden;
 }
+.recepcion-lab-grupos.recepcion-lab-configurados { grid-template-columns: minmax(0, 1fr); }
 .recepcion-lab-grupos section > header {
   display: flex;
   align-items: center;
@@ -272,6 +278,17 @@
 .recepcion-lab-grupos label.seleccionado {
   background: #eef5ff;
 }
+.recepcion-lab-grupos label > span { flex: 1; min-width: 0; }
+.recepcion-lab-grupos .recepcion-lab-precio { flex-shrink: 0; color: #126d84; font-size: 14px; white-space: nowrap; }
+.recepcion-lab-pagos { margin: 16px 0; padding: 14px; border: 1px solid #c7e0eb; border-radius: 10px; background: #f3fafc; }
+.recepcion-lab-pagos h4 { margin: 0 0 14px; color: #126d84; }
+.recepcion-lab-pago-fila { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; align-items: end; gap: 8px; margin-bottom: 12px; }
+.recepcion-lab-pago-fila label { min-width: 0; }
+.recepcion-lab-pago-fila .selector-metodo-pago { min-width: 0; }
+.recepcion-lab-pago-fila input { box-sizing: border-box; width: 100%; }
+.recepcion-lab-pagos > p { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #31556f; }
+.recepcion-lab-cobro-pendiente { padding: 28px; border: 1px solid #bddbeb; border-radius: 12px; background: #f5fbff; }
+.recepcion-lab-total-cobrado { font-size: 17px; color: #126d84; }
 .recepcion-lab-grupos label strong {
   font-size: 13px;
   display: block;
@@ -469,6 +486,8 @@
 @media (max-width: 1100px) {
   .recepcion-lab-tablero {
     grid-template-columns: 1fr;
+    grid-template-areas: "paciente" "examenes" "resumen";
+    grid-template-rows: auto;
   }
   .recepcion-lab-resumen {
     max-width: none;

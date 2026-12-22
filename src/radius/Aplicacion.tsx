@@ -425,7 +425,6 @@ const subvistasImagenologia: {
   { id: "radiografias", nombre: "Radiografías", icono: "image" },
   { id: "tomografias", nombre: "Tomografías", icono: "package" },
   { id: "ecografias", nombre: "Ecografías", icono: "audit" },
-  { id: "ecocardiogramas", nombre: "Ecocardiogramas", icono: "audit" },
   { id: "informes", nombre: "Informes médicos", icono: "audit" },
 ];
 const subvistasModalidad: {
@@ -629,7 +628,7 @@ const modulos: Modulo[] = [
   { id: "cocina", nombre: "Cocina", icono: "utensils", grupo: "COCINA" },
   {
     id: "cocina-internacion",
-    nombre: "Cocina Internación",
+    nombre: "Nutrición",
     icono: "bed",
     grupo: "COCINA",
   },
@@ -946,7 +945,6 @@ export default function Aplicacion() {
     radiografias: 0,
     tomografias: 0,
     ecografias: 0,
-    ecocardiogramas: 0,
   });
   const conteoModalidadActual =
     (
@@ -954,7 +952,6 @@ export default function Aplicacion() {
         radiografias: conteosImagenologia.radiografias,
         tomografias: conteosImagenologia.tomografias,
         ecografias: conteosImagenologia.ecografias,
-        ecocardiogramas: conteosImagenologia.ecocardiogramas,
       } as Partial<Record<SubvistaImagenologia, number>>
     )[subvistaImagenologia] || 0;
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -1248,7 +1245,6 @@ export default function Aplicacion() {
         radiografias: pacientesPorModalidad("RADIOGRAFIA"),
         tomografias: pacientesPorModalidad("TOMOGRAFIA"),
         ecografias: pacientesPorModalidad("ECOGRAFIA"),
-        ecocardiogramas: pacientesPorModalidad("ECOCARDIOGRAMA"),
       });
     };
     actualizarLocales();
@@ -1271,11 +1267,10 @@ export default function Aplicacion() {
         [
           "visor-radiografias",
           "visor-ecografias",
-          "visor-ecocardiogramas",
         ].includes(id)
       ) {
         const subvista = id.replace("visor-", "") as
-          "radiografias" | "ecografias" | "ecocardiogramas";
+          "radiografias" | "ecografias";
         setModulo("imagenologia");
         setSubvistaImagenologia(subvista);
         setSubvistaModalidad("visor");
@@ -1912,7 +1907,6 @@ export default function Aplicacion() {
                           "radiografias",
                           "tomografias",
                           "ecografias",
-                          "ecocardiogramas",
                         ].includes(vista.id)
                       )
                         setSubvistaModalidad("pacientes");
@@ -1933,9 +1927,7 @@ export default function Aplicacion() {
                               ? conteosImagenologia.tomografias
                               : vista.id === "ecografias"
                                 ? conteosImagenologia.ecografias
-                                : vista.id === "ecocardiogramas"
-                                  ? conteosImagenologia.ecocardiogramas
-                                  : conteosImagenologia.estudios}
+                                : conteosImagenologia.estudios}
                     </b>
                   </button>
                 ))}
@@ -1946,7 +1938,6 @@ export default function Aplicacion() {
                 "radiografias",
                 "tomografias",
                 "ecografias",
-                "ecocardiogramas",
               ].includes(subvistaImagenologia) && (
                 <nav
                   className="imagenologia-subvistas imagenologia-subsubvistas"
@@ -2666,20 +2657,12 @@ export default function Aplicacion() {
               subvistaModalidad === "estudios" ? (
               <VistaPacientes modalidad="Ecografía" />
             ) : modulo === "imagenologia" &&
-              subvistaImagenologia === "ecocardiogramas" &&
-              subvistaModalidad === "estudios" ? (
-              <VistaPacientes modalidad="Ecocardiograma" />
-            ) : modulo === "imagenologia" &&
               subvistaImagenologia === "informes" ? (
               <VistaPacientes soloInformados />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "ecografias" &&
               subvistaModalidad === "pacientes" ? (
               <VistaPacientes modalidad="Ecografía" />
-            ) : modulo === "imagenologia" &&
-              subvistaImagenologia === "ecocardiogramas" &&
-              subvistaModalidad === "pacientes" ? (
-              <VistaPacientes modalidad="Ecocardiograma" />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "ecografias" &&
               subvistaModalidad === "visor" ? (
@@ -2693,13 +2676,6 @@ export default function Aplicacion() {
               subvistaModalidad === "visor" ? (
               <VistaRayosX key="visor-radiografias" modalidad="Radiografía" />
             ) : modulo === "imagenologia" &&
-              subvistaImagenologia === "ecocardiogramas" &&
-              subvistaModalidad === "visor" ? (
-              <VistaRayosX
-                key="visor-ecocardiogramas"
-                modalidad="Radiografía"
-              />
-            ) : modulo === "imagenologia" &&
               ["pacientes", "radiografias", "tomografias"].includes(
                 subvistaImagenologia,
               ) ? (
@@ -2707,11 +2683,9 @@ export default function Aplicacion() {
                 modalidad={
                   subvistaImagenologia === "tomografias"
                     ? "Tomografía"
-                    : subvistaImagenologia === "ecocardiogramas"
-                      ? "Ecocardiograma"
-                      : subvistaImagenologia === "radiografias"
-                        ? "Radiografía"
-                        : undefined
+                    : subvistaImagenologia === "radiografias"
+                      ? "Radiografía"
+                      : undefined
                 }
                 soloConEstudio={subvistaImagenologia === "radiografias"}
               />

@@ -39,7 +39,9 @@ export function useEstudiosPacientes(habilitado = true, vista: "agenda" | "bibli
             );
           const datos = await respuesta.json();
           if (!signal.aborted) {
-            setEstudios(datos.data);
+            setEstudios(vista === "biblioteca"
+              ? datos.data.filter((estudio: EstudioPaciente) => estudio.tipo !== "ECOCARDIOGRAMA")
+              : datos.data);
             setError("");
           }
         })

@@ -1,5 +1,6 @@
+import { crearReporteVentasHospital } from "../../utils/crearReporteVentasHospital";
 import {
-  useCallback,
+  useRef, useCallback,
   useEffect,
   useMemo,
   useState,
@@ -19,6 +20,8 @@ type Venta = {
   id: string;
   codigo: string;
   cobrada_en: string;
+  descuento: string | number;
+  cobros: { efectivo: number; qr: number; otros: number } | null;
   total: string | number;
   observaciones: string | null;
   cliente: { nombre_razon_social: string } | null;
@@ -56,6 +59,137 @@ const rango = (periodo: Exclude<Periodo, "personalizado">) => {
   return { desde: fechaLocal(inicio), hasta: fechaLocal(hoy) };
 };
 
+type FechasVenta = ReturnType<typeof rango>;
+
+async function consultarVentas(fechas: FechasVenta, signal: AbortSignal) {
+  // La venta se guarda en UTC; consultar días vecinos cubre los límites del día local.
+  const parametros = new URLSearchParams({
+    fecha_desde: moverFecha(fechas.desde, -1),
+    fecha_hasta: moverFecha(fechas.hasta, 1),
+  });
+  const respuesta = await apiFetch(
+    `/api/v1/farmacia/reportes/ventas?${parametros}`,
+    { signal },
+  );
+  const resultado = (await respuesta.json()) as {
+    data?: Venta[];
+    message?: string;
+  };
+  if (!respuesta.ok)
+    throw new Error(
+      resultado.message || "No se pudieron consultar las ventas.",
+    );
+
+  if (!Array.isArray(resultado.data)) throw new Error("Respuesta de ventas incompleta.");
+  return resultado.data.filter(venta => {
+    const dia = fechaDeRegistro(venta.cobrada_en);
+    return venta.observaciones === "Origen: farmacia" && dia >= fechas.desde && dia <= fechas.hasta;
+  });
+}
+
+function resumenVentas(ventas: Venta[]) {
+  const total = ventas.reduce((suma, venta) => suma + (Number(venta.total) || 0), 0);
+  const unidades = ventas.flatMap(venta => venta.detalles)
+    .reduce((suma, item) => suma + (Number(item.cantidad) || 0), 0);
+  return { total, unidades };
+}
+
+function cierreFarmacia(ventas: Venta[]) {
+  const suma = { efectivo: 0, qr: 0, otros: 0, sinDetalle: 0, total: 0, descuentos: 0 };
+  for (const venta of ventas) {
+    const neto = Math.round(Number(venta.total) * 100);
+    suma.total += neto;
+    suma.descuentos += Math.round(Number(venta.descuento) * 100);
+    if (!venta.cobros) {
+      suma.sinDetalle += neto;
+      continue;
+    }
+    suma.efectivo += venta.cobros.efectivo;
+    suma.qr += venta.cobros.qr;
+    suma.otros += venta.cobros.otros;
+  }
+  const importe = (centavos: number) => moneda(centavos / 100);
+  return [
+    ["Efectivo neto", importe(suma.efectivo), "Ventas", String(ventas.length)],
+    ["QR", importe(suma.qr), "Descuentos", importe(suma.descuentos)],
+    ["Otros (tarjeta, transferencia y demás)", importe(suma.otros), "Promedio por venta", importe(ventas.length ? suma.total / ventas.length : 0)],
+    ...(suma.sinDetalle ? [["Sin desglose verificable", importe(suma.sinDetalle), "", ""]] : []),
+    ["TOTAL COBRADO", importe(suma.total), "", ""],
+  ];
+}
+
+function ExportarVentas({ fechas }: { fechas: FechasVenta }) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const solicitud = useRef<AbortController | null>(null);
+  const [periodo, cambiar] = useState(fechas);
+  const [ocupado, procesar] = useState(false);
+  const [error, avisar] = useState("");
+  useEffect(() => () => solicitud.current?.abort(), []);
+
+  async function descargar() {
+    if (ocupado) return;
+    if (!periodo.desde || !periodo.hasta || periodo.desde > periodo.hasta) {
+      avisar("La fecha inicial debe ser anterior o igual a la fecha final.");
+      return;
+    }
+    const control = new AbortController();
+    solicitud.current = control;
+    procesar(true);
+    avisar("");
+    try {
+      const ventas = await consultarVentas(periodo, control.signal);
+      if (control.signal.aborted) return;
+      const { total, unidades } = resumenVentas(ventas);
+      const pdf = await crearReporteVentasHospital({
+        area: "Farmacia",
+        cierre: cierreFarmacia(ventas),
+        titulo: "Historial de ventas de farmacia",
+        ...periodo,
+        resumen: `Ventas: ${ventas.length} · Cantidad vendida: ${unidades.toLocaleString("es-BO")} · Total cobrado con descuentos: ${moneda(total)}`,
+        head: ["Fecha y hora", "Venta", "Cliente", "Producto / código", "Cantidad", "Importe"],
+        body: ventas.flatMap(v => v.detalles.map(d => [
+          mostrarFecha(v.cobrada_en), v.codigo, v.cliente?.nombre_razon_social || "Sin registro",
+          [d.nombre_item, d.codigo_item].filter(Boolean).join("\n"),
+          Number(d.cantidad).toLocaleString("es-BO"), moneda(Number(d.total)),
+        ])),
+        vacio: "No hay ventas de farmacia para este período.",
+      });
+      if (control.signal.aborted) return;
+      pdf.save(`Ventas-farmacia-${periodo.desde}-${periodo.hasta}.pdf`);
+      modal.current?.close();
+    } catch (e) {
+      if (!control.signal.aborted) avisar(e instanceof Error ? e.message : "No se pudo generar el PDF.");
+    } finally {
+      if (solicitud.current === control) procesar(false);
+    }
+  }
+
+  return <>
+    <button type="button" className="activo farmacia-exportar" onClick={() => {
+      cambiar(fechas); avisar(""); modal.current?.showModal();
+    }}><Icon name="fileText" size={17} /> Exportar reporte</button>
+    <dialog className="farmacia-pdf" ref={modal} aria-labelledby="farmacia-pdf-titulo"
+      onClose={() => { solicitud.current?.abort(); procesar(false); }}>
+      <form onSubmit={e => { e.preventDefault(); void descargar(); }}>
+        <h2 id="farmacia-pdf-titulo">Exportar ventas de farmacia</h2>
+        <p>El PDF incluirá todas las ventas entre ambas fechas, sin aplicar la búsqueda del historial.</p>
+        <div className="farmacia-pdf-fechas">
+          {(["desde", "hasta"] as const).map(campo => (
+            <label key={campo}>{campo === "desde" ? "Desde" : "Hasta"}
+              <input type="date" required disabled={ocupado} value={periodo[campo]}
+                onChange={e => { cambiar({ ...periodo, [campo]: e.target.value }); avisar(""); }} />
+            </label>
+          ))}
+        </div>
+        {error && <p className="farmacia-reporte-error" role="alert">{error}</p>}
+        <footer>
+          <button type="button" onClick={() => modal.current?.close()}>Cancelar</button>
+          <button type="submit" className="activo" disabled={ocupado}>{ocupado ? "Generando…" : "Descargar PDF"}</button>
+        </footer>
+      </form>
+    </dialog>
+  </>;
+}
 export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: boolean }) {
   const [periodo, setPeriodo] = useState<Periodo>("hoy");
   const [fechas, setFechas] = useState(() => rango("hoy"));
@@ -82,32 +216,8 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
       setCargando(true);
       setError("");
       try {
-        // La venta se guarda en UTC; consultar días vecinos cubre los límites del día local.
-        const parametros = new URLSearchParams({
-          fecha_desde: moverFecha(fechas.desde, -1),
-          fecha_hasta: moverFecha(fechas.hasta, 1),
-        });
-        const respuesta = await apiFetch(
-          `/api/v1/farmacia/reportes/ventas?${parametros}`,
-          { signal: controller.signal },
-        );
-        const resultado = (await respuesta.json()) as {
-          data?: Venta[];
-          message?: string;
-        };
-        if (!respuesta.ok)
-          throw new Error(
-            resultado.message || "No se pudieron consultar las ventas.",
-          );
-        if (!controller.signal.aborted)
-          setVentas(
-            (resultado.data || []).filter(
-              (venta) =>
-                venta.observaciones === "Origen: farmacia" &&
-                fechaDeRegistro(venta.cobrada_en) >= fechas.desde &&
-                fechaDeRegistro(venta.cobrada_en) <= fechas.hasta,
-            ),
-          );
+        const datos = await consultarVentas(fechas, controller.signal);
+        if (!controller.signal.aborted) setVentas(datos);
       } catch (problema) {
         if (!controller.signal.aborted) {
           setVentas([]);
@@ -176,13 +286,7 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
       ),
     [filasDescargo, coincide],
   );
-  const total = ventasFiltradas.reduce(
-    (suma, venta) => suma + (Number(venta.total) || 0),
-    0,
-  );
-  const unidades = ventasFiltradas
-    .flatMap((venta) => venta.detalles)
-    .reduce((suma, item) => suma + (Number(item.cantidad) || 0), 0);
+  const { total, unidades } = resumenVentas(ventasFiltradas);
 
   return (
     <section className="farmacia-reporte" aria-label={soloVentas ? "Historial de ventas de farmacia" : "Reportes de farmacia"}>
@@ -240,6 +344,7 @@ export function ReportesFarmaciaView({ soloVentas = false }: { soloVentas?: bool
             {nombre}
           </button>
         ))}
+        {soloVentas && <ExportarVentas fechas={fechas} />}
       </div>
       <div className="farmacia-reporte-filtros">
         <label>

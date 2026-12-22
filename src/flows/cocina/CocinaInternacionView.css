@@ -405,3 +405,18 @@
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
 }
+
+.reporte-internacion-tabla {
+  overflow-x: auto;
+  border: 1px solid #d2e7f4;
+  border-radius: 12px;
+}
+.reporte-internacion-tabla table { min-width: 780px; }
+.reporte-internacion-tabla th {
+  background: #246b8b;
+  color: white;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.reporte-internacion-tabla tbody tr:nth-child(even) { background: #f5faff; }
+.cocina-internacion-panel > header button:disabled { opacity: .6; cursor: not-allowed; }

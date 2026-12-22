@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { crearPortadaClinica } from "./portadaClinica";
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { apiFetch } from '../../radius/api';
 import { usePacientes } from '../../radius/vistas/pacientes/usePacientes';
@@ -23,15 +24,18 @@ export function LibroHistoriaPaciente({ paciente, onCerrar }: { paciente: Pacien
   useEffect(() => {
     const controller = new AbortController(); let vigente=true, objeto='';
     setCargando(true);setError('');setUrl('');setIndice([]);setPaginas(0);setPagina(1);
-    if (!pacienteId) {setCargando(cargandoPacientes);return () => controller.abort();}
+    if (!pacienteId && cargandoPacientes) {setCargando(true);return () => controller.abort();}
     void (async () => {
+      let archivos: DocumentoHistoriaArchivado[] = [];
+      if (pacienteId) {
       const respuesta = await apiFetch(`/api/v1/pacientes/${encodeURIComponent(pacienteId)}/documentos-clinicos`,{signal:controller.signal});
       if(!respuesta.ok)throw Error('No se pudieron consultar todos los documentos del paciente.');
       const resultado=await respuesta.json() as {data:DocumentoHistoriaArchivado[]};
       if(!Array.isArray(resultado.data))throw Error('La lista de documentos no es válida.');
-      const archivos=resultado.data.filter(d=>d.paciente_id===pacienteId).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+      archivos=resultado.data.filter(d=>d.paciente_id===pacienteId).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+      }
       const visitas=[...(paciente.episodios||[])].filter(v=>!v.ejemplo).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
-      if(!archivos.length&&!visitas.length){setCargando(false);return;}
+
       const {PDFDocument}=await import('pdf-lib');
       const libro=await PDFDocument.create(), capitulos:Capitulo[]=[], numeros=numerarHistoriasPorServicio(paciente.ci,visitas);
       const agregar=async(blob:Blob,titulo:string,fecha:string)=>{
@@ -40,7 +44,10 @@ export function LibroHistoriaPaciente({ paciente, onCerrar }: { paciente: Pacien
         capitulos.push({titulo,fecha,pagina:libro.getPageCount()+1});
         const hojas=await libro.copyPages(origen,origen.getPageIndices());hojas.forEach(h=>libro.addPage(h));
       };
-      const portada=await crearHojaClinicaPdf({titulo:'EXPEDIENTE CLÍNICO',servicio:'Archivo del paciente',paciente:paciente.nombre,ci:paciente.ci,historiaClinica:paciente.numeroHistoria,fecha:new Intl.DateTimeFormat('en-CA',{timeZone:'America/La_Paz'}).format(new Date()),secciones:[{titulo:'Contenido del expediente',contenido:[`${visitas.length} historias de atención registradas`,`${archivos.length} documentos clínicos archivados`,'Historias y documentos ordenados de más antiguos a más recientes.','Las visitas de ejemplo no forman parte del expediente clínico.']}]});
+      const portada = await crearPortadaClinica(paciente,
+        visitas.length || archivos.length
+          ? `Atenciones registradas: ${visitas.length}     ·     Documentos archivados: ${archivos.length}`
+          : "Sin atenciones ni documentos registrados", "Expediente clínico");
       await agregar(portada,'Portada','');
       const usados=new Set<string>();
       const agregarArchivo=async(d:DocumentoHistoriaArchivado)=>{
@@ -77,8 +84,8 @@ export function LibroHistoriaPaciente({ paciente, onCerrar }: { paciente: Pacien
   }}><section ref={dialogo} className="libro-paciente" role="dialog" aria-modal="true" aria-labelledby="libro-paciente-titulo">
     <header><div><small>ARCHIVO CLÍNICO · EXPEDIENTE COMPLETO</small><h2 id="libro-paciente-titulo">{paciente.nombre}</h2><p>CI {paciente.ci} · {paciente.numeroHistoria}</p></div><button ref={cerrar} onClick={onCerrar} aria-label="Cerrar file del paciente">×</button></header>
     <div className="libro-barra"><span><b>File del paciente</b><small>{cargando?'Preparando el libro…':`${paginas} páginas · ${Math.max(0,indice.length-1)} historias y documentos`}</small></span><button disabled={cargando} onClick={()=>setRecarga(n=>n+1)}>Actualizar</button>{url&&<a href={url} download={`Expediente-${paciente.ci.replace(/[^\w-]/g,'')}.pdf`}>↓ Descargar expediente PDF</a>}</div>
-    <div className="libro-cuerpo"><aside aria-label="Índice del expediente"><h3>Índice del libro</h3><p>Historias y documentos del paciente</p>{indice.map((c,i)=><button key={`${c.pagina}-${i}`} className={pagina>=c.pagina&&pagina<(indice[i+1]?.pagina||paginas+1)?'activo':''} onClick={()=>setPagina(c.pagina)}><span>{String(i+1).padStart(2,'0')}</span><div><b>{c.titulo}</b><small>{c.fecha.slice(0,10)||'Expediente'} · Pág. {c.pagina}</small></div></button>)}</aside>
-      <main>{cargando?<p className="libro-mensaje" role="status">Reuniendo todas las historias y documentos…</p>:error||errorPacientes?<p className="libro-mensaje libro-error" role="alert">{error||errorPacientes}</p>:url?<div className="libro-hojas"><iframe key={`${url}-${pagina}`} src={`${url}#page=${pagina}&view=FitH&toolbar=1`} title={`Expediente clínico de ${paciente.nombre}, página ${pagina}`}/></div>:<div className="libro-mensaje"><h3>Sin historias clínicas guardadas</h3><p>Las historias y documentos creados para este paciente aparecerán aquí. Las visitas de ejemplo no se incluyen.</p></div>}</main></div>
+    <div className="libro-paciente-cuerpo"><aside aria-label="Índice del expediente"><h3>Índice del libro</h3><p>Historias y documentos del paciente</p>{indice.map((c,i)=><button key={`${c.pagina}-${i}`} className={pagina>=c.pagina&&pagina<(indice[i+1]?.pagina||paginas+1)?'activo':''} onClick={()=>setPagina(c.pagina)}><span>{String(i+1).padStart(2,'0')}</span><div><b>{c.titulo}</b><small>{c.fecha.slice(0,10)||'Expediente'} · Pág. {c.pagina}</small></div></button>)}</aside>
+      <main>{cargando?<p className="libro-mensaje" role="status">Reuniendo todas las historias y documentos…</p>:error||errorPacientes?<p className="libro-mensaje libro-error" role="alert">{error||errorPacientes}</p>:url?<div className="libro-hojas"><iframe key={`${url}-${pagina}`} src={`${url}#page=${pagina}&view=${pagina === 1 ? "Fit" : "FitH"}&toolbar=1`} title={`Expediente clínico de ${paciente.nombre}, página ${pagina}`}/></div>:<div className="libro-mensaje"><h3>Sin historias clínicas guardadas</h3><p>Las historias y documentos creados para este paciente aparecerán aquí. Las visitas de ejemplo no se incluyen.</p></div>}</main></div>
     <footer><span>Expediente en orden cronológico</span><nav aria-label="Páginas del expediente"><button disabled={!url||pagina<=1} onClick={()=>setPagina(n=>n-1)}>← Anterior</button><b>Página {paginas?pagina:0} de {paginas}</b><button disabled={!url||pagina>=paginas} onClick={()=>setPagina(n=>n+1)}>Siguiente →</button></nav></footer>
   </section></div>,document.body);
 }

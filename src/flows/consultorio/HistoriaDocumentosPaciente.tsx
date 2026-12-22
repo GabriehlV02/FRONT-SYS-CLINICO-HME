@@ -1,3 +1,4 @@
+import { crearPortadaClinica } from "./portadaClinica";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../../radius/componentes/Icono";
@@ -72,7 +73,8 @@ export function HistoriaDocumentosPaciente({ paciente, episodioId, onCerrar }: {
     return [...archivos, ...documentos].sort((a, b) => b.fecha.localeCompare(a.fecha));
   }, [archivados, paciente.episodios, episodioId]);
   const visibles = hojas.filter(hoja => `${hoja.titulo} ${hoja.servicio} ${hoja.fecha} ${hoja.documento?.detalle || ""}`.toLocaleLowerCase("es").includes(busqueda.trim().toLocaleLowerCase("es")));
-  const elegida = visibles.find(hoja => hoja.id === seleccion) || visibles[0];
+  const portada: Hoja = { id: "portada", titulo: "Portada", servicio: "Archivo clínico", fecha: "" };
+  const elegida = !seleccion && !busqueda.trim() ? portada : visibles.find(hoja => hoja.id === seleccion) || visibles[0];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -82,7 +84,11 @@ export function HistoriaDocumentosPaciente({ paciente, episodioId, onCerrar }: {
     setAbriendo(true);
     void (async () => {
       let archivo: Blob;
-      if (elegida.archivo) {
+      if (elegida.id === portada.id) {
+        archivo = await crearPortadaClinica(paciente, hojas.length
+          ? `${hojas.length} ${hojas.length === 1 ? "hoja clínica disponible" : "hojas clínicas disponibles"}`
+          : "Sin hojas clínicas registradas");
+      } else if (elegida.archivo) {
         const respuesta = await apiFetch(`/api/v1/documentos-clinicos/${encodeURIComponent(elegida.archivo.id)}/archivo`, { signal: controller.signal });
         if (!respuesta.ok) throw new Error("No se pudo abrir esta hoja clínica.");
         archivo = await respuesta.blob();
@@ -107,7 +113,7 @@ export function HistoriaDocumentosPaciente({ paciente, episodioId, onCerrar }: {
       creada = URL.createObjectURL(archivo); setUrl(creada);
     })().catch(causa => { if (vigente) setErrorArchivo((causa as Error).message); }).finally(() => { if (vigente) setAbriendo(false); });
     return () => { vigente = false; controller.abort(); if (creada) URL.revokeObjectURL(creada); };
-  }, [elegida?.id, recarga]);
+  }, [elegida?.id, recarga, hojas.length, paciente.nombre, paciente.ci, paciente.numeroHistoria, episodioId]);
 
   return createPortal(<div className="historia-doc-fondo" onKeyDown={evento => {
     if (evento.key === "Escape") onCerrar();
@@ -131,8 +137,12 @@ export function HistoriaDocumentosPaciente({ paciente, episodioId, onCerrar }: {
       </header>
       <div className="historia-doc-herramientas"><label><Icon name="search" size={17} /><input aria-label="Buscar documentos de la historia clínica" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} placeholder="Buscar hoja, receta, orden o reporte" /></label><button type="button" onClick={() => setRecarga(valor => valor + 1)}>Actualizar</button>{url && elegida && <a href={url} download={`${elegida.titulo.replace(/[^\p{L}\p{N} -]/gu, "") || "hoja-clinica"}.pdf`}>Descargar hoja</a>}</div>
       {(error || errorPacientes) && <p className="historia-doc-error" role="alert">{error || errorPacientes}</p>}
-      <div className="historia-doc-contenido"><aside aria-label="Hojas clínicas disponibles"><strong>{episodioId ? "Hojas de esta atención" : "Documentos del paciente"}</strong><small>{visibles.length} hojas disponibles</small>{visibles.map((hoja, indice) => <button key={hoja.id} type="button" className={hoja.id === elegida?.id ? "activa" : ""} onClick={() => setSeleccion(hoja.id)}><span>{String(indice + 1).padStart(2, "0")}</span><div><b>{hoja.titulo}</b><small>{hoja.servicio} · {hoja.fecha.slice(0, 10) || "Sin fecha"}</small></div></button>)}</aside>
-        <main>{cargando || (!paciente.pacienteId && cargandoPacientes) ? <p className="historia-doc-vacio" role="status">Consultando documentos…</p> : !elegida ? <div className="historia-doc-vacio"><Icon name="fileText" size={35} /><h3>{busqueda ? "No hay hojas que coincidan" : "Sin hojas clínicas guardadas"}</h3><p>{busqueda ? "Prueba con otro término." : "Aquí aparecerán los documentos guardados durante la atención del paciente."}</p></div> : abriendo ? <p className="historia-doc-vacio" role="status">Abriendo hoja clínica…</p> : errorArchivo ? <p className="historia-doc-error" role="alert">{errorArchivo}</p> : url ? <iframe key={url} src={url} title={elegida.titulo} /> : null}</main>
+      <div className="historia-doc-contenido"><aside aria-label="Hojas clínicas disponibles"><strong>{episodioId ? "Hojas de esta atención" : "Documentos del paciente"}</strong><small>{visibles.length} hojas disponibles</small>
+        <button type="button" className={elegida?.id === portada.id ? "activa" : ""} onClick={() => { setBusqueda(""); setSeleccion(""); }}>
+          <span><Icon name="fileText" size={16} /></span><div><b>Portada</b><small>Identificación del paciente</small></div>
+        </button>
+        {visibles.map((hoja, indice) => <button key={hoja.id} type="button" className={hoja.id === elegida?.id ? "activa" : ""} onClick={() => setSeleccion(hoja.id)}><span>{String(indice + 1).padStart(2, "0")}</span><div><b>{hoja.titulo}</b><small>{hoja.servicio} · {hoja.fecha.slice(0, 10) || "Sin fecha"}</small></div></button>)}</aside>
+        <main>{cargando || (!paciente.pacienteId && cargandoPacientes) ? <p className="historia-doc-vacio" role="status">Consultando documentos…</p> : !elegida ? <div className="historia-doc-vacio"><Icon name="fileText" size={35} /><h3>{busqueda ? "No hay hojas que coincidan" : "Sin hojas clínicas guardadas"}</h3><p>{busqueda ? "Prueba con otro término." : "Aquí aparecerán los documentos guardados durante la atención del paciente."}</p></div> : abriendo ? <p className="historia-doc-vacio" role="status">Abriendo hoja clínica…</p> : errorArchivo ? <p className="historia-doc-error" role="alert">{errorArchivo}</p> : url ? <iframe key={url} src={elegida.id === portada.id ? url + "#view=Fit" : url} title={elegida.titulo} /> : null}</main>
       </div>
     </section>
   </div>, document.body);

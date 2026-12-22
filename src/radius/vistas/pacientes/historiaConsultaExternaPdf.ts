@@ -5,7 +5,21 @@ import type { HojaClinicaPdf, SeccionHojaClinica } from './documentosClinicos';
 /** Formato de consulta externa con distribución tabular y límite explícito de dos hojas. */
 export async function crearHistoriaConsultaExternaPdf(datos:HojaClinicaPdf):Promise<Blob>{
   const imagen=new Image();await new Promise<void>((resolve,reject)=>{imagen.onload=()=>resolve();imagen.onerror=()=>reject(Error('No se pudo cargar el logo institucional.'));imagen.src='/logo-hospital-reportes.png';});
-  const canvas=document.createElement('canvas');canvas.width=imagen.naturalWidth;canvas.height=imagen.naturalHeight;const ctx=canvas.getContext('2d');if(!ctx)throw Error('No se pudo preparar el logo.');ctx.drawImage(imagen,0,0);const logo=canvas.toDataURL('image/png');
+  const escala = Math.min(39 / imagen.naturalWidth, 16 / imagen.naturalHeight);
+  const anchoLogo = imagen.naturalWidth * escala;
+  const altoLogo = imagen.naturalHeight * escala;
+  // Preparar a 600 ppp sobre blanco para evitar bordes dentados en la máscara de transparencia del PDF.
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.min(imagen.naturalWidth, Math.round(anchoLogo * 600 / 25.4));
+  canvas.height = Math.round(canvas.width * altoLogo / anchoLogo);
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) throw Error('No se pudo preparar el logo.');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(imagen, 0, 0, canvas.width, canvas.height);
+  const logo = canvas.toDataURL('image/png');
   const campos=datos.consultaExterna?.identificacion||{};
   const contenido=(titulo:string)=>{const secciones=datos.secciones.filter(s=>s.titulo===titulo);return secciones.flatMap(s=>(Array.isArray(s.contenido)?s.contenido:[s.contenido]).filter(v=>v.trim())).join('\n')||'Sin registrar';};
   const lista=(s:SeccionHojaClinica|undefined)=>s?(Array.isArray(s.contenido)?s.contenido:[s.contenido]).filter(v=>v.trim()):[];
@@ -14,8 +28,7 @@ export async function crearHistoriaConsultaExternaPdf(datos:HojaClinicaPdf):Prom
     const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});const margen=11,ancho=188;
     const encabezado=()=>{
       pdf.setFillColor(24,59,105);pdf.rect(0,0,210,2,'F');
-      const escala=Math.min(39/imagen.naturalWidth,16/imagen.naturalHeight);
-      pdf.addImage(logo,'PNG',margen,6,imagen.naturalWidth*escala,imagen.naturalHeight*escala);
+      pdf.addImage(logo, 'PNG', margen, 6, anchoLogo, altoLogo, 'logo-consulta', 'FAST');
       pdf.setFont('helvetica','bold');pdf.setFontSize(11.5);pdf.setTextColor(24,59,105);
       const titulo=pdf.splitTextToSize('HISTORIA CLÍNICA DE CONSULTA EXTERNA',139) as string[];
       pdf.text(titulo,199,11,{align:'right'});

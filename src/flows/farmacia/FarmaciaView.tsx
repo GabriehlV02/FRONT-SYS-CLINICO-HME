@@ -1,3 +1,4 @@
+import Icon from "../../radius/componentes/Icono";
 import { CajaRecepcionView } from "../recepcion/subvistas/CajaRecepcionView";
 import "../recepcion/RecepcionView.css";
 import { useState } from "react";
@@ -12,11 +13,22 @@ export function FarmaciaView({ solicitudesIniciales = false }: { solicitudesInic
       {solicitudesIniciales ? <>
         <button type="button" className={vista === "solicitudes" ? "activo" : ""} onClick={() => setVista("solicitudes")}>Solicitudes de descargo</button>
         <button type="button" className={vista === "historial" ? "activo" : ""} onClick={() => setVista("historial")}>Historial de descargos</button>
-      </> : <>
-        <button type="button" className={vista === "ventas" ? "activo" : ""} onClick={() => setVista("ventas")}>Ventas de Farmacia</button>
-        <button type="button" className={vista === "historialVentas" ? "activo" : ""} onClick={() => setVista("historialVentas")}>Historial de ventas</button>
-        <button type="button" className={vista === "almacen" ? "activo" : ""} onClick={() => setVista("almacen")}>Almacén</button>
-      </>}
+      </> : ([
+        ["ventas", "Ventas de Farmacia", "cash"],
+        ["historialVentas", "Historial de ventas", "audit"],
+        ["almacen", "Almacén", "warehouse"],
+      ] as const).map(([id, nombre, icono]) => (
+        <button
+          key={id}
+          type="button"
+          className={vista === id ? "activo" : ""}
+          aria-pressed={vista === id}
+          onClick={() => setVista(id)}
+        >
+          <span aria-hidden="true"><Icon name={icono} size={17} /></span>
+          <strong>{nombre}</strong>
+        </button>
+      ))}
     </HorizontalSubvistaNav>;
   return <section>
     {(solicitudesIniciales || (vista !== "ventas" && vista !== "almacen")) && navegacion}

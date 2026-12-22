@@ -4,7 +4,6 @@ export type SubvistaImagenologia =
   | "radiografias"
   | "tomografias"
   | "ecografias"
-  | "ecocardiogramas"
   | "informes"
   | "visor";
 export type SubvistaModalidad = "pacientes" | "estudios" | "visor";
@@ -72,7 +71,7 @@ export function normalizarUbicacion(
     subvistaCocinaInternacion: inicial.modulo === "nutricion"
       ? "dietas"
       : elegirSubvista(inicial.subvistaCocinaInternacion, ["pacientes", "dietas", "reportes"] as const, "pacientes"),
-    subvistaImagenologia: elegirSubvista(inicial.subvistaImagenologia, ["pacientes", "radiografias", "tomografias", "ecografias", "ecocardiogramas", "informes", "visor"] as const, "pacientes"),
+    subvistaImagenologia: elegirSubvista(inicial.subvistaImagenologia, ["pacientes", "radiografias", "tomografias", "ecografias", "informes", "visor"] as const, "pacientes"),
     subvistaModalidad: elegirSubvista(inicial.subvistaModalidad, ["pacientes", "estudios", "visor"] as const, "pacientes"),
     subvistaAlmacenQuirofano: elegirSubvista(inicial.subvistaAlmacenQuirofano, ["quirofano-1", "quirofano-2"] as const, "quirofano-1"),
     subvistaRecepcion: elegirSubvista(inicial.subvistaRecepcion, ["caja", "citas", "cuentas", "comprobantes", "reportes"] as const, "caja"),

@@ -5,7 +5,10 @@ export type EstadoInternacion = "preinternacion" | "confirmada" | "alta";
 
 import type { DatosAntecedentesConsulta } from "../consultorio/AntecedentesConsulta";
 
+export type DietaInternacion = { nombre: string; tipo: string; consistencia: string; restricciones: string | null };
 export type RegistroInternacion = {
+  dietaRegistrada?: DietaInternacion;
+  historialDietas?: (DietaInternacion & { fecha: string | null; entregada: boolean })[];
   antecedentes?: DatosAntecedentesConsulta;
   id: string;
   compartida?: boolean;
@@ -139,7 +142,7 @@ export function sincronizarInternaciones(): Promise<void> {
   return sincronizacion;
 }
 
-async function modificarCompartida(id: string, cambios: Partial<RegistroInternacion>): Promise<boolean> {
+async function modificarCompartida(id: string, cambios: Partial<Omit<RegistroInternacion, "dietaRegistrada">> & { dietaRegistrada?: DietaInternacion & { entregada: boolean } }): Promise<boolean> {
   const registro = leerInternaciones().find(item => item.id === id);
   if (!registro?.compartida) return false;
   const respuesta = await apiFetch(`/api/internaciones-compartidas/${id}`, { method: "PATCH", body: JSON.stringify({ ...cambios, revision: registro.revision }) });
@@ -404,6 +407,30 @@ export async function guardarAntecedentesInternacion(registro: RegistroInternaci
   }
   if (await modificarCompartida(registro.id, { antecedentes })) return;
   guardar(leerInternaciones().map(item => item.id === registro.id ? { ...item, antecedentes } : item));
+}
+
+export function historialDietas(registro: RegistroInternacion) {
+  return registro.historialDietas?.length ? registro.historialDietas :
+    registro.dietaRegistrada ? [{ ...registro.dietaRegistrada, fecha: null, entregada: false }] : [];
+}
+
+export async function registrarDietaInternacion(
+  registro: RegistroInternacion,
+  dietaRegistrada: DietaInternacion,
+  entregada: boolean,
+) {
+  const lista = leerInternaciones();
+  const actual = lista.find(item => item.id === registro.id);
+  if (!actual || actual.estado !== "confirmada" || actual.revision !== registro.revision ||
+      JSON.stringify(actual.dietaRegistrada) !== JSON.stringify(registro.dietaRegistrada)) {
+    throw new Error("La internación cambió. Cierra el formulario y revisa los datos actuales.");
+  }
+  if (actual.compartida) {
+    await modificarCompartida(actual.id, { dietaRegistrada: { ...dietaRegistrada, entregada } });
+    return;
+  }
+  const historial = [...historialDietas(actual), { ...dietaRegistrada, fecha: new Date().toISOString(), entregada }];
+  guardar(lista.map(item => item.id === actual.id ? { ...item, dietaRegistrada, historialDietas: historial } : item));
 }
 
 export async function actualizarInternacion(

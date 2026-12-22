@@ -537,7 +537,7 @@ export default function VistaPacientes({
   soloInformados = false,
   modoClinico = false,
 }: {
-  modalidad?: "Radiografía" | "Tomografía" | "Ecografía" | "Ecocardiograma";
+  modalidad?: "Radiografía" | "Tomografía" | "Ecografía";
   soloConEstudio?: boolean;
   soloInformados?: boolean;
   modoClinico?: boolean;
@@ -617,7 +617,7 @@ export default function VistaPacientes({
   const estudiosModalidad = useMemo(
     () => {
       if (modoClinico) return estudios;
-      const modalidades: Record<string, string> = { RADIOGRAFIA: 'Radiografía', TOMOGRAFIA: 'Tomografía', ECOGRAFIA: 'Ecografía', ECOCARDIOGRAMA: 'Ecocardiograma', ELECTROCARDIOGRAMA: 'Electrocardiograma', HOLTER: 'Holter' };
+      const modalidades: Record<string, string> = { RADIOGRAFIA: 'Radiografía', TOMOGRAFIA: 'Tomografía', ECOGRAFIA: 'Ecografía', ELECTROCARDIOGRAMA: 'Electrocardiograma', HOLTER: 'Holter' };
       return solicitudesImagen.filter((solicitud) => modalidades[solicitud.tipo] && (!modalidad || modalidades[solicitud.tipo] === modalidad) && (!soloInformados || ['INFORMADO', 'ENTREGADO'].includes(solicitud.estado))).map((solicitud) => ({ id: solicitud.id, pacienteId: solicitud.paciente_id, paciente: [solicitud.nombres, solicitud.apellido_paterno, solicitud.apellido_materno].filter(Boolean).join(' '), titulo: solicitud.nombre, categoria: modalidades[solicitud.tipo], descripcion: solicitud.indicaciones || '', nombreArchivo: '', mime: '', creadaEn: solicitud.solicitado_en }));
     },
     [estudios, modalidad, modoClinico, solicitudesImagen, soloInformados],

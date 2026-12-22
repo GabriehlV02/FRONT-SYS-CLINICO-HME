@@ -1,7 +1,6 @@
+import { AntecedentesConsulta, antecedentesConsultaVacios } from "../consultorio/AntecedentesConsulta";
 import { ResultadosEstudiosInternacion } from "./ResultadosEstudiosInternacion";
-import { edadPaciente as edadParaReferencia } from "../../radius/vistas/pacientes/pacientesApi";
-import { TarjetaSigno } from "../emergencias/FormularioSignosVitales";
-import { useCamposSignosServicio } from "../triaje/ServiciosSignosVitales";
+import { SignosMedicoInternacion } from "./SignosInternacion";
 import { EpicrisisInternacionPanel } from "./EpicrisisInternacionPanel";
 import { obtenerHistorialInternaciones } from "./historialInternaciones";
 import { useDiasInternacion } from "./diasInternacion";
@@ -10,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Icon from "../../radius/componentes/Icono";
 import { leerSesion } from "../../radius/types/sesion";
 import {
-  guardarSignosInternacion,
+  guardarAntecedentesInternacion,
   leerInternaciones,
   esPacienteUci,
   obtenerEjemplosInternacion,
@@ -33,10 +32,10 @@ import "./MedicoInternacionView.css";
 import "./MedicoInternacionAtencionTabs.css";
 import "./MedicoInternacionAtencionLayout.css";
 import "./MedicoInternacionAcciones.css";
-import "./ResumenSignosAcciones.css";
-import "./ResumenBalanceAcciones.css";
+import { BalanceMedicoInternacion } from "./BalanceInternacion";
 import "./OrdenMedicaDialogo.css";
 import "./MedicoInternacionCabeceraVisual.css";
+import "./ConfirmarAlta.css";
 
 type Subvista = "internados" | "altas" | "dietas";
 type TipoOrdenMedica = "medicamentos" | "laboratorio" | "imagenologia" | "dieta";
@@ -152,17 +151,6 @@ const leerEvoluciones = (): EvolucionMedica[] => {
   if (!Array.isArray(registros)) throw new Error("No se pudieron leer las anotaciones guardadas.");
   return registros as EvolucionMedica[];
 };
-const signosGrafica = [
-  { nombre: "Temperatura", puntos: "55,66 775,176", color: "#087fc0" },
-  { nombre: "Frec. cardíaca", puntos: "55,146 775,86", color: "#ec7a42" },
-  { nombre: "Frec. respiratoria", puntos: "55,116 775,133", color: "#7655c5" },
-  { nombre: "Presión sistólica", puntos: "55,92 775,56", color: "#18a17e" },
-  { nombre: "Presión diastólica", puntos: "55,159 775,129", color: "#db7a51" },
-  { nombre: "Saturación", puntos: "55,48 775,64", color: "#0c9e88" },
-  { nombre: "Glicemia", puntos: "55,104 775,146", color: "#9a6bc3" },
-  { nombre: "Peso", puntos: "55,78 775,82", color: "#547e9b" },
-];
-
 const nombreTipoOrden: Record<TipoOrdenMedica, string> = {
   medicamentos: "Medicamentos",
   laboratorio: "Laboratorio",
@@ -171,6 +159,38 @@ const nombreTipoOrden: Record<TipoOrdenMedica, string> = {
 };
 
 const fecha = (valor?: string) => valor || "Sin registro";
+function AntecedentesIngreso({ registro }: { registro: RegistroInternacion }) {
+  const [borrador, setBorrador] = useState<RegistroInternacion["antecedentes"] | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
+  const [estado, setEstado] = useState("");
+  const base = useRef(registro);
+  async function guardarDatos() {
+    if (!borrador || guardando) return;
+    setGuardando(true);
+    setError("");
+    try {
+      await guardarAntecedentesInternacion(base.current, borrador);
+      setBorrador(null);
+      setEstado("Antecedentes guardados.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudieron guardar los antecedentes.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+  return <AntecedentesConsulta
+    value={borrador ?? registro.antecedentes ?? antecedentesConsultaVacios}
+    onChange={antecedentes => {
+      if (!borrador) base.current = registro;
+      setBorrador(antecedentes);
+      setEstado("");
+    }}
+    onSave={guardarDatos} saving={guardando} error={error} status={estado}
+    disabled={registro.estado !== "confirmada"}
+  />;
+}
+
 export function MedicoInternacionView({ subvista, area = "internacion" }: { subvista: Subvista; area?: "internacion" | "uci" }) {
   const registrosVinculados = useInternacionesVinculadas();
   const registros = registrosVinculados.filter((registro) =>
@@ -229,11 +249,6 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
       setErrorEvolucion("No se pudieron cargar las anotaciones guardadas en este navegador.");
     }
   }, []);
-  const [evolucionSignosAbierta, setEvolucionSignosAbierta] = useState(false);
-  const signosConfigurados = useCamposSignosServicio("internacion");
-  const [errorRegistroSignos, setErrorRegistroSignos] = useState("");
-  const [registroSignosAbierto, setRegistroSignosAbierto] = useState(false);
-  const [signosEnVista, setSignosEnVista] = useState<string[]>(["Temperatura"]);
   const internados = registros.filter(
     (registro) => registro.estado === "confirmada",
   );
@@ -280,17 +295,6 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     window.addEventListener("popstate", restaurarAtencion);
     return () => window.removeEventListener("popstate", restaurarAtencion);
   }, [area]);
-  useEffect(() => {
-    const abrirRegistroDeSignos = (evento: MouseEvent) => {
-      const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>(
-        ".internacion-grafica-acciones button.primario",
-      );
-      if (boton?.textContent?.includes("Registrar signos"))
-        setRegistroSignosAbierto(true);
-    };
-    document.addEventListener("click", abrirRegistroDeSignos);
-    return () => document.removeEventListener("click", abrirRegistroDeSignos);
-  }, []);
   const visibles = useMemo(() => {
     const termino = busqueda.trim().toLocaleLowerCase("es");
     if (!termino) return fuente;
@@ -300,15 +304,55 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
         .includes(termino),
     );
   }, [busqueda, fuente]);
-  const darAlta = async (registro: RegistroInternacion) => {
-    if (
-      !window.confirm(
-        `¿Registrar el alta de ${registro.paciente}? El paciente se moverá al listado de altas.`,
-      )
-    )
-      return false;
-    try { await registrarAltaInternacion(registro.id); return true; } catch (causa) { window.alert(causa instanceof Error ? causa.message : "No se pudo registrar el alta."); return false; }
+  const dialogoAlta = useRef<HTMLDialogElement>(null);
+  const [guardandoAlta, setGuardandoAlta] = useState(false);
+  const [errorAlta, setErrorAlta] = useState("");
+  const solicitarAlta = () => {
+    setErrorAlta("");
+    dialogoAlta.current?.showModal();
+    dialogoAlta.current?.querySelector<HTMLButtonElement>(".alta-cancelar")?.focus();
   };
+  const darAlta = async (registro: RegistroInternacion, alCompletar: () => void) => {
+    if (guardandoAlta || !dialogoAlta.current?.open) return;
+    setGuardandoAlta(true);
+    setErrorAlta("");
+    try {
+      await registrarAltaInternacion(registro.id);
+      dialogoAlta.current?.close();
+      alCompletar();
+    } catch (causa) {
+      setErrorAlta(causa instanceof Error ? causa.message : "No se pudo registrar el alta.");
+    } finally {
+      setGuardandoAlta(false);
+    }
+  };
+  const confirmacionAlta = (registro: RegistroInternacion, alCompletar: () => void) => (
+    <dialog ref={dialogoAlta} key={registro.id} className="internacion-confirmar-alta"
+      aria-labelledby="alta-titulo" aria-describedby="alta-paciente alta-mensaje"
+      onCancel={evento => { if (guardandoAlta) evento.preventDefault(); }}>
+      <div className="alta-cabecera">
+        <span><Icon name="userCheck" size={23} /></span>
+        <h3 id="alta-titulo">¿Confirmar el alta médica?</h3>
+        <button type="button" aria-label="Cerrar" disabled={guardandoAlta} onClick={() => dialogoAlta.current?.close()}>
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+      <div className="alta-contenido">
+        <div id="alta-paciente">
+          <strong>{registro.paciente}</strong>
+          <span>{[registro.ci && `CI ${registro.ci}`, registro.sala && `Sala ${registro.sala}`, registro.cama && `Cama ${registro.cama}`].filter(Boolean).join(" · ")}</span>
+        </div>
+        <p id="alta-mensaje">Al confirmar, el paciente pasará del listado de internados al historial de altas.</p>
+        {errorAlta && <p role="alert">{errorAlta}</p>}
+      </div>
+      <div className="alta-acciones">
+        <button type="button" className="alta-cancelar" disabled={guardandoAlta} onClick={() => dialogoAlta.current?.close()}>Cancelar</button>
+        <button type="button" disabled={guardandoAlta} onClick={() => void darAlta(registro, alCompletar)}>
+          <Icon name="check" size={17} /> {guardandoAlta ? "Registrando…" : "Confirmar alta"}
+        </button>
+      </div>
+    </dialog>
+  );
   const abrirAtencion = (registro: RegistroInternacion) => {
     guardarContextoAtencion(area, registro.id, "atencion", true);
     setAtencionActivaId(registro.id);
@@ -465,12 +509,6 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     dietasDialogoRef.current?.close();
     setBusquedaOrden("");
   };
-  const alternarSignoEnVista = (signo: string) =>
-    setSignosEnVista((actual) =>
-      actual.includes(signo)
-        ? actual.filter((valor) => valor !== signo)
-        : [...actual, signo],
-    );
   const registrarEvolucionMedica = () => {
     if (!atencionActiva || !borradorEvolucion.texto.trim() || !borradorEvolucion.fecha || !borradorEvolucion.hora) return;
     try {
@@ -579,9 +617,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               <button
                 type="button"
                 className="internacion-accion-alta"
-                onClick={async () => {
-                  if (await darAlta(pacienteActual)) volverAListado();
-                }}
+                aria-haspopup="dialog"
+                onClick={solicitarAlta}
               >
                 <Icon name="check" size={16} /> Dar de alta al paciente
               </button>
@@ -594,6 +631,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               </button>
             </aside>
         </section>
+        {confirmacionAlta(pacienteActual, volverAListado)}
         {trasladoAbierto && pacienteActual && (
           <div
             className="internacion-traslado-fondo"
@@ -750,6 +788,9 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
           <div hidden={subvistaAtencion !== "epicrisis"}>
             <EpicrisisInternacionPanel key={pacienteActual.id} paciente={pacienteActual} activa={subvistaAtencion === "epicrisis"} ordenes={ordenesMedicas.filter(o=>o.pacienteId===pacienteActual.id)} />
           </div>
+          {area === "internacion" && <div hidden={subvistaAtencion !== "atencion"}>
+            <AntecedentesIngreso key={pacienteActual.id} registro={pacienteActual} />
+          </div>}
           {subvistaAtencion === "atencion" && (
             <article
               className="internacion-evolucion-panel"
@@ -903,153 +944,11 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
           )}
           {subvistaAtencion === "evolucion" && (
             <article className="internacion-evolucion-panel" aria-label="Seguimiento clínico del paciente">
-              <header>
-                <div>
-                  <span>EVOLUCIÓN CLÍNICA</span>
-                  <h3>Seguimiento del paciente</h3>
-                  <p>Consulta la evolución de signos vitales y balance hídrico.</p>
-                </div>
-              </header>
-              <section
-                className="internacion-grafica"
-                aria-label="Evolución de signos vitales"
-              >
-                <div className="internacion-grafica-titulo">
-                  <div>
-                    <h4>Signos vitales</h4>
-                    <small>Últimas 24 horas</small>
-                  </div>
-                  <div className="internacion-grafica-leyenda">
-                    <span className="temperatura">Temperatura</span>
-                    <span className="frecuencia">Frecuencia cardíaca</span>
-                    <span className="saturacion">Saturación O₂</span>
-                  </div>
-                </div>
-                <div className="internacion-grafica-contenido">
-                  <div className="internacion-grafica-cuerpo">
-                    <div className="internacion-grafica-y">
-                      <span>Alto</span>
-                      <span>Normal</span>
-                      <span>Bajo</span>
-                    </div>
-                    <svg
-                      viewBox="0 0 720 180"
-                      role="img"
-                      aria-label="Gráfico de evolución de signos vitales"
-                    >
-                      <g className="internacion-grafica-guia">
-                        <path d="M0 20H720M0 90H720M0 160H720" />
-                      </g>
-                      <polyline
-                        className="linea-temperatura"
-                        points="20,101 155,88 290,96 425,70 560,80 700,67"
-                      />
-                      <polyline
-                        className="linea-frecuencia"
-                        points="20,76 155,98 290,64 425,84 560,56 700,75"
-                      />
-                      <polyline
-                        className="linea-saturacion"
-                        points="20,45 155,51 290,39 425,47 560,33 700,41"
-                      />
-                      <g className="puntos-temperatura">
-                        <circle cx="20" cy="101" r="4" />
-                        <circle cx="155" cy="88" r="4" />
-                        <circle cx="290" cy="96" r="4" />
-                        <circle cx="425" cy="70" r="4" />
-                        <circle cx="560" cy="80" r="4" />
-                        <circle cx="700" cy="67" r="4" />
-                      </g>
-                    </svg>
-                    <div className="internacion-grafica-x">
-                      <span>08:00</span>
-                      <span>12:00</span>
-                      <span>16:00</span>
-                      <span>20:00</span>
-                      <span>00:00</span>
-                      <span>04:00</span>
-                    </div>
-                  </div>
-                  <aside className="internacion-grafica-acciones">
-                    <span>ACCIONES</span>
-                    <button type="button" className="primario">
-                      <Icon name="plus" size={15} /> Registrar signos
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEvolucionSignosAbierta(true)}
-                    >
-                      <Icon name="fileText" size={15} /> Ver historial
-                    </button>
-                  </aside>
-                </div>
-              </section>
-              <section
-                className="internacion-grafica"
-                aria-label="Evolución de balance hídrico"
-              >
-                <div className="internacion-grafica-titulo">
-                  <div>
-                    <h4>Balance hídrico</h4>
-                    <small>Ingresos, egresos y balance acumulado</small>
-                  </div>
-                  <div className="internacion-grafica-leyenda">
-                    <span className="ingreso">Ingresos</span>
-                    <span className="egreso">Egresos</span>
-                    <span className="balance">Balance</span>
-                  </div>
-                </div>
-                <div className="internacion-grafica-contenido">
-                  <div className="internacion-balance-cuerpo">
-                    <div className="internacion-balance-barras">
-                      <div>
-                        <i style={{ height: "54%" }} />
-                        <b style={{ height: "35%" }} />
-                        <span>08 h</span>
-                      </div>
-                      <div>
-                        <i style={{ height: "78%" }} />
-                        <b style={{ height: "59%" }} />
-                        <span>12 h</span>
-                      </div>
-                      <div>
-                        <i style={{ height: "61%" }} />
-                        <b style={{ height: "69%" }} />
-                        <span>16 h</span>
-                      </div>
-                      <div>
-                        <i style={{ height: "88%" }} />
-                        <b style={{ height: "48%" }} />
-                        <span>20 h</span>
-                      </div>
-                      <div>
-                        <i style={{ height: "48%" }} />
-                        <b style={{ height: "63%" }} />
-                        <span>00 h</span>
-                      </div>
-                      <div>
-                        <i style={{ height: "71%" }} />
-                        <b style={{ height: "50%" }} />
-                        <span>04 h</span>
-                      </div>
-                    </div>
-                    <div className="internacion-balance-resumen">
-                      <span>Balance acumulado</span>
-                      <strong>+ 320 ml</strong>
-                      <small>Dentro del rango esperado</small>
-                    </div>
-                  </div>
-                  <aside className="internacion-grafica-acciones">
-                    <span>ACCIONES</span>
-                    <button type="button" className="primario">
-                      <Icon name="plus" size={15} /> Registrar balance
-                    </button>
-                    <button type="button">
-                      <Icon name="fileText" size={15} /> Ver historial
-                    </button>
-                  </aside>
-                </div>
-              </section>
+              <div className="enfermeria-registros-vitales">
+                <SignosMedicoInternacion key={pacienteActual.id} paciente={pacienteActual}
+                  unidad={esPacienteUci(pacienteActual) ? "uci" : "internacion"} />
+                <BalanceMedicoInternacion key={`balance-${pacienteActual.id}`} pacienteId={pacienteActual.id} />
+              </div>
             </article>
           )}
           {subvistaAtencion === "atencion" && (
@@ -1448,11 +1347,11 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                   <h4>Alertas y antecedentes</h4>
                   <div>
                     <span>ALERGIAS</span>
-                    <strong>Sin alergias registradas</strong>
+                    <strong>{pacienteActual.antecedentes?.alergicos || "Sin alergias registradas"}</strong>
                   </div>
                   <div>
                     <span>ANTECEDENTES RELEVANTES</span>
-                    <strong>Sin antecedentes relevantes registrados</strong>
+                    <strong>{Object.values(pacienteActual.antecedentes ?? {}).some(Boolean) ? "Ver antecedentes en Atención médica" : "Sin antecedentes relevantes registrados"}</strong>
                   </div>
                   <div>
                     <span>DIAGNÓSTICO DE INGRESO</span>
@@ -1497,94 +1396,6 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
             </article>
           )}
         </section>
-        {registroSignosAbierto && (
-          <div
-            className="registro-signos-fondo"
-            role="presentation"
-            onMouseDown={(evento) => {
-              if (evento.target === evento.currentTarget)
-                setRegistroSignosAbierto(false);
-            }}
-          >
-            <form
-              className="registro-signos-dialogo"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="registro-signos-titulo"
-              onSubmit={(evento) => {
-                evento.preventDefault();
-                if (signosConfigurados.cargando || signosConfigurados.error) return;
-                const formulario = new FormData(evento.currentTarget);
-                const valores = Object.fromEntries(signosConfigurados.campos.map(({ id }) => [id, String(formulario.get(id) ?? "").trim()]));
-                const observacion = String(formulario.get("observaciones") ?? "").trim();
-                if (!Object.values(valores).some(Boolean) && !observacion) {
-                  setErrorRegistroSignos("Ingresa al menos una medición o una observación.");
-                  return;
-                }
-                try {
-                  guardarSignosInternacion(pacienteActual.id, {
-                    valores, observacion,
-                    fecha: new Date().toLocaleDateString("sv-SE", { timeZone: "America/La_Paz" }),
-                    hora: new Date().toLocaleTimeString("en-GB", { timeZone: "America/La_Paz", hour: "2-digit", minute: "2-digit" }),
-                    temperatura: Number(valores.temperatura || 0),
-                    frecuenciaCardiaca: Number(valores.frecuenciaCardiaca || 0),
-                    frecuenciaRespiratoria: Number(valores.frecuenciaRespiratoria || 0),
-                    saturacion: Number(valores.saturacionAmbiente || valores.saturacion || 0),
-                    presionSistolica: Number(valores.presionSistolica || 0),
-                    presionDiastolica: Number(valores.presionDiastolica || 0),
-                  });
-                  setErrorRegistroSignos("");
-                  setRegistroSignosAbierto(false);
-                } catch {
-                  setErrorRegistroSignos("No se pudieron guardar los signos vitales.");
-                }
-              }}
-            >
-              <header>
-                <div>
-                  <span>REGISTRO CLÍNICO</span>
-                  <h3 id="registro-signos-titulo">Registrar signos vitales</h3>
-                  <small>
-                    {pacienteActual.paciente} · Completa las mediciones
-                    actuales.
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Cerrar registro de signos"
-                  onClick={() => setRegistroSignosAbierto(false)}
-                >
-                  <Icon name="close" size={18} />
-                </button>
-              </header>
-              {signosConfigurados.cargando && <p role="status">Cargando signos configurados…</p>}
-              {(signosConfigurados.error || errorRegistroSignos) && <p role="alert">{signosConfigurados.error || errorRegistroSignos}</p>}
-              <div className="registro-signos-campos signos-tarjetas">
-                {signosConfigurados.campos.map(campo => <TarjetaSigno key={campo.id} {...campo} edad={pacienteActual.datosPaciente?.nacimiento ? edadParaReferencia(pacienteActual.datosPaciente.nacimiento) : null}>
-                  <input name={campo.id} type={campo.tipo === "Texto" ? "text" : "number"} step={campo.tipo === "Número entero" ? 1 : "any"} />
-                </TarjetaSigno>)}
-              </div>
-              <label className="registro-signos-observacion">
-                Observaciones
-                <textarea
-                  name="observaciones"
-                  placeholder="Opcional: condición del paciente, oxígeno suplementario u otra observación relevante."
-                />
-              </label>
-              <footer>
-                <button
-                  type="button"
-                  onClick={() => setRegistroSignosAbierto(false)}
-                >
-                  Cancelar
-                </button>
-                <button type="submit" className="primario" disabled={signosConfigurados.cargando || !!signosConfigurados.error}>
-                  <Icon name="check" size={16} /> Guardar signos
-                </button>
-              </footer>
-            </form>
-          </div>
-        )}
         {tipoNuevaOrden === "laboratorio" && (
           <HojaLaboratorios
             permitirEstudiosLocales
@@ -1636,107 +1447,6 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
             }
             onCerrar={() => setHistoriaClinicaAbierta(false)}
           />
-        )}
-        {evolucionSignosAbierta && (
-          <div
-            className="internacion-evolucion-modal-fondo"
-            role="presentation"
-            onMouseDown={(evento) => {
-              if (evento.target === evento.currentTarget)
-                setEvolucionSignosAbierta(false);
-            }}
-          >
-            <section
-              className="internacion-evolucion-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="evolucion-signos-titulo"
-            >
-              <header>
-                <div>
-                  <h3 id="evolucion-signos-titulo">
-                    Evolución de signos vitales
-                  </h3>
-                  <small>
-                    {pacienteActual.paciente} · Selecciona uno o más signos para
-                    compararlos.
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Cerrar evolución"
-                  onClick={() => setEvolucionSignosAbierta(false)}
-                >
-                  <Icon name="close" size={18} />
-                </button>
-              </header>
-              <nav aria-label="Seleccionar signos vitales">
-                {signosGrafica.map((signo) => (
-                  <button
-                    type="button"
-                    key={signo.nombre}
-                    className={
-                      signosEnVista.includes(signo.nombre) ? "activa" : ""
-                    }
-                    onClick={() => alternarSignoEnVista(signo.nombre)}
-                    aria-pressed={signosEnVista.includes(signo.nombre)}
-                  >
-                    {signo.nombre}
-                  </button>
-                ))}
-              </nav>
-              <section className="internacion-evolucion-modal-grafica">
-                <header>
-                  <h4>
-                    {signosEnVista.length
-                      ? signosEnVista.join(" · ")
-                      : "Sin signos seleccionados"}
-                  </h4>
-                  <small>
-                    {signosEnVista.length
-                      ? `${signosEnVista.length} signo${signosEnVista.length > 1 ? "s" : ""} seleccionado${signosEnVista.length > 1 ? "s" : ""}`
-                      : "Selecciona un signo para mostrar su evolución"}
-                  </small>
-                </header>
-                <svg
-                  viewBox="0 0 800 240"
-                  role="img"
-                  aria-label="Comparación de signos vitales seleccionados"
-                >
-                  <g>
-                    <path d="M55 25H775M55 85H775M55 145H775M55 205H775" />
-                  </g>
-                  {signosGrafica
-                    .filter((signo) => signosEnVista.includes(signo.nombre))
-                    .map((signo) => (
-                      <g key={signo.nombre} style={{ color: signo.color }}>
-                        <polyline points={signo.puntos} />
-                        <circle
-                          cx={signo.puntos.split(" ")[0].split(",")[0]}
-                          cy={signo.puntos.split(" ")[0].split(",")[1]}
-                          r="5"
-                        />
-                        <circle
-                          cx={signo.puntos.split(" ")[1].split(",")[0]}
-                          cy={signo.puntos.split(" ")[1].split(",")[1]}
-                          r="5"
-                        />
-                      </g>
-                    ))}
-                  <text x="55" y="231">
-                    08:00
-                  </text>
-                  <text x="745" y="231">
-                    16:00
-                  </text>
-                </svg>
-              </section>
-              <button type="button" className="internacion-ver-mediciones">
-                <Icon name="chevronRight" size={15} /> Ver mediciones
-                registradas (2)
-              </button>
-            </section>
-          </div>
         )}
       </section>
     );
@@ -1913,6 +1623,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
           </div>
         )}
       </section>
+      {pacienteSeleccionado && confirmacionAlta(pacienteSeleccionado, () => setPacienteSeleccionado(null))}
       {pacienteSeleccionado && (
         <div
           className="internacion-medica-modal-fondo"
@@ -1995,9 +1706,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 <button
                   type="button"
                   className="internacion-medica-modal-primario"
-                  onClick={async () => {
-                    if (await darAlta(pacienteSeleccionado)) setPacienteSeleccionado(null);
-                  }}
+                  aria-haspopup="dialog"
+                  onClick={solicitarAlta}
                 >
                   <Icon name="check" size={16} /> Registrar alta
                 </button>

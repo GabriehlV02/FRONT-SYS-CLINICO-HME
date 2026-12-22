@@ -9,29 +9,12 @@
   color: #173d5d;
   box-shadow: 0 8px 24px rgba(30, 83, 119, 0.06);
 }
-.reporte-ventas-encabezado {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.reporte-ventas-encabezado span,
 .reporte-detalle > header span {
   color: #0785bf;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.12em;
 }
-.reporte-ventas-encabezado h2 {
-  margin: 3px 0 2px;
-  font-size: 22px;
-}
-.reporte-ventas-encabezado p {
-  margin: 0;
-  color: #678198;
-  font-size: 12px;
-}
-.reporte-ventas-encabezado > button,
 .reporte-ventas-filtros > button,
 .reporte-ventas-vacio button {
   display: flex;
@@ -350,10 +333,6 @@
 @media (max-width: 760px) {
   .reporte-ventas {
     padding: 12px;
-  }
-  .reporte-ventas-encabezado {
-    align-items: flex-start;
-    flex-direction: column;
   }
   .reporte-ventas-resumen {
     grid-template-columns: 1fr;

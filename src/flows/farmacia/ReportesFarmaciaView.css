@@ -203,3 +203,29 @@
     font-size: 16px;
   }
 }
+
+.farmacia-exportar { margin-left: auto; }
+.farmacia-pdf {
+  width: min(480px, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid #cfe1ed;
+  border-radius: 16px;
+  background: white;
+  color: #193f5e;
+  box-shadow: 0 20px 60px #08284140;
+}
+.farmacia-pdf::backdrop { background: #102e4c99; }
+.farmacia-pdf form { display: grid; gap: 16px; }
+.farmacia-pdf h2 { margin: 0; font-size: 19px; }
+.farmacia-pdf p { margin: 0; line-height: 1.5; font-size: 14px; }
+.farmacia-pdf-fechas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.farmacia-pdf label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.farmacia-pdf input { min-width: 0; width: 100%; padding: 10px; border: 1px solid #b8d9ea; border-radius: 8px; font: inherit; color: inherit; }
+.farmacia-pdf footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+@media (max-width: 490px) {
+  .farmacia-pdf-fechas { grid-template-columns: 1fr; }
+  .farmacia-exportar { width: 100%; }
+}
+

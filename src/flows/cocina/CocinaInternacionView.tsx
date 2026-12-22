@@ -1,3 +1,4 @@
+import { historialDietas, registrarDietaInternacion, type RegistroInternacion } from "../internacion/registroInternaciones";
 import { useInternacionesVinculadas } from "../internacion/useInternacionesVinculadas";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Icon from "../../radius/componentes/Icono";
@@ -129,7 +130,7 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", onVistaChang
     <section className="cocina-internacion">
       <HorizontalSubvistaNav
         className="recepcion-subvistas cocina-internacion-subvistas"
-        ariaLabel="Subvistas de cocina internación"
+        ariaLabel="Subvistas de Nutrición"
       >
         {(
           [
@@ -171,20 +172,6 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", onVistaChang
       {vista === "pacientes" && <PacientesInternados />}
       {vista === "dietas" && (
         <div className="cocina-internacion-panel dietas-panel">
-          <header>
-            <span className="nutricion-cabecera-icono" aria-hidden="true"><Icon name="utensils" size={26} /></span>
-            <div>
-              <p>CATÁLOGO NUTRICIONAL</p>
-              <h3>Dietas disponibles</h3>
-              <small>
-                Consulta y administra las dietas que pueden recetarse o
-                asignarse a un paciente.
-              </small>
-            </div>
-            <button type="button" onClick={() => { setErrorDieta(""); setCreando(true); }}>
-              <Icon name="plus" size={16} /> Crear dieta
-            </button>
-          </header>
           <div className="nutricion-indicadores"><article><span>Dietas registradas</span><strong>{dietas.length}</strong><small>Catálogo nutricional</small></article><article><span>Dietas activas</span><strong>{dietas.filter(dieta => dieta.estado === "Activa").length}</strong><small>Disponibles para indicar</small></article><article><span>Tipos de alimentación</span><strong>{new Set(dietas.map(dieta => dieta.tipo)).size}</strong><small>Según el catálogo registrado</small></article></div>
           <div className="dietas-herramientas">
             <label>
@@ -202,6 +189,9 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", onVistaChang
               {dietasFiltradas.length} dieta
               {dietasFiltradas.length === 1 ? "" : "s"}
             </span>
+            <button type="button" onClick={() => { setErrorDieta(""); setCreando(true); }}>
+              <Icon name="plus" size={16} /> Crear dieta
+            </button>
           </div>
           <div className="dietas-tabla-contenedor">
             <div className="cocina-tabla-desplazable" tabIndex={0} role="region" aria-label="Tabla de cocina, desplazamiento horizontal"><table>
@@ -382,11 +372,223 @@ export function CocinaInternacionView({ vistaInicial = "pacientes", onVistaChang
   );
 }
 
+function RegistroDieta({ paciente, cerrar }: { paciente: RegistroInternacion; cerrar: () => void }) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [activas] = useState(() => leerCatalogoDietas().filter(d => d.estado === "Activa"));
+  const [id, elegir] = useState("");
+  const [entregada, confirmar] = useState(false);
+  const [guardando, guardar] = useState(false);
+  const [error, avisar] = useState("");
+  const dieta = activas.find(d => String(d.id) === id);
+  useEffect(() => {
+    const nodo = modal.current!;
+    nodo.showModal();
+    return () => nodo.close();
+  }, []);
+  async function registrar(event: FormEvent) {
+    event.preventDefault();
+    if (!dieta || guardando) return;
+    const { nombre, tipo, consistencia, restricciones } = dieta;
+    guardar(true);
+    try {
+      await registrarDietaInternacion(paciente, { nombre, tipo, consistencia, restricciones }, entregada);
+      cerrar();
+    } catch (e) {
+      avisar(e instanceof Error ? e.message : "No se pudo registrar la dieta.");
+      guardar(false);
+    }
+  }
+  return (
+    <dialog ref={modal} className="registro-dieta" aria-labelledby="registro-dieta-titulo"
+      onCancel={e => { e.preventDefault(); if (!guardando) cerrar(); }}>
+      <form onSubmit={registrar}>
+        <h2 id="registro-dieta-titulo"><Icon name="utensils" size={22} /> Registrar dieta</h2>
+        <div className="registro-dieta-paciente">
+          <strong>{paciente.paciente}</strong>
+          <span>CI {paciente.ci} · Habitación {paciente.sala} · Cama {paciente.cama}</span>
+        </div>
+        {paciente.dietaRegistrada && <p>Dieta actual <b>{paciente.dietaRegistrada.nombre}</b>.</p>}
+        <label>Dieta indicada
+          <select required value={id} disabled={guardando || !activas.length} onChange={e => { elegir(e.target.value); confirmar(false); }}>
+            <option value="">{activas.length ? "Selecciona una dieta" : "No hay dietas activas"}</option>
+            {activas.map(d => <option key={d.id} value={d.id}>{d.nombre}</option>)}
+          </select>
+        </label>
+        {dieta && <div className="registro-dieta-detalle">
+          <b>{dieta.tipo} · {dieta.consistencia}</b>
+          <p>{dieta.descripcion}</p>
+          <p><strong>Restricciones</strong> · {dieta.restricciones || "Sin registrar"}</p>
+        </div>}
+        {dieta && <label className="nutri-confirmar">
+          <input type="checkbox" checked={entregada} disabled={guardando}
+            onChange={e => confirmar(e.target.checked)} />
+          <span>Confirmo que entregué esta dieta al paciente ahora.</span>
+        </label>}
+        <small>{entregada ? "Se guardará una entrega con la fecha y hora actuales." : "Se guardará solo la indicación, sin contar una entrega."}</small>
+        {error && <p role="alert">{error}</p>}
+        <div className="nutricion-opciones">
+          <button type="submit" disabled={!dieta || guardando}><Icon name="check" size={16} />{guardando ? "Guardando…" : entregada ? "Registrar entrega" : "Guardar dieta"}</button>
+          <button type="button" disabled={guardando} onClick={cerrar}>Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+function HistorialDietas({ paciente, registros }: { paciente: RegistroInternacion; registros: RegistroInternacion[] }) {
+  const filas = registros
+    .filter(r => r.id === paciente.id || (paciente.pacienteId && r.pacienteId === paciente.pacienteId))
+    .flatMap(r => historialDietas(r).map((d, i) => ({
+      ...d, clave: r.id + "-" + i, actual: r.id === paciente.id,
+      instante: d.fecha ? new Date(d.fecha) : null,
+    })))
+    .reverse()
+    .sort((a, b) => (b.instante?.getTime() ?? 0) - (a.instante?.getTime() ?? 0));
+  const cantidad = filas.filter(d => d.entregada).length;
+  const zona = "America/La_Paz";
+  return (
+    <section className="nutri-historial" aria-label="Historial de dietas">
+      <div className="nutri-vista-barra">
+        <h3>Historial de dietas</h3>
+        <span>{cantidad} {cantidad === 1 ? "entrega confirmada" : "entregas confirmadas"}</span>
+      </div>
+      <div className="cocina-tabla-desplazable" tabIndex={0} role="region" aria-label="Dietas por fecha y hora">
+        <table>
+          <thead><tr>{["Fecha", "Hora", "Dieta", "Tipo", "Consistencia", "Internación", "Estado"].map(t => <th scope="col" key={t}>{t}</th>)}</tr></thead>
+          <tbody>
+            {filas.map(d => <tr key={d.clave}>
+              <td>{d.instante?.toLocaleDateString("es-BO", { timeZone: zona }) ?? "Sin fecha"}</td>
+              <td>{d.instante?.toLocaleTimeString("es-BO", { timeZone: zona, hour12: false }) ?? "—"}</td>
+              <td><strong>{d.nombre}</strong></td>
+              <td>{d.tipo}</td>
+              <td>{d.consistencia}</td>
+              <td>{d.actual ? "Actual" : "Anterior"}</td>
+              <td><span className={d.entregada ? "nutri-entregada" : "nutri-indicada"}>{d.entregada ? "Entregada" : "Solo indicada"}</span></td>
+            </tr>)}
+            {!filas.length && <tr><td colSpan={7}>Aún no hay dietas registradas para este paciente.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 function PacientesInternados() {
-  const internados = useInternacionesVinculadas().filter(
+  const [registro, seleccionarRegistro] = useState<RegistroInternacion | null>(null);
+  const [guardada, setGuardada] = useState(false);
+  const [original, setOriginal] = useState("");
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
+  const tituloNota = useRef<HTMLHeadingElement>(null);
+  const [seleccion, setSeleccion] = useState<{ id: string; editar: boolean } | null>(null);
+  const [nota, setNota] = useState("");
+  const [error, setError] = useState("");
+  const [bloqueado, setBloqueado] = useState(false);
+  const registros = useInternacionesVinculadas();
+  const internados = registros.filter(
     (r) => r.estado === "confirmada",
   );
   const [buscar, setBuscar] = useState("");
+  const paciente = internados.find(p => p.id === seleccion?.id);
+  function abrir(id: string, editar: boolean) {
+    setSeleccion({ id, editar });
+    setError("");
+    setBloqueado(false);
+    try {
+      const texto = sessionStorage.getItem("cocina.valoracion." + id) ?? "";
+      setOriginal(texto);
+      setNota(texto);
+    } catch {
+      setNota("");
+      setBloqueado(true);
+      setError("No se pudo consultar la valoración en esta pestaña.");
+    }
+    setGuardada(false);
+    setConfirmarSalida(false);
+  }
+  function guardarNota(event: FormEvent) {
+    event.preventDefault();
+    if (!paciente || !seleccion?.editar || bloqueado || !nota.trim()) return;
+    try {
+      sessionStorage.setItem("cocina.valoracion." + paciente.id, nota.trim());
+      setGuardada(true);
+      setError("");
+      setNota(nota.trim());
+      setOriginal(nota.trim());
+      setSeleccion({ id: paciente.id, editar: false });
+    } catch {
+      setError("No se pudo guardar la valoración en esta pestaña.");
+    }
+  }
+  useEffect(() => {
+    if (seleccion) tituloNota.current?.focus();
+  }, [seleccion]);
+
+  if (seleccion) {
+    const editando = seleccion.editar;
+    function volver(descartar = false) {
+      if (editando && !bloqueado && nota !== original && !descartar) {
+        setConfirmarSalida(true);
+        return;
+      }
+      setSeleccion(null);
+      setNota("");
+      setOriginal("");
+    }
+    return (
+      <section className="nutri-ficha" aria-labelledby="titulo-valoracion">
+        <div className="nutri-vista-barra">
+          <button type="button" onClick={() => volver()}>
+            <Icon name="chevronLeft" size={17} /> Volver a pacientes
+          </button>
+          <span>{editando ? "Edición" : "Solo lectura"}</span>
+        </div>
+        <h2 ref={tituloNota} tabIndex={-1} id="titulo-valoracion">
+          <Icon name="clipboardMedical" size={24} /> Valoración nutricional
+        </h2>
+        {paciente ? <>
+          <dl className="nutri-identidad">
+            <div><dt>Paciente</dt><dd>{paciente.paciente}</dd></div>
+            <div><dt>Cédula de identidad</dt><dd>{paciente.ci || "Sin registro"}</dd></div>
+            <div><dt>Habitación</dt><dd>{paciente.sala || "—"}</dd></div>
+            <div><dt>Cama</dt><dd>{paciente.cama || "—"}</dd></div>
+          </dl>
+          {!editando && <HistorialDietas paciente={paciente} registros={registros} />}
+          <form onSubmit={guardarNota}>
+            <div className="nutri-vista-barra">
+              <h3 id="nutri-nota">Observaciones nutricionales</h3>
+              {editando && <small>{nota.length} / 3000</small>}
+            </div>
+            {editando ? (
+              <textarea aria-labelledby="nutri-nota" aria-describedby="nutri-alcance" required
+                rows={9} maxLength={3000} disabled={bloqueado} value={nota}
+                placeholder="Registra las observaciones de la valoración y los aspectos que requieren seguimiento."
+                onChange={e => { setNota(e.target.value); setConfirmarSalida(false); }} />
+            ) : !bloqueado && <p className="nutri-lectura">{nota || "Aún no hay una valoración en esta pestaña."}</p>}
+            {guardada && <strong role="status">Valoración guardada en esta pestaña.</strong>}
+            {error && <p role="alert">{error}</p>}
+            <div className="nutri-vista-barra nutri-acciones">
+              <small id="nutri-alcance">La nota se conserva hasta cerrar esta pestaña. No se incorpora al expediente ni cambia la dieta indicada.</small>
+              {editando ? (
+                <button className="nutri-primario" type="submit" disabled={bloqueado || !nota.trim()}>
+                  <Icon name="check" size={17} /> Guardar valoración
+                </button>
+              ) : (
+                <button key="editar" className="nutri-primario" type="button" disabled={bloqueado} onClick={() => abrir(paciente.id, true)}>
+                  <Icon name="edit" size={17} /> {nota ? "Editar valoración" : "Registrar valoración"}
+                </button>
+              )}
+            </div>
+          </form>
+        </> : <p role="alert">La internación ya no está disponible.</p>}
+        {confirmarSalida && <div className="nutri-aviso" role="alert">
+          <strong>Hay cambios sin guardar.</strong>
+          <button type="button" onClick={() => setConfirmarSalida(false)}>Seguir editando</button>
+          <button type="button" onClick={() => volver(true)}>Descartar y volver</button>
+        </div>}
+      </section>
+    );
+  }
+
   const visibles = internados.filter((p) =>
     `${p.paciente} ${p.ci} ${p.sala} ${p.cama}`
       .toLocaleLowerCase("es")
@@ -394,12 +596,6 @@ function PacientesInternados() {
   );
   return (
     <div className="cocina-internacion-panel">
-      <header>
-        <div>
-          <p>PACIENTES INTERNADOS</p>
-          <h3>Pacientes para alimentación</h3>
-        </div>
-      </header>
       <div className="cocina-internacion-filtros">
         <input
           aria-label="Buscar paciente internado"
@@ -415,6 +611,7 @@ function PacientesInternados() {
             <th>CI</th>
             <th>Habitación / cama</th>
             <th>Dieta indicada</th>
+            <th scope="col">Opciones</th>
           </tr>
         </thead>
         <tbody>
@@ -423,50 +620,102 @@ function PacientesInternados() {
               <td>{p.paciente}</td>
               <td>{p.ci}</td>
               <td>{[p.sala, p.cama].filter(Boolean).join(" / ")}</td>
-              <td>Sin indicación nutricional registrada</td>
+              <td>{p.dietaRegistrada?.nombre || "Sin indicación nutricional registrada"}</td>
+              <td>
+                <div className="nutricion-opciones">
+                  <button type="button" className="nutri-registrar" onClick={() => seleccionarRegistro(p)}>
+                    <Icon name="utensils" size={16} /> Registrar dieta
+                  </button>
+                  <button type="button" className="nutri-valorar" onClick={() => abrir(p.id, true)}>
+                    <Icon name="audit" size={16} /> Valoración
+                  </button>
+                  <button type="button" className="nutri-ver" onClick={() => abrir(p.id, false)}>
+                    <Icon name="eye" size={16} /> Ver
+                  </button>
+                </div>
+              </td>
             </tr>
           ))}
           {!visibles.length && (
             <tr>
-              <td colSpan={4}>
+              <td colSpan={5}>
                 No hay pacientes internados con estos criterios.
               </td>
             </tr>
           )}
         </tbody>
       </table></div>
+      {registro && <RegistroDieta paciente={registro} cerrar={() => seleccionarRegistro(null)} />}
+
     </div>
   );
 }
 
 function Reportes() {
+  const internados = useInternacionesVinculadas().filter(
+    (registro) => registro.estado === "confirmada",
+  );
+  const fecha = new Date().toLocaleDateString("es-BO", { timeZone: "America/La_Paz" });
+  const columnas = ["Paciente", "Habitación / cama", "Turno", "Dieta indicada", "Raciones", "Estado de entrega"];
+  const filas = internados.map((p) => ({
+    id: p.id,
+    valores: [p.paciente, [p.sala, p.cama].filter(Boolean).join(" / ") || "—",
+      "—", p.dietaRegistrada?.nombre || "—", "—", "Sin registro"],
+  }));
+  const [error, setError] = useState("");
+  async function exportar() {
+    setError("");
+    try {
+      const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+        import("jspdf"), import("jspdf-autotable"),
+      ]);
+      const pdf = new jsPDF({ orientation: "landscape" });
+      pdf.text("Alimentación de pacientes internados · " + fecha, 14, 16);
+      pdf.setFontSize(10);
+      pdf.text("Sin registro indica que no hay datos disponibles para confirmar la entrega.", 14, 24);
+      autoTable(pdf, { startY: 30, head: [columnas], body: filas.map(fila => fila.valores) });
+      pdf.save("alimentacion-internacion.pdf");
+    } catch {
+      setError("No se pudo generar el reporte. Inténtalo de nuevo.");
+    }
+  }
   return (
     <div className="cocina-internacion-panel">
-      <header>
-        <div>
-          <p>REPORTES DE INTERNACIÓN</p>
-          <h3>Consumo y entregas de alimentación</h3>
-        </div>
-        <button>Exportar reporte</button>
+      <header style={{ justifyContent: "flex-end" }}>
+        <button type="button" disabled={!filas.length} onClick={exportar}>Exportar reporte</button>
       </header>
+      {error && <p role="alert">{error}</p>}
       <div className="cocina-internacion-kpis">
-        <article>
-          <small>Raciones entregadas hoy</small>
-          <b>0</b>
-        </article>
-        <article>
-          <small>Pacientes atendidos</small>
-          <b>0</b>
-        </article>
-        <article>
-          <small>Entregas pendientes</small>
-          <b>0</b>
-        </article>
+        {["Raciones entregadas hoy", "Pacientes atendidos", "Entregas pendientes"].map(titulo => (
+          <article key={titulo}>
+            <small>{titulo}</small>
+            <b aria-label="Sin datos">—</b>
+          </article>
+        ))}
       </div>
-      <p className="cocina-internacion-ayuda">
-        El reporte consolidará raciones por fecha, turno, tipo de dieta y
-        paciente internado.
-      </p>
+      <h4>Detalle por paciente · {fecha}</h4>
+      <div className="cocina-tabla-desplazable reporte-internacion-tabla" tabIndex={0} role="region" aria-label="Detalle de alimentación">
+        <table aria-label="Alimentación de pacientes internados">
+          <thead><tr>{columnas.map(titulo => <th scope="col" key={titulo}>{titulo}</th>)}</tr></thead>
+          <tbody>
+            {filas.map(fila => (
+              <tr key={fila.id}>
+                {fila.valores.map((valor, i) => <td key={columnas[i]}>{valor}</td>)}
+              </tr>
+            ))}
+            {!filas.length && (
+              <tr><td colSpan={columnas.length}>
+                <div className="cocina-internacion-vacio">
+                  <Icon name="utensils" size={28} />
+                  <strong>No hay internaciones confirmadas</strong>
+                  <small>Los pacientes aparecerán aquí al confirmar su internación.</small>
+                </div>
+              </td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="cocina-internacion-ayuda">El guion indica que no hay datos disponibles para confirmar las entregas.</p>
     </div>
   );
 }

@@ -1168,7 +1168,7 @@ function AtencionPaciente({
   const saldoPendiente = Math.max(0, totalConsumido - montoPagado - (cuenta.resumenCobro?.descuento ?? 0));
   useEffect(() => { if (cobroAbierto) setMontoRecibido(saldoPendiente.toFixed(2)); }, [cobroAbierto, saldoPendiente]);
   const estudios = (cuenta.ordenes || []).filter((ordenActual) =>
-    ["laboratorio", "imagenologia"].includes(ordenActual.tipo),
+    ordenActual.tipo === (subvistaClinica === "evolucion" ? "imagenologia" : "laboratorio"),
   );
   const consultaPrescripcion = busquedaPrescripcion
     .trim()
@@ -1695,6 +1695,9 @@ function AtencionPaciente({
             </section>
           </div>
         )}
+        <div className="em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
+          <AntecedentesConsulta value={antecedentes} onChange={setAntecedentes} onSave={() => void guardarAntecedentes()} disabled={Boolean(cuenta.fin)} saving={ocupado} />
+        </div>
         <div className="em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
         <AnamnesisEmergencia
           key={`anamnesis-${cuenta.id}`}
@@ -2243,7 +2246,7 @@ function AtencionPaciente({
         </div>
       </main>
       <aside className="em-medica-datos">
-        <details className="em-panel em-signos-desplegable em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
+        <details className="em-panel em-signos-desplegable em-subvista-panel" hidden={subvistaClinica !== "evolucion"}>
           <summary>
             <span>
               <strong>Signos vitales</strong>
@@ -2432,14 +2435,11 @@ function AtencionPaciente({
             )}
           </div>
         </details>
-        <div className="em-antecedentes-panel em-subvista-panel" hidden={subvistaClinica !== "atencion"}>
-          <AntecedentesConsulta value={antecedentes} onChange={setAntecedentes} onSave={() => void guardarAntecedentes()} disabled={Boolean(cuenta.fin)} saving={ocupado} />
-        </div>
-        <details className="em-panel em-resultados-estudios em-resultados-desplegable em-subvista-panel" hidden={subvistaClinica !== "atencion"} open>
+        <details className="em-panel em-resultados-estudios em-resultados-desplegable em-subvista-panel" key={subvistaClinica} hidden={subvistaClinica !== "atencion" && subvistaClinica !== "evolucion"} open>
           <summary className="em-panel-titulo">
             <div>
-              <h3>Resultados de estudios</h3>
-              <small>Laboratorio e imagenología solicitados</small>
+              <h3>Resultados de {subvistaClinica === "evolucion" ? "imagenología" : "laboratorio"}</h3>
+              <small>Estudios solicitados para este paciente</small>
             </div>
             <span>{estudios.length}</span>
           </summary>
@@ -2472,7 +2472,7 @@ function AtencionPaciente({
             </ul>
           ) : (
             <p className="em-vacio">
-              Aún no hay estudios solicitados para este paciente.
+              Aún no hay solicitudes de {subvistaClinica === "evolucion" ? "imagenología" : "laboratorio"} para este paciente.
             </p>
           )}
         </details>

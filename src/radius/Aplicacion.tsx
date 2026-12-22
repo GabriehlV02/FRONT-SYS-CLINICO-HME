@@ -60,7 +60,6 @@ import { HorizontalSubvistaNav } from "../ui/components/HorizontalSubvistaNav";
 import { InstrumentistaPreparacionView } from "../flows/quirofano/InstrumentistaPreparacionView";
 import { CirculanteAsistenciaView } from "../flows/quirofano/CirculanteAsistenciaView";
 import { HistorialQuirofanoView } from "../flows/quirofano/HistorialQuirofanoView";
-import { AlmacenQuirofanoView } from "../flows/quirofano/AlmacenQuirofanoView";
 import { MedicoQuirofanoView } from "../flows/quirofano/MedicoQuirofanoView";
 import {
   buscarAsignacionQuirofano,
@@ -332,7 +331,7 @@ const signosVitalesIniciales: SignoVitalConfig[] = [
 }));
 
 type Modulo = { id: string; nombre: string; icono: IconName; grupo: string };
-type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "almacen" | "insumos" | "activos" | "historias";
+type RolEnfermeriaQuirofano = "instrumentista" | "circulante" | "insumos" | "activos" | "historias";
 type TemaSistema = "light" | "dark";
 type CirugiaProgramada = {
   id: string;
@@ -426,7 +425,6 @@ const subvistasImagenologia: {
   { id: "radiografias", nombre: "Radiografías", icono: "image" },
   { id: "tomografias", nombre: "Tomografías", icono: "package" },
   { id: "ecografias", nombre: "Ecografías", icono: "audit" },
-  { id: "ecocardiogramas", nombre: "Ecocardiogramas", icono: "audit" },
   { id: "informes", nombre: "Informes médicos", icono: "audit" },
 ];
 const subvistasModalidad: {
@@ -455,6 +453,7 @@ const modulosRegistroActivos = [
   { id: "activos-quirofano", area: "quirofano", nombre: "Quirófano", icono: "asset", grupo: "ACTIVOS FIJOS" },
 ] as const satisfies readonly (Modulo & { area: NonNullable<React.ComponentProps<typeof InventarioActivos>>["areaId"] })[];
 
+const iaFarmaciaHabilitada = false;
 const modulos: Modulo[] = [
   {
     id: "recepcion",
@@ -472,13 +471,13 @@ const modulos: Modulo[] = [
     id: "atencion-medica",
     nombre: "Consultorio médico",
     icono: "stethoscope",
-    grupo: "ATENCIÓN AMBULATORIA",
+    grupo: "CONSULTA AMBULATORIA",
   },
   {
     id: "triaje-ambulatorio",
-    nombre: "Triaje y signos vitales",
+    nombre: "Triaje de consultorio",
     icono: "heartbeat",
-    grupo: "ATENCIÓN AMBULATORIA",
+    grupo: "CONSULTA AMBULATORIA",
   },
   {
     id: "triaje-emergencias",
@@ -625,16 +624,11 @@ const modulos: Modulo[] = [
     icono: "audit",
     grupo: "FARMACIA",
   },
-  {
-    id: "farmacia-ia",
-    nombre: "IA de farmacia",
-    icono: "sparkles",
-    grupo: "FARMACIA",
-  },
+  ...(iaFarmaciaHabilitada ? [{ id: "farmacia-ia", nombre: "IA de farmacia", icono: "sparkles", grupo: "FARMACIA" } satisfies Modulo] : []),
   { id: "cocina", nombre: "Cocina", icono: "utensils", grupo: "COCINA" },
   {
     id: "cocina-internacion",
-    nombre: "Cocina Internación",
+    nombre: "Nutrición",
     icono: "bed",
     grupo: "COCINA",
   },
@@ -808,7 +802,6 @@ export default function Aplicacion() {
   const rolAsignacion = modulo === "enfermera-instrumentista" ? "instrumentista" : "circulante";
   const cirugiasVisiblesEnfermeria = [...cirugiasDelCronograma, ...cirugiasProgramadas].filter((cirugia) => {
     if (esAdministrador) return true;
-    if (rolEnfermeriaQuirofano === "almacen") return true;
     const asignacion = buscarAsignacionQuirofano(cirugia);
     const responsable = asignacion?.[rolAsignacion] || cirugia[rolAsignacion];
     return Boolean(
@@ -952,7 +945,6 @@ export default function Aplicacion() {
     radiografias: 0,
     tomografias: 0,
     ecografias: 0,
-    ecocardiogramas: 0,
   });
   const conteoModalidadActual =
     (
@@ -960,7 +952,6 @@ export default function Aplicacion() {
         radiografias: conteosImagenologia.radiografias,
         tomografias: conteosImagenologia.tomografias,
         ecografias: conteosImagenologia.ecografias,
-        ecocardiogramas: conteosImagenologia.ecocardiogramas,
       } as Partial<Record<SubvistaImagenologia, number>>
     )[subvistaImagenologia] || 0;
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -1254,7 +1245,6 @@ export default function Aplicacion() {
         radiografias: pacientesPorModalidad("RADIOGRAFIA"),
         tomografias: pacientesPorModalidad("TOMOGRAFIA"),
         ecografias: pacientesPorModalidad("ECOGRAFIA"),
-        ecocardiogramas: pacientesPorModalidad("ECOCARDIOGRAMA"),
       });
     };
     actualizarLocales();
@@ -1277,11 +1267,10 @@ export default function Aplicacion() {
         [
           "visor-radiografias",
           "visor-ecografias",
-          "visor-ecocardiogramas",
         ].includes(id)
       ) {
         const subvista = id.replace("visor-", "") as
-          "radiografias" | "ecografias" | "ecocardiogramas";
+          "radiografias" | "ecografias";
         setModulo("imagenologia");
         setSubvistaImagenologia(subvista);
         setSubvistaModalidad("visor");
@@ -1918,7 +1907,6 @@ export default function Aplicacion() {
                           "radiografias",
                           "tomografias",
                           "ecografias",
-                          "ecocardiogramas",
                         ].includes(vista.id)
                       )
                         setSubvistaModalidad("pacientes");
@@ -1939,9 +1927,7 @@ export default function Aplicacion() {
                               ? conteosImagenologia.tomografias
                               : vista.id === "ecografias"
                                 ? conteosImagenologia.ecografias
-                                : vista.id === "ecocardiogramas"
-                                  ? conteosImagenologia.ecocardiogramas
-                                  : conteosImagenologia.estudios}
+                                : conteosImagenologia.estudios}
                     </b>
                   </button>
                 ))}
@@ -1952,7 +1938,6 @@ export default function Aplicacion() {
                 "radiografias",
                 "tomografias",
                 "ecografias",
-                "ecocardiogramas",
               ].includes(subvistaImagenologia) && (
                 <nav
                   className="imagenologia-subvistas imagenologia-subsubvistas"
@@ -2403,18 +2388,6 @@ export default function Aplicacion() {
                     </span>
                     <strong>Enfermera circulante</strong>
                   </button>
-                  <button
-                    type="button"
-                    className={
-                      rolEnfermeriaQuirofano === "almacen" ? "activo" : ""
-                    }
-                    onClick={() => setRolEnfermeriaQuirofano("almacen")}
-                  >
-                    <span>
-                      <Icon name="package" size={17} />
-                    </span>
-                    <strong>Almacén quirófano</strong>
-                  </button>
                   <button type="button" className={rolEnfermeriaQuirofano === "insumos" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "insumos" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("insumos")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
                   <button type="button" className={rolEnfermeriaQuirofano === "activos" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "activos" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("activos")}><span><Icon name="asset" size={17} /></span><strong>Inventario de activos</strong></button>
                   <button type="button" className={rolEnfermeriaQuirofano === "historias" ? "activo" : ""} aria-current={rolEnfermeriaQuirofano === "historias" ? "page" : undefined} onClick={() => setRolEnfermeriaQuirofano("historias")}><span><Icon name="fileText" size={17} /></span><strong>Historias de cirugías</strong></button>
@@ -2640,18 +2613,7 @@ export default function Aplicacion() {
                         </div>
                       </div>
                     )
-                  ) : rolEnfermeriaQuirofano === "insumos" ? <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="quirofano" ocultarTitulo accionesEn={accionesActivosServicios} /> : rolEnfermeriaQuirofano === "activos" ? <InventarioActivos area="Enfermería de quirófano" areaId="quirofano" accionesEn={accionesActivosServicios} /> : rolEnfermeriaQuirofano === "circulante" ? (
-                    <>
-                      <p>ASISTENCIA CIRCULANTE</p>
-                      <h3>Enfermera circulante</h3>
-                      <small>
-                        Verificación de sala y paciente, coordinación de
-                        insumos, apoyo al equipo y registro del procedimiento.
-                      </small>
-                    </>
-                  ) : (
-                    <AlmacenQuirofanoView />
-                  )}
+                  ) : rolEnfermeriaQuirofano === "insumos" ? <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="quirofano" ocultarTitulo accionesEn={accionesActivosServicios} /> : rolEnfermeriaQuirofano === "activos" ? <InventarioActivos area="Enfermería de quirófano" areaId="quirofano" accionesEn={accionesActivosServicios} /> : null}
                 </section>
               </section>
             ) : modulo === "medico-quirofano" ? (
@@ -2695,20 +2657,12 @@ export default function Aplicacion() {
               subvistaModalidad === "estudios" ? (
               <VistaPacientes modalidad="Ecografía" />
             ) : modulo === "imagenologia" &&
-              subvistaImagenologia === "ecocardiogramas" &&
-              subvistaModalidad === "estudios" ? (
-              <VistaPacientes modalidad="Ecocardiograma" />
-            ) : modulo === "imagenologia" &&
               subvistaImagenologia === "informes" ? (
               <VistaPacientes soloInformados />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "ecografias" &&
               subvistaModalidad === "pacientes" ? (
               <VistaPacientes modalidad="Ecografía" />
-            ) : modulo === "imagenologia" &&
-              subvistaImagenologia === "ecocardiogramas" &&
-              subvistaModalidad === "pacientes" ? (
-              <VistaPacientes modalidad="Ecocardiograma" />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "ecografias" &&
               subvistaModalidad === "visor" ? (
@@ -2722,13 +2676,6 @@ export default function Aplicacion() {
               subvistaModalidad === "visor" ? (
               <VistaRayosX key="visor-radiografias" modalidad="Radiografía" />
             ) : modulo === "imagenologia" &&
-              subvistaImagenologia === "ecocardiogramas" &&
-              subvistaModalidad === "visor" ? (
-              <VistaRayosX
-                key="visor-ecocardiogramas"
-                modalidad="Radiografía"
-              />
-            ) : modulo === "imagenologia" &&
               ["pacientes", "radiografias", "tomografias"].includes(
                 subvistaImagenologia,
               ) ? (
@@ -2736,18 +2683,16 @@ export default function Aplicacion() {
                 modalidad={
                   subvistaImagenologia === "tomografias"
                     ? "Tomografía"
-                    : subvistaImagenologia === "ecocardiogramas"
-                      ? "Ecocardiograma"
-                      : subvistaImagenologia === "radiografias"
-                        ? "Radiografía"
-                        : undefined
+                    : subvistaImagenologia === "radiografias"
+                      ? "Radiografía"
+                      : undefined
                 }
                 soloConEstudio={subvistaImagenologia === "radiografias"}
               />
             ) : modulo === "imagenologia" &&
               subvistaImagenologia === "visor" ? (
               <VistaRayosX modalidad={visorModalidad === "Tomografía" || visorModalidad === "Radiografía" || visorModalidad === "Ecografía" ? visorModalidad : undefined} />
-            ) : modulo === "farmacia-ia" ? (
+            ) : iaFarmaciaHabilitada && modulo === "farmacia-ia" ? (
               <AsistenteFarmaciaView />
             ) : modulo === "configuracion" ? (
               <VistaConfiguracion

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EntradaEstatura } from "../triaje/EntradaEstatura";
 import { compararReferencia } from "../triaje/camposSignosVitales";
 import type { RangoReferencia } from "../triaje/rangosReferencia";
 import type { FormEventHandler, ReactNode } from "react";
@@ -54,10 +55,12 @@ export function FormularioSignosVitales({
       <div className="em-form-grid em-signos signos-tarjetas">
         {campos.map(campo => (
           <TarjetaSigno key={campo.id} {...campo} edad={edad} valor={valores[campo.id]}>
-            <input type={campo.tipo === "Texto" ? "text" : "number"}
+            {campo.id === "estatura" && campo.unidad?.trim().toLowerCase() === "cm" ? (
+              <EntradaEstatura valor={valores[campo.id] ?? ""} onValor={cm => onValor(campo.id, cm)} />
+            ) : <input type={campo.tipo === "Texto" ? "text" : "number"}
               step={campo.tipo === "Número entero" ? 1 : "any"}
               value={valores[campo.id] ?? ""}
-              onChange={e => onValor(campo.id, e.target.value)} />
+              onChange={e => onValor(campo.id, e.target.value)} />}
           </TarjetaSigno>
         ))}
       </div>

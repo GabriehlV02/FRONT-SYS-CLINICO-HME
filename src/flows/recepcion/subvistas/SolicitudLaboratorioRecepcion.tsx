@@ -124,11 +124,11 @@ export function SolicitudLaboratorioRecepcion({
   const dinero = (n: number) => "Bs " + n.toFixed(2);
   usePagosAutomaticos(total, pagos, setPagos, !guardando && !compraPendiente && !solicitud);
 
+  const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const texto = normalizar(busqueda.trim());
   const visibles = activos.filter(
     (t) =>
-      `${t.codigo} ${t.nombre} ${t.tipoMuestra}`
-        .toLocaleLowerCase()
-        .includes(busqueda.trim().toLocaleLowerCase()),
+      normalizar(`${t.codigo} ${t.nombre} ${t.tipoMuestra}`).includes(texto),
   );
   const grupos = visibles.length ? [{ id: "inventario", nombre: "Análisis del inventario de laboratorio", tipos: visibles }] : [];
   const coincidencias = pacientes.filter((p) =>
@@ -188,7 +188,7 @@ export function SolicitudLaboratorioRecepcion({
   return createPortal(
     <dialog
       ref={ventana}
-      className="recepcion-lab-modal"
+      className={solicitud ? "recepcion-lab-modal" : "recepcion-lab-modal lab-selector"}
       aria-labelledby="recepcion-lab-titulo"
       onCancel={(e) => {
         e.preventDefault();
@@ -199,7 +199,7 @@ export function SolicitudLaboratorioRecepcion({
         className="recepcion-lab"
         aria-label="Venta de laboratorio desde Recepción"
       >
-        <header className="recepcion-lab-cabecera">
+        {solicitud ? <header className="recepcion-lab-cabecera">
           <div>
             <span>
               <Icon name="lab" size={23} />
@@ -217,7 +217,7 @@ export function SolicitudLaboratorioRecepcion({
           >
             <Icon name="close" size={18} /> Cerrar
           </button>
-        </header>
+        </header> : <h2 className="lab-sr" id="recepcion-lab-titulo">Solicitud de laboratorio</h2>}
         {aviso &&
           (aviso.startsWith("Se retiraron") ? (
             <p className="lab-mensaje" role="status">
@@ -341,11 +341,10 @@ export function SolicitudLaboratorioRecepcion({
               ) : (
                 <div className="recepcion-lab-buscar-paciente">
                   <label>
-                    Buscar paciente por nombre o CI
                     <input
                       value={busquedaPaciente}
                       onChange={(e) => setBusquedaPaciente(e.target.value)}
-                      placeholder="Escribe un nombre o documento"
+                      aria-label="Buscar paciente" placeholder="Buscar paciente por nombre o CI"
                     />
                   </label>
                   {busquedaPaciente.trim() ? (
@@ -407,12 +406,11 @@ export function SolicitudLaboratorioRecepcion({
 
                 </div>
                 {errorInventario ? <p className="lab-error" role="alert">{errorInventario} <button type="button" className="lab-boton" onClick={() => setRecargaInventario(n => n + 1)}>Reintentar</button></p> : cargandoInventario ? <p role="status">Consultando análisis del inventario…</p> : grupos.length ? (
-                  <div className="recepcion-lab-grupos recepcion-lab-configurados">
+                  <div className="lab-catalogo-scroll"><div className="recepcion-lab-grupos recepcion-lab-configurados">
                     {grupos.map((c) => (
                       <section key={c.id}>
                         <header>
                           <h4>{c.nombre}</h4>
-                          <small>{c.tipos.length} exámenes</small>
                         </header>
                         {c.tipos.map((t) => (
                           <label
@@ -427,18 +425,18 @@ export function SolicitudLaboratorioRecepcion({
                               onChange={() => elegir(t.id)}
                             />
                             <span>
-                              <strong>{t.nombre}</strong>
+                              <strong title={[t.codigo, t.tipoMuestra, t.descripcion].filter(Boolean).join(" - ")}>{t.nombre}</strong>
                             </span><strong className="recepcion-lab-precio">{Number.isFinite(precios[t.id]) ? dinero(precios[t.id]) : "Sin precio"}</strong>
                           </label>
                         ))}
                       </section>
                     ))}
-                  </div>
+                  </div></div>
                 ) : (
                   <div className="recepcion-lab-vacio">
                     <Icon name="lab" size={26} />
                     <strong>
-                      No hay exámenes disponibles con estos filtros
+                      {activos.length ? "No hay coincidencias" : "No hay exámenes activos"}
                     </strong>
                     <p>
                       {activos.length
@@ -470,13 +468,6 @@ export function SolicitudLaboratorioRecepcion({
                         </button>
                       </article>
                     ))}
-                    <button
-                      className="recepcion-lab-enlace"
-                      type="button"
-                      onClick={() => setSeleccion([])}
-                    >
-                      Deseleccionar todos
-                    </button>
                   </div>
                 ) : null}
                 <div className="recepcion-lab-conteo"><span>Total a cobrar</span><strong>{dinero(total)}</strong></div>

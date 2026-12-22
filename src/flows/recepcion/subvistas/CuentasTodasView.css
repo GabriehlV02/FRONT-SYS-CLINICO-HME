@@ -1,3 +1,19 @@
+.cuentas-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: 14px 18px;
+  background: #f5faff;
+  border: 1px solid #d5e7f3;
+  border-radius: 10px;
+}
+.cuentas-periodo h3 { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 0; align-self: center; color: #145982; font-size: 15px; }
+.cuentas-periodo label { display: grid; gap: 5px; font-size: 12px; font-weight: 650; }
+.cuentas-periodo input, .cuentas-periodo button { box-sizing: border-box; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid #bad8eb; background: white; color: #174363; font: inherit; }
+.cuentas-periodo button { color: #0875ad; cursor: pointer; font-size: 13px; font-weight: 650; }
+.cuentas-periodo button:disabled { opacity: .55; cursor: default; }
+.cuentas-periodo [role="alert"] { flex-basis: 100%; color: #ae3026; }
 .cuentas-todas {
   display: grid;
   gap: 18px;
@@ -168,7 +184,7 @@
 .cuentas-todas-tabla article {
   display: grid;
   grid-template-columns:
-    105px minmax(190px, 1.3fr) minmax(115px, 0.7fr) minmax(120px, 0.8fr)
+    125px minmax(190px, 1.3fr) minmax(115px, 0.7fr) minmax(120px, 0.8fr)
     105px 125px 100px 105px 80px;
   gap: 12px;
   align-items: center;
@@ -189,6 +205,7 @@
   color: #315d7d;
   font-size: 11px;
 }
+.cuentas-todas-tabla article strong:first-child { white-space: nowrap; }
 .cuentas-todas-tabla article:hover {
   background: #f8fcff;
 }
@@ -280,35 +297,134 @@
 .cuenta-contable-detalle > header > button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  border: 0;
-  color: #0874aa;
-  background: transparent;
-  font-size: 11px;
+  gap: 8px;
+  padding: 6px 12px 6px 7px;
+  border: 1px solid #f0aaa5;
+  border-radius: 9px;
+  color: #b42318;
+  background: #fff5f4;
+  box-shadow: 0 3px 10px #b4231812;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
 }
-.cuenta-contable-detalle > header > span {
-  display: block;
-  margin-top: 10px;
-  color: #087fc0;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
+.cuenta-contable-detalle > header > button svg {
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 50%;
+  color: #fff;
+  background: #d92d20;
 }
-.cuenta-contable-detalle h2 {
-  margin: 5px 0;
-  color: #102f49;
-  font-size: 25px;
+.cuenta-contable-detalle > header > button:hover {
+  color: #912018;
+  border-color: #e76a60;
+  background: #fee4e2;
 }
-.cuenta-contable-detalle > header small {
-  color: #607e97;
+.cuenta-contable-detalle > header > button:focus-visible {
+  outline: 3px solid #fda29b;
+  outline-offset: 2px;
+}
+.cuenta-resumen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(230px, 23%);
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 10px 10px 10px 20px;
+  border: 1px solid #cfe3f1;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #f4faff, white 40%);
+  box-shadow: 0 4px 14px #15487209;
+}
+.cuenta-resumen-icono {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: #0875af;
+  background: #e0f2ff;
+  border: 1px solid #c6e6fa;
+  border-radius: 50%;
+}
+.cuenta-identidad {
+  padding: 4px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cuenta-referencia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
   font-size: 11px;
+  color: #506e85;
+}
+.cuenta-referencia strong {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #e3f3fe;
+  color: #07679d;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.cuenta-referencia span { font-size: 10.5px; color: #58748a; user-select: all; }
+.cuenta-resumen h2 {
+  margin: 7px 0;
+  color: #113855;
+  font-size: clamp(20px, 1.9vw, 26px);
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.cuenta-resumen-ubicacion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #365c78;
+  font-size: 13px;
+}
+.cuenta-resumen-ubicacion svg { color: #1486be; flex-shrink: 0; }
+.cuenta-resumen-saldo {
+  display: grid;
+  align-self: stretch;
+  align-content: center;
+  gap: 6px;
+  padding: 15px 21px;
+  border-radius: 11px;
+  background: radial-gradient(circle at 0 115%, #ffffff0d 30%, transparent 30.5%),
+    linear-gradient(115deg, #12446e, #0577ab);
+  text-align: right;
+  color: #e3f6ff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cuenta-resumen-saldo span { display: flex; gap: 7px; align-items: center; justify-content: flex-end; }
+.cuenta-resumen-saldo strong {
+  color: white;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  font-size: clamp(23px, 2.2vw, 31px);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 800px) {
+  .cuenta-resumen { grid-template-columns: auto minmax(0, 1fr); padding: 12px; gap: 10px; }
+  .cuenta-resumen-icono { width: 44px; height: 44px; }
+  .cuenta-resumen-saldo {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+  }
 }
 .cuenta-contable-cuerpo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) clamp(370px, 36%, 510px);
+  gap: 16px;
 }
+.cuenta-contable-consumos { min-width: 0; }
+.cuenta-contable-tabla { overflow-x: auto; }
 .cuenta-contable-consumos,
 .cuenta-contable-operacion {
   border: 1px solid #c9dfed;
@@ -380,24 +496,139 @@
   font-size: 12px;
 }
 .cuenta-contable-operacion {
-  padding: 11px;
+  padding: clamp(14px, 1.3vw, 22px);
+  min-width: 0;
   align-self: start;
 }
+.cuenta-contable-operacion button:not(:disabled) { cursor: pointer; }
+.consumos-pendientes { overflow-x: auto; }
+.consumos-pendientes table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.consumos-pendientes :is(th, td) { padding: 9px 5px; text-align: center; border-bottom: 1px solid #e2edf4; }
+.consumos-pendientes :is(th, td):first-child { text-align: left; padding-left: 10px; min-width: 80px; }
+.consumos-pendientes :is(th, td):nth-child(3) { text-align: right; white-space: nowrap; font-weight: 700; }
+.consumos-pendientes small { display: block; color: #52748c; margin-top: 3px; }
+.consumo-cantidad { display: inline-flex; align-items: center; border: 1px solid #bddbed; border-radius: 7px; }
+.consumos-pendientes button { border: 0; border-radius: 6px; background: #edf7ff; color: #066da5; font-size: 17px; width: 26px; height: 30px; padding: 0; }
+.consumos-pendientes button:disabled { opacity: .45; }
+.consumos-pendientes td:last-child button { color: #b42318; background: #fff3f1; }
+.consumos-pendientes button:enabled:hover { filter: brightness(.94); }
+.cuenta-contable-operacion .consumo-cantidad input { width: 6.5ch; height: 30px; padding: 0; text-align: center; font-size: 13px; border: 0; background: white; }
+.cuenta-contable-operacion section.cuenta-cobro-balance {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: linear-gradient(115deg, #103f67, #096e9f);
+  border: 0;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.cuenta-cobro-balance progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 12px 0 8px;
+  background: #ffffff3d;
+}
+.cuenta-cobro-balance progress::-webkit-progress-bar { background: transparent; }
+.cuenta-cobro-balance progress::-webkit-progress-value { background: #8ee4ff; }
+.cuenta-cobro-balance progress::-moz-progress-bar { background: #8ee4ff; }
+.cuenta-cobro-balance > div { display: flex; justify-content: space-between; flex-wrap: wrap; color: #e0f4ff; font-size: 12px; }
+.cuenta-contable-operacion .cuenta-cobro-balance .cuenta-cobro-pendiente {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cuenta-cobro-pendiente strong { margin-left: auto; font-size: 22px; }
+.cuenta-metodos { min-width: 0; margin: 0; padding: 0; border: 0; }
+.cuenta-pago-fila:has(> button),
+.cuenta-pago-fila:first-child:has(+ .cuenta-pago-fila > button) {
+  grid-template-columns: minmax(165px, 1fr) minmax(80px, 32%) 26px;
+}
+.cuenta-pago-fila {
+  display: grid;
+  grid-template-columns: minmax(165px, 1fr) minmax(80px, 32%);
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+.cuenta-pago-fila strong { font-size: 12px; color: #42627b; }
+.cuenta-pago-fila strong:last-child { text-align: right; }
+.cuenta-contable-operacion .cuenta-pago-fila input { min-width: 0; height: 39px; padding: 0 11px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cuenta-pago-fila > button { border: 0; background: #fff1f0; color: #b42318; border-radius: 6px; font-size: 19px; }
+.cuenta-metodos button:disabled { opacity: .55; }
+@media (max-width: 540px) {
+  .cuenta-metodos .cuenta-pago-fila { grid-template-columns: 1fr 26px; }
+  .cuenta-pago-fila .selector-metodo-pago { grid-column: 1 / -1; }
+  .cuenta-pago-fila:first-child { display: none; }
+}
+.cuenta-cobro-atajos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cuenta-contable-operacion .cuenta-completar {
+  display: inline-flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 6px;
+  color: #075f92;
+  background: #f6fbff;
+  border: 1px solid #c5e1f4;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.cuenta-metodos .cuenta-completar:first-child { border-style: dashed; background: white; }
+.cuenta-cobro-totales {
+  margin: 18px 0 15px;
+  padding: 14px 16px;
+  border: 1px solid #d7e6ee;
+  border-radius: 10px;
+  background: #f5faff;
+  color: #526f85;
+  font-size: 13px;
+}
+.cuenta-cobro-totales div, .cuenta-cobro-movimiento { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.cuenta-cobro-totales dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cuenta-cobro-totales div:first-child { margin-bottom: 7px; font-size: 15px; color: #163c57; font-weight: 700; }
+.cuenta-cobro-totales div:first-child dd { font-size: 24px; color: #006aa4; font-weight: 750; }
+.cuenta-contable-operacion > small[role="alert"] { color: #af3025; font-size: 13px; }
+.cuenta-cobro-movimiento { padding: 10px 0; border-top: 1px solid #e5eef5; }
+.cuenta-cobro-movimiento small { margin-left: 6px; }
+.cuenta-cobro-movimiento strong { color: #105784; }
+.cuenta-contable-operacion .cuenta-completar:hover { background: #e3f5ff; }
 .cuenta-contable-operacion nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  overflow: hidden;
-  border: 1px solid #c8dce8;
-  border-radius: 7px;
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 20px;
+  background: #edf5fb;
+  border-radius: 12px;
 }
 .cuenta-contable-operacion nav button {
-  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  border-radius: 9px;
   border: 0;
   color: #315d7d;
-  background: #eff7fa;
-  font-size: 11px;
-  font-weight: 800;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
 }
+.cuenta-contable-operacion nav button:not(.activo):hover { background: #dceefb; }
+.cuenta-contable-operacion > small:empty { display: none; }
 .cuenta-contable-operacion nav button.activo {
   color: #fff;
   background: #087fc0;
@@ -412,46 +643,97 @@
   display: grid;
   gap: 6px;
   color: #214c68;
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 13px;
+  margin-bottom: 8px;
+  font-weight: 650;
 }
 .cuenta-contable-operacion input {
-  height: 39px;
-  padding: 0 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  padding: 0 13px;
   border: 1px solid #c9dfed;
-  border-radius: 7px;
-  outline: 0;
-  font: inherit;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #163f5b;
+  background: #f8fbfe;
 }
+.cuenta-contable-operacion input:focus { outline: 3px solid #d9efff; border-color: #148ac7; background: white; }
+.buscador-consumo > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #337ead; pointer-events: none; }
+.cuenta-contable-operacion .buscador-consumo input { padding-left: 41px; }
 .cuenta-contable-operacion section {
-  margin-top: 11px;
+  margin-top: 18px;
   border: 1px solid #d7e6ee;
-  border-radius: 8px;
+  border-radius: 10px;
+  overflow: hidden;
 }
 .cuenta-contable-operacion section header {
   display: flex;
   justify-content: space-between;
-  padding: 10px;
+  align-items: center;
+  padding: 11px 14px;
+  background: #f5faff;
   border-bottom: 1px solid #d7e6ee;
-  font-size: 10px;
+  font-size: 13px;
 }
+.cuenta-contable-operacion section header small { background: #def1ff; color: #09659b; padding: 4px 9px; border-radius: 16px; font-weight: 700; }
 .cuenta-contable-operacion section p {
-  padding: 12px;
-  color: #688399;
-  font-size: 10px;
+  padding: 22px 12px;
+  margin: 0;
+  text-align: center;
+  color: #55738a;
+  font-size: 13px;
 }
 .cuenta-contable-operacion > b {
-  display: block;
-  margin: 14px 0;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0;
+  font-size: 14px;
 }
-.cuenta-contable-operacion > div {
+.cuenta-contable-operacion > b strong { font-size: 21px; color: #076799; font-variant-numeric: tabular-nums; }
+.cuenta-contable-operacion .buscador-consumo { position: relative; }
+.cuenta-contable-operacion > .cuenta-completar { margin-bottom: 12px; }
+.cuenta-contable-operacion select {
+  width: 100%;
+  border: 1px solid #c9dfed;
+  border-radius: 8px;
+  padding: 11px;
+  background: #f5faff;
+  color: #104568;
+  font: inherit;
+  margin-bottom: 8px;
+}
+.buscador-consumo ul { max-height: 280px; overflow-y: auto; }
+.buscador-consumo ul {
+  position: absolute;
+  inset: calc(100% + 4px) 0 auto;
+  z-index: 5;
+  margin: 0;
+  padding: 4px;
+  background: white;
+  border: 1px solid #c8dce8;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px #12384d24;
+}
+.buscador-consumo li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.buscador-consumo li strong { white-space: nowrap; color: #07699b; }
+.buscador-consumo li[aria-selected="true"], .buscador-consumo li:hover { background: #e6f5ff; }
+.cuenta-contable-operacion > div:not(.buscador-consumo) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 .cuenta-contable-operacion > div button {
-  height: 39px;
+  height: 44px;
   border: 0;
   border-radius: 7px;
   color: #fff;
@@ -462,7 +744,30 @@
   opacity: 0.5;
 }
 .cuenta-contable-operacion > div button:last-child {
-  background: #aa3945;
+  color: #355975;
+  background: white;
+  border: 1px solid #bdd6e8;
+}
+.cuenta-contable-operacion > div button:not(:disabled):hover { filter: brightness(.95); }
+.cuenta-contable-operacion > div.cuenta-cobro-acciones { grid-template-columns: 3fr 2fr; }
+.cuenta-contable-operacion .cuenta-cobro-acciones button:first-child {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+.cuenta-contable-operacion .cuenta-cobro-acciones button:first-child:disabled {
+  opacity: 1;
+  background: #e1edf5;
+  color: #526d82;
+}
+.cuenta-contable-operacion footer h4 span {
+  margin-left: auto;
+  border-radius: 14px;
+  padding: 3px 9px;
+  background: #e8f5ff;
+  color: #106491;
+  font-size: 12px;
 }
 .cuenta-contable-operacion footer {
   margin-top: 13px;
@@ -470,17 +775,21 @@
   border-top: 1px solid #d7e6ee;
 }
 .cuenta-contable-operacion footer h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #284f6b;
   margin: 0 0 8px;
   font-size: 13px;
 }
 .cuenta-contable-operacion footer p {
   margin: 0;
-  color: #688399;
-  font-size: 10px;
+  color: #55738a;
+  font-size: 13px;
 }
-@media (max-width: 850px) {
+@media (max-width: 1000px) {
   .cuenta-contable-cuerpo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .cuenta-contable-operacion {
     width: auto;

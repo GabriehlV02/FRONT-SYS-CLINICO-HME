@@ -48,7 +48,7 @@ export type OrdenEmergencia = {
   historial: { fecha: string; usuario: string; detalle: string }[];
 };
 export type CuentaEmergencia = {
-  pagos?: { id: string; importe: number; descuento: number; fecha: string }[];
+  pagos?: { id: string; importe: number; descuento: number; fecha: string; anticipo?: boolean; metodos?: { metodo: string; monto: number }[] }[];
   resumenCobro?: { subtotal: number; descuento: number; pagado: number; saldo: number };
   equiposPendientes?: EquipoMedicoPendiente[];
   id: string;

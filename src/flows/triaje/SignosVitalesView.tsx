@@ -1,4 +1,5 @@
 import { TarjetaSigno } from "../emergencias/FormularioSignosVitales";
+import { EntradaEstatura } from "./EntradaEstatura";
 import { useState, useEffect, useRef } from "react";
 import Icon from "../../radius/componentes/Icono";
 import { notificar } from "../../radius/componentes/Notificaciones";
@@ -483,7 +484,11 @@ export function SignosVitalesView({
                               </details>
                             )}
                           </>}>
-                              <input
+                              {id === "estatura" && unidad?.trim().toLowerCase() === "cm" ? (
+                                <EntradaEstatura id={`triaje-signo-${id}`} valor={valores[id] || ""}
+                                  descripcion={[rango && `referencia-${id}`, estado && `estado-${id}`].filter(Boolean).join(" ") || undefined}
+                                  onValor={cm => setValores(actual => ({ ...actual, [id]: cm }))} />
+                              ) : <input
                                 id={`triaje-signo-${id}`}
                                 type={texto ? "text" : "number"}
                                 step={entero ? "1" : "any"}
@@ -513,7 +518,7 @@ export function SignosVitalesView({
                                   }))
                                 }
                                 placeholder="—"
-                              />
+                              />}
                           </TarjetaSigno>
                         );
                       },

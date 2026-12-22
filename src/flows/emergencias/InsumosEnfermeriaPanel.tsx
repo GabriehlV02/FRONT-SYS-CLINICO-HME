@@ -264,7 +264,7 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
       {contexto === "internacion" && <div className="em-insumos-subvistas-fila"><nav className="em-insumos-subvistas" aria-label="Secciones del almacén de insumos">
         <button type="button" aria-current={!mostrarHistorial ? "page" : undefined} onClick={() => setSubvistaAlmacen("insumos")}><Icon name="package" size={17} /> Insumos</button>
         <button type="button" aria-current={mostrarHistorial ? "page" : undefined} onClick={() => setSubvistaAlmacen("historial")}><Icon name="fileText" size={17} /> Historial de descargos</button>
-      </nav><button type="button" className="em-insumos-actualizar" disabled={cargando} onClick={() => setVersion(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button></div>}
+      </nav>{titulo !== "Almacén de insumos" && <button type="button" className="em-insumos-actualizar" disabled={cargando} onClick={() => setVersion(v => v + 1)}><Icon name="refresh" size={16} />{cargando ? "Actualizando…" : "Reintentar"}</button>}</div>}
       {!mostrarHistorial && <>
       <div className="em-insumos-enfermeria-herramientas">
         {opciones.almacenes.length > 1 && <label className="em-insumos-filtro">Almacén

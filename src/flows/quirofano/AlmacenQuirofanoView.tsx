@@ -1,5 +1,6 @@
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { useState } from "react";
+import { InsumosEnfermeriaPanel } from "../emergencias/InsumosEnfermeriaPanel";
 import Icon from "../../radius/componentes/Icono";
 import "./AlmacenQuirofanoView.css";
 
@@ -49,6 +50,7 @@ const normalizar = (texto: string) => texto.trim().toLowerCase().normalize("NFD"
 
 export function AlmacenQuirofanoView() {
   const [quirofano, setQuirofano] = useState<Quirofano>("quirofano-1");
+  const [vista, setVista] = useState<"insumos" | "inventario">("insumos");
   const [solicitudAbierta, setSolicitudAbierta] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [solicitud, setSolicitud] = useState<ItemSolicitado[]>([]);
@@ -65,6 +67,9 @@ export function AlmacenQuirofanoView() {
   const paginas = Math.ceil(filtrados.length / porPagina);
   const inicio = (pagina - 1) * porPagina;
   function cambiarSala(sala: Quirofano) {
+    if (sala === quirofano) return;
+    setVista("insumos");
+    setMensajeSolicitud("");
     setQuirofano(sala);
     setPagina(1);
   }
@@ -132,6 +137,20 @@ export function AlmacenQuirofanoView() {
           <strong>Quirófano 2</strong>
         </button>
       </nav>
+      <nav className="recepcion-subvistas" aria-label={`Secciones de ${nombre}`}>
+        <button type="button" className={vista === "insumos" ? "activo" : ""}
+          aria-pressed={vista === "insumos"} onClick={() => setVista("insumos")}>
+          <span><Icon name="package" size={16} /></span>
+          <strong>Almacén de insumos</strong>
+        </button>
+        <button type="button" className={vista === "inventario" ? "activo" : ""}
+          aria-pressed={vista === "inventario"} onClick={() => setVista("inventario")}>
+          <strong>Inventario de sala</strong>
+        </button>
+      </nav>
+      {vista === "insumos" ? (
+        <InsumosEnfermeriaPanel key={quirofano} contexto="quirofano" titulo="Almacén de insumos" />
+      ) : (
       <section
         className="almacen-q-inventario"
         aria-labelledby="almacen-q-titulo"
@@ -190,6 +209,7 @@ export function AlmacenQuirofanoView() {
           </nav>}
         </footer>
       </section>
+      )}
       {solicitudAbierta && (
         <div
           className="almacen-q-modal-fondo"

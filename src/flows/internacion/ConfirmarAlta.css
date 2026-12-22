@@ -1,0 +1,46 @@
+.internacion-confirmar-alta {
+  width: min(460px, 94vw);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: #173d5d;
+  background: #fff;
+  box-shadow: 0 22px 70px #07274340;
+}
+.internacion-confirmar-alta::backdrop { background: #092c4680; backdrop-filter: blur(4px); }
+.internacion-confirmar-alta .alta-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 20px;
+  background: linear-gradient(110deg, #e3f4ff, #f5fbff);
+  border-bottom: 1px solid #cce6f5;
+}
+.internacion-confirmar-alta .alta-cabecera span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #087fab;
+  color: white;
+}
+.internacion-confirmar-alta h3 { margin: 0; font-size: 18px; color: #104568; }
+.internacion-confirmar-alta button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+.internacion-confirmar-alta .alta-cabecera button { margin-left: auto; padding: 7px; border: 0; background: transparent; color: #376786; }
+.internacion-confirmar-alta .alta-contenido { padding: 20px 24px; }
+.internacion-confirmar-alta #alta-paciente { display: grid; gap: 5px; overflow-wrap: anywhere; }
+.internacion-confirmar-alta #alta-paciente strong { font-size: 18px; }
+.internacion-confirmar-alta #alta-paciente span { font-size: 13px; color: #476987; }
+.internacion-confirmar-alta p { margin: 15px 0 0; font-size: 14px; line-height: 1.55; }
+.internacion-confirmar-alta p[role="alert"] { color: #b42318; }
+.internacion-confirmar-alta .alta-acciones { display: flex; justify-content: flex-end; gap: 10px; padding: 15px 20px; border-top: 1px solid #dceaf4; }
+.internacion-confirmar-alta .alta-acciones button { padding: 10px 16px; border-radius: 9px; font-weight: 700; font-size: 14px; color: white; background: #0877ad; border: 1px solid #0877ad; }
+.internacion-confirmar-alta .alta-acciones .alta-cancelar { color: #355d79; background: white; border-color: #bad3e4; }
+.internacion-confirmar-alta button:hover { filter: brightness(.93); }
+.internacion-confirmar-alta button:disabled { opacity: .6; cursor: wait; }
+.internacion-confirmar-alta button:focus-visible { outline: 3px solid #80caf5; outline-offset: 2px; }
+@media (max-width: 400px) {
+  .internacion-confirmar-alta .alta-acciones { display: grid; grid-template-columns: 1fr; }
+}

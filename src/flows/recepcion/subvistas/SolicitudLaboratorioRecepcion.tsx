@@ -328,7 +328,7 @@ export function SolicitudLaboratorioRecepcion({
                     Cambiar paciente
                   </button>
                 )}
-              </header>}
+              </header>
               {paciente && !cambiarPaciente ? (
                 <div className="recepcion-lab-identidad">
                   <Icon name="patient" size={22} />

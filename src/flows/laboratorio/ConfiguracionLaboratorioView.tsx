@@ -115,13 +115,6 @@ export function ConfiguracionLaboratorioView() {
       aria-label="Configuración de laboratorio"
     >
       <header className="lab-cabecera">
-        <div>
-          <h2>Tipos de laboratorio</h2>
-          <p>
-            Define los exámenes y los parámetros que se registrarán en sus
-            resultados.
-          </p>
-        </div>
         {vista === "tipos" && <button type="button" className="lab-boton principal" onClick={() => editarTipo(nuevoTipo())}><Icon name="plus" size={15} /> Crear tipo de laboratorio</button>}
       </header>
       <nav className="lab-config-nav" aria-label="Configuración de laboratorio">

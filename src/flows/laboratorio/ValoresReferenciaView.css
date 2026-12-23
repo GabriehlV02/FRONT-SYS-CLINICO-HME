@@ -10,4 +10,12 @@
 .lab-valores-referencia .lab-bandeja table { min-width: 900px; }
 .lab-valores-referencia .lab-bandeja td { white-space: normal; overflow-wrap: anywhere; max-width: 300px; }
 .lab-valores-referencia textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #bdd7e7; border-radius: 7px; color: #1f4660; font: inherit; resize: vertical; }
+.lab-referencia-modal { box-sizing: border-box; width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 1px solid #bdd7e7; border-radius: 14px; background: #fff; color: #1f4660; box-shadow: 0 24px 70px #163c5a40; overflow-y: auto; }
+.lab-referencia-modal::backdrop { background: #153d5b80; backdrop-filter: blur(3px); }
+.lab-referencia-modal .lab-referencia-modal-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid #d7e7f0; }
+.lab-referencia-modal .lab-referencia-modal-cabecera h2 { margin: 0; font-size: 17px; }
+.lab-referencia-modal .lab-referencia-modal-cabecera button { min-width: 36px; min-height: 36px; font-size: 22px; }
+.lab-referencia-modal .lab-editor { margin: 0; padding: 20px; }
 @media(max-width:600px) { .lab-valores-referencia > .lab-cabecera { align-items: stretch; flex-direction: column; } }
+
+.lab-valores-referencia .lab-editor .lab-referencia-activa { display: flex; align-items: center; gap: 8px; }

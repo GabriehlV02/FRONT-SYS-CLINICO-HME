@@ -125,24 +125,26 @@ export function AdministracionFarmaciaView({ soloAlmacen = false }: { soloAlmace
 }
 export function AlmacenFarmaciaView({ navegacion }: { navegacion?: ReactNode }) {
   const [registrando, setRegistrando] = useState(false);
+  const [itemEditando, setItemEditando] = useState<number | null>(null);
   const [revisionAlmacen, setRevisionAlmacen] = useState(0);
 
   return <div className="farmacia-admin-vista">
-    <Almacen revision={revisionAlmacen} onRegistrar={() => setRegistrando(true)} navegacion={navegacion} />
-    {registrando && <ModalRegistroItem onCerrar={() => setRegistrando(false)} onRegistrado={() => {
+    <Almacen onEditar={setItemEditando} revision={revisionAlmacen} onRegistrar={() => setRegistrando(true)} navegacion={navegacion} />
+    {(registrando || itemEditando !== null) && <ModalRegistroItem itemId={itemEditando ?? undefined} onCerrar={() => { setRegistrando(false); setItemEditando(null); }} onRegistrado={() => {
       setRegistrando(false);
+      setItemEditando(null);
       setRevisionAlmacen(n => n + 1);
-      notificar("exito", "Ítem registrado", "Se registró el ítem y se actualizaron las existencias.");
+      notificar("exito", itemEditando !== null ? "Ítem actualizado" : "Ítem registrado", "Se guardaron los datos del producto.");
     }} />}
   </div>;
 }
-function ModalRegistroItem({ onCerrar, onRegistrado }: { onCerrar: () => void; onRegistrado: () => void }) {
+function ModalRegistroItem({ itemId, onCerrar, onRegistrado }: { itemId?: number; onCerrar: () => void; onRegistrado: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const [ocupado, setOcupado] = useState(false);
   useEffect(() => { modal.current?.showModal(); requestAnimationFrame(() => { modal.current?.querySelector<HTMLButtonElement>(".farmacia-registro-modal-cabecera button")?.focus({ preventScroll: true }); const cuerpo = modal.current?.querySelector(".registro-medicamentos"); if (cuerpo) cuerpo.scrollTop = 0; }); }, []);
-  return createPortal(<dialog ref={modal} className="farmacia-registro-modal" aria-label="Registrar ítem" onCancel={e => { e.preventDefault(); if (!ocupado) onCerrar(); }}>
-    <header className="farmacia-registro-modal-cabecera"><h2>Registrar ítem</h2><button type="button" aria-label="Cerrar registro" disabled={ocupado} onClick={onCerrar}><Icon name="close" size={20} /></button></header>
-    <RegistroMedicamentos onOcupado={setOcupado} onRegistrado={onRegistrado} />
+  return createPortal(<dialog ref={modal} className="farmacia-registro-modal" aria-label={itemId ? "Editar ítem" : "Registrar ítem"} onCancel={e => { e.preventDefault(); if (!ocupado) onCerrar(); }}>
+    <header className="farmacia-registro-modal-cabecera"><h2>{itemId ? "Editar ítem" : "Registrar ítem"}</h2><button type="button" aria-label="Cerrar registro" disabled={ocupado} onClick={onCerrar}><Icon name="close" size={20} /></button></header>
+    <RegistroMedicamentos itemId={itemId} onOcupado={setOcupado} onRegistrado={onRegistrado} />
   </dialog>, document.body);
 }
 function DetalleItemFarmacia({ item, onCerrar }: { item: ExistenciaFarmacia; onCerrar: () => void }) {
@@ -347,7 +349,7 @@ function ItemsVenta() {
     </section>
   );
 }
-function Almacen({ onRegistrar, revision, navegacion }: { onRegistrar: () => void; revision: number; navegacion?: ReactNode }) {
+function Almacen({ onEditar, onRegistrar, revision, navegacion }: { onEditar: (id: number) => void; onRegistrar: () => void; revision: number; navegacion?: ReactNode }) {
   const [itemDetalle, setItemDetalle] = useState<ExistenciaFarmacia | null>(null);
   const [sucursales, setSucursales] = useState<SucursalFarmacia[]>([]);
   const [sucursalId, setSucursalId] = useState("");
@@ -524,7 +526,12 @@ function Almacen({ onRegistrar, revision, navegacion }: { onRegistrar: () => voi
             ))}
           </select>
         </label>
-        <details className="farmacia-almacenes-combo" onKeyDown={evento => { if (evento.key === "Escape") { evento.currentTarget.open = false; evento.currentTarget.querySelector("summary")?.focus(); } }} onBlur={evento => { if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) evento.currentTarget.open = false; }}>
+        <details className="farmacia-almacenes-combo" onKeyDown={evento => { if (evento.key === "Escape") { evento.currentTarget.open = false; evento.currentTarget.querySelector("summary")?.focus(); } }} onBlur={evento => {
+          const selector = evento.currentTarget;
+          requestAnimationFrame(() => {
+            if (!selector.contains(document.activeElement)) selector.open = false;
+          });
+        }}>
           <summary aria-label="Seleccionar almacenes"><span>{cargandoAlmacenes ? "Cargando almacenes…" : almacenesSeleccionados.length === 1 ? almacenes.find(a => almacenesSeleccionados.includes(String(a.id)))?.nombre || "1 almacén seleccionado" : almacenesSeleccionados.length ? `${almacenesSeleccionados.length} almacenes seleccionados` : "Seleccionar almacenes"}</span><Icon name="chevronDown" size={16} /></summary>
         <fieldset className="farmacia-admin-almacenes">
           <legend>
@@ -654,7 +661,7 @@ function Almacen({ onRegistrar, revision, navegacion }: { onRegistrar: () => voi
                       {item.disponible > 0 ? "Disponible" : "Agotado"}
                     </span>
                   </td>
-                  <td><button type="button" className="farmacia-ver-item" onClick={() => setItemDetalle(item)}><Icon name="eye" size={16} /> Ver ítem</button></td>
+                  <td><button type="button" className="farmacia-ver-item" onClick={() => onEditar(item.id)} aria-label={"Editar " + item.nombre}><Icon name="edit" size={16} /> Editar</button> <button type="button" className="farmacia-ver-item" onClick={() => setItemDetalle(item)}><Icon name="eye" size={16} /> Ver ítem</button></td>
                 </tr>
               ))
             ) : (

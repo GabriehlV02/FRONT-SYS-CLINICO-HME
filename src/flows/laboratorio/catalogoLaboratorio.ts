@@ -22,6 +22,7 @@ export type ParametroLaboratorio = {
 };
 export type TipoLaboratorio = {
   id: string;
+  inventarioId?: string;
   codigo: string;
   nombre: string;
   categoriaId: string;
@@ -417,12 +418,6 @@ export function guardarTipoLaboratorio(tipo: TipoLaboratorio) {
   };
   if (!limpio.nombre || !limpio.codigo)
     throw new Error("Completa el código y el nombre del tipo de laboratorio.");
-  if (
-    !catalogo.categorias.some(
-      (c) => c.id === limpio.categoriaId && (c.activa || !limpio.activo),
-    )
-  )
-    throw new Error("Selecciona una categoría activa para este laboratorio.");
   if (!limpio.parametros.length || limpio.parametros.some((p) => !p.nombre))
     throw new Error("Agrega al menos un parámetro y completa su nombre.");
   for (const p of limpio.parametros)
@@ -522,9 +517,5 @@ export function guardarCategoriaLaboratorio(categoria: CategoriaLaboratorio) {
 }
 
 export function tiposLaboratorioActivos(catalogo = leerCatalogoLaboratorio()) {
-  return catalogo.tipos.filter(
-    (t) =>
-      t.activo &&
-      catalogo.categorias.some((c) => c.id === t.categoriaId && c.activa),
-  );
+  return catalogo.tipos.filter((t) => t.activo);
 }

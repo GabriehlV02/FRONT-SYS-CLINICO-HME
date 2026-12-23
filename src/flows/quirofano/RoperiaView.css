@@ -4,26 +4,12 @@
   border-radius: 12px;
   background: #fff;
 }
-.roperia-vista > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 19px 21px;
-  border-bottom: 1px solid #dcebf3;
-  background: linear-gradient(110deg, #fff, #f1faff);
-}
 .roperia-vista p {
   margin: 0 0 5px;
   color: #087fbe;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.1em;
-}
-.roperia-vista h2 {
-  margin: 0;
-  color: #09466e;
-  font-size: 19px;
 }
 .roperia-vista small {
   display: block;
@@ -92,10 +78,6 @@
   .roperia-resumen {
     grid-template-columns: 1fr;
   }
-  .roperia-vista > header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 }
 
 .roperia-lista { padding: 18px 20px 24px; }
@@ -103,7 +85,9 @@
 .roperia-busqueda input { width: 100%; min-height: 44px; border: 0; outline: 0; color: #173d60; background: transparent; font: inherit; }
 .roperia-busqueda:focus-within { outline: 2px solid #087fbe; outline-offset: 2px; }
 .roperia-lista-herramientas { display: flex; align-items: center; gap: 14px; }
-.roperia-lista-herramientas > span { flex: 0 0 auto; color: #66839d; font-size: 12px; font-weight: 700; }
+.roperia-lista-herramientas > button { flex: none; }
+.roperia-lista-herramientas .roperia-busqueda { box-sizing: border-box; min-width: 0; }
+@media (max-width: 600px) { .roperia-lista-herramientas { flex-direction: column; align-items: flex-start; } }
 .roperia-tabla-scroll { margin-top: 16px; overflow-x: auto; border: 1px solid #cce3f1; border-radius: 10px; background: #fff; box-shadow: 0 5px 18px rgb(20 72 110 / 5%); }
 .roperia-tabla-scroll table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
 .roperia-tabla-scroll th { position: sticky; top: 0; padding: 13px; color: #58778f; background: #f3f8fc; font-size: 10px; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; }

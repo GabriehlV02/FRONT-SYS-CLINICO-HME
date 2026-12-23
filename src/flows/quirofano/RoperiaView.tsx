@@ -61,8 +61,11 @@ export function RoperiaView() {
   };
   const visibles = articulos.filter((item) => `${item.nombre} ${item.material} ${item.color} ${item.tamano}`.toLocaleLowerCase().includes(busqueda.toLocaleLowerCase()));
   return <section className="roperia-vista">
-    <header><div><p>ESTERILIZACIÓN · ROPERÍA</p><h2>Inventario de ropería quirúrgica</h2><small>Registra prendas e insumos textiles utilizados en procedimientos.</small></div><button type="button" onClick={() => { setForm(nuevoArticulo()); setError(""); }}><Icon name="plus" size={16} /> Registrar artículo</button></header>
-    <div className="roperia-lista"><label className="roperia-busqueda"><Icon name="search" size={17} /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por nombre, material, tamaño o color" aria-label="Buscar en ropería" /></label>
+    <div className="roperia-lista">
+      <div className="roperia-lista-herramientas">
+        <label className="roperia-busqueda"><Icon name="search" size={17} /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por nombre, material, tamaño o color" aria-label="Buscar en ropería" /></label>
+        <button type="button" onClick={() => { setForm(nuevoArticulo()); setError(""); }}><Icon name="plus" size={16} /> Registrar artículo</button>
+      </div>
       {visibles.length ? <div className="roperia-tabla-scroll"><table><thead><tr><th>Imagen</th><th>Nombre</th><th>Material</th><th>Tamaño</th><th>Color</th><th>Descripción</th><th>Acciones</th></tr></thead><tbody>{visibles.map((item) => <tr key={item.id}><td>{item.imagen ? <img className="roperia-miniatura" src={item.imagen} alt={`Imagen de ${item.nombre}`} /> : <span className="roperia-sin-imagen"><Icon name="image" size={20} /></span>}</td><td><strong>{item.nombre}</strong></td><td>{item.material || "—"}</td><td>{item.tamano || "—"}</td><td>{item.color || "—"}</td><td>{item.descripcion || "—"}</td><td><button type="button" onClick={() => { setForm({ ...item }); setError(""); }}>Ver / editar</button></td></tr>)}</tbody></table></div> : <div className="roperia-vacio"><strong>{articulos.length ? "No se encontraron artículos" : "Aún no hay artículos registrados"}</strong><span>{articulos.length ? "Prueba con otra búsqueda." : "Agrega una prenda o insumo textil para comenzar."}</span></div>}
     </div>
     <dialog ref={dialogo} className="roperia-dialogo" onClose={() => { setForm(null); setCamara(false); setErrorCamara(""); }}>

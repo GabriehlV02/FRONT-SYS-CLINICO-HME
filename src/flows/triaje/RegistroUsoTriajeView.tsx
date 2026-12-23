@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import type { DocumentoHistoriaArchivado } from "../consultorio/documentosHistoriaPaciente";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../radius/componentes/Icono";
 import {
   suscribirEpisodios,
@@ -203,7 +204,47 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
     }
   };
 
+  const solicitudDetalle = useRef(0);
+  const [errorImpresion, setErrorImpresion] = useState("");
+
+  const imprimirHistoria = async () => {
+    if (!seleccionado?.puedeVerDetalle || cargandoDetalle || errorDetalle) return;
+    const { id: citaId, pacienteId } = seleccionado.paciente;
+    const ventana = window.open("", "_blank");
+    if (!ventana) {
+      setErrorImpresion("Permite abrir ventanas para ver e imprimir la historia clínica.");
+      return;
+    }
+    ventana.opener = null;
+    ventana.document.title = "Historia clínica de consulta externa";
+    ventana.document.body.textContent = "Buscando la hoja de consulta ambulatoria…";
+    setErrorImpresion("");
+    const solicitud = solicitudDetalle.current;
+    try {
+      if (!pacienteId) throw new Error("La atención no tiene un paciente vinculado.");
+      const lista = await apiFetch("/api/v1/pacientes/" + encodeURIComponent(pacienteId) + "/documentos-clinicos");
+      if (!lista.ok) throw new Error("No se pudieron consultar los documentos de esta atención.");
+      const { data } = await lista.json() as { data: DocumentoHistoriaArchivado[] };
+      const hoja = data.filter(d => String(d.paciente_id) === String(pacienteId)
+        && String(d.referencia_id) === String(citaId) && d.tipo === "hoja_consulta_ambulatoria")
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+      if (!hoja) throw new Error("Esta atención no tiene una historia clínica ambulatoria archivada.");
+      const archivo = await apiFetch("/api/v1/documentos-clinicos/" + encodeURIComponent(hoja.id) + "/archivo");
+      if (!archivo.ok) throw new Error("No se pudo abrir el PDF de la historia clínica.");
+      const pdf = await archivo.blob();
+      if (await pdf.slice(0, 5).text() !== "%PDF-") throw new Error("El archivo recibido no es un PDF válido.");
+      if (ventana.closed) return;
+      const url = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+      ventana.location.replace(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 600000);
+    } catch (error) {
+      ventana.close();
+      if (solicitud === solicitudDetalle.current) setErrorImpresion(error instanceof Error ? error.message : "No se pudo abrir la historia clínica.");
+    }
+  };
   const verDetalle = async (episodio: RegistroAtencion) => {
+    const solicitud = ++solicitudDetalle.current;
+    setErrorImpresion("");
     setSeleccionado(episodio);
     setErrorDetalle("");
     setCargandoDetalle(episodio.puedeVerDetalle);
@@ -221,9 +262,9 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
         resultados: contenido.documentos?.resultados || [], reconsultas: contenido.documentos?.reconsultas || [],
       } : actual);
     } catch (causa) {
-      setErrorDetalle(causa instanceof Error ? causa.message : "No se pudo abrir el detalle clínico.");
+      if (solicitud === solicitudDetalle.current) setErrorDetalle(causa instanceof Error ? causa.message : "No se pudo abrir el detalle clínico.");
     } finally {
-      setCargandoDetalle(false);
+      if (solicitud === solicitudDetalle.current) setCargandoDetalle(false);
     }
   };
 
@@ -512,7 +553,7 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
           onMouseDown={() => setSeleccionado(null)}
         >
           <section
-            className="registro-atencion-modal"
+            className="registro-atencion-modal ficha-consulta"
             role="dialog"
             aria-modal="true"
             aria-labelledby="registro-atencion-detalle"
@@ -582,7 +623,17 @@ export function RegistroUsoTriajeView({ medicoForzado }: { medicoForzado?: strin
             {cargandoDetalle && <p role="status">Cargando detalle clínico…</p>}
             {errorDetalle && <p role="alert">{errorDetalle}</p>}
             {!seleccionado.puedeVerDetalle && <p>El detalle clínico está reservado al médico asignado y a los administradores.</p>}
+            {errorImpresion && <p role="alert">{errorImpresion}</p>}
             <footer>
+              {seleccionado.puedeVerDetalle && (
+                <button
+                  type="button"
+                  disabled={cargandoDetalle || Boolean(errorDetalle)}
+                  onClick={imprimirHistoria}
+                >
+                  <Icon name="print" size={17} /> Imprimir historia clínica
+                </button>
+              )}
               <button type="button" onClick={() => setSeleccionado(null)}>
                 Cerrar
               </button>

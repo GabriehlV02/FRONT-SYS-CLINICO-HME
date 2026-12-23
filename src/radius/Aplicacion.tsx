@@ -2142,7 +2142,7 @@ export default function Aplicacion() {
                     <span>
                       <Icon name="audit" size={17} />
                     </span>
-                    <strong>Registro de atención</strong>
+                    <strong>Historial de atención</strong>
                   </button>
 
                   <button type="button" aria-current={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-consumo" || subvistaTriajeAmbulatorio === "almacen-stock" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "page" : undefined} className={subvistaTriajeAmbulatorio === "almacen" || subvistaTriajeAmbulatorio === "almacen-consumo" || subvistaTriajeAmbulatorio === "almacen-stock" || subvistaTriajeAmbulatorio === "almacen-uso-items" ? "activo" : ""} onClick={() => setSubvistaTriajeAmbulatorio("almacen")}><span><Icon name="package" size={17} /></span><strong>Almacén de insumos</strong></button>
@@ -2161,7 +2161,7 @@ export default function Aplicacion() {
                   <div className="triaje-almacen-acciones" ref={setAccionesAlmacenTriaje} hidden={subvistaTriajeAmbulatorio === "almacen-stock"} />
                   </div>
                   {subvistaTriajeAmbulatorio === "almacen" && <InsumosEnfermeriaPanel titulo="Almacén de insumos" contexto="triaje-ambulatorio" ocultarTitulo accionesEn={accionesAlmacenTriaje} />}
-                  {subvistaTriajeAmbulatorio === "almacen-stock" && <InsumosEnfermeriaPanel titulo="Control de stock" contexto="triaje-ambulatorio" controlStock accionesEn={accionesAlmacenTriaje} />}
+                  {subvistaTriajeAmbulatorio === "almacen-stock" && <InsumosEnfermeriaPanel titulo="Control de stock" contexto="triaje-ambulatorio" ocultarTitulo controlStock accionesEn={accionesAlmacenTriaje} />}
                   {subvistaTriajeAmbulatorio === "almacen-consumo" && <HistorialDescargosAmbulatorio key="consumo" soloConsumo />}
                   {subvistaTriajeAmbulatorio === "almacen-uso-items" && <HistorialDescargosAmbulatorio />}
                 </>}

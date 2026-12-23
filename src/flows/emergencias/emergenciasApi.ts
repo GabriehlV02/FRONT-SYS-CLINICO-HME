@@ -1,4 +1,5 @@
 import { apiFetch } from "../../radius/api";
+import type { EstaturaRegistrada } from "../triaje/estaturaCm";
 
 export type ItemEmergencia = {
   fechaVencimiento?: string | null;
@@ -48,6 +49,7 @@ export type OrdenEmergencia = {
   historial: { fecha: string; usuario: string; detalle: string }[];
 };
 export type CuentaEmergencia = {
+  estaturaReutilizable?: EstaturaRegistrada | null;
   pagos?: { id: string; importe: number; descuento: number; fecha: string; anticipo?: boolean; metodos?: { metodo: string; monto: number }[] }[];
   resumenCobro?: { subtotal: number; descuento: number; pagado: number; saldo: number };
   equiposPendientes?: EquipoMedicoPendiente[];

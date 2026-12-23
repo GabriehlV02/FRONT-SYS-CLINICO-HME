@@ -1,4 +1,5 @@
 import { TarjetaSigno } from "./FormularioSignosVitales";
+import { esCampoEstatura } from "../triaje/estaturaCm";
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { EpicrisisEmergenciaModal } from './EpicrisisEmergenciaModal';
@@ -1013,17 +1014,17 @@ function AtencionPaciente({
   );
   const vitales = useMemo(
     () =>
-      camposEmergencia.map(
+      camposEmergencia.filter(campo => !cuenta.estaturaReutilizable || !esCampoEstatura(campo)).map(
         ({ id, etiqueta, unidad }) => [id, etiqueta, unidad] as const,
       ),
-    [camposEmergencia],
+    [camposEmergencia, Boolean(cuenta.estaturaReutilizable)],
   );
   const vitalesGraficables = useMemo(
     () =>
       camposEmergencia
-        .filter((campo) => campo.tipo !== "Texto")
+        .filter((campo) => campo.tipo !== "Texto" && (!cuenta.estaturaReutilizable || !esCampoEstatura(campo)))
         .map((campo) => [campo.id, campo.etiqueta, campo.unidad] as const),
-    [camposEmergencia],
+    [camposEmergencia, Boolean(cuenta.estaturaReutilizable)],
   );
   const [cierre, setCierre] = useState<BorradorAtencionPaciente["cierre"]>(() => borradorInicial.cierre || null);
   const [orden, setOrden] = useState<BorradorOrden | null>(() => borradorInicial.orden || null),
@@ -1060,7 +1061,7 @@ function AtencionPaciente({
     [error, setError] = useState(""),
     [mensaje, setMensaje] = useState("");
   const [historiaClinicaAbierta, setHistoriaClinicaAbierta] = useState(false);
-  const [subvistaClinica, setSubvistaClinica] = useState<"atencion" | "evolucion" | "resultados" | "historia" | "epicrisis">("atencion");
+  const [subvistaClinica, setSubvistaClinica] = useState<"atencion" | "evolucion" | "resultados" | "imagenes" | "historia" | "epicrisis">("atencion");
   useEffect(() => setSubvistaClinica("atencion"), [cuenta.id]);
   useEffect(() => {
     setSignosEvolucion(vitalesGraficables.slice(0, 2).map(([id]) => id));
@@ -1168,7 +1169,7 @@ function AtencionPaciente({
   const saldoPendiente = Math.max(0, totalConsumido - montoPagado - (cuenta.resumenCobro?.descuento ?? 0));
   useEffect(() => { if (cobroAbierto) setMontoRecibido(saldoPendiente.toFixed(2)); }, [cobroAbierto, saldoPendiente]);
   const estudios = (cuenta.ordenes || []).filter((ordenActual) =>
-    ordenActual.tipo === (subvistaClinica === "evolucion" ? "imagenologia" : "laboratorio"),
+    ordenActual.tipo === (subvistaClinica === "imagenes" ? "imagenologia" : "laboratorio"),
   );
   const consultaPrescripcion = busquedaPrescripcion
     .trim()
@@ -1255,7 +1256,7 @@ function AtencionPaciente({
                       evento.preventDefault();
                       const valores = Object.fromEntries(
                         Object.entries(valoresSignos)
-                          .filter(([, valor]) => valor !== "")
+                          .filter(([id, valor]) => valor !== "" && !(cuenta.estaturaReutilizable && camposEmergencia.some(campo => campo.id === id && esCampoEstatura(campo))))
                           .map(([campo, valor]) => [campo, valor]),
                       );
                       if (!Object.keys(valores).length) {
@@ -1288,7 +1289,7 @@ function AtencionPaciente({
                       />
                     </label>
                     <div className="em-medica-vitales signos-tarjetas">
-                      {camposEmergencia.map(
+                      {camposEmergencia.filter(campo => !cuenta.estaturaReutilizable || !esCampoEstatura(campo)).map(
                         ({ id, etiqueta, unidad, tipo, rango }) => (
                         <TarjetaSigno key={id} etiqueta={etiqueta} unidad={unidad} rango={rango} edad={edadReferencia} valor={valoresSignos[id]}>
                             <input
@@ -1312,6 +1313,7 @@ function AtencionPaciente({
                         Cargando los signos configurados para Emergencias…
                       </p>
                     )}
+                    {cuenta.estaturaReutilizable && <p className="em-estatura-registrada"><strong>Estatura registrada: {cuenta.estaturaReutilizable.valor} cm</strong><span>Se reutiliza entre los 18 y 60 años.</span></p>}
                     {(catalogoSignos.error || catalogoServicios.error) && (
                       <p role="alert">
                         {catalogoSignos.error || catalogoServicios.error}
@@ -1387,6 +1389,10 @@ function AtencionPaciente({
             </div>
             <div className="em-identidad-fila em-cuenta-indicadores">
               <div>
+                <small>Número de CI</small>
+                <strong>{datosPaciente.ci || datosPaciente.documento || datosPaciente.numeroDocumento || "Sin registro"}</strong>
+              </div>
+              <div>
                 <small>Cubículo</small>
                 <strong>{nombreCubiculo(cuenta.cubiculo)}</strong>
               </div>
@@ -1437,7 +1443,8 @@ function AtencionPaciente({
           <nav className="em-subvistas-clinicas-tabs" aria-label="Secciones de atención">
             <button type="button" className={subvistaClinica === "atencion" ? "activa" : ""} aria-current={subvistaClinica === "atencion" ? "page" : undefined} onClick={() => setSubvistaClinica("atencion")}><Icon name="userCheck" size={16} /> Atención médica</button>
             <button type="button" className={subvistaClinica === "evolucion" ? "activa" : ""} aria-current={subvistaClinica === "evolucion" ? "page" : undefined} onClick={() => setSubvistaClinica("evolucion")}><Icon name="heartbeat" size={16} /> Evolución</button>
-            <button type="button" className={subvistaClinica === "resultados" ? "activa" : ""} aria-current={subvistaClinica === "resultados" ? "page" : undefined} onClick={() => setSubvistaClinica("resultados")}><Icon name="lab" size={16} /> Resultados</button>
+            <button type="button" className={subvistaClinica === "resultados" ? "activa" : ""} aria-current={subvistaClinica === "resultados" ? "page" : undefined} onClick={() => setSubvistaClinica("resultados")}><Icon name="lab" size={16} /> Resultados laboratorios</button>
+            <button type="button" className={subvistaClinica === "imagenes" ? "activa" : ""} aria-current={subvistaClinica === "imagenes" ? "page" : undefined} onClick={() => setSubvistaClinica("imagenes")}><Icon name="image" size={16} /> Imágenes</button>
             <button type="button" className={subvistaClinica === "historia" ? "activa" : ""} aria-current={subvistaClinica === "historia" ? "page" : undefined} onClick={() => setSubvistaClinica("historia")}><Icon name="fileText" size={16} /> Historia clínica</button>
             <button type="button" className={subvistaClinica === "epicrisis" ? "activa" : ""} aria-current={subvistaClinica === "epicrisis" ? "page" : undefined} onClick={() => setSubvistaClinica("epicrisis")}><Icon name="clipboardMedical" size={16} /> Epicrisis</button>
           </nav>
@@ -2386,7 +2393,7 @@ function AtencionPaciente({
             </dialog>
             <div className="signos-tarjetas em-ultimo-signo">
               {camposEmergencia.map(campo => (
-                <TarjetaSigno key={campo.id} {...campo} edad={edadReferencia} valor={String(ultimoSigno?.valores[campo.id] ?? "")} />
+                <TarjetaSigno key={campo.id} {...campo} edad={edadReferencia} valor={String(esCampoEstatura(campo) && cuenta.estaturaReutilizable ? cuenta.estaturaReutilizable.valor : ultimoSigno?.valores[campo.id] ?? "")} detalle={esCampoEstatura(campo) && cuenta.estaturaReutilizable ? "Referencia de 18 a 60 años" : undefined} />
               ))}
             </div>
             <div className="em-signos-acciones">
@@ -2435,10 +2442,10 @@ function AtencionPaciente({
             )}
           </div>
         </details>
-        <details className="em-panel em-resultados-estudios em-resultados-desplegable em-subvista-panel" key={subvistaClinica} hidden={subvistaClinica !== "atencion" && subvistaClinica !== "evolucion"} open>
+        <details className="em-panel em-resultados-estudios em-resultados-desplegable em-subvista-panel" key={subvistaClinica} hidden={subvistaClinica !== "resultados" && subvistaClinica !== "imagenes"} open>
           <summary className="em-panel-titulo">
             <div>
-              <h3>Resultados de {subvistaClinica === "evolucion" ? "imagenología" : "laboratorio"}</h3>
+              <h3>Resultados de {subvistaClinica === "imagenes" ? "imagenología" : "laboratorio"}</h3>
               <small>Estudios solicitados para este paciente</small>
             </div>
             <span>{estudios.length}</span>
@@ -2472,7 +2479,7 @@ function AtencionPaciente({
             </ul>
           ) : (
             <p className="em-vacio">
-              Aún no hay solicitudes de {subvistaClinica === "evolucion" ? "imagenología" : "laboratorio"} para este paciente.
+              Aún no hay solicitudes de {subvistaClinica === "imagenes" ? "imagenología" : "laboratorio"} para este paciente.
             </p>
           )}
         </details>

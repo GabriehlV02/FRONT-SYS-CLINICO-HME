@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { EntradaEstatura } from "../triaje/EntradaEstatura";
+import { esCampoEstatura, type EstaturaRegistrada } from "../triaje/estaturaCm";
 import { compararReferencia } from "../triaje/camposSignosVitales";
 import type { RangoReferencia } from "../triaje/rangosReferencia";
 import type { FormEventHandler, ReactNode } from "react";
@@ -20,9 +21,10 @@ function estiloMedicion(etiqueta: string): { icono: IconName; tono: string } {
 
 export function FormularioSignosVitales({
   campos, fechaHora, valores, observacion, onFechaHora, onValor, onObservacion,
-  onSubmit, deshabilitado, estadoCampos, error, edad,
+  onSubmit, deshabilitado, estadoCampos, error, edad, estaturaRegistrada,
 }: {
   edad?: number | null;
+  estaturaRegistrada?: EstaturaRegistrada | null;
   campos: readonly CampoSigno[];
   fechaHora: FechaHora;
   valores: Record<string, string>;
@@ -53,7 +55,7 @@ export function FormularioSignosVitales({
         </label>
       </div>
       <div className="em-form-grid em-signos signos-tarjetas">
-        {campos.map(campo => (
+        {campos.filter(campo => !estaturaRegistrada || !esCampoEstatura(campo)).map(campo => (
           <TarjetaSigno key={campo.id} {...campo} edad={edad} valor={valores[campo.id]}>
             {campo.id === "estatura" && campo.unidad?.trim().toLowerCase() === "cm" ? (
               <EntradaEstatura valor={valores[campo.id] ?? ""} onValor={cm => onValor(campo.id, cm)} />
@@ -64,6 +66,7 @@ export function FormularioSignosVitales({
           </TarjetaSigno>
         ))}
       </div>
+      {estaturaRegistrada && <p className="em-estatura-registrada"><strong>Estatura registrada: {estaturaRegistrada.valor} {estaturaRegistrada.unidad}</strong><span>Se reutiliza entre los 18 y 60 años. Medida el {new Date(estaturaRegistrada.fecha).toLocaleDateString("es-BO", { timeZone: "America/La_Paz" })}.</span></p>}
       <label className="signos-registro-observacion">
         Observación o motivo de medición no disponible
         <textarea value={observacion} maxLength={1000} placeholder="Añade una observación sobre la medición…" onChange={(e) => onObservacion(e.target.value)} />

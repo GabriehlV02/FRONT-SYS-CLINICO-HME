@@ -1,3 +1,10 @@
+export type EstaturaRegistrada = { id: string; valor: string; unidad: string; fecha: string };
+
+export function esCampoEstatura(campo: { id: string; etiqueta: string }): boolean {
+  const normalizar = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  return [campo.id, campo.etiqueta].some(texto => ["estatura", "altura", "talla"].includes(normalizar(texto)));
+}
+
 // Se conserva el texto mientras se escribe. Solo el valor en cm llega al registro.
 export function estaturaCm(entrada: string): string {
   const texto = entrada.trim().replace(",", ".");

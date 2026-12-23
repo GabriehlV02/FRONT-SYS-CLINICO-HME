@@ -1,5 +1,6 @@
 import { edadPaciente as edadParaReferencia } from "../../radius/vistas/pacientes/pacientesApi";
 import { compararReferencia } from "../triaje/camposSignosVitales";
+import { esCampoEstatura, type EstaturaRegistrada } from "../triaje/estaturaCm";
 import "./FormularioSignosVitales.css";
 import "./TriajeEmergenciasView.css";
 import { useState } from "react";
@@ -15,7 +16,8 @@ type Medicion = {
   observacion?: string;
 };
 
-export function TablaEvolucionSignos({ campos, mediciones, nacimiento }: {
+export function TablaEvolucionSignos({ campos, mediciones, nacimiento, estaturaRegistrada }: {
+  estaturaRegistrada?: EstaturaRegistrada | null;
   nacimiento?: string;
   campos: readonly CampoSigno[];
   mediciones: readonly Medicion[];
@@ -27,6 +29,7 @@ export function TablaEvolucionSignos({ campos, mediciones, nacimiento }: {
         <h4>Evolución por hora</h4>
         <span>{mediciones.length} {mediciones.length === 1 ? "medición registrada" : "mediciones registradas"}</span>
       </header>
+      {estaturaRegistrada && <p className="em-estatura-registrada"><strong>Estatura: {estaturaRegistrada.valor} {estaturaRegistrada.unidad}</strong><span>Medición de referencia de 18 a 60 años · {new Date(estaturaRegistrada.fecha).toLocaleDateString("es-BO", { timeZone: "America/La_Paz" })}</span></p>}
       {mediciones.length > 0 && campos.length > 0 ? (
         <div className="em-signos-tabla-contenedor" role="region" aria-label="Mediciones por hora" tabIndex={0}>
           <table className="em-signos-tabla em-signos-evolucion-matriz">
@@ -45,7 +48,7 @@ export function TablaEvolucionSignos({ campos, mediciones, nacimiento }: {
               </tr>
             </thead>
             <tbody>
-              {campos.map((campo) => (
+              {campos.filter(campo => !estaturaRegistrada || !esCampoEstatura(campo)).map((campo) => (
                 <tr key={campo.id}>
                   <th scope="row">
                     <button type="button" className="signo-vital-grafica-trigger" aria-haspopup="dialog" aria-label={`Ver gráfica de ${campo.etiqueta}`} onClick={() => setSignoSeleccionado(campo)}>

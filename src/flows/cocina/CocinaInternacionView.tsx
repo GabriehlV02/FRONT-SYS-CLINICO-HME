@@ -595,41 +595,43 @@ function PacientesInternados() {
       .includes(buscar.toLocaleLowerCase("es")),
   );
   return (
-    <div className="cocina-internacion-panel">
-      <div className="cocina-internacion-filtros">
-        <input
+    <div className="cocina-internacion-panel nutri-pacientes-panel">
+      <div className="nutri-pacientes-barra">
+        <div className="nutri-pacientes-titulo"><span className="nutri-pacientes-icono" aria-hidden="true"><Icon name="utensils" size={23} /></span><div><h3>Pacientes internados</h3><p>{internados.length} {internados.length === 1 ? 'paciente internado' : 'pacientes internados'} · Registro y valoración nutricional</p></div></div>
+        <label className="nutri-pacientes-buscar"><Icon name="search" size={18} /><input
           aria-label="Buscar paciente internado"
           value={buscar}
           onChange={(e) => setBuscar(e.target.value)}
           placeholder="Buscar paciente, CI o cama"
-        />
+        />{buscar && <button type="button" aria-label="Limpiar búsqueda de pacientes" onClick={() => setBuscar('')}><Icon name="close" size={15} /></button>}</label>
       </div>
+      <div className="nutri-pacientes-resumen"><span><i aria-hidden="true" />{internados.filter(p => !!p.dietaRegistrada?.nombre).length} con dieta registrada</span><span className="pendientes"><i aria-hidden="true" />{internados.filter(p => !p.dietaRegistrada?.nombre).length} sin dieta registrada</span>{buscar && <small>{visibles.length} {visibles.length === 1 ? 'resultado' : 'resultados'}</small>}</div>
       <div className="cocina-tabla-desplazable" tabIndex={0} role="region" aria-label="Tabla de cocina, desplazamiento horizontal"><table>
         <thead>
           <tr>
-            <th>Paciente</th>
-            <th>CI</th>
-            <th>Habitación / cama</th>
-            <th>Dieta indicada</th>
+            <th scope="col">Paciente</th>
+            <th scope="col">CI</th>
+            <th scope="col">Habitación / cama</th>
+            <th scope="col">Dieta indicada</th>
             <th scope="col">Opciones</th>
           </tr>
         </thead>
         <tbody>
           {visibles.map((p) => (
             <tr key={p.id}>
-              <td>{p.paciente}</td>
-              <td>{p.ci}</td>
-              <td>{[p.sala, p.cama].filter(Boolean).join(" / ")}</td>
-              <td>{p.dietaRegistrada?.nombre || "Sin indicación nutricional registrada"}</td>
+              <th scope="row"><div className="nutri-paciente-nombre"><span aria-hidden="true"><Icon name="patient" size={20} /></span><strong>{p.paciente}</strong></div></th>
+              <td className="nutri-paciente-ci">{p.ci || 'Sin registro'}</td>
+              <td><span className="nutri-paciente-cama"><Icon name="building" size={15} />{[p.sala, p.cama].filter(Boolean).join(" / ") || 'Sin asignar'}</span></td>
+              <td>{p.dietaRegistrada?.nombre ? <span className="nutri-paciente-dieta registrada"><Icon name="utensils" size={14} />{p.dietaRegistrada.nombre}</span> : <span className="nutri-paciente-dieta pendiente"><i aria-hidden="true" />Sin dieta registrada</span>}</td>
               <td>
                 <div className="nutricion-opciones">
-                  <button type="button" className="nutri-registrar" onClick={() => seleccionarRegistro(p)}>
+                  <button type="button" className="nutri-registrar" aria-label={`Registrar dieta de ${p.paciente}`} onClick={() => seleccionarRegistro(p)}>
                     <Icon name="utensils" size={16} /> Registrar dieta
                   </button>
-                  <button type="button" className="nutri-valorar" onClick={() => abrir(p.id, true)}>
+                  <button type="button" className="nutri-valorar" aria-label={`Registrar valoración nutricional de ${p.paciente}`} onClick={() => abrir(p.id, true)}>
                     <Icon name="audit" size={16} /> Valoración
                   </button>
-                  <button type="button" className="nutri-ver" onClick={() => abrir(p.id, false)}>
+                  <button type="button" className="nutri-ver" aria-label={`Ver valoración nutricional de ${p.paciente}`} onClick={() => abrir(p.id, false)}>
                     <Icon name="eye" size={16} /> Ver
                   </button>
                 </div>
@@ -639,7 +641,7 @@ function PacientesInternados() {
           {!visibles.length && (
             <tr>
               <td colSpan={5}>
-                No hay pacientes internados con estos criterios.
+                <div className="cocina-internacion-vacio nutri-pacientes-vacio"><Icon name={buscar ? 'search' : 'patient'} size={28} /><strong>{buscar ? 'No encontramos pacientes' : 'Sin pacientes internados'}</strong><small>{buscar ? 'Prueba con otro nombre, CI o cama.' : 'Los pacientes con internación confirmada aparecerán aquí.'}</small>{buscar && <button type="button" onClick={() => setBuscar('')}>Limpiar búsqueda</button>}</div>
               </td>
             </tr>
           )}

@@ -11,6 +11,7 @@ import DetalleHistorialEmergencias from "./DetalleHistorialEmergencias";
 import { TablaBalancePaginada } from "./TablaBalanceDiario";
 import { FormularioSignosVitales } from "./FormularioSignosVitales";
 import { TablaEvolucionSignos } from "./TablaEvolucionSignos";
+import { esCampoEstatura } from "../triaje/estaturaCm";
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { apiFetch } from "../../radius/api";
@@ -1106,7 +1107,7 @@ export function TriajeEmergenciasView({
         {
           valores: Object.fromEntries(
             Object.entries(valores)
-              .filter(([, v]) => v !== "")
+              .filter(([id, v]) => v !== "" && !(cuenta.estaturaReutilizable && camposEmergencia.some(campo => campo.id === id && esCampoEstatura(campo))))
               .map(([k, v]) => [k, v]),
           ),
           observacion,
@@ -2838,6 +2839,7 @@ export function TriajeEmergenciasView({
                       <div className="em-signos-columnas">
                         {!cuenta.fin && (
                           <FormularioSignosVitales edad={parseInt(edadPaciente(cuenta.identidad?.nacimiento), 10) || null}
+                            estaturaRegistrada={cuenta.estaturaReutilizable}
                             campos={camposEmergencia}
                             fechaHora={fechaHoraSignos}
                             valores={valores}
@@ -2859,7 +2861,7 @@ export function TriajeEmergenciasView({
                           />
                           )}
                       </div>
-                      <TablaEvolucionSignos nacimiento={cuenta.identidad?.nacimiento} campos={camposEmergencia} mediciones={cuenta.signos} />
+                      <TablaEvolucionSignos nacimiento={cuenta.identidad?.nacimiento} campos={camposEmergencia} mediciones={cuenta.signos} estaturaRegistrada={cuenta.estaturaReutilizable} />
                     </section>
                     <section className="em-panel em-balance-emergencias" aria-label="Balance hídrico">
                       <header className="em-balance-emergencias-cabecera">
@@ -2904,14 +2906,20 @@ export function TriajeEmergenciasView({
                           })}</svg></>;
                         })() : <><div className="em-balance-emergencias-leyenda"><span><i className="ingreso" /> Ingreso</span><span><i className="egreso" /> Egreso</span><small>Se actualizará con cada movimiento</small></div><svg className="em-balance-emergencias-sin-datos" viewBox="0 0 800 225" role="img" aria-label="Gráfica vacía de ingresos y egresos"><path d="M58 34H780M58 73H780M58 112H780M58 151H780" /><path className="em-balance-emergencias-cero" d="M58 112H780" /><text className="em-balance-emergencias-eje" x="50" y="38">—</text><text className="em-balance-emergencias-eje" x="50" y="77">—</text><text className="em-balance-emergencias-eje" x="50" y="116">0</text><text className="em-balance-emergencias-eje" x="50" y="155">—</text><text x="420" y="111">Registra el primer movimiento para comparar ingresos y egresos</text></svg></>}
                       </section>
-                      {balanceCompleto.length > 0 && <ol className="em-balance-emergencias-historial">
+                      {balanceCompleto.length > 0 && <section className="em-balance-historial" aria-label="Movimientos registrados del balance hídrico">
+                        <header className="em-balance-historial-cabecera"><h4>Movimientos registrados</h4><span>Más recientes primero</span></header>
+                        <ol className="em-balance-emergencias-historial">
                         {balanceCompleto.slice().reverse().map((registro) => <li key={registro.id} className={registro.tipo}>
                           <span>{registro.tipo === "ingreso" ? "Ingreso" : "Egreso"}</span>
-                          <div><strong>{registro.detalle}</strong>{registro.anotacion && <small>{registro.anotacion}</small>}</div>
-                          <b>{registro.tipo === "ingreso" ? "+" : "âˆ’"}{registro.volumen.toLocaleString("es-BO")} ml</b>
-                          <time>{new Date(`${registro.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {registro.hora}</time>
+                          <div>
+                            <strong>{registro.detalle}</strong>
+                            <time dateTime={`${registro.fecha}T${registro.hora.slice(0, 5)}:00-04:00`}>{new Date(`${registro.fecha}T12:00:00`).toLocaleDateString("es-BO")} · {registro.hora.slice(0, 5)}</time>
+                            {registro.anotacion && <small>{registro.anotacion}</small>}
+                          </div>
+                          <b aria-label={`${registro.tipo === "ingreso" ? "Ingreso" : "Egreso"} de ${registro.volumen.toLocaleString("es-BO")} mililitros`}><span>{registro.tipo === "ingreso" ? "+" : "\u2212"}{registro.volumen.toLocaleString("es-BO")}</span><small>ml</small></b>
                         </li>)}
-                      </ol>}
+                        </ol>
+                      </section>}
                       </> : <TablaBalancePaginada key={cuenta.id} registros={balanceCompleto} />}
                       </div>
                       {!cuenta.fin && <form className="em-balance-emergencias-form" onSubmit={registrarBalanceEmergencia}>

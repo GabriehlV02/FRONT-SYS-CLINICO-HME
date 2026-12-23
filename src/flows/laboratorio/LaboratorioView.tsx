@@ -19,6 +19,7 @@ import { EstadoReferenciaLaboratorio } from "./EstadoReferenciaLaboratorio";
 import { leerSesion } from "../../radius/types/sesion";
 import { ModalResultadosLaboratorio } from "./ModalResultadosLaboratorio";
 import { BandejaSolicitudesEstudios } from '../emergencias/BandejaSolicitudesEstudios';
+import './LaboratorioAmbulatorioVisual.css';
 
 const etiquetas: Record<EstadoLaboratorio, string> = {
   pendiente: "Pendiente",
@@ -100,18 +101,20 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
 
   return (
     <section
-      className="laboratorio-vista"
+      className={`laboratorio-vista lab-asistencial ${origen === 'ambulatorio' ? 'lab-ambulatorios' : ''}`}
       aria-label={`Laboratorio ${origen === "ambulatorio" ? "ambulatorio" : "de internación"}`}
     >
-      <BandejaSolicitudesEstudios area="laboratorio" />
       <header className="lab-cabecera">
-        <div>
+        <div className="lab-cabecera-identidad">
+          <span className="lab-cabecera-emblema" aria-hidden="true"><Icon name="lab" size={27} /></span><div>
           <h2>
             Laboratorio ·{" "}
             {origen === "ambulatorio" ? "Ambulatorios" : "Internados"}
           </h2>
+          <p>Solicitudes, estudios y resultados de {origen === 'ambulatorio' ? 'consulta ambulatoria' : 'internación'}.</p>
+          </div>
         </div>
-
+        <span className="lab-total-solicitudes"><Icon name="fileText" size={16} />{delOrigen.length} {delOrigen.length === 1 ? 'solicitud' : 'solicitudes'}</span>
       </header>
       <nav className="lab-resumen" aria-label="Estado de las solicitudes">
         {(
@@ -139,6 +142,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
               className={filtro === id ? "activo" : ""}
               onClick={() => setFiltro(id)}
             >
+              <i className="lab-resumen-icono" aria-hidden="true"><Icon name={id === 'pendientes' ? 'clipboardMedical' : id === 'en_proceso' ? 'lab' : id === 'completado' ? 'check' : id === 'anulado' ? 'close' : 'fileText'} size={17} /></i>
               <span>
                 {id === "todos"
                   ? "Todas las solicitudes"
@@ -152,14 +156,15 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
         })}
       </nav>
       <div className="lab-filtros">
-        <label className="lab-busqueda">
-          <Icon name="search" size={17} />
+        <label className="lab-busqueda"><span className="lab-busqueda-etiqueta">Buscar solicitud</span><span className="lab-busqueda-campo">
+          <Icon name="search" size={18} />
           <input
             aria-label="Buscar solicitudes de laboratorio"
             placeholder="Paciente, CI, médico o estudio"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
+          </span>
         </label>
         <label>
           Estado
@@ -192,6 +197,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
             onChange={(e) => setHasta(e.target.value)}
           />
         </label>
+        {(busqueda || desde || hasta || filtro !== 'pendientes') && <button type="button" className="lab-limpiar-filtros" onClick={() => { setBusqueda(''); setDesde(''); setHasta(''); setFiltro('pendientes'); }}><Icon name="close" size={15} />Limpiar filtros</button>}
       </div>
       {error && (
         <p className="lab-error" role="alert">
@@ -202,7 +208,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
       <div className="lab-tablero">
         <section className="lab-bandeja panel">
           <header>
-            <h3>Solicitudes de laboratorio</h3>
+            <h3><Icon name="clipboardMedical" size={19} />Solicitudes de laboratorio</h3>
             <span>
               {visibles.length}{" "}
               {visibles.length === 1 ? "solicitud" : "solicitudes"}
@@ -212,11 +218,11 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
             <table>
               <thead>
                 <tr>
-                  <th>Paciente</th>
-                  <th>Solicitud / médico</th>
-                  <th>Estudios</th>
-                  <th>Estado</th>
-                  <th>
+                  <th scope="col">Paciente</th>
+                  <th scope="col">Solicitud / médico</th>
+                  <th scope="col">Estudios</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">
                     <span className="lab-sr">Acción</span>
                   </th>
                 </tr>
@@ -227,10 +233,10 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
                     key={s.id}
                     className={seleccionado === s.id ? "seleccionada" : ""}
                   >
-                    <td>
+                    <td><div className="lab-paciente-identidad"><span aria-hidden="true"><Icon name="patient" size={19} /></span><div>
                       <strong>{s.paciente}</strong>
                       <small>CI {s.ci}</small>
-                    </td>
+                    </div></div></td>
                     <td>
                       <time>{fecha(s.fecha)}</time>
                       <small>{s.medico || "Sin médico registrado"}</small>
@@ -320,6 +326,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
           />
         )}
       </div>
+      <BandejaSolicitudesEstudios area="laboratorio" />
     </section>
   );
 }

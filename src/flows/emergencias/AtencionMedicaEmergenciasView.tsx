@@ -1,4 +1,5 @@
 import { TarjetaSigno } from "./FormularioSignosVitales";
+import { esCampoEstatura } from "../triaje/estaturaCm";
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 import { EpicrisisEmergenciaModal } from './EpicrisisEmergenciaModal';
@@ -1013,17 +1014,17 @@ function AtencionPaciente({
   );
   const vitales = useMemo(
     () =>
-      camposEmergencia.map(
+      camposEmergencia.filter(campo => !cuenta.estaturaReutilizable || !esCampoEstatura(campo)).map(
         ({ id, etiqueta, unidad }) => [id, etiqueta, unidad] as const,
       ),
-    [camposEmergencia],
+    [camposEmergencia, Boolean(cuenta.estaturaReutilizable)],
   );
   const vitalesGraficables = useMemo(
     () =>
       camposEmergencia
-        .filter((campo) => campo.tipo !== "Texto")
+        .filter((campo) => campo.tipo !== "Texto" && (!cuenta.estaturaReutilizable || !esCampoEstatura(campo)))
         .map((campo) => [campo.id, campo.etiqueta, campo.unidad] as const),
-    [camposEmergencia],
+    [camposEmergencia, Boolean(cuenta.estaturaReutilizable)],
   );
   const [cierre, setCierre] = useState<BorradorAtencionPaciente["cierre"]>(() => borradorInicial.cierre || null);
   const [orden, setOrden] = useState<BorradorOrden | null>(() => borradorInicial.orden || null),
@@ -1255,7 +1256,7 @@ function AtencionPaciente({
                       evento.preventDefault();
                       const valores = Object.fromEntries(
                         Object.entries(valoresSignos)
-                          .filter(([, valor]) => valor !== "")
+                          .filter(([id, valor]) => valor !== "" && !(cuenta.estaturaReutilizable && camposEmergencia.some(campo => campo.id === id && esCampoEstatura(campo))))
                           .map(([campo, valor]) => [campo, valor]),
                       );
                       if (!Object.keys(valores).length) {
@@ -1288,7 +1289,7 @@ function AtencionPaciente({
                       />
                     </label>
                     <div className="em-medica-vitales signos-tarjetas">
-                      {camposEmergencia.map(
+                      {camposEmergencia.filter(campo => !cuenta.estaturaReutilizable || !esCampoEstatura(campo)).map(
                         ({ id, etiqueta, unidad, tipo, rango }) => (
                         <TarjetaSigno key={id} etiqueta={etiqueta} unidad={unidad} rango={rango} edad={edadReferencia} valor={valoresSignos[id]}>
                             <input
@@ -1312,6 +1313,7 @@ function AtencionPaciente({
                         Cargando los signos configurados para Emergencias…
                       </p>
                     )}
+                    {cuenta.estaturaReutilizable && <p className="em-estatura-registrada"><strong>Estatura registrada: {cuenta.estaturaReutilizable.valor} cm</strong><span>Se reutiliza entre los 18 y 60 años.</span></p>}
                     {(catalogoSignos.error || catalogoServicios.error) && (
                       <p role="alert">
                         {catalogoSignos.error || catalogoServicios.error}
@@ -2391,7 +2393,7 @@ function AtencionPaciente({
             </dialog>
             <div className="signos-tarjetas em-ultimo-signo">
               {camposEmergencia.map(campo => (
-                <TarjetaSigno key={campo.id} {...campo} edad={edadReferencia} valor={String(ultimoSigno?.valores[campo.id] ?? "")} />
+                <TarjetaSigno key={campo.id} {...campo} edad={edadReferencia} valor={String(esCampoEstatura(campo) && cuenta.estaturaReutilizable ? cuenta.estaturaReutilizable.valor : ultimoSigno?.valores[campo.id] ?? "")} detalle={esCampoEstatura(campo) && cuenta.estaturaReutilizable ? "Referencia de 18 a 60 años" : undefined} />
               ))}
             </div>
             <div className="em-signos-acciones">

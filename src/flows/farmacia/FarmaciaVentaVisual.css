@@ -1,0 +1,98 @@
+#root .sistema-app .farmacia-punto-venta {
+  --fv-superficie:#fff; --fv-suave:#f2faff; --fv-linea:#cee3f0; --fv-texto:#225474; --fv-secundario:#7392a7;
+  display:grid; gap:17px; min-width:0; max-width:100%;
+  & .punto-pos-superior { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:0; }
+  & .punto-pos-superior > .subvistas-carrusel { min-width:0; flex:1 1 580px; }
+  & .punto-pos-contexto { flex:1 1 460px; margin:0; padding:12px 16px; border:1px solid var(--fv-linea); border-radius:12px; background:linear-gradient(110deg,#eaf7fd,var(--fv-superficie)); box-shadow:none; }
+  & .punto-contexto { display:flex; flex-wrap:wrap; align-items:flex-end; gap:13px; }
+  & .punto-contexto > label { display:grid; flex:1 1 170px; min-width:0; gap:5px; margin:0; color:#4b7f9c; font-size:11px; font-weight:700; }
+  & .punto-contexto > label > span { font-size:11px; }
+  & .punto-contexto select { width:100%; min-width:0; min-height:40px; padding:9px 10px; border:1px solid #beddec; border-radius:7px; background:var(--fv-superficie); color:var(--fv-texto); font-size:12px; font-weight:550; }
+  & .punto-contexto select:disabled { opacity:.6; }
+  & .farmacia-guia-venta { display:flex; align-items:center; flex-wrap:wrap; gap:11px; min-width:0; padding:13px 17px; border:1px solid #cce6f3; border-radius:11px; background:linear-gradient(110deg,#eaf7fe,var(--fv-superficie)); }
+  & .farmacia-guia-icono { display:grid; place-items:center; width:35px; height:35px; flex:none; border:1px solid #c2e1f0; border-radius:10px; color:#0e89b2; background:var(--fv-superficie); }
+  & .farmacia-guia-venta > div { display:grid; gap:3px; min-width:0; }
+  & .farmacia-guia-venta strong { color:#286485; font-size:13px; font-weight:750; }
+  & .farmacia-guia-venta > div > span { color:#6c8ea3; font-size:12px; line-height:1.5; }
+  & .farmacia-guia-pasos { display:flex; flex-wrap:wrap; gap:7px; margin-left:auto; }
+  & .farmacia-guia-pasos > span { padding:5px 8px; border:1px solid #dbe9f1; border-radius:6px; color:#859cad; background:var(--fv-superficie); font-size:10px; white-space:nowrap; }
+  & .farmacia-guia-pasos > .completo { border-color:#c9e9df; color:#31836c; background:#edf9f4; }
+  & .farmacia-guia-venta.lista { border-color:#c5e9dc; background:#f0fbf6; }
+  & .punto-pos-layout { min-width:0; align-items:start; gap:18px; }
+  & .punto-pos-layout:not(.con-historial):not(.historial-plegado) { grid-template-columns:minmax(0,1fr) minmax(325px,400px); }
+  & .punto-catalogo { min-width:0; min-height:0; padding:18px; border:1px solid var(--fv-linea); border-radius:14px; background:var(--fv-superficie); box-shadow:0 4px 15px #1e587608; }
+  & .punto-busquedas { margin:0 0 15px; gap:10px; }
+  & .punto-buscador-sugerencias > label { min-height:46px; padding-inline:14px; border:1px solid #bfdfee; border-radius:10px; color:#138abb; background:#fbfeff; }
+  & .punto-buscador-sugerencias > label:focus-within { border-color:#2d9fc4; background:#fff; box-shadow:0 0 0 3px #1898bc12; }
+  & .punto-buscador-sugerencias > label:focus-within > svg { color:#138abb; }
+  & .punto-buscador-sugerencias input { min-width:0; height:44px; font-size:13px; }
+  & .punto-buscador-carrito-resultados { border-color:#acd4e8; background:var(--fv-superficie); box-shadow:0 10px 24px #1d587c1a; }
+  & .punto-buscador-carrito-resultados button:hover, & .punto-buscador-carrito-resultados button:focus-visible { background:#edf9ff; color:#126c97; }
+  & .punto-catalogo-filtros { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px; padding:0 0 14px; border-bottom:1px solid #e5eff6; }
+  & .punto-categorias { flex:1; flex-wrap:wrap; gap:6px; }
+  & .punto-categorias > button { min-height:37px; padding:8px 11px; border:1px solid #d4e7f3; border-radius:7px; color:#57829d; background:var(--fv-superficie); font-size:12px; box-shadow:none; }
+  & .punto-categorias > button.activo { color:#fff; background:linear-gradient(110deg,#0b8aba,#10a3bd); border-color:#0794ba; box-shadow:0 3px 8px #0d8fb51c; }
+  & .punto-catalogo-filtros > .punto-actualizar-catalogo { min-height:36px; padding:8px 10px; border:1px solid #d3e6f2; border-radius:7px; color:#4786a5; background:#f5fbff; font-size:11px; }
+  & .punto-carrito-flotante { margin:0; border:1px solid #cde3ef; border-radius:10px; box-shadow:none; overflow:hidden; }
+  & .carrito-venta-tabla { width:100%; min-width:0; }
+  & .carrito-venta-tabla thead th { padding:13px 10px; font-size:10px; color:#fff; background:#246b8b; border-bottom:3px solid #55bdd6; }
+  & .carrito-venta-tabla tbody td { padding:12px 10px; font-size:12px; border-color:#e1edf5; background:var(--fv-superficie); }
+  & .carrito-producto-identidad { gap:8px; }
+  & .carrito-producto-identidad strong { color:var(--fv-texto); font-size:12px; }
+  & .carrito-producto-identidad small { font-size:10px; }
+  & .carrito-venta-tabla:has(.farmacia-carrito-vacio) thead { display:none; }
+  & .carrito-venta-tabla .carrito-venta-vacio { padding:0; background:var(--fv-superficie); }
+  & .farmacia-carrito-vacio { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; min-height:245px; padding:28px 20px; text-align:center; }
+  & .farmacia-carrito-vacio > span { display:grid; place-items:center; width:62px; height:62px; border:1px solid #cce7f4; border-radius:18px; color:#268fb6; background:#edf9ff; }
+  & .farmacia-carrito-vacio > strong { color:#2b6484; font-size:16px; font-weight:700; }
+  & .farmacia-carrito-vacio > p { max-width:320px; margin:0; color:#7c98ab; font-size:12px; line-height:1.6; }
+  & .carrito-venta-tabla .farmacia-empezar-venta { display:inline-flex; align-items:center; justify-content:center; gap:7px; width:auto; height:auto; min-height:36px; padding:9px 13px; margin-top:2px; border:1px solid #9fd1e6; border-radius:7px; color:#137da5; background:#edf9ff; font-size:12px; font-weight:650; }
+  & .punto-catalogo .punto-resumen-carrito { padding:15px 17px; border-top:1px solid #cde3ef; background:linear-gradient(110deg,#ebf8fc,#f1f9fd); }
+  & .punto-resumen-carrito .punto-total > span { color:#47819c; font-size:12px; }
+  & .punto-resumen-carrito .punto-total > b { color:#116c91; font-size:23px; }
+  & .punto-carrito.pago-recepcion-panel { min-width:0; padding:16px; border:1px solid var(--fv-linea); border-radius:14px; background:var(--fv-superficie); box-shadow:0 4px 15px #1e587608; }
+  & .punto-cliente { padding:13px; border:1px solid #c5e2f2; border-radius:10px; background:#f1faff; box-shadow:none; }
+  & .cliente-acciones { gap:8px; }
+  & .cliente-acciones button { min-height:40px; padding:9px 11px; border-radius:7px; font-size:12px; box-shadow:none; }
+  & .punto-pago-mixto { margin-top:14px; padding:16px; border:1px solid #cce3ef; border-top:3px solid #2796b8; border-radius:11px; background:linear-gradient(145deg,#f4fbfe,#edf8fc); box-shadow:none; }
+  & .punto-pago-mixto > header { gap:10px; margin-bottom:14px; padding-bottom:13px; border-bottom:1px solid #d8eaf3; }
+  & .punto-pago-mixto > header strong { color:#256082; font-size:16px; }
+  & .punto-pago-mixto > header small { margin-top:4px; color:#7197ac; font-size:11px; }
+  & .pago-recepcion-insignia { width:36px; height:36px; border-radius:10px; color:#2687a9; background:#e1f3fa; }
+  & .punto-pago-fila { grid-template-columns:minmax(0,1fr) 96px auto; gap:8px; }
+  & .punto-pago-fila > input { min-width:0; min-height:40px; padding:8px 10px; border:1px solid #bfdceb; border-radius:7px; font-size:13px; font-variant-numeric:tabular-nums; }
+  & .punto-agregar-pago { min-height:37px; margin-top:10px; padding:8px; border:1px dashed #a8d1e5; border-radius:7px; color:#3887a9; background:#f2fbff; font-size:11px; }
+  & .punto-pago-totales { margin-top:13px; padding-top:13px; gap:7px; }
+  & .punto-pago-totales > span { min-height:40px; padding:10px 12px; border-radius:7px; font-size:12px; }
+  & .punto-pago-totales b { font-size:16px; font-variant-numeric:tabular-nums; }
+  & .farmacia-estado-cobro { display:flex; align-items:flex-start; gap:7px; margin:12px 1px; color:#7b94a7; font-size:11px; line-height:1.6; }
+  & .farmacia-estado-cobro svg { flex:none; margin-top:2px; }
+  & .farmacia-estado-cobro.lista { color:#278268; }
+  & .punto-cobrar { min-height:45px; padding:12px; border:1px solid #1184aa; border-radius:8px; color:#fff; background:linear-gradient(110deg,#1187b4,#0b9caa); font-size:14px; font-weight:750; box-shadow:0 4px 10px #168cac15; }
+  & .punto-cobrar:disabled { background:#85adbf; border-color:#85adbf; opacity:.7; box-shadow:none; }
+  & .punto-preventa { min-height:39px; margin-top:9px; padding:10px; border:1px solid #cbddef; border-radius:8px; color:#527ea5; background:#f0f7fd; font-size:12px; box-shadow:none; }
+}
+@media(max-width:1200px) {
+  #root .sistema-app .farmacia-punto-venta {
+    & .punto-pos-layout:not(.con-historial):not(.historial-plegado) { grid-template-columns:minmax(0,1fr) 345px; }
+    & .farmacia-guia-pasos { margin-left:46px; }
+    & .carrito-venta-tabla:not(:has(.farmacia-carrito-vacio)) { min-width:780px; }
+  }
+}
+@media(max-width:950px) {
+  #root .sistema-app .farmacia-punto-venta .punto-pos-layout:not(.con-historial):not(.historial-plegado) { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:600px) {
+  #root .sistema-app .farmacia-punto-venta {
+    & .punto-pos-contexto { padding:13px; }
+    & .punto-contexto { gap:10px; }
+    & .punto-contexto > label { flex-basis:100%; }
+    & .punto-catalogo, & .punto-carrito.pago-recepcion-panel { padding:13px; }
+    & .farmacia-guia-venta { padding:12px; }
+    & .farmacia-guia-pasos { margin-left:0; gap:5px; }
+    & .farmacia-guia-pasos > span { font-size:9px; }
+    & .farmacia-carrito-vacio { min-height:220px; }
+    & .punto-catalogo-filtros { align-items:flex-start; }
+    & .punto-categorias { flex-basis:100%; }
+  }
+}

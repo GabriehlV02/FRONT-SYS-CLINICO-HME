@@ -942,12 +942,10 @@ function DetalleCuentaContable({
                 <div><dt>{neto < (valido ? suma : 0) ? "Saldo a favor" : "Saldo después del pago"}</dt><dd>{dinero(Math.abs(neto - (valido ? suma : 0)) / 100)}</dd></div>
               </dl>
             </> : <>
-              <label htmlFor="buscar-consumo">Buscar producto, insumo o servicio</label>
-              {emergencia && <small>Los procedimientos y servicios por hora se registran desde Emergencias.</small>}
               {errorCatalogo && <small role="alert">{errorCatalogo}</small>}
               <div className="buscador-consumo">
                 <Icon name="search" size={18} />
-                <input id="buscar-consumo" type="search" placeholder="Escribe para buscar…" value={busqueda}
+                <input id="buscar-consumo" type="search" aria-label="Buscar producto, insumo o servicio" placeholder="Escribe para buscar…" value={busqueda}
                   autoComplete="off" role="combobox" aria-autocomplete="list"
                   aria-controls="opciones-consumo" aria-expanded={indice >= 0 && !!termino}
                   aria-activedescendant={sugerencias[indice] ? `consumo-${indice}` : undefined}
@@ -976,16 +974,16 @@ function DetalleCuentaContable({
                   {!sugerencias.length && <li role="option" aria-disabled="true">Sin coincidencias</li>}
                 </ul>
               </div>
-              <section>
+              <section className="consumos-seleccionados">
                 <header><strong>Consumos por cargar</strong><small>{seleccion.length} {seleccion.length === 1 ? "ítem" : "ítems"}</small></header>
                 {!seleccion.length && <p>Busca y selecciona un concepto.</p>}
-                {seleccion.length > 0 && <div className="consumos-pendientes">
-                  <table aria-label="Consumos por cargar">
-                    <thead><tr><th>Concepto</th><th>Cantidad</th><th>Importe</th><th aria-label="Quitar" /></tr></thead>
-                    <tbody>{seleccion.map(({ itemId, concepto, cantidad, precio }) => (
-                      <tr key={itemId}>
-                        <td>{concepto}<small>{dinero(precio)} c/u</small></td>
-                        <td><div className="consumo-cantidad">
+                {seleccion.length > 0 && <div className="consumos-pendientes consumos-lista" role="list" aria-label="Consumos por cargar">
+                    {seleccion.map(({ itemId, concepto, cantidad, precio }) => (
+                      <article className="consumo-seleccionado" key={itemId} role="listitem">
+                        <div className="consumo-identidad"><span><Icon name="fileText" size={18} /></span><div><strong>{concepto}</strong><small>{dinero(precio)} por unidad</small></div></div>
+                        <button className="consumo-quitar" type="button" aria-label={`Quitar ${concepto}`} title="Quitar consumo"
+                          onClick={() => cambiarCantidad(itemId, 0)}><Icon name="trash" size={16} /></button>
+                        <div className="consumo-unidades"><span>Cantidad</span><div className="consumo-cantidad">
                           <button type="button" aria-label={`Reducir cantidad de ${concepto}`} disabled={cantidad === 1}
                             onClick={() => cambiarCantidad(itemId, cantidad - 1)}>−</button>
                           <input type="text" inputMode="numeric" pattern="[0-9]*" value={cantidad}
@@ -996,13 +994,10 @@ function DetalleCuentaContable({
                             }} />
                           <button type="button" aria-label={`Aumentar cantidad de ${concepto}`} disabled={cantidad >= 100000}
                             onClick={() => cambiarCantidad(itemId, cantidad + 1)}>+</button>
-                        </div></td>
-                        <td>{dinero(cantidad * precio)}</td>
-                        <td><button type="button" aria-label={`Quitar ${concepto}`} title="Quitar"
-                          onClick={() => cambiarCantidad(itemId, 0)}>×</button></td>
-                      </tr>
-                    ))}</tbody>
-                  </table>
+                        </div></div>
+                        <div className="consumo-importe"><span>Importe</span><strong>{dinero(cantidad * precio)}</strong></div>
+                      </article>
+                    ))}
                 </div>}
               </section>
               <b>Total por cargar <strong>{dinero(total)}</strong></b>

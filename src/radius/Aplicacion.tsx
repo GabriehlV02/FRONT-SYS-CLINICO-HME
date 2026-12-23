@@ -100,6 +100,7 @@ const FarmaciaView = lazy(() =>
     default: m.FarmaciaView,
   })),
 );
+const AlmacenInternoView = lazy(() => import('../flows/almacen/AlmacenInternoView').then(m => ({ default: m.AlmacenInternoView })));
 const AdministracionFarmaciaView = lazy(() =>
   import("../flows/farmacia/AdministracionFarmaciaView").then((m) => ({
     default: m.AdministracionFarmaciaView,
@@ -2040,7 +2041,9 @@ export default function Aplicacion() {
               )
             ) : modulo === "farmacia" ? (
               <FarmaciaView />
-            ) : modulo === "farmacia-movimientos" || modulo === "almacen" ? (
+            ) : modulo === "almacen" ? (
+              <AlmacenInternoView />
+            ) : modulo === "farmacia-movimientos" ? (
               <AdministracionFarmaciaView />
             ) : modulo === "dispensar" ? (
               <FarmaciaView key="dispensar" solicitudesIniciales />

@@ -934,24 +934,6 @@ export function EsterilizacionView({
           registrados
         </span>
       </header>
-      {navegacionVisible.length > 1 && (
-        <nav
-          className="est-subvistas"
-          aria-label="Sub-vistas de esterilización"
-        >
-          {navegacionVisible.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={subvista === item.id ? "activo" : ""}
-              onClick={() => cambiarSubvista(item.id)}
-            >
-              <Icon name={item.icono} size={17} />
-              {item.titulo}
-            </button>
-          ))}
-        </nav>
-      )}
       {aviso && <AvisoTemporal mensaje={aviso} />}
       {error && !modal && <AvisoTemporal mensaje={error} />}
 

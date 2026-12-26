@@ -1,9 +1,16 @@
+import { MigracionLaboratorio } from "./MigracionLaboratorio";
+import { RegistroTomaMuestraLaboratorio } from "./RegistroTomaMuestraLaboratorio";
+import { describirReferencia } from "./rangosLaboratorio";
+import { InformacionExamenLaboratorio } from "./InformacionExamenLaboratorio";
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import { useEffect, useMemo, useState } from "react";
 import Icon from "../../radius/componentes/Icono";
 import {
   guardarResultadosLaboratorio,
+  prepararCargaLaboratorio,
+  fechaLocalLaboratorio,
   leerSolicitudesLaboratorio,
+  obtenerSolicitudLaboratorio,
   suscribirLaboratorio,
   calcularResultadosLaboratorio,
   type EstadoLaboratorio,
@@ -55,7 +62,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
         setError("");
       } catch {
         setError(
-          "No se pudieron cargar las solicitudes guardadas en este navegador.",
+          "No se pudieron consultar las solicitudes del servidor. Revisa la conexión.",
         );
       }
     };
@@ -104,6 +111,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
       className={`laboratorio-vista lab-asistencial ${origen === 'ambulatorio' ? 'lab-ambulatorios' : ''}`}
       aria-label={`Laboratorio ${origen === "ambulatorio" ? "ambulatorio" : "de internación"}`}
     >
+      <MigracionLaboratorio />
       <header className="lab-cabecera">
         <div className="lab-cabecera-identidad">
           <span className="lab-cabecera-emblema" aria-hidden="true"><Icon name="lab" size={27} /></span><div>
@@ -263,7 +271,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
                       >
                         {s.estado === "completado"
                           ? "Ver resultados"
-                          : "Asignar resultados"}
+                          : s.estado === "anulado" ? "Ver orden" : s.tomaMuestra ? "Asignar resultados" : "Registrar toma de muestra"}
                       </button>
                     </td>
                   </tr>
@@ -343,14 +351,25 @@ function EditorResultados({
   onCerrar: () => void;
   onModificado: (valor: boolean) => void;
   onGuardado: (mensaje: string) => void;}) {
-  const [borrador, setBorrador] = useState(() => structuredClone(solicitud));
+  const [borrador, setBorrador] = useState(() => {
+    const copia = prepararCargaLaboratorio(solicitud);
+    copia.fechaResultado ||= copia.finalizadoEn ? fechaLocalLaboratorio(new Date(copia.finalizadoEn)) : !soloLectura && !["completado", "anulado"].includes(copia.estado) ? fechaLocalLaboratorio() : undefined;
+    return copia;
+  });
+  const [modificadoLocal, setModificadoLocal] = useState(false);
+  const [guardadoConFecha, setGuardadoConFecha] = useState(Boolean(solicitud.fechaResultado || solicitud.finalizadoEn));
+  const [descargando, setDescargando] = useState(false);
   const calculos = useMemo(
     () => calcularResultadosLaboratorio(borrador),
     [borrador],
   );
   const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const [estudioSeleccionado, setEstudioSeleccionado] = useState(solicitud.estudios[0]?.id || "");
+  const estudioActivo = calculos.estudios.find(e => e.id === estudioSeleccionado) || calculos.estudios[0];
+  const panelEstudioId = "parametros-orden-" + solicitud.id;
   const finalizado = borrador.estado === "completado";
-  const lectura = soloLectura || finalizado;
+  const lectura = soloLectura || finalizado || borrador.estado === "anulado";
   const totalParametros = calculos.estudios.reduce(
     (total, e) => total + e.resultados.length,
     0,
@@ -365,6 +384,7 @@ function EditorResultados({
       estudios: calcularResultadosLaboratorio(nuevo).estudios,
     });
     onModificado(true);
+    setModificadoLocal(true);
     setError("");
   };
   const cambiar = (
@@ -386,32 +406,32 @@ function EditorResultados({
             },
       ),
     });
-  const guardar = (finalizar: boolean) => {
-    if (lectura) return;
+  const guardar = async (finalizar: boolean) => {
+    if (lectura || guardando) return;
+    setGuardando(true);
     try {
       const vigente = { ...borrador, estudios: calculos.estudios };
-      if (finalizar && Object.keys(calculos.errores).length)
-        throw new Error(
-          "Revisa los avisos de las fórmulas antes de finalizar.",
-        );
-      if (
-        finalizar &&
-        vigente.estudios.some(
-          (e) =>
-            !e.resultados.length ||
-            e.resultados.some((r) => !r.parametro.trim() || !r.valor.trim()),
-        )
-      )
-        throw new Error(
-          "Completa el nombre y el resultado de todos los parámetros antes de finalizar.",
-        );
-      const nuevo: SolicitudLaboratorio = guardarResultadosLaboratorio(
+      if (finalizar) {
+        const conError = vigente.estudios.find(e => e.resultados.some(r => calculos.errores[r.id]));
+        if (conError) {
+          setEstudioSeleccionado(conError.id);
+          throw new Error("Revisa los avisos de las fórmulas de " + conError.nombre + " antes de finalizar.");
+        }
+        const incompleto = vigente.estudios.find(e => !e.resultados.length || e.resultados.some(r => !r.parametro.trim() || !r.valor.trim()));
+        if (incompleto) {
+          setEstudioSeleccionado(incompleto.id);
+          throw new Error("Completa todos los parámetros de " + incompleto.nombre + " antes de finalizar la orden.");
+        }
+      }
+      const nuevo: SolicitudLaboratorio = await guardarResultadosLaboratorio(
             vigente,
             finalizar,
             leerSesion()?.usuario.nombre || "Usuario local",
           );
 
       setBorrador(nuevo);
+      setModificadoLocal(false);
+      setGuardadoConFecha(true);
       setError("");
       onGuardado(
         finalizar
@@ -420,8 +440,25 @@ function EditorResultados({
       );
     } catch (e) {
       setError((e as Error).message);
-    }
+    } finally { setGuardando(false); }
   };
+  async function descargarReporte() {
+    setDescargando(true);
+    try {
+      const guardada = await obtenerSolicitudLaboratorio(borrador.id);
+      if (!guardada || (!guardada.fechaResultado && !guardada.finalizadoEn)) throw new Error("Guarda los resultados con su fecha antes de generar el reporte.");
+      if (guardada.revision !== borrador.revision) throw new Error("La orden cambió. Vuelve a abrirla para revisar el reporte actualizado.");
+      const { crearPdfResultadosLaboratorio } = await import("./reporteResultadosLaboratorio");
+      const blob = await crearPdfResultadosLaboratorio(guardada);
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement("a"); enlace.href = url; enlace.download = "resultados-laboratorio-" + guardada.id.slice(0, 8) + ".pdf";
+      document.body.appendChild(enlace); enlace.click(); enlace.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (causa) { setError((causa as Error).message); }
+    finally { setDescargando(false); }
+  }
+  if (!lectura && !borrador.tomaMuestra) return <RegistroTomaMuestraLaboratorio solicitud={borrador} onCerrar={onCerrar} onModificado={onModificado}
+    onRegistrada={nueva => { setBorrador({ ...prepararCargaLaboratorio(nueva), fechaResultado: fechaLocalLaboratorio() }); setModificadoLocal(false); onModificado(false); onGuardado("Toma de muestra registrada. Ya puedes cargar los resultados."); }} />;
   return (
     <aside
       className="lab-detalle panel lab-carga"
@@ -476,6 +513,9 @@ function EditorResultados({
           configuradas.
         </p>
       )}
+      <div className="lab-muestra-resumen">
+        {borrador.tomaMuestra ? <><strong>Muestra tomada: {fecha(borrador.tomaMuestra.tomadaEn)}</strong><span>Registrada por {borrador.tomaMuestra.registradoPor}</span>{borrador.tomaMuestra.observaciones && <p>{borrador.tomaMuestra.observaciones}</p>}</> : <span>Orden anterior sin registro de toma de muestra.</span>}
+      </div>
       <div className="lab-carga-progreso">
         <div>
           <strong>
@@ -499,7 +539,27 @@ function EditorResultados({
           guardar(true);
         }}
       >
-        {calculos.estudios.map((estudio) => (
+        <div className="lab-estudios-area">
+          <nav className="lab-estudios-selector" aria-label="Estudios de la orden">
+            <h4>Estudios <span>{calculos.estudios.length}</span></h4>
+            <div className="lab-estudios-lista">
+              {calculos.estudios.map(estudio => {
+                const cargados = estudio.resultados.filter(r => r.valor.trim()).length;
+                const tieneError = estudio.resultados.some(r => calculos.errores[r.id]);
+                const completo = estudio.resultados.length > 0 && cargados === estudio.resultados.length && !tieneError;
+                return <button key={estudio.id} type="button" className={estudio.id === estudioActivo?.id ? "activo" : ""}
+                  aria-pressed={estudio.id === estudioActivo?.id} aria-controls={panelEstudioId} onClick={() => setEstudioSeleccionado(estudio.id)}>
+                  <span className="lab-estudios-nombre">{estudio.nombre}</span>
+                  <span className="lab-estudios-avance">{cargados} de {estudio.resultados.length} {estudio.resultados.length === 1 ? "resultado" : "resultados"}</span>
+                  <span className={"lab-estudios-situacion " + (tieneError ? "aviso" : completo ? "completo" : "pendiente")}>
+                    {tieneError ? "Revisar cálculo" : completo ? "Completo" : "Por completar"}
+                  </span>
+                </button>;
+              })}
+            </div>
+          </nav>
+          <section id={panelEstudioId} className="lab-estudio-contenido" aria-label={estudioActivo ? "Parámetros de " + estudioActivo.nombre : "Parámetros del estudio"}>
+        {calculos.estudios.filter(e => e.id === estudioActivo?.id).map((estudio) => (
           <fieldset key={estudio.id} className="lab-estudio" disabled={lectura}>
             <legend>
               <Icon name="lab" size={16} />
@@ -512,12 +572,13 @@ function EditorResultados({
             <div className="lab-carga-columnas" aria-hidden="true">
               <span>Parámetro</span>
               <span>Resultado</span>
-              <span>Estado</span>
+              <span>Estado de referencia</span>
             </div>
             {estudio.resultados.map((r) => (
               <div className="lab-parametro lab-carga-fila" key={r.id}>
                 <div className="lab-carga-identidad">
                   <strong>{r.parametro}</strong>
+                  <small id={"referencia-" + borrador.id + "-" + r.id} className="lab-carga-referencia"><span>Referencia:</span> {describirReferencia(r.referencia, r.rangoReferencia, r.unidad)}</small>
                   {r.formula && (
                     <span className="lab-carga-calculado">
                       <Icon name="sparkles" size={12} /> Calculado
@@ -537,11 +598,13 @@ function EditorResultados({
                   >
                     <input
                       className="lab-carga-valor"
+                      aria-label={r.parametro + " de " + estudio.nombre}
+                      aria-describedby={"referencia-" + borrador.id + "-" + r.id + " tipo-" + borrador.id + "-" + r.id}
                       readOnly={lectura || !!r.formula}
                       inputMode={r.tipo === "numero" ? "decimal" : undefined}
                       value={r.valor}
                       required
-                      placeholder={r.formula ? "Pendiente" : "Ingresar valor"}
+                      placeholder={r.formula ? "Cálculo automático" : r.tipo === "numero" ? "Número, ej. 0,9" : r.tipo === "texto" ? "Escribe el resultado" : "Ingresar valor"}
                       onChange={(e) =>
                         cambiar(estudio.id, r.id, "valor", e.target.value)
                       }
@@ -550,6 +613,9 @@ function EditorResultados({
                       {r.unidad || "—"}
                     </span>
                   </span>
+                  <small id={"tipo-" + borrador.id + "-" + r.id} className="lab-carga-tipo">
+                    {r.formula ? "Se calcula automáticamente" : r.tipo === "numero" ? "Número entero o decimal" : r.tipo === "texto" ? "Texto / resultado cualitativo" : "Resultado del análisis"}
+                  </small>
                 </label>
                 <EstadoReferenciaLaboratorio resultado={r} />
                 {calculos.errores[r.id] && (
@@ -562,8 +628,26 @@ function EditorResultados({
                 )}
               </div>
             ))}
+            {lectura ? <InformacionExamenLaboratorio examen={estudio} /> : (
+              <div className="lab-estudio-textos">
+                {estudio.mostrarNotas && <label className="lab-observacion">
+                  Notas
+                  <textarea aria-label={"Notas de " + estudio.nombre} maxLength={2000} value={estudio.notas || ""}
+                    placeholder="Notas de este estudio"
+                    onChange={e => modificar({ ...borrador, estudios: borrador.estudios.map(actual => actual.id === estudio.id ? { ...actual, notas: e.target.value } : actual) })} />
+                </label>}
+                {estudio.mostrarMetodologia && <label className="lab-observacion">
+                  Metodología
+                  <textarea aria-label={"Metodología de " + estudio.nombre} maxLength={2000} value={estudio.metodologia || ""}
+                    placeholder="Metodología utilizada en este estudio"
+                    onChange={e => modificar({ ...borrador, estudios: borrador.estudios.map(actual => actual.id === estudio.id ? { ...actual, metodologia: e.target.value } : actual) })} />
+                </label>}
+              </div>
+            )}
           </fieldset>
         ))}
+          </section>
+        </div>
         <label className="lab-observacion">
           Observaciones
           <textarea
@@ -575,6 +659,10 @@ function EditorResultados({
             placeholder="Observaciones del resultado"
           />
         </label>
+        <div className="lab-resultados-fecha">
+          <label>Fecha del resultado<input type="date" required={!lectura} readOnly={lectura} value={borrador.fechaResultado || ""} max={fechaLocalLaboratorio()} min={borrador.tomaMuestra ? fechaLocalLaboratorio(new Date(borrador.tomaMuestra.tomadaEn)) : undefined} onChange={e => modificar({ ...borrador, fechaResultado: e.target.value })} /></label>
+          <button className="lab-boton" type="button" disabled={descargando || modificadoLocal || !guardadoConFecha} title={modificadoLocal || !guardadoConFecha ? "Guarda los resultados con su fecha para generar el reporte" : "Descargar el reporte guardado con su fecha"} onClick={() => void descargarReporte()}>{descargando ? "Generando PDF…" : "Descargar reporte PDF"}</button>
+        </div>
         {error && (
           <p role="alert" className="lab-error">
             {error}
@@ -597,11 +685,11 @@ function EditorResultados({
             <button
               className="lab-boton"
               type="button"
-              onClick={() => guardar(false)}
+              disabled={guardando} onClick={() => void guardar(false)}
             >
               Guardar borrador
             </button>
-            <button className="lab-boton principal" type="submit">
+            <button className="lab-boton principal" type="submit" disabled={guardando}>
               Finalizar resultados
             </button>
           </footer>

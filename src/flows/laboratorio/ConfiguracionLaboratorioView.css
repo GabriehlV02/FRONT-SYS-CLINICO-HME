@@ -1,7 +1,19 @@
-.lab-configuracion .lab-cabecera .principal {
+.lab-configuracion .lab-filtros > .principal {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.lab-configuracion .lab-filtros > :is(.lab-busqueda, .principal),
+.lab-configuracion .lab-filtros > label select {
+  height: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+@media (max-width: 480px) {
+  .lab-configuracion .lab-filtros > .principal { flex-basis: 100%; }
 }
 .lab-config-nav {
   display: flex;
@@ -129,12 +141,6 @@
   justify-content: space-between;
   margin-top: 22px;
 }
-.lab-configuracion .lab-config-carga-multiple { margin-bottom: 16px; padding: 14px; border: 1px solid #bddbeb; border-radius: 8px; background: #f8fcff; }
-.lab-configuracion .lab-config-carga-multiple summary { cursor: pointer; font-weight: 600; color: #145778; }
-.lab-configuracion .lab-config-carga-multiple label { display: grid; gap: 6px; margin-top: 12px; font-size: 12px; }
-.lab-configuracion .lab-config-carga-multiple textarea, .lab-configuracion .lab-config-carga-multiple select { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #bfd7e7; border-radius: 6px; font: inherit; background: #fff; color: #234c67; }
-.lab-configuracion .lab-config-carga-multiple textarea { resize: vertical; }
-.lab-configuracion .lab-config-carga-acciones { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .lab-configuracion .lab-config-analisis-tabla { border: 1px solid #d7e7f1; border-radius: 8px; margin-bottom: 14px; }
 .lab-configuracion .lab-config-analisis-tabla table { min-width: 920px; width: 100%; }
 .lab-configuracion .lab-config-analisis-tabla :is(input,select) { box-sizing: border-box; width: 100%; min-width: 100px; border: 1px solid #bfd7e7; border-radius: 6px; padding: 9px; background: #fff; color: #234c67; font: inherit; font-size: 12px; }
@@ -439,3 +445,34 @@
     padding-inline: 10px;
   }
 }
+
+.lab-config-editor .lab-config-parametro{margin:20px 0;padding:18px;border:1px solid #cce2ef;border-radius:12px;background:#fff;min-width:0}
+.lab-config-editor .lab-config-parametro legend{font-weight:700;color:#14678c;max-width:100%;overflow-wrap:anywhere;padding:0 8px}
+.lab-config-tarjeta-acciones{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;color:#597990;font-size:12px}
+.lab-config-detalles-analisis{display:grid;gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid #deebf3}
+.lab-config-informacion-examen{border:1px solid #d6e6f1;border-radius:12px;padding:16px;margin:18px 0;display:grid;gap:12px;min-width:0;background:#f8fbfe}
+.lab-config-informacion-examen legend{font-weight:700;color:#215e7d;padding:0 8px}
+.lab-config-informacion-examen textarea{min-height:84px;resize:vertical;width:100%;box-sizing:border-box}
+.lab-config-informacion-examen .lab-config-activo{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.lab-formula-ejemplos{font-size:12px;color:#456b82;line-height:2}.lab-formula-ejemplos code{background:#e9f3fa;border-radius:4px;padding:4px 6px;margin-right:6px}
+@media(max-width:600px){.lab-config-editor .lab-config-parametro{padding:12px}.lab-config-editor .lab-config-campos{grid-template-columns:minmax(0,1fr)}.lab-config-orden{flex-wrap:wrap}}
+
+.lab-config-informacion-examen label:not(.lab-config-activo){display:grid;gap:6px;font-size:12px;font-weight:600;color:#4c6b84}
+.lab-config-informacion-examen textarea{border:1px solid #bcd6ed;border-radius:6px;padding:10px 12px;font:inherit;color:#244b68;background:white;line-height:1.5}
+.lab-config-editor :is(button,input,textarea,select):focus-visible{outline:3px solid #64b4d5;outline-offset:2px}
+.lab-config-tarjeta-acciones .lab-boton{min-height:36px;min-width:72px}
+
+.lab-config-editor .lab-config-parametro{margin:12px 0;padding:10px 12px;border-radius:8px}
+.lab-config-editor .lab-config-parametro .lab-config-analisis-esenciales{grid-template-columns:1.3fr 1fr 1.3fr;gap:10px}
+.lab-config-editor .lab-config-parametro .lab-config-analisis-esenciales input{padding:8px 10px;min-height:36px}
+.lab-config-editor .lab-config-tarjeta-acciones{margin:8px 0 0;font-size:11px}
+.lab-config-editor .lab-config-tarjeta-acciones .lab-boton{font-size:11px;padding:4px 8px;min-height:28px}
+.lab-config-editor .lab-config-parametro .lab-config-orden{margin-top:6px;gap:8px}
+.lab-config-editor .lab-config-detalles-analisis{gap:10px;padding-top:10px;margin-top:10px}
+@media(max-width:600px){.lab-config-editor .lab-config-parametro .lab-config-analisis-esenciales{grid-template-columns:minmax(0,1fr)}}
+
+.lab-config-opciones-en-linea{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.lab-config-opciones-examen .lab-config-activo{margin:0;cursor:pointer}
+.lab-config-opciones-examen{padding:12px 16px;margin:12px 0}
+
+.lab-config-formula{display:grid;gap:12px}.lab-opciones-avanzadas{border-top:1px solid #d7e7f1;padding-top:10px}.lab-opciones-avanzadas summary{cursor:pointer;font-size:12px;font-weight:600;color:#256582;padding:6px 0}.lab-opciones-avanzadas[open]>summary{margin-bottom:10px}.lab-opciones-avanzadas>label{display:grid;gap:6px;margin:10px 0;font-size:12px;color:#395574}.lab-opciones-avanzadas>label select{width:100%;padding:8px;border:1px solid #bfd7e7;border-radius:6px;color:#244b68}.lab-formula-resumen{margin:0;background:white;border-left:3px solid #159bb9;padding:10px;font-size:13px;color:#24516b}.lab-config-formula .lab-config-ayuda{margin:0}

@@ -1,3 +1,4 @@
+import { suscribirLaboratorio } from "../flows/laboratorio/almacenLaboratorio";
 import "./vistas/visor/SubvistasClinicas.css";
 import { useRecordatoriosInformes } from "./componentes/useRecordatoriosInformes";
 import EnfermeriaAdministradoraView from '../flows/triaje/EnfermeriaAdministradoraView';
@@ -589,7 +590,7 @@ const modulos: Modulo[] = [
   },
   {
     id: "laboratorio-configuracion",
-    nombre: "Tipos de laboratorio",
+    nombre: "Configuración de laboratorios",
     icono: "settings",
     grupo: "LABORATORIO",
   },
@@ -668,6 +669,11 @@ export default function Aplicacion() {
   const [accionesAlmacenTriaje, setAccionesAlmacenTriaje] = useState<HTMLDivElement | null>(null);
   const [accionesActivosInternacion, setAccionesActivosInternacion] = useState<HTMLDivElement | null>(null);
   const [sesion, setSesion] = useState<Sesion | null>(leerSesion);
+  useEffect(() => {
+    if (!sesion?.token || sesion.usuario.accesoLimitado) return;
+    const permisos = sesion.usuario.permisos as string[];
+    if (/admin/i.test(sesion.usuario.rol) || permisos.some(p => /^(laboratorio|consultas|internacion|signos\.vitales|recepcion)\./.test(p))) return suscribirLaboratorio(() => {});
+  }, [sesion?.token, sesion?.usuario.rol]);
 
   useEffect(() => {
     if (!sesion?.token) return;

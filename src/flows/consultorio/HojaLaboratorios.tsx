@@ -146,7 +146,7 @@ export function HojaLaboratorios({
                 <strong>Catálogo sin estudios disponibles</strong>
                 <p>
                   {permitirEstudiosLocales
-                    ? "Crea y activa un tipo desde Laboratorio → Tipos de laboratorio para comenzar a solicitar estudios."
+                    ? "Crea y activa un tipo desde Laboratorio → Configuración de laboratorios para comenzar a solicitar estudios."
                     : "No hay servicios de laboratorio activos en el catálogo contable."}
                 </p>
               </div>

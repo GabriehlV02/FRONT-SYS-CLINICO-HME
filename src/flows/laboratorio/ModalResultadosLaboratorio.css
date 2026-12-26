@@ -364,3 +364,5 @@
     z-index: 2;
   }
 }
+
+@media(min-width:1200px){.lab-resultados-modal{width:min(1500px,calc(100% - 48px))}.lab-resultados-modal-columnas{grid-template-columns:260px minmax(0,1fr)}}

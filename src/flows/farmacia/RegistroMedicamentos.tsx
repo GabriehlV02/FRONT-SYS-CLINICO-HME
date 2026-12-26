@@ -8,7 +8,8 @@ type Opciones = Record<Catalogo | "almacenes", Opcion[]>;
 const ruta = "/api/v1/farmacia/medicamentos";
 const fila = () => ({ familia: "", componente: "", valor: "", unidad: "" });
 
-type Editable = { nombre: string; generico: string; laboratorio: string; barras: string | null; descripcion: string | null; presentacion: string; componentes: ReturnType<typeof fila>[]; venta1: string | null; venta2: string | null; version: string };
+type ExistenciaEditable = { id: number; cantidad: string; almacen: number; almacenNombre: string; sucursal: string; lote: string | null; vencimiento: string | null };
+type Editable = { nombre: string; generico: string; laboratorio: string; barras: string | null; descripcion: string | null; presentacion: string; componentes: ReturnType<typeof fila>[]; venta1: string | null; venta2: string | null; version: string; existencias: ExistenciaEditable[] };
 async function consultar<T>(path: string, body?: object, metodo?: "PUT"): Promise<T> {
   const res = await apiFetch(ruta + path, { method: metodo ?? (body ? "POST" : "GET"), headers: { Accept: "application/json" }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
@@ -80,7 +81,8 @@ export function RegistroMedicamentos({ itemId, onOcupado, onRegistrado }: { item
     try {
       if (itemId && edicion) {
         const { lotes: _lotes, ...campos } = cuerpo;
-        await consultar("/" + itemId, { ...campos, venta1: d.venta1 || null, venta2: d.venta2 || null, version: edicion.version }, "PUT");
+        await consultar("/" + itemId, { ...campos, venta1: d.venta1 || null, venta2: d.venta2 || null, version: edicion.version,
+          existencias: edicion.existencias.map(existencia => ({ id: existencia.id, cantidad: d["existencia_" + existencia.id] })) }, "PUT");
         onRegistrado?.(); return;
       }
       if (solicitud.current.datos !== datos) solicitud.current = { datos, id: crypto.randomUUID() };
@@ -129,6 +131,16 @@ export function RegistroMedicamentos({ itemId, onOcupado, onRegistrado }: { item
         <label>Precio de venta 1 (Bs) · Opcional<input name="venta1" defaultValue={edicion?.venta1 ?? ""} type="number" min="0" max="99999999" step="0.01" /></label>
         <label>Precio de venta 2 (Bs) · Opcional<input name="venta2" defaultValue={edicion?.venta2 ?? ""} type="number" min="0" max="99999999" step="0.01" /></label>
       </div></fieldset>
+      {itemId && edicion && <fieldset disabled={ocupado || !!catalogo}><legend>Cantidades por almacén y lote</legend>
+        <p>Ingresa la cantidad total disponible de cada lote.</p>
+        {edicion.existencias.map(existencia => <div className="rm-fila" key={existencia.id}>
+          <label>Almacén<input readOnly value={existencia.sucursal + " · " + existencia.almacenNombre} /></label>
+          <label>Lote<input readOnly value={existencia.lote || "Sin lote"} /></label>
+          <label>Vencimiento<input readOnly value={existencia.vencimiento || "Sin fecha"} /></label>
+          <label>Cantidad disponible<input name={"existencia_" + existencia.id} aria-label={"Cantidad disponible en " + existencia.almacenNombre + ", lote " + (existencia.lote || "sin lote") + ", registro " + existencia.id} defaultValue={existencia.cantidad} required type="number" min="0" max="99999999" step="0.001" /></label>
+        </div>)}
+        {!edicion.existencias.length && <p>No hay existencias registradas para este ítem.</p>}
+      </fieldset>}
       {!itemId && lotes.map((id, indice) => (
       <fieldset key={id} disabled={ocupado || !!catalogo}><legend>Lote {indice + 1} y existencias iniciales</legend>
         {indice === 0 && <div className="rm-concentraciones-cabecera"><span>{lotes.length} {lotes.length === 1 ? "lote" : "lotes"}</span><button type="button" disabled={lotes.length >= 20} onClick={() => { const nuevoId = siguienteLote.current++; setLotes(actuales => [...actuales, nuevoId]); }}>+ Agregar lote</button></div>}

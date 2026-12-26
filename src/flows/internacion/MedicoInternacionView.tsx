@@ -1401,8 +1401,8 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
             permitirEstudiosLocales
             paciente={pacienteActual.paciente}
             onCerrar={() => setTipoNuevaOrden(null)}
-            onAceptar={(items) => {
-              crearSolicitudLaboratorio(
+            onAceptar={async (items) => {
+              await crearSolicitudLaboratorio(
                 {
                   profesionalId: pacienteActual.profesionalId,
                   pacienteId: pacienteActual.pacienteId,

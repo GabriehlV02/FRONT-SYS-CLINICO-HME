@@ -1,3 +1,4 @@
+import { MigracionLaboratorio } from "./MigracionLaboratorio";
 import { BuscadorExamenInventario } from "./BuscadorExamenInventario";
 import { createPortal } from "react-dom";
 import { ValoresReferenciaView, cargarReferencias, type ReferenciaGuardada } from "./ValoresReferenciaView";
@@ -71,9 +72,9 @@ export function ConfiguracionLaboratorioView() {
     setBusqueda("");
     setMensaje("");
   };
-  const operar = (accion: () => void, texto: string) => {
+  const operar = async (accion: () => Promise<void>, texto: string) => {
     try {
-      accion();
+      await accion();
       setMensaje(texto);
       setError("");
     } catch (e) {
@@ -112,12 +113,19 @@ export function ConfiguracionLaboratorioView() {
   return (
     <section
       className="laboratorio-vista lab-configuracion"
-      aria-label="Configuración de laboratorio"
+      aria-label="Configuración de laboratorios"
     >
       <header className="lab-cabecera">
-        {vista === "tipos" && <button type="button" className="lab-boton principal" onClick={() => editarTipo(nuevoTipo())}><Icon name="plus" size={15} /> Crear tipo de laboratorio</button>}
+        <div>
+          <h2>Configuración de laboratorios</h2>
+          <p>
+            Define los exámenes y los parámetros que se registrarán en sus
+            resultados.
+          </p>
+        </div>
       </header>
-      <nav className="lab-config-nav" aria-label="Configuración de laboratorio">
+      <MigracionLaboratorio />
+      <nav className="lab-config-nav" aria-label="Configuración de laboratorios">
         <button
           type="button"
           aria-pressed={vista === "tipos"}
@@ -166,6 +174,7 @@ export function ConfiguracionLaboratorioView() {
                 <option value="inactivo">Inactivos</option>
               </select>
             </label>
+            <button type="button" className="lab-boton principal" onClick={() => editarTipo(nuevoTipo())}><Icon name="plus" size={15} /> Crear tipo de laboratorio</button>
           </>
         )}
       </div>
@@ -434,9 +443,9 @@ function EditorTipo({
   onGuardado: () => void;
 }) {
   const [tipo, setTipo] = useState(() => structuredClone(inicial));
-  const [analisisEditando, setAnalisisEditando] = useState<string | null>(focoReferencias ? inicial.parametros[0]?.id ?? null : null);
-  const [nombresPegados, setNombresPegados] = useState("");
-  const [tipoPegado, setTipoPegado] = useState<"numero" | "texto">("numero");
+  const [revisionInicial] = useState(() => leerCatalogoLaboratorio().revision);
+  const [guardando, setGuardando] = useState(false);
+  const [analisisAbiertos, setAnalisisAbiertos] = useState<Set<string>>(() => new Set(focoReferencias && inicial.parametros[0] ? [inicial.parametros[0].id] : []));
   const [referencias, setReferencias] = useState<ReferenciaGuardada[]>([]);
   const [seleccionReferencia, setSeleccionReferencia] = useState<Record<string, string>>({});
   const [errorReferencias, setErrorReferencias] = useState("");
@@ -480,14 +489,18 @@ function EditorTipo({
     ];
     cambiar({ ...tipo, parametros: nuevos });
   };
-  const guardar = (e: FormEvent) => {
+  const guardar = async (e: FormEvent) => {
     e.preventDefault();
     try {
       if (!tipo.inventarioId) throw new Error("Selecciona un examen registrado en el inventario.");
-      guardarTipoLaboratorio(tipo);
+      if (guardando) return;
+      setGuardando(true);
+      await guardarTipoLaboratorio(tipo, revisionInicial);
       onGuardado();
     } catch (error) {
       setError((error as Error).message);
+    } finally {
+      setGuardando(false);
     }
   };
   return (
@@ -538,48 +551,77 @@ function EditorTipo({
             placeholder="Descripción o indicaciones del examen"
           />
         </label>
-        <div className="lab-config-parametros-titulo"><h4>Análisis del laboratorio</h4><span>{tipo.parametros.length}</span></div>
-        <p className="lab-config-ayuda">Agrega todos los análisis de este examen y guarda la configuración completa. El orden de la tabla será el orden de los resultados.</p>
-        <details className="lab-config-carga-multiple"><summary>Agregar varios análisis a la vez</summary>
-          <label>Nombres de los análisis<textarea rows={4} value={nombresPegados} onChange={e => setNombresPegados(e.target.value)} placeholder={"Un nombre por línea\nCultivo\nGermen aislado\nAntibiograma"} /></label>
-          <div className="lab-config-carga-acciones"><label>Tipo de resultado inicial<select value={tipoPegado} onChange={e => setTipoPegado(e.target.value as "numero" | "texto")}><option value="numero">Numérico</option><option value="texto">Texto / cualitativo</option></select></label>
-          <button type="button" className="lab-boton" disabled={!nombresPegados.trim()} onClick={() => {
-            const nombres = nombresPegados.split(/\r?\n/).map(n => n.trim()).filter(Boolean);
-            if (nombres.some(n => n.length > 120)) { setError("Cada nombre debe tener como máximo 120 caracteres."); return; }
-            const previos = tipo.parametros.filter(p => p.nombre.trim() || p.unidad.trim() || p.referencia.trim() || p.formula);
-            cambiar({ ...tipo, parametros: [...previos, ...nombres.map(nombre => ({ id: crypto.randomUUID(), nombre, tipo: tipoPegado, unidad: "", referencia: "" }))] });
-            setNombresPegados("");
-          }}>Agregar a la configuración</button></div>
-        </details>
-        {errorReferencias && <p role="alert" className="lab-error">{errorReferencias}</p>}
-        <div className="lab-tabla-scroll lab-config-analisis-tabla"><table><thead><tr><th>Orden</th><th>Análisis</th><th>Resultado</th><th>Unidad</th><th>Valor de referencia</th><th>Configuración</th></tr></thead><tbody>
-          {tipo.parametros.map((p, indice) => <tr key={p.id} className={analisisEditando === p.id ? "seleccionada" : ""}>
-            <td><div className="lab-config-orden-fila"><span>{indice + 1}</span><button type="button" className="lab-boton" disabled={indice === 0} aria-label={"Subir análisis " + (indice + 1)} onClick={() => mover(indice, -1)}>↑</button><button type="button" className="lab-boton" disabled={indice === tipo.parametros.length - 1} aria-label={"Bajar análisis " + (indice + 1)} onClick={() => mover(indice, 1)}>↓</button></div></td>
-            <td><input aria-label={"Nombre del análisis " + (indice + 1)} required maxLength={120} value={p.nombre} onChange={e => parametro(p.id, "nombre", e.target.value)} placeholder="Nombre del análisis" /></td>
-            <td><select aria-label={"Resultado del análisis " + (indice + 1)} disabled={!!p.formula} value={p.tipo} onChange={e => cambiar({ ...tipo, parametros: tipo.parametros.map(actual => actual.id === p.id ? { ...actual, tipo: e.target.value as ParametroLaboratorio["tipo"], rangoReferencia: undefined } : actual) })}><option value="numero">Numérico</option><option value="texto">Texto / cualitativo</option></select></td>
-            <td><input aria-label={"Unidad del análisis " + (indice + 1)} maxLength={40} value={p.unidad} onChange={e => parametro(p.id, "unidad", e.target.value)} /></td>
-            <td><select aria-label={"Referencia del análisis " + (indice + 1)} value={seleccionReferencia[p.id] || ""} onChange={e => {
-              const id = e.target.value; setSeleccionReferencia(actual => ({ ...actual, [p.id]: id }));
-              const ref = referencias.find(r => r.id === id);
-              if (ref) cambiar({ ...tipo, parametros: tipo.parametros.map(actual => actual.id === p.id ? { ...actual, unidad: ref.unidad, referencia: ref.referencia, rangoReferencia: ref.rango ?? undefined } : actual) });
-            }}><option value="">{p.referencia || "Configurar manualmente"}</option>{referencias.filter(r => r.numerico === (p.tipo === "numero")).map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}</select></td>
-            <td><div className="lab-config-orden-fila"><button type="button" className="lab-boton" aria-expanded={analisisEditando === p.id} onClick={() => setAnalisisEditando(actual => actual === p.id ? null : p.id)}>{p.formula ? "Fórmula y detalles" : "Configurar"}</button><button type="button" className="lab-boton" disabled={tipo.parametros.length === 1} aria-label={"Quitar análisis " + (indice + 1)} onClick={() => cambiar({ ...tipo, parametros: tipo.parametros.filter(actual => actual.id !== p.id) })}>Quitar</button></div></td>
-          </tr>)}
-        </tbody></table></div>
-        {tipo.parametros.map((p, indice) => (
-          analisisEditando === p.id && <fieldset key={p.id} className="lab-config-parametro">
-            <legend>{p.nombre || "Análisis " + (indice + 1)}: referencia y fórmula</legend>
-            <div className="lab-config-campos">
-              <label>
-                Nombre del parámetro
-                <input
-                  required
-                  maxLength={120}
-                  value={p.nombre}
-                  onChange={(e) => parametro(p.id, "nombre", e.target.value)}
-                  placeholder="Ej. Creatinina"
-                />
+        <fieldset className="lab-config-informacion-examen lab-config-opciones-examen">
+          <legend>Opciones del examen</legend>
+          <div className="lab-config-opciones-en-linea">
+            {([['Notas', 'mostrarNotas', 'notas'], ['Metodología', 'mostrarMetodologia', 'metodologia']] as const).map(([nombre, habilitado, texto]) => (
+              <label key={habilitado} className="lab-config-activo">
+                <input type="checkbox" checked={tipo[habilitado] ?? Boolean(tipo[texto])}
+                  onChange={e => cambiar({ ...tipo, [habilitado]: e.target.checked })} />{nombre}
               </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="lab-config-parametros-titulo"><h4>Análisis del laboratorio</h4><span>{tipo.parametros.length}</span></div>
+        <p className="lab-config-ayuda">Agrega todos los análisis de este examen y guarda la configuración completa. El orden de los análisis será el orden de los resultados.</p>
+        {errorReferencias && <p role="alert" className="lab-error">{errorReferencias}</p>}
+        <datalist id="categorias-analisis-laboratorio">{[...new Set([...categorias.map(c => c.nombre), ...catalogo.flatMap(t => t.parametros.map(p => p.categoria || "")), ...tipo.parametros.map(p => p.categoria || "")])].filter(Boolean).map(nombre => <option key={nombre} value={nombre} />)}</datalist>
+        {tipo.parametros.map((p, indice) => (
+          <fieldset key={p.id} className="lab-config-parametro">
+            <legend>Análisis {indice + 1}{p.nombre ? " · " + p.nombre : ""}</legend>
+            <div className="lab-config-campos lab-config-analisis-esenciales">
+              <label>Nombre
+                <input required maxLength={120} value={p.nombre} onChange={e => parametro(p.id, "nombre", e.target.value)} placeholder="Ej. Creatinina" />
+              </label>
+              <label>Categoría
+                <input maxLength={100} value={p.categoria || ""} list="categorias-analisis-laboratorio" onChange={e => parametro(p.id, "categoria", e.target.value)} placeholder="Ej. Bioquímica" />
+              </label>
+              <label>Valor de referencia
+                <input maxLength={2000} value={p.referencia} list={"referencias-" + p.id} placeholder="Ej. 0.7 - 1.3 mg/dL"
+                  onChange={e => {
+                    const valor = e.target.value;
+                    const ref = referencias.find(r => r.numerico === (p.tipo === "numero") && (r.nombre === valor || r.referencia === valor));
+                    setSeleccionReferencia(actual => ({ ...actual, [p.id]: ref?.id || "" }));
+                    cambiar({ ...tipo, parametros: tipo.parametros.map(actual => actual.id === p.id ? {
+                      ...actual, referencia: ref?.referencia ?? valor,
+                      rangoReferencia: ref?.rango ?? undefined,
+                      ...(ref ? { unidad: ref.unidad, tipo: ref.numerico ? "numero" as const : "texto" as const } : {}),
+                    } : actual) });
+                  }} />
+                <datalist id={"referencias-" + p.id}>{referencias.filter(r => r.numerico === (p.tipo === "numero")).map(r => <option key={r.id} value={r.referencia} label={r.nombre} />)}</datalist>
+              </label>
+            </div>
+            <div className="lab-config-tarjeta-acciones">
+              <span>{p.formula ? "Con fórmula" : ""}</span>
+              <button type="button" className="lab-boton" aria-expanded={analisisAbiertos.has(p.id)} aria-controls={"detalles-" + p.id}
+                aria-label={(analisisAbiertos.has(p.id) ? "Ocultar" : "Mostrar") + " opciones del análisis " + (indice + 1)}
+                onClick={() => setAnalisisAbiertos(actual => { const nuevo = new Set(actual); if (nuevo.has(p.id)) nuevo.delete(p.id); else nuevo.add(p.id); return nuevo; })}>
+                {analisisAbiertos.has(p.id) ? "Ocultar" : "Fórmula y opciones"}
+              </button>
+            </div>
+            {analisisAbiertos.has(p.id) && <div id={"detalles-" + p.id} className="lab-config-detalles-analisis">
+            <EditorFormulaLaboratorio
+              parametro={p}
+              estudio={tipo}
+              catalogo={catalogo}
+              onCambio={(formula) =>
+                cambiar({
+                  ...tipo,
+                  parametros: tipo.parametros.map((actual) =>
+                    actual.id === p.id
+                      ? {
+                          ...actual,
+                          formula,
+                          ...(formula ? { tipo: "numero" as const } : {}),
+                        }
+                      : actual,
+                  ),
+                })
+              }
+            />
+            <details className="lab-opciones-avanzadas" open={focoReferencias || undefined}>
+              <summary>Unidad y referencia detallada (opcional)</summary>
+            <div className="lab-config-campos">
               <label>
                 Tipo de resultado
                 <select
@@ -617,26 +659,8 @@ function EditorTipo({
                   placeholder="Ej. mg/dL"
                 />
               </label>
+
             </div>
-            <EditorFormulaLaboratorio
-              parametro={p}
-              estudio={tipo}
-              catalogo={catalogo}
-              onCambio={(formula) =>
-                cambiar({
-                  ...tipo,
-                  parametros: tipo.parametros.map((actual) =>
-                    actual.id === p.id
-                      ? {
-                          ...actual,
-                          formula,
-                          ...(formula ? { tipo: "numero" as const } : {}),
-                        }
-                      : actual,
-                  ),
-                })
-              }
-            />
             <label>Valor de referencia guardado
               <select value={seleccionReferencia[p.id] || ""} onChange={e => {
                 const id = e.target.value;
@@ -679,6 +703,8 @@ function EditorTipo({
                 />
               </label>
             </div>
+            </details>
+            </div>}
             <div className="lab-config-orden">
               <button
                 type="button"
@@ -751,7 +777,7 @@ function EditorTipo({
           <button type="button" className="lab-boton" onClick={onCerrar}>
             Cancelar
           </button>
-          <button type="submit" className="lab-boton principal">
+          <button type="submit" disabled={guardando} className="lab-boton principal">
             Guardar toda la configuración
           </button>
         </footer>
@@ -774,6 +800,7 @@ function EditorCategoria({
   onGuardado: () => void;
 }) {
   const [categoria, setCategoria] = useState({ ...inicial });
+  const [revisionInicial] = useState(() => leerCatalogoLaboratorio().revision);
   const [error, setError] = useState("");
   const primerCampo = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -805,10 +832,10 @@ function EditorCategoria({
         </button>
       </header>
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           try {
-            guardarCategoriaLaboratorio(categoria);
+            await guardarCategoriaLaboratorio(categoria, revisionInicial);
             onGuardado();
           } catch (error) {
             setError((error as Error).message);

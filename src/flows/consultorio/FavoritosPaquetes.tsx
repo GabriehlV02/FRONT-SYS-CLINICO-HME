@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   leerCatalogoLaboratorio,
+  suscribirCatalogoLaboratorio,
   tiposLaboratorioActivos,
 } from "../laboratorio/catalogoLaboratorio";
 import type { MedicamentoReceta } from "./registroHistoria";
@@ -45,7 +46,8 @@ export function FavoritosPaquetes({ medico }: { medico: string }) {
   const [paquetes, setPaquetes] = useState(() => leerPaquetes(medico));
   const [edicion, setEdicion] = useState<Paquete | null>(null);
   const [error, setError] = useState("");
-  const laboratorios = tiposLaboratorioActivos(leerCatalogoLaboratorio());
+  const [laboratorios, setLaboratorios] = useState<ReturnType<typeof tiposLaboratorioActivos>>([]);
+  useEffect(() => { const cargar = () => { try { setLaboratorios(tiposLaboratorioActivos(leerCatalogoLaboratorio())); } catch(causa) { setError((causa as Error).message); } }; cargar(); return suscribirCatalogoLaboratorio(cargar); }, []);
   const guardar = (event: FormEvent) => {
     event.preventDefault();
     if (!edicion) return;

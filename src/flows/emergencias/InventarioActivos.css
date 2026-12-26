@@ -1,4 +1,11 @@
 .ia-panel { min-width: 0; }
+.ia-acciones-fila { display: flex; flex-wrap: wrap; gap: 6px; min-width: 155px; }
+.ia-panel .ia-acciones-fila button { min-height: 36px; padding: 7px 10px; }
+.ia-panel .ia-acciones-fila .ia-eliminar { color: #a82835; border-color: #efc5cb; background: #fff5f6; }
+.ia-panel .ia-acciones-fila .ia-eliminar:hover:not(:disabled) { background: #ffe7ea; }
+.ia-foto-actual { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.ia-foto-actual > label { display: flex; align-items: center; gap: 8px; }
+.ia-modal .ia-foto-actual input[type="checkbox"] { width: 18px; min-height: 18px; }
 .ia-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
 .ia-cabecera h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; }
 .ia-cabecera p { margin: 0; color: #5c7b94; font-size: 14px; }

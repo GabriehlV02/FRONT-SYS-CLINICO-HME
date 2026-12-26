@@ -1,15 +1,16 @@
 import { createPortal } from "react-dom";
 import { FotoActivoRegistro } from "./FotoActivoRegistro";
-import { notificar } from "../../radius/componentes/Notificaciones";
+import { confirmar, notificar } from "../../radius/componentes/Notificaciones";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "../../radius/componentes/Icono";
 import { apiFetch } from "../../radius/api";
 import "./InventarioActivos.css";
 
-type Activo = { id: number; nombre: string; tipo: string; cantidad: number; marca: string | null; medidas: string | null; codigo: string; piezas: number; observaciones: string | null; tiene_foto: number };
+type Activo = { id: number; nombre: string; tipo: string; cantidad: number; marca: string | null; medidas: string | null; codigo: string; piezas: number; observaciones: string | null; tiene_foto: number; updated_at: string };
+type ActivoEditable = Activo & { version: string };
 type Pagina = { data: Activo[]; total: number; page: number; last_page: number; marcas: string[]; tipos: string[]; almacen_id?: number | null };
 
-const columnas = ["Foto", "Nombre", "Cantidad", "Marca", "Dimensiones o medidas", "Código", "Piezas", "Descripción u observaciones"];
+const columnas = ["Foto", "Nombre", "Cantidad", "Marca", "Dimensiones o medidas", "Código", "Piezas", "Descripción u observaciones", "Acciones"];
 
 async function respuesta<T>(r: Response): Promise<T> {
   if (r.status >= 500) throw new Error("El inventario no está disponible temporalmente. Reintenta en unos momentos.");
@@ -21,16 +22,17 @@ async function respuesta<T>(r: Response): Promise<T> {
 function FotoActivo({ activo, base }: { activo: Activo; base: string }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
+    setUrl("");
     if (!activo.tiene_foto) return;
     const controller = new AbortController();
     let objeto = "";
-    void apiFetch(`${base}/${activo.id}/foto`, { signal: controller.signal }).then(async r => {
+    void apiFetch(`${base}/${activo.id}/foto?v=${encodeURIComponent(activo.updated_at)}`, { signal: controller.signal }).then(async r => {
       if (!r.ok) return;
       const blob = await r.blob();
       if (!controller.signal.aborted) { objeto = URL.createObjectURL(blob); setUrl(objeto); }
     }).catch(() => {});
     return () => { controller.abort(); if (objeto) URL.revokeObjectURL(objeto); };
-  }, [activo.id, activo.tiene_foto, base]);
+  }, [activo.id, activo.tiene_foto, activo.updated_at, base]);
   return url ? <a href={url} target="_blank" rel="noreferrer" aria-label={`Ver foto de ${activo.nombre}`}><img className="ia-foto" src={url} alt={activo.nombre} /></a> : <span className="ia-sin-foto" title="Sin foto disponible"><Icon name="asset" size={22} /></span>;
 }
 
@@ -51,6 +53,8 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
   const [abierto, setAbierto] = useState(false);
+  const [editando, setEditando] = useState<ActivoEditable | null>(null);
+  const [quitarFoto, setQuitarFoto] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
   const [errorRegistro, setErrorRegistro] = useState("");
@@ -59,6 +63,7 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
   const [archivoFoto, setArchivoFoto] = useState<File | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const botonRegistrar = useRef<HTMLButtonElement>(null);
+  const botonOrigen = useRef<HTMLElement | null>(null);
   const params = new URLSearchParams({ buscar: buscar.trim(), marca, tipo });
   const consulta = params.toString();
   useEffect(() => {
@@ -101,7 +106,7 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
     const anterior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     modal.current?.showModal();
-    return () => { document.body.style.overflow = anterior; botonRegistrar.current?.focus(); };
+    return () => { document.body.style.overflow = anterior; if (botonOrigen.current?.isConnected) botonOrigen.current.focus(); else botonRegistrar.current?.focus(); };
   }, [abierto]);
   const cerrar = () => { if (!guardandoRef.current) { setAbierto(false); setArchivoFoto(null); } };
   const registrar = async (evento: FormEvent<HTMLFormElement>) => {
@@ -109,11 +114,37 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
     if (guardandoRef.current || procesandoFoto) return;
     const body = new FormData(evento.currentTarget);
     if (archivoFoto) body.set("foto", archivoFoto);
+    if (editando) {
+      body.set("_method", "PUT");
+      body.set("version", editando.version);
+      body.set("quitar_foto", quitarFoto && !archivoFoto ? "1" : "0");
+    }
     guardandoRef.current = true; setGuardando(true); setErrorRegistro("");
     try {
-      await respuesta(await apiFetch(base, { method: "POST", body }));
-      setAbierto(false); setArchivoFoto(null); setPagina(1); setRevision(v => v + 1); setAviso("Activo registrado correctamente.");
+      await respuesta(await apiFetch(editando ? `${base}/${editando.id}` : base, { method: "POST", body }));
+      setAbierto(false); setArchivoFoto(null); if (!editando) setPagina(1); setRevision(v => v + 1); setAviso(editando ? "Activo actualizado correctamente." : "Activo registrado correctamente.");
     } catch (e) { setErrorRegistro((e as Error).message); }
+    finally { guardandoRef.current = false; setGuardando(false); }
+  };
+  const editar = async (activo: Activo) => {
+    if (guardandoRef.current || abierto) return;
+    botonOrigen.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    guardandoRef.current = true; setGuardando(true); setError("");
+    try {
+      const datos = await respuesta<{ data: ActivoEditable }>(await apiFetch(`${base}/${activo.id}`, { cache: "no-store" }));
+      setEditando(datos.data); setErrorRegistro(""); setArchivoFoto(null); setQuitarFoto(false); setAbierto(true);
+    } catch (e) { notificar("error", "Editar activo", (e as Error).message); }
+    finally { guardandoRef.current = false; setGuardando(false); }
+  };
+  const eliminar = async (activo: Activo) => {
+    if (guardandoRef.current || abierto) return;
+    guardandoRef.current = true; setGuardando(true); setError("");
+    try {
+      const { data: actual } = await respuesta<{ data: ActivoEditable }>(await apiFetch(`${base}/${activo.id}`, { cache: "no-store" }));
+      if (!await confirmar({ titulo: "Eliminar activo", mensaje: `¿Eliminar «${actual.nombre}» (${actual.codigo}) del inventario de ${area}?`, detalle: "También se eliminará su fotografía. Esta acción no se puede deshacer.", textoConfirmar: "Eliminar activo", peligrosa: true })) return;
+      await respuesta(await apiFetch(`${base}/${actual.id}`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ version: actual.version }) }));
+      setRevision(v => v + 1); setAviso("Activo eliminado correctamente.");
+    } catch (e) { notificar("error", "Eliminar activo", (e as Error).message); setRevision(v => v + 1); }
     finally { guardandoRef.current = false; setGuardando(false); }
   };
   const exportar = async () => {
@@ -150,7 +181,7 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
       <label>Marca<select value={marca} onChange={e => { setMarca(e.target.value); setPagina(1); }}><option value="">Todas las marcas</option>{datos.marcas.map(m => <option key={m}>{m}</option>)}</select></label>
       <div className="ia-acciones">
       <button type="button" className="ia-exportar" onClick={() => void exportar()} disabled={exportando || cargando || Boolean(error)}><Icon name="fileText" size={17} />{exportando ? "Exportando…" : "Exportar reporte PDF"}</button>
-      <button ref={botonRegistrar} type="button" className="ia-registrar" disabled={cargando || Boolean(error) || !datos.almacen_id} onClick={() => { setErrorRegistro(""); setAbierto(true); }}><span aria-hidden="true">+</span> Registrar activo fijo</button>
+      <button ref={botonRegistrar} type="button" className="ia-registrar" disabled={guardando || cargando || Boolean(error) || !datos.almacen_id} onClick={() => { botonOrigen.current = botonRegistrar.current; setEditando(null); setArchivoFoto(null); setQuitarFoto(false); setErrorRegistro(""); setAbierto(true); }}><span aria-hidden="true">+</span> Registrar activo fijo</button>
       {!cargando && !error && !datos.almacen_id && <small role="status">Asigna un almacén al servicio en Enfermera administradora para registrar activos.</small>}
     </div>
       {filtrado && <button type="button" className="ia-limpiar" onClick={() => { setBuscar(""); setMarca(""); setTipo(""); setPagina(1); }}>Limpiar filtros</button>}
@@ -158,7 +189,7 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
     {aviso && <p role="status" className="ia-exito">{aviso}</p>}
     <div className="em-activos-tabla-scroll" role="region" aria-label="Tabla de inventario de activos" tabIndex={0} aria-busy={cargando}>
       <table className="em-activos-tabla"><caption className="em-activos-caption">Equipos y bienes de {area}</caption><thead><tr>{columnas.map(c => <th scope="col" key={c}>{c}</th>)}</tr></thead><tbody>
-        {cargando || error || !datos.data.length ? <tr><td colSpan={8}><div className="em-activos-vacio" aria-label={!cargando && !error && !filtrado ? "Sin registros" : undefined}>{(cargando || error || filtrado) && <strong>{cargando ? "Cargando activos…" : error ? "No se pudo consultar el inventario" : "No hay activos con estos filtros"}</strong>}</div></td></tr> : datos.data.map(a => <tr key={a.id}><td><FotoActivo activo={a} base={base} /></td><td><strong>{a.nombre}</strong><small className="ia-tipo">{a.tipo}</small></td><td>{a.cantidad}</td><td>{a.marca || "—"}</td><td>{a.medidas || "—"}</td><td><span className="ia-codigo">{a.codigo}</span></td><td>{a.piezas}</td><td className="ia-observaciones">{a.observaciones || "—"}</td></tr>)}
+        {cargando || error || !datos.data.length ? <tr><td colSpan={columnas.length}><div className="em-activos-vacio" aria-label={!cargando && !error && !filtrado ? "Sin registros" : undefined}>{(cargando || error || filtrado) && <strong>{cargando ? "Cargando activos…" : error ? "No se pudo consultar el inventario" : "No hay activos con estos filtros"}</strong>}</div></td></tr> : datos.data.map(a => <tr key={a.id}><td><FotoActivo activo={a} base={base} /></td><td><strong>{a.nombre}</strong><small className="ia-tipo">{a.tipo}</small></td><td>{a.cantidad}</td><td>{a.marca || "—"}</td><td>{a.medidas || "—"}</td><td><span className="ia-codigo">{a.codigo}</span></td><td>{a.piezas}</td><td className="ia-observaciones">{a.observaciones || "—"}</td><td><div className="ia-acciones-fila"><button type="button" disabled={guardando || abierto} aria-label={`Editar ${a.nombre}`} onClick={() => void editar(a)}>Editar</button><button type="button" className="ia-eliminar" disabled={guardando || abierto} aria-label={`Eliminar ${a.nombre}`} onClick={() => void eliminar(a)}>Eliminar</button></div></td></tr>)}
       </tbody></table>
     </div>
     <footer className="ia-paginacion"><span>{cargando ? "Consultando…" : `${datos.total} ${datos.total === 1 ? "activo" : "activos"}${filtrado ? " encontrados" : " registrados"}`}</span><div>
@@ -176,22 +207,22 @@ export function InventarioActivos({ area = "Triaje de emergencias", areaId = "em
       <button type="button" disabled={cargando || pagina <= 1} onClick={() => setPagina(p => p - 1)}>Anterior</button><span>Página {datos.page} de {datos.last_page}</span><button type="button" disabled={cargando || pagina >= datos.last_page} onClick={() => setPagina(p => p + 1)}>Siguiente</button>
     </div></footer>
     {abierto && <dialog ref={modal} className="ia-modal" aria-labelledby="ia-registro-titulo" onCancel={e => { if (e.target !== e.currentTarget) return; e.preventDefault(); cerrar(); }}><form onSubmit={evento => void registrar(evento)}>
-      <header><div><small>INVENTARIO DE ACTIVOS</small><h2 id="ia-registro-titulo">Registrar activo</h2></div><button type="button" aria-label="Cerrar registro" disabled={guardando} onClick={cerrar}>×</button></header>
+      <header><div><small>INVENTARIO DE ACTIVOS</small><h2 id="ia-registro-titulo">{editando ? "Editar activo" : "Registrar activo"}</h2></div><button type="button" aria-label="Cerrar registro" disabled={guardando} onClick={cerrar}>×</button></header>
       <div className="ia-modal-cuerpo"><fieldset disabled={guardando} className="ia-formulario"><legend className="em-activos-caption">Datos del activo</legend>
         <div className="ia-datos-activo"><div className="ia-seccion-titulo"><span>01</span><div><h3>Datos del activo</h3><p>Identifica el equipo y sus características.</p></div></div>
-        <label>Nombre *<input name="nombre" required maxLength={180} autoFocus placeholder="Nombre del equipo o bien" /></label>
-        <label>Cantidad *<input name="cantidad" type="number" required min={0} max={1000000} step={1} defaultValue={1} /></label>
-        <label>Código *<input name="codigo" required maxLength={80} placeholder="Ej. TRI-001" /><small>Identificador único del activo.</small></label>
-        <label>Tipo *<input name="tipo" required maxLength={120} list="ia-tipos-opciones" placeholder="Selecciona o escribe un tipo" /><datalist id="ia-tipos-opciones">{[...new Set(["Equipo médico", "Mobiliario", "Instrumental", "Equipo electrónico", "Otros", ...datos.tipos])].map(t => <option key={t} value={t} />)}</datalist></label>
-        <label>Marca<input name="marca" maxLength={120} placeholder="Marca o fabricante" /></label>
-        <label>Piezas por unidad *<input name="piezas" type="number" required min={1} max={1000000} step={1} defaultValue={1} /></label>
-        <label className="ia-ancho">Dimensiones o medidas<input name="medidas" maxLength={180} placeholder="Ej. 120 × 60 × 80 cm" /></label>
-        <label className="ia-ancho">Descripción u observaciones<textarea name="observaciones" maxLength={5000} rows={3} placeholder="Características, componentes u observaciones del activo" /></label>
+        <label>Nombre *<input name="nombre" defaultValue={editando?.nombre ?? ""} required maxLength={180} autoFocus placeholder="Nombre del equipo o bien" /></label>
+        <label>Cantidad *<input name="cantidad" type="number" required min={0} max={1000000} step={1} defaultValue={editando?.cantidad ?? 1} /></label>
+        <label>Código *<input name="codigo" defaultValue={editando?.codigo ?? ""} required maxLength={80} placeholder="Ej. TRI-001" /><small>Identificador único del activo.</small></label>
+        <label>Tipo *<input name="tipo" defaultValue={editando?.tipo ?? ""} required maxLength={120} list="ia-tipos-opciones" placeholder="Selecciona o escribe un tipo" /><datalist id="ia-tipos-opciones">{[...new Set(["Equipo médico", "Mobiliario", "Instrumental", "Equipo electrónico", "Otros", ...datos.tipos])].map(t => <option key={t} value={t} />)}</datalist></label>
+        <label>Marca<input name="marca" defaultValue={editando?.marca ?? ""} maxLength={120} placeholder="Marca o fabricante" /></label>
+        <label>Piezas por unidad *<input name="piezas" type="number" required min={1} max={1000000} step={1} defaultValue={editando?.piezas ?? 1} /></label>
+        <label className="ia-ancho">Dimensiones o medidas<input name="medidas" defaultValue={editando?.medidas ?? ""} maxLength={180} placeholder="Ej. 120 × 60 × 80 cm" /></label>
+        <label className="ia-ancho">Descripción u observaciones<textarea name="observaciones" defaultValue={editando?.observaciones ?? ""} maxLength={5000} rows={3} placeholder="Características, componentes u observaciones del activo" /></label>
         </div>
-        <div className="ia-columna-foto"><div className="ia-seccion-titulo"><span>02</span><div><h3>Referencia visual</h3><p>Facilita la identificación del equipo.</p></div></div><FotoActivoRegistro valor={archivoFoto} onChange={setArchivoFoto} disabled={guardando} onOcupado={setProcesandoFoto} /></div>
+        <div className="ia-columna-foto"><div className="ia-seccion-titulo"><span>02</span><div><h3>Referencia visual</h3><p>Facilita la identificación del equipo.</p></div></div>{editando?.tiene_foto === 1 && !archivoFoto && <div className="ia-foto-actual"><FotoActivo activo={editando} base={base} /><label><input type="checkbox" checked={quitarFoto} onChange={e => setQuitarFoto(e.target.checked)} /> Quitar foto actual</label></div>}<FotoActivoRegistro valor={archivoFoto} onChange={foto => { setArchivoFoto(foto); if (foto) setQuitarFoto(false); }} disabled={guardando} onOcupado={setProcesandoFoto} /></div>
       </fieldset></div>
       {errorRegistro && <p role="alert" className="ia-error">{errorRegistro}</p>}
-      <footer><button type="button" onClick={cerrar} disabled={guardando}>Cancelar</button><button type="submit" className="ia-registrar" disabled={guardando || procesandoFoto}>{guardando ? "Guardando…" : "Guardar activo"}</button></footer>
+      <footer><button type="button" onClick={cerrar} disabled={guardando}>Cancelar</button><button type="submit" className="ia-registrar" disabled={guardando || procesandoFoto}>{guardando ? "Guardando…" : editando ? "Guardar cambios" : "Guardar activo"}</button></footer>
     </form></dialog>}
   </section>;
 }

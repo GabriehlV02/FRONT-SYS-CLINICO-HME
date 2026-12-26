@@ -1,3 +1,5 @@
+import { RecursosOrdenLaboratorio } from "./RecursosOrdenLaboratorio";
+import { leerAlmacenTecnico, suscribirAlmacenTecnico, guardarAlmacenTecnico, solicitarStockLaboratorio, type AlmacenTecnicoLaboratorio } from "./almacenTecnicoLaboratorio";
 import { useEffect, useState } from "react";
 import { AvisoTemporal } from "../../radius/componentes/AvisoTemporal";
 import Icon, { type IconName } from "../../radius/componentes/Icono";
@@ -58,7 +60,7 @@ const contenido: Record<
     descripcion:
       "Administra reactivos, materiales y sus niveles de disponibilidad.",
     accion: "Registrar insumo",
-    columnas: ["Insumo", "Categoría", "Stock actual", "Vencimiento", "Estado"],
+    columnas: ["Insumo", "Unidad"],
     vacio: "Aún no hay insumos registrados.",
   },
   "equipos-recargas": {
@@ -92,44 +94,8 @@ const contenido: Record<
   },
 };
 
-const catalogoInsumos = [
-  {
-    id: "tubo-rojo",
-    nombre: "Tubo al vacío tapa roja",
-    codigo: "INS-001",
-    unidad: "unidades",
-    disponible: 42,
-  },
-  {
-    id: "jeringa-5",
-    nombre: "Jeringa estéril 5 ml",
-    codigo: "INS-002",
-    unidad: "unidades",
-    disponible: 18,
-  },
-  {
-    id: "guantes-m",
-    nombre: "Guantes de nitrilo talla M",
-    codigo: "INS-003",
-    unidad: "cajas",
-    disponible: 6,
-  },
-  {
-    id: "reactivo-glucosa",
-    nombre: "Reactivo de glucosa",
-    codigo: "INS-004",
-    unidad: "frascos",
-    disponible: 3,
-  },
-  {
-    id: "portaobjetos",
-    nombre: "Portaobjetos de vidrio",
-    codigo: "INS-005",
-    unidad: "cajas",
-    disponible: 9,
-  },
-];
-type SolicitudItem = (typeof catalogoInsumos)[number] & { cantidad: number };
+type InsumoSolicitud = { id: string; nombre: string; codigo: string; unidad: string };
+type SolicitudItem = InsumoSolicitud & { cantidad: number };
 type Equipo = { id: string; nombre: string; codigo: string };
 type InsumoEquipo = { id: string; nombre: string; unidad: string };
 
@@ -139,6 +105,15 @@ export function LaboratorioAlmacenView() {
   const [busquedaInsumo, setBusquedaInsumo] = useState("");
   const [solicitud, setSolicitud] = useState<SolicitudItem[]>([]);
   const [mensaje, setMensaje] = useState("");
+  const [errorStock, setErrorStock] = useState("");
+  const [enviandoStock, setEnviandoStock] = useState(false);
+  const [solicitudStockId, setSolicitudStockId] = useState(() => crypto.randomUUID());
+  const [almacen, setAlmacen] = useState<AlmacenTecnicoLaboratorio>({revision:0,equipos:[],insumos:[],asociaciones:[],solicitudesStock:[]});
+  useEffect(() => {
+    const cargar = () => { try { setAlmacen(leerAlmacenTecnico()); setErrorStock(""); } catch(causa) { setErrorStock((causa as Error).message); } };
+    cargar(); return suscribirAlmacenTecnico(cargar);
+  }, []);
+  const catalogoInsumos: InsumoSolicitud[] = almacen.insumos.map(i=>({...i,codigo:i.id.slice(0,8)}));
   const actual = contenido[subvista];
   const coincidencias = catalogoInsumos.filter(
     (insumo) =>
@@ -153,11 +128,12 @@ export function LaboratorioAlmacenView() {
     setSolicitudAbierta(true);
   };
   const cerrarSolicitud = () => {
+    if(enviandoStock) return;
     setSolicitudAbierta(false);
     setBusquedaInsumo("");
     setSolicitud([]);
   };
-  const agregarInsumo = (insumo: (typeof catalogoInsumos)[number]) => {
+  const agregarInsumo = (insumo: InsumoSolicitud) => {
     setSolicitud((actual) => [...actual, { ...insumo, cantidad: 1 }]);
     setBusquedaInsumo("");
   };
@@ -169,12 +145,15 @@ export function LaboratorioAlmacenView() {
           : item,
       ),
     );
-  const enviarSolicitud = () => {
-    if (!solicitud.length) return;
+  const enviarSolicitud = async () => {
+    if (!solicitud.length || enviandoStock) return;
+    setEnviandoStock(true); setErrorStock("");
+    try { await solicitarStockLaboratorio(solicitudStockId, solicitud);
     setMensaje(
       `Solicitud de stock enviada con ${solicitud.length} ${solicitud.length === 1 ? "insumo" : "insumos"}.`,
     );
-    cerrarSolicitud();
+    setSolicitudAbierta(false); setSolicitud([]); setBusquedaInsumo(""); setSolicitudStockId(crypto.randomUUID());
+    } catch(causa) { setErrorStock((causa as Error).message); } finally { setEnviandoStock(false); }
   };
 
   return (
@@ -227,14 +206,15 @@ export function LaboratorioAlmacenView() {
         >
           <header>
             <strong>Inventario</strong>
-            <span>0 registros</span>
+            <span>{almacen.insumos.length} insumos registrados</span>
           </header>
           <div className="laboratorio-almacen-columnas">
             {actual.columnas.map((columna) => (
               <span key={columna}>{columna}</span>
             ))}
           </div>
-          <div className="laboratorio-almacen-vacio">
+          {almacen.insumos.map(i => <article key={i.id}><strong>{i.nombre}</strong><span> {i.unidad}</span></article>)}
+          {!almacen.insumos.length && <div className="laboratorio-almacen-vacio">
             <span>
               <Icon
                 name={
@@ -248,9 +228,11 @@ export function LaboratorioAlmacenView() {
             <small>
               Los registros creados en esta sección aparecerán aquí.
             </small>
-          </div>
+          </div>}
         </section>
       )}
+      {!!almacen.solicitudesStock.length && <section className="laboratorio-almacen-tabla"><h3>Solicitudes de stock registradas</h3>{almacen.solicitudesStock.slice().reverse().map(r=><article key={r.id}><strong>{new Date(r.fecha).toLocaleString("es-BO")}</strong><p>{r.items.map(i=>i.nombre+": "+i.cantidad+" "+i.unidad).join("; ")}</p></article>)}</section>}
+      {errorStock && <p role="alert">{errorStock}</p>}
       {mensaje && <AvisoTemporal mensaje={mensaje} />}
       {solicitudAbierta && (
         <div
@@ -305,7 +287,7 @@ export function LaboratorioAlmacenView() {
                       <span>
                         <strong>{insumo.nombre}</strong>
                         <small>
-                          {insumo.codigo} · Disponible: {insumo.disponible}{" "}
+                          {insumo.codigo} · Unidad:{" "}
                           {insumo.unidad}
                         </small>
                       </span>
@@ -335,7 +317,7 @@ export function LaboratorioAlmacenView() {
                       <div>
                         <strong>{item.nombre}</strong>
                         <small>
-                          {item.codigo} · Disponible: {item.disponible}{" "}
+                          {item.codigo} · Unidad:{" "}
                           {item.unidad}
                         </small>
                       </div>
@@ -383,7 +365,7 @@ export function LaboratorioAlmacenView() {
               <button
                 type="button"
                 className="solicitud-stock-enviar"
-                disabled={!solicitud.length}
+                disabled={enviandoStock || !solicitud.length}
                 onClick={enviarSolicitud}
               >
                 <Icon name="check" size={17} /> Enviar solicitud
@@ -518,24 +500,7 @@ function UsoPacientesView() {
                 </article>
               ))}
             </section>
-            <section>
-              <h4>Equipos utilizados</h4>
-              <p className="uso-pacientes-sin-recurso">
-                <Icon name="asset" size={16} /> Sin equipos registrados para
-                esta orden.
-              </p>
-            </section>
-            <section>
-              <h4>Insumos y líquidos utilizados</h4>
-              <p className="uso-pacientes-sin-recurso">
-                <Icon name="package" size={16} /> Sin consumos registrados para
-                esta orden.
-              </p>
-            </section>
-            <footer>
-              Al registrar el uso desde esta orden, quedará trazado por
-              paciente, examen, equipo e insumo.
-            </footer>
+            <RecursosOrdenLaboratorio key={orden.id} orden={orden} />
           </aside>
         )}
       </div>
@@ -544,11 +509,21 @@ function UsoPacientesView() {
 }
 
 function EquiposRecargasView() {
-  const [equipos, setEquipos] = useState<Equipo[]>([]);
-  const [insumos, setInsumos] = useState<InsumoEquipo[]>([]);
-  const [asociaciones, setAsociaciones] = useState<
-    { equipoId: string; insumoId: string }[]
-  >([]);
+  const [almacen, setAlmacen] = useState<AlmacenTecnicoLaboratorio>({revision:0,equipos:[],insumos:[],asociaciones:[],solicitudesStock:[]});
+  const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  useEffect(() => {
+    const cargar = () => { try { setAlmacen(leerAlmacenTecnico()); setError(""); } catch(causa) { setError((causa as Error).message); } };
+    cargar(); return suscribirAlmacenTecnico(cargar);
+  }, []);
+  const { equipos, insumos, asociaciones } = almacen;
+  async function persistir(nuevo: AlmacenTecnicoLaboratorio) {
+    if(guardando) return false;
+    setGuardando(true); setError("");
+    try { setAlmacen(await guardarAlmacenTecnico(nuevo)); return true; }
+    catch(causa) { setError((causa as Error).message); return false; }
+    finally { setGuardando(false); }
+  }
   const [formulario, setFormulario] = useState<"equipo" | "insumo" | null>(
     null,
   );
@@ -563,42 +538,24 @@ function EquiposRecargasView() {
     setCodigo("");
     setUnidad("unidades");
   };
-  const guardar = () => {
-    if (!nombre.trim()) return;
-    if (formulario === "equipo")
-      setEquipos((actual) => [
-        ...actual,
-        {
-          id: crypto.randomUUID(),
-          nombre: nombre.trim(),
-          codigo:
-            codigo.trim() || `EQ-${String(actual.length + 1).padStart(3, "0")}`,
-        },
-      ]);
-    if (formulario === "insumo")
-      setInsumos((actual) => [
-        ...actual,
-        { id: crypto.randomUUID(), nombre: nombre.trim(), unidad },
-      ]);
-    limpiarFormulario();
+  const guardar = async () => {
+    if (!nombre.trim() || guardando) return;
+    const nuevo = structuredClone(almacen);
+    if (formulario === "equipo") nuevo.equipos.push({ id:crypto.randomUUID(), nombre:nombre.trim(), codigo:codigo.trim() || "EQ-" + String(equipos.length+1).padStart(3,"0") });
+    if (formulario === "insumo") nuevo.insumos.push({id:crypto.randomUUID(),nombre:nombre.trim(),unidad});
+    if(await persistir(nuevo)) limpiarFormulario();
   };
-  const asociar = () => {
-    if (
-      !equipoId ||
-      !insumoId ||
-      asociaciones.some(
-        (item) => item.equipoId === equipoId && item.insumoId === insumoId,
-      )
-    )
-      return;
-    setAsociaciones((actual) => [...actual, { equipoId, insumoId }]);
-    setInsumoId("");
+  const asociar = async () => {
+    if(!equipoId || !insumoId || asociaciones.some(a=>a.equipoId===equipoId && a.insumoId===insumoId)) return;
+    if(await persistir({...almacen,asociaciones:[...asociaciones,{equipoId,insumoId}]})) setInsumoId("");
   };
   return (
     <section
       className="equipos-recargas"
       aria-label="Gestión de equipos y recargas"
     >
+      {error && <p role="alert">{error}</p>}
+      {guardando && <p role="status">Guardando en la base de datos...</p>}
       <div className="equipos-recargas-acciones">
         <div>
           <strong>Registro técnico</strong>
@@ -696,14 +653,7 @@ function EquiposRecargasView() {
                   <button
                     type="button"
                     aria-label={`Eliminar ${equipo.nombre}`}
-                    onClick={() => {
-                      setEquipos((actual) =>
-                        actual.filter((item) => item.id !== equipo.id),
-                      );
-                      setAsociaciones((actual) =>
-                        actual.filter((item) => item.equipoId !== equipo.id),
-                      );
-                    }}
+                    onClick={() => void persistir({...almacen,equipos:equipos.filter(e=>e.id!==equipo.id),asociaciones:asociaciones.filter(a=>a.equipoId!==equipo.id)})}
                   >
                     <Icon name="trash" size={15} />
                   </button>
@@ -735,14 +685,7 @@ function EquiposRecargasView() {
                   <button
                     type="button"
                     aria-label={`Eliminar ${insumo.nombre}`}
-                    onClick={() => {
-                      setInsumos((actual) =>
-                        actual.filter((item) => item.id !== insumo.id),
-                      );
-                      setAsociaciones((actual) =>
-                        actual.filter((item) => item.insumoId !== insumo.id),
-                      );
-                    }}
+                    onClick={() => void persistir({...almacen,insumos:insumos.filter(i=>i.id!==insumo.id),asociaciones:asociaciones.filter(a=>a.insumoId!==insumo.id)})}
                   >
                     <Icon name="trash" size={15} />
                   </button>
@@ -824,11 +767,7 @@ function EquiposRecargasView() {
                   <button
                     type="button"
                     aria-label={`Quitar asociación entre ${equipo.nombre} e ${insumo.nombre}`}
-                    onClick={() =>
-                      setAsociaciones((actual) =>
-                        actual.filter((item) => item !== asociacion),
-                      )
-                    }
+                    onClick={() => void persistir({...almacen,asociaciones:asociaciones.filter(a=>a!==asociacion)})}
                   >
                     <Icon name="close" size={14} />
                   </button>

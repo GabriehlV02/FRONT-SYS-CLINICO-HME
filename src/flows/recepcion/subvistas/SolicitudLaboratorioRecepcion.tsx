@@ -162,7 +162,7 @@ export function SolicitudLaboratorioRecepcion({
       setVenta({ codigo: cobrada.codigo, total: cobrada.total });
       const consultaId = "venta-" + cobrada.id;
       const existente = leerSolicitudesLaboratorio().find(s => s.consultaId === consultaId);
-      const creada = existente ?? crearSolicitudLaboratorio({ profesionalId: compra.profesionalId, pacienteId: compra.paciente.id,
+      const creada = existente ?? await crearSolicitudLaboratorio({ profesionalId: compra.profesionalId, pacienteId: compra.paciente.id,
         paciente: compra.paciente.nombre, ci: compra.paciente.ci, medico: compra.medico, consultaId }, compra.estudios, "ambulatorio",
         { procedencia: "recepcion", indicaciones: compra.indicaciones, prioridad: compra.prioridad, solicitadoPor: compra.solicitadoPor });
       sessionStorage.removeItem(claveCompraLaboratorio); setCompraPendiente(null); setSolicitud(creada);

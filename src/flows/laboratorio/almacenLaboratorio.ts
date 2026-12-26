@@ -1,3 +1,4 @@
+import { crearAlmacenRemoto, laboratorioApi } from "./laboratorioApi";
 import {
   leerCatalogoLaboratorio,
   tiposLaboratorioActivos,
@@ -33,12 +34,28 @@ export type ResultadoLaboratorio = {
   registradoEn?: string;
   adjuntos?: AdjuntoLaboratorio[];
 };
+export type TomaMuestraLaboratorio = {
+  tomadaEn: string;
+  registradaEn: string;
+  registradoPor: string;
+  observaciones: string;
+  muestras: { estudioId: string; tipoMuestra: string }[];
+};
 export type EstudioLaboratorio = {
+  tipoMuestra?: string;
+  mostrarNotas?: boolean;
+  mostrarMetodologia?: boolean;
   id: string;
   nombre: string;
+  notas?: string;
+  metodologia?: string;
   resultados: ResultadoLaboratorio[];
 };
 export type SolicitudLaboratorio = {
+  recursos?: { id: string; equipo: {id:string;nombre:string;codigo:string}|null; insumo: {id:string;nombre:string;unidad:string}|null; cantidad:number|null; fecha:string; registradoPor:string }[];
+  revision?: number;
+  tomaMuestra?: TomaMuestraLaboratorio;
+  fechaResultado?: string;
   id: string;
   pacienteId?: string;
   profesionalId?: string;
@@ -60,290 +77,63 @@ export type SolicitudLaboratorio = {
   solicitadoPor?: string;
 };
 
-const clave = "clinico.laboratorio.solicitudes.v1";
-const evento = "laboratorio:actualizado";
-const estados: EstadoLaboratorio[] = [
-  "pendiente",
-  "en_proceso",
-  "completado",
-  "anulado",
-];
-
-export function leerSolicitudesLaboratorio(): SolicitudLaboratorio[] {
-  const contenido = localStorage.getItem(clave);
-  if (!contenido) return [];
-  const datos: unknown = JSON.parse(contenido);
-  if (
-    !Array.isArray(datos) ||
-    !datos.every(
-      (s) =>
-        s &&
-        typeof s.id === "string" &&
-        typeof s.paciente === "string" &&
-        typeof s.ci === "string" &&
-        typeof s.fecha === "string" &&
-        estados.includes(s.estado) &&
-        ["ambulatorio", "internacion"].includes(s.origen) &&
-        Array.isArray(s.estudios) &&
-        s.estudios.every(
-          (e: EstudioLaboratorio) =>
-            e &&
-            typeof e.id === "string" &&
-            typeof e.nombre === "string" &&
-            Array.isArray(e.resultados) &&
-            e.resultados.every(
-              (r) =>
-                r &&
-                ["id", "parametro", "valor", "unidad", "referencia"].every(
-                  (k) => typeof r[k as keyof ResultadoLaboratorio] === "string",
-                ),
-            ),
-        ),
-    )
-  ) {
-    throw new Error(
-      "No se pudieron leer las solicitudes de laboratorio guardadas.",
-    );
-  }
-  const claveReferenciasPendientes =
-    "clinico.laboratorio.solicitudes.referencias-lipidos.v1";
-  if (!localStorage.getItem(claveReferenciasPendientes)) {
-    let catalogo;
-    try {
-      catalogo = leerCatalogoLaboratorio();
-    } catch {
-      return datos;
-    }
-    let cambiaron = false;
-    const actualizadas = (datos as SolicitudLaboratorio[]).map((s) => {
-      if (s.estado === "completado") return s;
-      let cambio = false;
-      const estudios = s.estudios.map((e) => {
-        if (!["lab-lipidico", "lab-ejemplo-lipidico-formula"].includes(e.id))
-          return e;
-        const tipo = catalogo.tipos.find((t) => t.id === e.id);
-        return {
-          ...e,
-          resultados: e.resultados.map((r) => {
-            const p = tipo?.parametros.find((p) =>
-              r.parametroId ? p.id === r.parametroId : p.nombre === r.parametro,
-            );
-            if (
-              r.referencia.trim() ||
-              r.rangoReferencia ||
-              !p?.referencia.trim() ||
-              r.unidad !== p.unidad
-            )
-              return r;
-            cambio = true;
-            return {
-              ...r,
-              referencia: p.referencia,
-              notaReferencia: p.notaReferencia,
-              rangoReferencia: p.rangoReferencia
-                ? structuredClone(p.rangoReferencia)
-                : undefined,
-            };
-          }),
-        };
-      });
-      if (!cambio) return s;
-      cambiaron = true;
-      return { ...s, estudios, actualizadoEn: new Date().toISOString() };
-    });
-    if (cambiaron) localStorage.setItem(clave, JSON.stringify(actualizadas));
-    localStorage.setItem(claveReferenciasPendientes, "1");
-    return actualizadas;
-  }
-  return datos;
+const remoto = crearAlmacenRemoto<SolicitudLaboratorio[]>("/solicitudes", []);
+export const leerSolicitudesLaboratorio = remoto.leer;
+export const suscribirLaboratorio = remoto.suscribir;
+export const actualizarSolicitudesLaboratorio = remoto.actualizar;
+export async function obtenerSolicitudLaboratorio(id: string) {
+  return laboratorioApi<SolicitudLaboratorio>("/solicitudes/" + encodeURIComponent(id));
 }
-
-function persistir(solicitudes: SolicitudLaboratorio[]) {
-  localStorage.setItem(clave, JSON.stringify(solicitudes));
-  window.dispatchEvent(new Event(evento));
+export async function registrarRecursosLaboratorio(solicitud: SolicitudLaboratorio, datos: {id:string;equipoId:string;insumoId:string;cantidad:string}) {
+  return incorporar(await laboratorioApi<SolicitudLaboratorio>("/solicitudes/" + solicitud.id + "/recursos", {...datos,revision:solicitud.revision}));
 }
-
-export function suscribirLaboratorio(actualizar: () => void) {
-  const alCambiar = (e: StorageEvent) => {
-    if (e.key === clave || e.key === null) actualizar();
-  };
-  window.addEventListener(evento, actualizar);
-  window.addEventListener("storage", alCambiar);
-  return () => {
-    window.removeEventListener(evento, actualizar);
-    window.removeEventListener("storage", alCambiar);
-  };
-}
-
-export function crearSolicitudLaboratorio(
-  paciente: Pick<
-    SolicitudLaboratorio,
-    "paciente" | "ci" | "medico" | "consultaId" | "pacienteId" | "profesionalId"
-  >,
-  estudios: { id: string; nombre: string }[],
-  origen: OrigenLaboratorio = "ambulatorio",
-  detalle: Pick<
-    SolicitudLaboratorio,
-    "procedencia" | "indicaciones" | "prioridad" | "solicitadoPor"
-  > = {},
-) {
-  if (!paciente.ci.trim() || !paciente.paciente.trim() || !estudios.length)
-    throw new Error("Selecciona un paciente y al menos un estudio.");
-  const existentes = leerSolicitudesLaboratorio();
-  const unicos = [...new Map(estudios.map((e) => [e.id, e])).values()];
-  const repetidos = existentes
-    .filter(
-      (s) =>
-        s.consultaId === paciente.consultaId &&
-        s.origen === origen &&
-        !["completado", "anulado"].includes(s.estado),
-    )
-    .flatMap((s) => s.estudios.map((e) => e.id));
-  const nuevos = unicos.filter((e) => !repetidos.includes(e.id));
-  if (!nuevos.length)
-    throw new Error("Estos estudios ya están pendientes para esta consulta.");
-  const configuracion = leerCatalogoLaboratorio();
-  const activos = tiposLaboratorioActivos(configuracion);
-  if (
-    nuevos.some(
-      (e) =>
-        configuracion.tipos.some((t) => t.id === e.id) &&
-        !activos.some((t) => t.id === e.id),
-    )
-  )
-    throw new Error(
-      "Uno de los estudios fue desactivado. Vuelve a abrir la orden y selecciona los tipos disponibles.",
-    );
-  const fecha = new Date().toISOString();
-  const solicitud: SolicitudLaboratorio = {
-    ...paciente,
-    ...detalle,
-    id: crypto.randomUUID(),
-    origen,
-    fecha,
-    actualizadoEn: fecha,
-    estado: "pendiente",
-    observacion: "",
-    estudios: nuevos.map((e) => {
-      const tipo = activos.find((t) => t.id === e.id);
-      return {
-        ...e,
-        resultados: tipo
-          ? tipo.parametros.map((p) => ({
-              id: crypto.randomUUID(),
-              parametroId: p.id,
-              parametro: p.nombre,
-              valor: "",
-              unidad: p.unidad,
-              referencia: p.referencia,
-              notaReferencia: p.notaReferencia,
-              ...(p.rangoReferencia
-                ? { rangoReferencia: structuredClone(p.rangoReferencia) }
-                : {}),
-              tipo: p.tipo,
-              ...(p.formula ? { formula: structuredClone(p.formula) } : {}),
-            }))
-          : [
-              {
-                id: crypto.randomUUID(),
-                parametro: e.nombre,
-                valor: "",
-                unidad: "",
-                referencia: "",
-              },
-            ],
-      };
-    }),
-  };
-  persistir([solicitud, ...existentes]);
+function incorporar(solicitud: SolicitudLaboratorio) {
+  let existentes: SolicitudLaboratorio[] = [];
+  try { existentes = remoto.leer(); } catch { /* El servidor confirm? la escritura aunque fallara la ?ltima lectura. */ }
+  remoto.asignar([solicitud, ...existentes.filter(s => s.id !== solicitud.id)]);
   return solicitud;
 }
-
-export function guardarResultadosLaboratorio(
-  solicitud: SolicitudLaboratorio,
-  finalizar: boolean,
-  registradoPor: string,
+export async function crearSolicitudLaboratorio(
+  paciente: Pick<SolicitudLaboratorio, "paciente" | "ci" | "medico" | "consultaId" | "pacienteId" | "profesionalId">,
+  estudios: { id: string; nombre: string }[],
+  origen: OrigenLaboratorio = "ambulatorio",
+  detalle: Pick<SolicitudLaboratorio, "procedencia" | "indicaciones" | "prioridad" | "solicitadoPor"> = {},
 ) {
-  const solicitudes = leerSolicitudesLaboratorio();
-  const actual = solicitudes.find((s) => s.id === solicitud.id);
-  if (!actual) throw new Error("La solicitud ya no está disponible.");
-  if (["completado", "anulado"].includes(actual.estado))
-    throw new Error(
-      "Los resultados finalizados o anulados son de solo lectura.",
-    );
-  if (actual.actualizadoEn !== solicitud.actualizadoEn)
-    throw new Error(
-      "La solicitud cambió en otra pestaña. Vuelve a abrirla antes de guardar.",
-    );
-  if (
-    solicitud.estudios.length !== actual.estudios.length ||
-    solicitud.estudios.some((e) => !actual.estudios.some((a) => a.id === e.id))
-  )
-    throw new Error("Los estudios de la solicitud no coinciden.");
-  for (const e of actual.estudios)
-    for (const r of e.resultados)
-      if (r.parametroId) {
-        const recibido = solicitud.estudios
-          .find((s) => s.id === e.id)
-          ?.resultados.find((s) => s.id === r.id);
-        if (!recibido)
-          throw new Error(
-            "No puedes quitar parámetros configurados del estudio.",
-          );
-        recibido.parametroId = r.parametroId;
-        recibido.formula = r.formula;
-      }
-  const calculado = calcularResultadosLaboratorio(solicitud);
-  solicitud = { ...solicitud, estudios: calculado.estudios };
-  if (finalizar && Object.keys(calculado.errores).length)
-    throw new Error(
-      "Hay fórmulas pendientes o inválidas. Completa los datos de origen y revisa los avisos.",
-    );
-  if (
-    finalizar &&
-    solicitud.estudios.some(
-      (e) =>
-        !e.resultados.length ||
-        e.resultados.some((r) => !r.parametro.trim() || !r.valor.trim()),
-    )
-  ) {
-    throw new Error(
-      "Completa el nombre y el resultado de todos los parámetros antes de finalizar.",
-    );
-  }
-  if (
-    finalizar &&
-    solicitud.estudios.some((e) =>
-      e.resultados.some(
-        (r) =>
-          r.tipo === "numero" &&
-          !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(
-            r.valor.trim().replace(",", "."),
-          ),
-      ),
-    )
-  )
-    throw new Error(
-      "Revisa los resultados numéricos: ingresa un número válido.",
-    );
-  const fecha = new Date().toISOString();
-  const actualizado: SolicitudLaboratorio = {
-    ...actual,
-    estudios: solicitud.estudios.map((e) => ({
-      ...e,
-      resultados: e.resultados.map((r) => ({
-        ...r,
-        ...(r.valor.trim() ? { registradoEn: r.registradoEn || fecha } : {}),
-      })),
-    })),
-    observacion: solicitud.observacion.trim(),
-    registradoPor,
-    estado: finalizar ? "completado" : "en_proceso",
-    actualizadoEn: fecha,
-    ...(finalizar ? { finalizadoEn: fecha } : {}),
-  };
-  persistir(solicitudes.map((s) => (s.id === actual.id ? actualizado : s)));
-  return actualizado;
+  return incorporar(await laboratorioApi<SolicitudLaboratorio>("/solicitudes", { ...paciente, ...detalle, id: crypto.randomUUID(), estudios: estudios.map(({id,nombre})=>({id,nombre})), origen }));
+}
+
+export function prepararCargaLaboratorio(solicitud: SolicitudLaboratorio): SolicitudLaboratorio {
+  const copia = structuredClone(solicitud);
+  if (["completado", "anulado"].includes(copia.estado)) return copia;
+  const catalogo = leerCatalogoLaboratorio();
+  copia.estudios = copia.estudios.map(estudio => {
+    const tipo = catalogo.tipos.find(t => t.id === estudio.id);
+    return {
+      ...estudio,
+      tipoMuestra: estudio.tipoMuestra ?? tipo?.tipoMuestra ?? "",
+      mostrarNotas: estudio.mostrarNotas ?? tipo?.mostrarNotas ?? Boolean(estudio.notas),
+      mostrarMetodologia: estudio.mostrarMetodologia ?? tipo?.mostrarMetodologia ?? Boolean(estudio.metodologia),
+    };
+  });
+  return copia;
+}
+
+export function fechaLocalLaboratorio(fecha = new Date()): string {
+  return [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+}
+
+export async function registrarTomaMuestraLaboratorio(
+  solicitud: SolicitudLaboratorio,
+  datos: { tomadaEn: string; observaciones: string; muestras: { estudioId: string; tipoMuestra: string }[] },
+  _registradoPor: string,
+): Promise<SolicitudLaboratorio> {
+  return incorporar(await laboratorioApi<SolicitudLaboratorio>("/solicitudes/" + solicitud.id + "/muestra", { ...datos, revision: solicitud.revision }));
+}
+export async function guardarResultadosLaboratorio(solicitud: SolicitudLaboratorio, finalizar: boolean, _registradoPor: string) {
+  return incorporar(await laboratorioApi<SolicitudLaboratorio>("/solicitudes/" + solicitud.id + "/resultados", {
+    revision: solicitud.revision, finalizar, fechaResultado: solicitud.fechaResultado, observacion: solicitud.observacion,
+    estudios: solicitud.estudios.map(e => ({ id:e.id, notas:e.notas, metodologia:e.metodologia, resultados:e.resultados.map(r=>({id:r.id,valor:r.valor})) })),
+  }, "PUT"));
 }
 
 export function calcularResultadosLaboratorio(solicitud: SolicitudLaboratorio) {
@@ -454,7 +244,7 @@ export function actualizarReferenciasLaboratorio(
   });
   if (!encontrados)
     throw new Error(
-      "No se encontraron parámetros de esta solicitud en Tipos de laboratorio.",
+      "No se encontraron parámetros de esta solicitud en Configuración de laboratorios.",
     );
   return { ...solicitud, estudios };
 }

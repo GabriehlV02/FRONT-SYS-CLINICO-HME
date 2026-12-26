@@ -166,3 +166,15 @@
     padding: 0 7px;
   }
 }
+
+.lab-carga .lab-carga-identidad .lab-carga-referencia{display:block;font-size:11px;line-height:1.5;color:#526f81;white-space:pre-wrap;overflow-wrap:anywhere}.lab-carga-referencia>span{font-weight:600}.lab-carga-tipo{display:block;margin-top:6px;font-size:10px;line-height:1.5;color:#526f81;font-weight:400}.lab-carga .lab-carga-control .lab-carga-valor::placeholder{font-size:12px;font-weight:400;color:#647e90}@media(max-width:900px){.lab-carga .lab-carga-identidad .lab-carga-referencia{flex-basis:100%}}
+
+.lab-comparacion.clasificado{background:#e6f2fa;color:#205e80}.lab-comparacion.sin-categoria,.lab-comparacion.referencia-ambigua{background:#fff4dc;color:#855514}
+
+.lab-carga .lab-estado-referencia{display:flex;align-items:center;justify-content:center;align-self:stretch;min-height:58px;padding:10px 12px;border:1px solid var(--estado-borde);border-left-width:4px;border-radius:7px;background:var(--estado-fondo);box-sizing:border-box;text-align:center}
+.lab-estado-referencia.tono-verde{--estado-fondo:#e7f5ed;--estado-borde:#a7d6ba;--estado-texto:#216342}
+.lab-estado-referencia.tono-rojo{--estado-fondo:#fdecee;--estado-borde:#e7a8af;--estado-texto:#a02838}
+.lab-estado-referencia.tono-ambar{--estado-fondo:#fff4dc;--estado-borde:#e6ca89;--estado-texto:#7b5314}
+.lab-estado-referencia.tono-neutro{--estado-fondo:#f1f5f8;--estado-borde:#d3dfe7;--estado-texto:#526b7c}
+.lab-carga .lab-estado-referencia .lab-comparacion{background:transparent;color:var(--estado-texto);font-weight:600;font-size:11px;padding:0;align-self:auto;overflow-wrap:anywhere}
+@media(max-width:650px){.lab-carga .lab-estado-referencia{padding:8px;min-height:54px}}

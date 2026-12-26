@@ -1,3 +1,4 @@
+import { crearAlmacenRemoto, laboratorioApi } from "./laboratorioApi";
 export type CategoriaLaboratorio = {
   id: string;
   nombre: string;
@@ -11,6 +12,7 @@ import {
 } from "./rangosLaboratorio";
 import { referenciasLipidosAdultos } from "./referenciasPerfilLipidico";
 export type ParametroLaboratorio = {
+  categoria?: string;
   id: string;
   nombre: string;
   tipo: "numero" | "texto";
@@ -26,382 +28,31 @@ export type TipoLaboratorio = {
   codigo: string;
   nombre: string;
   categoriaId: string;
+  mostrarNotas?: boolean;
+  notas?: string;
+  mostrarMetodologia?: boolean;
+  metodologia?: string;
   tipoMuestra: string;
   descripcion: string;
   activo: boolean;
   parametros: ParametroLaboratorio[];
 };
 export type ConfiguracionLaboratorio = {
+  revision?: number;
   categorias: CategoriaLaboratorio[];
   tipos: TipoLaboratorio[];
 };
 
-const clave = "clinico.laboratorio.catalogo.v1";
-const evento = "laboratorio:catalogo";
-const claveLimpiezaEjemplos = "clinico.laboratorio.catalogo.vaciado-inicial.v1";
-const claveRespaldoEjemplos =
-  "clinico.laboratorio.catalogo.respaldo-antes-limpieza.v1";
-const gruposAdicionales: CategoriaLaboratorio[] = [
-  {
-    id: "coagulacion",
-    nombre: "Hemostasia y coagulación",
-    descripcion: "Pruebas de coagulación",
-    activa: true,
-  },
-  {
-    id: "electrolitos",
-    nombre: "Electrolitos",
-    descripcion: "Electrolitos séricos",
-    activa: true,
-  },
-  {
-    id: "serologia",
-    nombre: "Serología",
-    descripcion: "Pruebas serológicas",
-    activa: true,
-  },
-  {
-    id: "parasitologia",
-    nombre: "Parasitología",
-    descripcion: "Estudios de heces",
-    activa: true,
-  },
-  {
-    id: "inmunologia",
-    nombre: "Inmunología",
-    descripcion: "Inmunoglobulinas",
-    activa: true,
-  },
-];
-function examen(
-  id: string,
-  codigo: string,
-  nombre: string,
-  categoriaId: string,
-  tipoMuestra: string,
-  parametros: [string, string, "numero" | "texto"][],
-): TipoLaboratorio {
-  return {
-    id,
-    codigo,
-    nombre,
-    categoriaId,
-    tipoMuestra,
-    descripcion: "",
-    activo: true,
-    parametros: parametros.map(([nombreParametro, unidad, tipo], indice) => ({
-      id: `${id}-p${indice + 1}`,
-      nombre: nombreParametro,
-      unidad,
-      tipo,
-      referencia: "",
-      ...(id === "lab-lipidico"
-        ? referenciasLipidosAdultos[nombreParametro]
-        : {}),
-    })),
-  };
-}
-const tiposAdicionales: TipoLaboratorio[] = [
-  examen(
-    "lab-grupo-rh",
-    "LAB-004",
-    "Grupo sanguíneo y factor RH",
-    "hematologia",
-    "Sangre",
-    [
-      ["Grupo sanguíneo", "", "texto"],
-      ["Factor RH", "", "texto"],
-    ],
-  ),
-  examen(
-    "lab-plaquetas",
-    "LAB-005",
-    "Recuento de plaquetas",
-    "hematologia",
-    "Sangre",
-    [["Plaquetas", "", "numero"]],
-  ),
-  examen("lab-creatinina", "LAB-006", "Creatinina", "bioquimica", "Sangre", [
-    ["Creatinina", "mg/dL", "numero"],
-  ]),
-  examen("lab-urea", "LAB-007", "Urea", "bioquimica", "Sangre", [
-    ["Urea", "mg/dL", "numero"],
-  ]),
-  examen("lab-lipidico", "LAB-008", "Perfil lipídico", "bioquimica", "Sangre", [
-    ["Colesterol total", "mg/dL", "numero"],
-    ["HDL", "mg/dL", "numero"],
-    ["LDL", "mg/dL", "numero"],
-    ["Triglicéridos", "mg/dL", "numero"],
-  ]),
-  examen(
-    "lab-transaminasas",
-    "LAB-009",
-    "Transaminasas GOT / GPT",
-    "bioquimica",
-    "Sangre",
-    [
-      ["GOT / AST", "U/L", "numero"],
-      ["GPT / ALT", "U/L", "numero"],
-    ],
-  ),
-  examen(
-    "lab-tp",
-    "LAB-010",
-    "Tiempo de protrombina e INR",
-    "coagulacion",
-    "Plasma",
-    [
-      ["Tiempo de protrombina", "s", "numero"],
-      ["INR", "", "numero"],
-    ],
-  ),
-  examen("lab-aptt", "LAB-011", "A.P.T.T.", "coagulacion", "Plasma", [
-    ["A.P.T.T.", "s", "numero"],
-  ]),
-  examen("lab-dimero-d", "LAB-012", "Dímero D", "coagulacion", "Plasma", [
-    ["Dímero D", "", "numero"],
-  ]),
-  examen(
-    "lab-electrolitos",
-    "LAB-013",
-    "Electrolitos Na / K / Cl",
-    "electrolitos",
-    "Sangre",
-    [
-      ["Sodio", "mmol/L", "numero"],
-      ["Potasio", "mmol/L", "numero"],
-      ["Cloro", "mmol/L", "numero"],
-    ],
-  ),
-  examen("lab-calcio", "LAB-014", "Calcio", "electrolitos", "Sangre", [
-    ["Calcio", "mg/dL", "numero"],
-  ]),
-  examen("lab-pcr", "LAB-015", "Proteína C reactiva", "serologia", "Sangre", [
-    ["Proteína C reactiva", "", "numero"],
-  ]),
-  examen("lab-vdrl", "LAB-016", "VDRL", "serologia", "Sangre", [
-    ["Resultado", "", "texto"],
-    ["Título", "", "texto"],
-  ]),
-  examen(
-    "lab-copro",
-    "LAB-017",
-    "Coproparasitológico directo",
-    "parasitologia",
-    "Heces",
-    [
-      ["Aspecto", "", "texto"],
-      ["Parásitos observados", "", "texto"],
-    ],
-  ),
-  examen(
-    "lab-sangre-oculta",
-    "LAB-018",
-    "Sangre oculta en heces",
-    "parasitologia",
-    "Heces",
-    [["Resultado", "", "texto"]],
-  ),
-  examen(
-    "lab-iga",
-    "LAB-019",
-    "Inmunoglobulina A (IgA)",
-    "inmunologia",
-    "Sangre",
-    [["IgA", "", "numero"]],
-  ),
-  examen(
-    "lab-igg",
-    "LAB-020",
-    "Inmunoglobulina G (IgG)",
-    "inmunologia",
-    "Sangre",
-    [["IgG", "", "numero"]],
-  ),
-  examen(
-    "lab-creatinina-orina",
-    "LAB-021",
-    "Creatinina en orina casual",
-    "uroanalisis",
-    "Orina",
-    [["Creatinina en orina", "mg/dL", "numero"]],
-  ),
-];
-const inicial: ConfiguracionLaboratorio = {
-  categorias: [
-    {
-      id: "hematologia",
-      nombre: "Hematología",
-      descripcion: "Estudios hematológicos",
-      activa: true,
-    },
-    {
-      id: "bioquimica",
-      nombre: "Bioquímica",
-      descripcion: "Química clínica",
-      activa: true,
-    },
-    {
-      id: "uroanalisis",
-      nombre: "Uroanálisis",
-      descripcion: "Estudios de orina",
-      activa: true,
-    },
-    ...gruposAdicionales,
-  ],
-  tipos: [
-    {
-      id: "lab-hemograma",
-      codigo: "LAB-001",
-      nombre: "Hemograma completo",
-      categoriaId: "hematologia",
-      tipoMuestra: "Sangre",
-      descripcion: "",
-      activo: true,
-      parametros: [
-        {
-          id: "hemoglobina",
-          nombre: "Hemoglobina",
-          tipo: "numero",
-          unidad: "g/dL",
-          referencia: "",
-        },
-        {
-          id: "hematocrito",
-          nombre: "Hematocrito",
-          tipo: "numero",
-          unidad: "%",
-          referencia: "",
-        },
-        {
-          id: "leucocitos",
-          nombre: "Leucocitos",
-          tipo: "numero",
-          unidad: "",
-          referencia: "",
-        },
-      ],
-    },
-    {
-      id: "lab-glucosa",
-      codigo: "LAB-002",
-      nombre: "Glucosa",
-      categoriaId: "bioquimica",
-      tipoMuestra: "Sangre",
-      descripcion: "",
-      activo: true,
-      parametros: [
-        {
-          id: "glucosa",
-          nombre: "Glucosa",
-          tipo: "numero",
-          unidad: "mg/dL",
-          referencia: "",
-        },
-      ],
-    },
-    {
-      id: "lab-orina",
-      codigo: "LAB-003",
-      nombre: "Examen general de orina",
-      categoriaId: "uroanalisis",
-      tipoMuestra: "Orina",
-      descripcion: "",
-      activo: true,
-      parametros: [
-        {
-          id: "aspecto",
-          nombre: "Aspecto",
-          tipo: "texto",
-          unidad: "",
-          referencia: "",
-        },
-        {
-          id: "color",
-          nombre: "Color",
-          tipo: "texto",
-          unidad: "",
-          referencia: "",
-        },
-      ],
-    },
-    ...tiposAdicionales,
-  ],
-};
-
-export function leerCatalogoLaboratorio(): ConfiguracionLaboratorio {
-  const guardado = localStorage.getItem(clave);
-  if (!guardado) {
-    localStorage.setItem(claveLimpiezaEjemplos, "1");
-    return { categorias: [], tipos: [] };
-  }
-  const datos = JSON.parse(guardado) as ConfiguracionLaboratorio;
-  if (
-    !datos ||
-    !Array.isArray(datos.categorias) ||
-    !Array.isArray(datos.tipos) ||
-    !datos.categorias.every(
-      (c) =>
-        c &&
-        ["id", "nombre", "descripcion"].every(
-          (k) => typeof c[k as keyof CategoriaLaboratorio] === "string",
-        ) &&
-        typeof c.activa === "boolean",
-    ) ||
-    !datos.tipos.every(
-      (t) =>
-        t &&
-        [
-          "id",
-          "codigo",
-          "nombre",
-          "categoriaId",
-          "tipoMuestra",
-          "descripcion",
-        ].every((k) => typeof t[k as keyof TipoLaboratorio] === "string") &&
-        typeof t.activo === "boolean" &&
-        Array.isArray(t.parametros) &&
-        t.parametros.every(
-          (p) =>
-            p &&
-            ["id", "nombre", "unidad", "referencia"].every(
-              (k) => typeof p[k as keyof ParametroLaboratorio] === "string",
-            ) &&
-            ["numero", "texto"].includes(p.tipo),
-        ),
-    )
-  ) {
-    throw new Error("No se pudo leer la configuración local de laboratorio.");
-  }
-  if (!localStorage.getItem(claveLimpiezaEjemplos)) {
-    if (!localStorage.getItem(claveRespaldoEjemplos))
-      localStorage.setItem(claveRespaldoEjemplos, guardado);
-    datos.categorias = [];
-    datos.tipos = [];
-    localStorage.setItem(clave, JSON.stringify(datos));
-    localStorage.setItem(claveLimpiezaEjemplos, "1");
-  }
-  return datos;
+const remoto = crearAlmacenRemoto<ConfiguracionLaboratorio>("/catalogo", { categorias: [], tipos: [], revision: 0 });
+export const leerCatalogoLaboratorio = remoto.leer;
+export const suscribirCatalogoLaboratorio = remoto.suscribir;
+export const actualizarCatalogoLaboratorio = remoto.actualizar;
+export async function persistirCatalogoLaboratorio(datos: ConfiguracionLaboratorio) {
+  const nuevo = await laboratorioApi<ConfiguracionLaboratorio>("/catalogo", { ...datos, revision: datos.revision ?? 0 }, "PUT");
+  remoto.asignar(nuevo);
 }
 
-export function suscribirCatalogoLaboratorio(actualizar: () => void) {
-  const cambiar = (e: StorageEvent) => {
-    if (e.key === clave || e.key === null) actualizar();
-  };
-  window.addEventListener(evento, actualizar);
-  window.addEventListener("storage", cambiar);
-  return () => {
-    window.removeEventListener(evento, actualizar);
-    window.removeEventListener("storage", cambiar);
-  };
-}
-
-function persistir(datos: ConfiguracionLaboratorio) {
-  localStorage.setItem(clave, JSON.stringify(datos));
-  window.dispatchEvent(new Event(evento));
-}
-
-export function guardarTipoLaboratorio(tipo: TipoLaboratorio) {
+export async function guardarTipoLaboratorio(tipo: TipoLaboratorio, revisionEsperada = leerCatalogoLaboratorio().revision) {
   const catalogo = leerCatalogoLaboratorio();
   const limpio: TipoLaboratorio = {
     ...tipo,
@@ -409,13 +60,19 @@ export function guardarTipoLaboratorio(tipo: TipoLaboratorio) {
     codigo: tipo.codigo.trim().toUpperCase(),
     tipoMuestra: tipo.tipoMuestra.trim(),
     descripcion: tipo.descripcion.trim(),
+    notas: tipo.notas?.trim(),
+    metodologia: tipo.metodologia?.trim(),
     parametros: tipo.parametros.map((p) => ({
       ...p,
       nombre: p.nombre.trim(),
+      categoria: p.categoria?.trim(),
       unidad: p.unidad.trim(),
       referencia: p.referencia.trim(),
     })),
   };
+  if ((limpio.notas?.length || 0) > 2000 || (limpio.metodologia?.length || 0) > 2000) {
+    throw new Error("Notas y metodolog\u00eda admiten hasta 2000 caracteres cada una.");
+  }
   if (!limpio.nombre || !limpio.codigo)
     throw new Error("Completa el código y el nombre del tipo de laboratorio.");
   if (!limpio.parametros.length || limpio.parametros.some((p) => !p.nombre))
@@ -484,15 +141,16 @@ export function guardarTipoLaboratorio(tipo: TipoLaboratorio) {
   };
   for (const t of tipos)
     for (const p of t.parametros) if (p.formula) revisar(t.id, p.id);
-  persistir({
+  await persistirCatalogoLaboratorio({
     ...catalogo,
+    revision: revisionEsperada,
     tipos: catalogo.tipos.some((t) => t.id === limpio.id)
       ? catalogo.tipos.map((t) => (t.id === limpio.id ? limpio : t))
       : [...catalogo.tipos, limpio],
   });
 }
 
-export function guardarCategoriaLaboratorio(categoria: CategoriaLaboratorio) {
+export async function guardarCategoriaLaboratorio(categoria: CategoriaLaboratorio, revisionEsperada = leerCatalogoLaboratorio().revision) {
   const catalogo = leerCatalogoLaboratorio();
   const limpia = {
     ...categoria,
@@ -508,8 +166,9 @@ export function guardarCategoriaLaboratorio(categoria: CategoriaLaboratorio) {
     )
   )
     throw new Error("Ya existe una categoría con ese nombre.");
-  persistir({
+  await persistirCatalogoLaboratorio({
     ...catalogo,
+    revision: revisionEsperada,
     categorias: catalogo.categorias.some((c) => c.id === limpia.id)
       ? catalogo.categorias.map((c) => (c.id === limpia.id ? limpia : c))
       : [...catalogo.categorias, limpia],

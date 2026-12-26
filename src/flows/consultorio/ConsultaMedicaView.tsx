@@ -1,3 +1,4 @@
+import { InformacionExamenLaboratorio } from "../laboratorio/InformacionExamenLaboratorio";
 ﻿import { SignosVitalesConsulta, validarMedicionesConsulta } from './SignosVitalesConsulta';
 import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
@@ -759,7 +760,7 @@ export function ConsultaMedicaView({
                   contenido.documentos.ordenes.push({ tipo: "Laboratorio", detalle: items.map((item) => item.nombre).join(" · "), estado: "Solicitado", fecha: new Date().toISOString(), estudios: items.map(({ id, nombre }) => ({ id, nombre })) });
                   await persistirAtencion(contenido);
                   actualizarCopiaLocal(contenido);
-                  try { crearSolicitudLaboratorio(
+                  try { await crearSolicitudLaboratorio(
                     {
                       profesionalId: paciente.profesionalId,
                       pacienteId: paciente.pacienteId,
@@ -769,7 +770,7 @@ export function ConsultaMedicaView({
                       consultaId: paciente.id,
                     },
                     items,
-                  ); } catch (error) { console.error("La solicitud está guardada en la consulta, pero no se pudo actualizar la cola local de Laboratorio", error); }
+                  ); } catch (error) { throw new Error("La orden quedó en la consulta, pero no se pudo enviar a Laboratorio: " + (error as Error).message); }
                   setLaboratoriosElegidos(
                     items.map((i) => i.nombre).join(" · "),
                   );
@@ -1325,6 +1326,7 @@ export function ConsultaMedicaView({
                             )}
                           </p>
                         ))}
+                        <InformacionExamenLaboratorio examen={e} />
                       </section>
                     ))}
                     {s.observacion && <p>Observaciones: {s.observacion}</p>}

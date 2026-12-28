@@ -34,7 +34,6 @@ import {
 import { documentosConsultaVacios, reunirDocumentosConsulta, type DocumentosConsulta } from "./documentosConsulta";
 import { RecetarioMedico } from "./RecetarioMedico";
 import {
-  crearSolicitudLaboratorio,
   leerSolicitudesLaboratorio,
   suscribirLaboratorio,
   type SolicitudLaboratorio,
@@ -150,7 +149,10 @@ function OrdenesConsulta({
           type="button"
           onClick={() => abrir("laboratorio")}
         >
-          <Icon name="lab" size={17} /> Orden de laboratorio
+          <Icon name="lab" size={17} /> Solicitar laboratorios
+        </button>
+        <button className="orden-laboratorio" type="button" onClick={() => abrir("imagenologia")}>
+          <Icon name="search" size={17} /> Solicitar imagenología
         </button>
         <button
           className="orden-internacion"
@@ -267,6 +269,7 @@ export function ConsultaMedicaView({
   const dialogoMedicamento = useRef<HTMLDialogElement>(null);
   const [medicamentoOrden, setMedicamentoOrden] = useState<ItemCatalogoOrden | null>(null);
   const [frecuenciaMedicamento, setFrecuenciaMedicamento] = useState("");
+  const [cantidadMedicamento, setCantidadMedicamento] = useState("1");
   const [diasMedicamento, setDiasMedicamento] = useState("");
   const [ordenesMedicas, setOrdenesMedicas] = useState<
     Record<string, string[]>
@@ -275,7 +278,6 @@ export function ConsultaMedicaView({
     Record<string, DatosClinicos>
   >({});
   const [tipoOrden, setTipoOrden] = useState<TipoOrden | null>(null);
-  const [detalleOrden, setDetalleOrden] = useState("");
   const [laboratoriosElegidos, setLaboratoriosElegidos] = useState("");
   const [ordenInternacionEmitida, setOrdenInternacionEmitida] = useState("");
   const [resultadosLaboratorio, setResultadosLaboratorio] = useState<
@@ -300,7 +302,7 @@ export function ConsultaMedicaView({
     setOrdenesMedicas((actual) => ({ ...actual, [paciente.ci]: [] }));
     versionAtencionRef.current = null;
     setDocumentosAtencion(documentosConsultaVacios());
-    setLaboratoriosElegidos(""); setDetalleOrden(""); setTipoOrden(null); setOrdenInternacionEmitida("");
+    setLaboratoriosElegidos(""); setTipoOrden(null); setOrdenInternacionEmitida("");
     setMensajeAtencion("");
     setAntecedentesEstructurados(antecedentesConsultaVacios);
     setMensajeAntecedentes("");
@@ -494,7 +496,7 @@ export function ConsultaMedicaView({
     if (item.tipo === "producto") return "Medicamento";
     const categoria = normalizarBusquedaOrden(`${item.categoria || ""} ${item.tipoServicio || ""}`);
     if (/laboratorio/.test(categoria)) return "Laboratorio";
-    if (/imagen|radiolog|ecograf|tomograf|resonancia/.test(categoria)) return "Imagenología";
+    if (/imagen|radiolog|rayos|ecograf|ecocardio|tomograf|resonancia/.test(categoria)) return "Imagenología";
     return "Sin clasificar";
   };
   const ordenesImpresion = ordenesPaciente.map((detalle) => ({ tipo: clasificarOrden(detalle), detalle }));
@@ -582,11 +584,16 @@ export function ConsultaMedicaView({
     documentos: {
       ...documentosAtencion,
       ordenes: reunirDocumentosConsulta({ ordenes: documentosAtencion.ordenes.filter((orden) => orden.estado !== "Registrado" || ordenesPaciente.includes(orden.detalle)) }, {
-        ordenes: ordenesImpresion.map((orden) => ({ ...orden, estado: "Registrado" })),
+        ordenes: ordenesImpresion.map((orden) => ({
+          ...orden,
+          itemId: documentosAtencion.ordenes.find((guardada) => guardada.detalle === orden.detalle)?.itemId ?? catalogoOrdenesMedicas.find((item) => orden.detalle === item.nombre || orden.detalle.startsWith(`${item.nombre} — Cada `))?.id,
+          cantidad: documentosAtencion.ordenes.find((guardada) => guardada.detalle === orden.detalle)?.cantidad,
+          estado: "Registrado",
+        })),
       }).ordenes,
     },
   });
-  const persistirAtencion = async (contenido: ReturnType<typeof obtenerContenidoAtencion>, finalizar = false, cierreEnCurso = false) => {
+  const persistirAtencion = async (contenido: ReturnType<typeof obtenerContenidoAtencion>, finalizar = false, cierreEnCurso = false, solicitudLaboratorio?: { id: string; estudios: { id: string; nombre: string }[] }) => {
     if (finalizandoAtencionRef.current && !cierreEnCurso) throw new Error("La atención se está finalizando. Espera a que termine.");
     if (guardandoAtencionRef.current) throw new Error("Hay un guardado en curso. Espera antes de volver a guardar.");
     if (atencionFinalizada) throw new Error("La atención ya está finalizada.");
@@ -594,7 +601,7 @@ export function ConsultaMedicaView({
     setGuardandoAtencion(true); setErrorAtencion(""); setMensajeAtencion("");
     try {
       const respuesta = await apiFetch(`/api/v1/citas/${encodeURIComponent(paciente.id)}/atencion`, {
-        method: "PUT", body: JSON.stringify({ version: versionAtencionRef.current, finalizar, contenido }),
+        method: "PUT", body: JSON.stringify({ version: versionAtencionRef.current, finalizar, contenido, solicitudLaboratorio }),
       });
       const resultado = await respuesta.json().catch(() => ({}));
       if (!respuesta.ok || !resultado.data) throw new Error(resultado.message || "No se pudo guardar la atención.");
@@ -753,24 +760,17 @@ export function ConsultaMedicaView({
             {tipoOrden === "laboratorio" && (
               <HojaLaboratorios
                 permitirEstudiosLocales
+                soloSolicitud
+                pendienteDePago
                 paciente={paciente.paciente}
                 onCerrar={() => setTipoOrden(null)}
                 onAceptar={async (items) => {
                   const contenido = obtenerContenidoAtencion();
-                  contenido.documentos.ordenes.push({ tipo: "Laboratorio", detalle: items.map((item) => item.nombre).join(" · "), estado: "Solicitado", fecha: new Date().toISOString(), estudios: items.map(({ id, nombre }) => ({ id, nombre })) });
-                  await persistirAtencion(contenido);
-                  actualizarCopiaLocal(contenido);
-                  try { await crearSolicitudLaboratorio(
-                    {
-                      profesionalId: paciente.profesionalId,
-                      pacienteId: paciente.pacienteId,
-                      paciente: paciente.paciente,
-                      ci: paciente.ci,
-                      medico: paciente.doctor,
-                      consultaId: paciente.id,
-                    },
-                    items,
-                  ); } catch (error) { throw new Error("La orden quedó en la consulta, pero no se pudo enviar a Laboratorio: " + (error as Error).message); }
+                  const guardada = await persistirAtencion(contenido, false, false, {
+                    id: crypto.randomUUID(),
+                    estudios: items.map(({ id, nombre }) => ({ id, nombre })),
+                  });
+                  actualizarCopiaLocal({ ...contenido, documentos: { ...documentosConsultaVacios(), ...guardada.contenido.documentos } });
                   setLaboratoriosElegidos(
                     items.map((i) => i.nombre).join(" · "),
                   );
@@ -780,57 +780,25 @@ export function ConsultaMedicaView({
             )}
             {laboratoriosElegidos && (
               <p className="consulta-aviso" role="status">
-                Solicitud guardada en la consulta:{" "}
+                Laboratorios prescritos. Pendientes de pago en Recepción:{" "}
                 {laboratoriosElegidos}
               </p>
             )}
             {tipoOrden === "imagenologia" && (
-              <section
-                className="consulta-orden-panel panel"
-                aria-label="Orden de imagenología"
-              >
-                <header>
-                  <div>
-                    <p>ORDEN DE IMAGENOLOGÍA</p>
-                    <h3>{paciente.paciente}</h3>
-                    <small>
-                      CI {paciente.ci} · Cita {paciente.hora}
-                    </small>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setTipoOrden(null)}
-                    aria-label="Cerrar orden"
-                  >
-                    ×
-                  </button>
-                </header>
-                <label>
-                  Estudios y regiones solicitados
-                  <textarea
-                        readOnly={atencionFinalizada || finalizandoAtencion}
-                    value={detalleOrden}
-                    onChange={(event) => setDetalleOrden(event.target.value)}
-                    placeholder="Escribe los estudios solicitados"
-                  />
-                </label>
-                <footer>
-                  <button type="button" onClick={() => setTipoOrden(null)}>
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!detalleOrden.trim()}
-                    onClick={async () => {
-                      const contenido = obtenerContenidoAtencion();
-                      contenido.documentos.ordenes.push({ tipo: "Imagenología", detalle: detalleOrden.trim(), estado: "Solicitado", fecha: new Date().toISOString() });
-                      try { await persistirAtencion(contenido); actualizarCopiaLocal(contenido); window.print(); } catch { /* El error se muestra en la atención. */ }
-                    }}
-                  >
-                    Imprimir orden
-                  </button>
-                </footer>
-              </section>
+              <HojaLaboratorios
+                area="imagenologia"
+                soloSolicitud
+                pendienteDePago
+                paciente={paciente.paciente}
+                onCerrar={() => setTipoOrden(null)}
+                onAceptar={async (items) => {
+                  const contenido = obtenerContenidoAtencion();
+                  contenido.documentos.ordenes.push({ tipo: "Imagenolog\u00eda", detalle: items.map(item => item.nombre).join(" \u00b7 "), estado: "No pagado", fecha: new Date().toISOString(), estudios: items.map(({ id, nombre }) => ({ id, nombre })) });
+                  await persistirAtencion(contenido);
+                  actualizarCopiaLocal(contenido);
+                  setTipoOrden(null);
+                }}
+              />
             )}
             {tipoOrden === "internacion" && (
               <OrdenInternacionMedica
@@ -1167,7 +1135,6 @@ export function ConsultaMedicaView({
                     paciente={paciente}
                     onAbrir={(tipo) => {
                       setTipoOrden(tipo);
-                      setDetalleOrden("");
                     }}
                   />
                   <div className="consulta-buscador-orden-contenedor" onBlur={(evento) => { if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) setBuscadorOrdenAbierto(false); }} onKeyDown={(evento) => { if (evento.key === 'Escape') setBuscadorOrdenAbierto(false); }}>
@@ -1199,6 +1166,7 @@ export function ConsultaMedicaView({
                               if (orden.tipo === "producto") {
                                 setMedicamentoOrden(orden);
                                 setFrecuenciaMedicamento("");
+                                setCantidadMedicamento("1");
                                 setDiasMedicamento("");
                                 setBusquedaOrdenMedica("");
                                 setBuscadorOrdenAbierto(false);
@@ -1232,12 +1200,14 @@ export function ConsultaMedicaView({
                       const detalle = `${medicamentoOrden.nombre} — Cada ${frecuenciaMedicamento} horas durante ${diasMedicamento} días`;
                       setMensajeOrdenes(""); setErrorOrdenes("");
                       setOrdenesMedicas((actual) => ({ ...actual, [paciente.ci]: [...(actual[paciente.ci] ?? []), detalle] }));
+                      setDocumentosAtencion(actual => ({ ...actual, ordenes: [...actual.ordenes, { tipo: "Medicamento", detalle, itemId: medicamentoOrden.id, cantidad: Number(cantidadMedicamento), estado: "Registrado" }] }));
                       dialogoMedicamento.current?.close();
                     }}>
                       <h3 id="consulta-medicamento-titulo">Indicación del medicamento</h3>
                       <p>{medicamentoOrden?.nombre}</p>
                       <label>¿Cada cuántas horas?<input type="number" min="1" step="1" required value={frecuenciaMedicamento} onChange={(evento) => setFrecuenciaMedicamento(evento.target.value)} /></label>
                       <label>¿Durante cuántos días?<input type="number" min="1" step="1" required value={diasMedicamento} onChange={(evento) => setDiasMedicamento(evento.target.value)} /></label>
+                      <label>Cantidad total a dispensar<input type="number" min="1" max="100000" step="1" required value={cantidadMedicamento} onChange={(evento) => setCantidadMedicamento(evento.target.value)} /></label>
                       <small>Indica la frecuencia y duración según la indicación médica.</small>
                       <footer><button type="button" onClick={() => dialogoMedicamento.current?.close()}>Cancelar</button><button type="submit">Agregar al listado</button></footer>
                     </form>

@@ -25,6 +25,7 @@ import { SelectorMetodoPago } from "./SelectorMetodoPago";
 import { SelectorLoteVenta, type LoteVenta } from "./SelectorLoteVenta";
 import { InternacionModal } from "./InternacionModal";
 import { SolicitudLaboratorioRecepcion } from "./SolicitudLaboratorioRecepcion";
+import { agruparPrescripcionesConsulta, type PrescripcionConsulta } from "./prescripcionesConsulta";
 type Tipo = "Producto" | "Insumo" | "Servicio";
 type Item = {
   id: string;
@@ -32,6 +33,7 @@ type Item = {
   tipo: Tipo;
   codigo: string;
   precio: number;
+  precioDisponible?: boolean;
   marca?: string | null;
   precioPendiente?: boolean;
   stock?: number;
@@ -132,6 +134,7 @@ const catalogoEjemplo: Item[] = [
   },
 ];
 type Linea = Item & {
+  prescripcionId?: string;
   cantidad: number;
   citaId?: number;
   servicioIdConsulta?: number;
@@ -457,6 +460,7 @@ export function CajaRecepcionView({
             ...i,
             marca: i.marca?.trim() || i.fabricante?.trim() || i.laboratorio?.trim() || null,
             precio: Number(i.precio ?? 0),
+            precioDisponible: i.precio != null && Number.isFinite(Number(i.precio)) && Number(i.precio) >= 0,
             precioPendiente: farmacia && i.tipo !== "servicio" && (i.precio1 === null || i.precio == null),
             tipo: (i.tipo === "servicio"
               ? "Servicio"
@@ -536,7 +540,22 @@ export function CajaRecepcionView({
   const [clienteSeleccionado, setClienteSeleccionado] =
     useState<ClienteVenta | null>(null);
   const seleccionClienteVersion = useRef(0);
+  useEffect(() => {
+    setLineas(actual => actual.filter(linea => !linea.prescripcionId));
+  }, [clienteSeleccionado?.id]);
   const [ventasPaciente, setVentasPaciente] = useState<VentaHistorial[]>([]);
+  const [prescripcionesConsulta, setPrescripcionesConsulta] = useState<PrescripcionConsulta[]>([]);
+  const gruposPrescripciones = useMemo(() => agruparPrescripcionesConsulta(prescripcionesConsulta.filter(orden => orden.tipo === "Laboratorio" || orden.tipo === "Imagenología")), [prescripcionesConsulta]);
+  useEffect(() => {
+    if (gruposPrescripciones.length && almacenVentaId && !farmacia && !cocina) setCatalogoSolicitado(true);
+  }, [gruposPrescripciones.length, almacenVentaId, farmacia, cocina]);
+  const [detallePrescripciones, setDetallePrescripciones] = useState<{ lineas: Linea[]; paciente: string; clienteId: string; version: number; cajaId: string; almacenId: string } | null>(null);
+  const detallePrescripcionesRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialogo = detallePrescripcionesRef.current;
+    if (detallePrescripciones && dialogo && !dialogo.open) dialogo.showModal();
+    else if (!detallePrescripciones && dialogo?.open) dialogo.close();
+  }, [detallePrescripciones]);
   const [cargandoHistorial, setCargandoHistorial] = useState(false);
   const [errorHistorial, setErrorHistorial] = useState("");
   const [revisionHistorial, setRevisionHistorial] = useState(0);
@@ -562,6 +581,7 @@ export function CajaRecepcionView({
   useEffect(() => {
     const controller = new AbortController();
     setVentasPaciente([]);
+    setPrescripcionesConsulta([]);
     setConsumoSeleccionado(null);
     setFiltroHistorial("Todos");
     setErrorHistorial("");
@@ -580,7 +600,10 @@ export function CajaRecepcionView({
           throw new Error(
             resultado.message || "No se pudo cargar el historial de ventas.",
           );
-        if (!controller.signal.aborted) setVentasPaciente(resultado.data);
+        if (!controller.signal.aborted) {
+          setVentasPaciente(resultado.data);
+          setPrescripcionesConsulta(resultado.prescripciones ?? []);
+        }
       })
       .catch((error) => {
         if (!controller.signal.aborted)
@@ -767,6 +790,7 @@ export function CajaRecepcionView({
   };
   const agregar = (i: Item) => {
     const existente = lineas.find(linea => linea.id === i.id);
+    if (existente?.prescripcionId) return setMensaje("La cantidad está definida en la prescripción. No agregues el mismo artículo por separado.", "advertencia");
     const maximo = stockDisponible(existente ?? i);
     if ((existente?.cantidad ?? 0) + 1 > maximo) { avisarStock(existente ?? i); return; }
     setLineas((a) =>
@@ -945,7 +969,7 @@ export function CajaRecepcionView({
   };
   const cantidad = (id: string, d: number) => {
     const linea = lineas.find(actual => actual.id === id);
-    if (!linea || linea.citaId) return;
+    if (!linea || linea.citaId || linea.prescripcionId) return;
     if (d > 0 && linea.cantidad + d > stockDisponible(linea)) { avisarStock(linea); return; }
     setErrorAviso("");
     setLineas((a) =>
@@ -972,7 +996,7 @@ export function CajaRecepcionView({
     setErrorAviso("");
     setLineas((actual) =>
       actual.map((linea) =>
-        linea.id === id && !linea.citaId ? { ...linea, cantidad: nuevaCantidad } : linea,
+        linea.id === id && !linea.citaId && !linea.prescripcionId ? { ...linea, cantidad: nuevaCantidad } : linea,
       ),
     );
   };
@@ -1057,6 +1081,7 @@ export function CajaRecepcionView({
     }
   };
   const realizarPreVenta = async () => {
+    if (lineas.some(linea => linea.prescripcionId)) return setMensaje("Las prescripciones ya están pendientes de pago. Confirma su cobro directamente.", "advertencia");
     if (preventaEnCurso.current || cobrando || cargandoPreventa || !lineas.length) return;
     if (!clienteSeleccionado || !cajaVentaId || !almacenVentaId) return setMensaje("Selecciona el paciente, la caja y el almacen antes de guardar la preventa.", "advertencia");
     if (lotePendiente) return setMensaje(`Selecciona un lote disponible de ${lotePendiente.nombre}.`, "advertencia");
@@ -1081,6 +1106,38 @@ export function CajaRecepcionView({
       setLineas([]); setPagos([pagoNuevo(Date.now())]); setDescuento("");
     } catch (causa) { setMensaje(causa instanceof Error ? causa.message : "No se pudo guardar la preventa.", "error"); }
     finally { preventaEnCurso.current = false; setCargandoPreventa(false); }
+  };
+  const cargarPrescripcion = async (ordenes: PrescripcionConsulta[]) => {
+    if (cobrando || cargandoPreventa || !almacenVentaId) {
+      setMensaje("Selecciona caja y almacén antes de cargar la prescripción.", "advertencia");
+      return;
+    }
+    const pendientes = ordenes.filter(orden => orden.estado === "No pagado" && !lineas.some(linea => linea.prescripcionId === orden.id));
+    if (!pendientes.length) return;
+    if (pendientes.some(orden => !orden.item_ref)) {
+      setMensaje("Esta prescripción necesita vincularse a un artículo del catálogo antes del cobro. Revisa su configuración.", "advertencia");
+      return;
+    }
+    const pacienteActual = clienteSeleccionado?.paciente_id;
+    const versionPaciente = seleccionClienteVersion.current;
+    setCargandoPreventa(true);
+    try {
+      const respuesta = await apiFetch(`/api/catalogo?almacen_id=${encodeURIComponent(almacenVentaId)}&solo_vendibles=1`);
+      const resultado = await respuesta.json();
+      if (!respuesta.ok) throw new Error(resultado.message || "No se pudo consultar el catálogo.");
+      if (versionPaciente !== seleccionClienteVersion.current || pendientes.some(orden => pacienteActual !== orden.paciente_id)) throw new Error("Selecciona nuevamente al paciente de la prescripción.");
+      if (preventaActiva) throw new Error("Hay una preventa cargada. Revisa el carrito antes de continuar.");
+      const nuevasLineas = pendientes.map(orden => {
+        const item = (resultado.data as (Omit<Item, "tipo"> & { tipo: string })[]).find(item => item.id === orden.item_ref);
+        if (!item) throw new Error(`${orden.nombre} no está disponible en el almacén seleccionado.`);
+        if (item.precio == null || !Number.isFinite(Number(item.precio)) || Number(item.precio) < 0) throw new Error(`Revisa el precio de ${orden.nombre} antes de cobrar.`);
+        if (lineas.some(linea => linea.id === item.id)) throw new Error(`${orden.nombre} ya está en el carrito. Revisa el carrito antes de continuar.`);
+        return { ...item, tipo: item.tipo === "servicio" ? "Servicio" : item.tipo === "insumo" ? "Insumo" : "Producto", cantidad: Number(orden.cantidad), prescripcionId: orden.id } as Linea;
+      });
+      if (new Set(nuevasLineas.map(linea => linea.id)).size !== nuevasLineas.length) throw new Error("Hay estudios vinculados al mismo artículo. Revisa su configuración antes de cobrar.");
+      setDetallePrescripciones({ lineas: nuevasLineas, paciente: clienteSeleccionado?.nombre_razon_social ?? "", clienteId: clienteSeleccionado?.id ?? "", version: versionPaciente, cajaId: cajaVentaId, almacenId: almacenVentaId });
+    } catch (error) { setMensaje(error instanceof Error ? error.message : "No se pudo cargar la prescripción.", "error"); }
+    finally { setCargandoPreventa(false); }
   };
   const cargarPreventa = async (id: string) => {
     if (cargandoPreventa || cobrando) return;
@@ -1174,6 +1231,7 @@ export function CajaRecepcionView({
             .filter((pago) => Number(pago.monto) > 0)
             .map((pago) => ({ metodo: pago.metodo, monto: pago.monto })),
           detalles: lineas.map((linea) => ({
+            ...(linea.prescripcionId ? { prescripcion_id: linea.prescripcionId } : {}),
             ...(linea.tipo === 'Servicio' ? { servicio_id: linea.servicioIdConsulta ?? Number(linea.id.slice(9)) } : { item_id: Number(linea.id.slice(5)), lote_id: loteSeleccionado(linea)?.id }),
             cantidad: linea.cantidad,
             ...(linea.citaId ? { cita_id: linea.citaId } : {}),
@@ -1232,6 +1290,25 @@ export function CajaRecepcionView({
           replegarSidebarAlOperar();
       }}
     >
+      <dialog ref={detallePrescripcionesRef} className="detalle-prescripciones" aria-labelledby="detalle-prescripciones-titulo" onClose={() => setDetallePrescripciones(null)} onClick={evento => { if (evento.target === evento.currentTarget) setDetallePrescripciones(null); }}>
+        {detallePrescripciones && <>
+          <header><div><h2 id="detalle-prescripciones-titulo">Detalle de estudios para cobrar</h2><p>{detallePrescripciones.paciente}</p></div><button type="button" aria-label="Cerrar detalle" onClick={() => setDetallePrescripciones(null)}>×</button></header>
+          <div className="detalle-prescripciones-tabla"><table><caption>Estudios prescritos pendientes de pago</caption><thead><tr><th>Estudio</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead><tbody>{detallePrescripciones.lineas.map(linea => <tr key={linea.prescripcionId}><td>{linea.nombre}</td><td>{linea.cantidad}</td><td>{dinero(Number(linea.precio))}</td><td>{dinero(Math.round(Number(linea.precio) * 100) * linea.cantidad / 100)}</td></tr>)}</tbody></table></div>
+          <div className="detalle-prescripciones-total"><span>Total de estos estudios</span><strong>{dinero(detallePrescripciones.lineas.reduce((total, linea) => total + Math.round(Number(linea.precio) * 100) * linea.cantidad, 0) / 100)}</strong></div>
+          <p className="detalle-prescripciones-aviso">Continuarán pendientes de pago hasta confirmar el cobro en caja.{lineas.length > 0 && " Se agregarán a los artículos que ya están en el carrito."}</p>
+          <footer><button type="button" onClick={() => setDetallePrescripciones(null)}>Cancelar</button><button type="button" className="detalle-prescripciones-continuar" onClick={() => {
+            if (detallePrescripciones.version !== seleccionClienteVersion.current || detallePrescripciones.clienteId !== clienteSeleccionado?.id || detallePrescripciones.cajaId !== cajaVentaId || detallePrescripciones.almacenId !== almacenVentaId || preventaActiva || cobrando) {
+              setDetallePrescripciones(null); setMensaje("Cambió el paciente, la caja o el almacén. Vuelve a cargar los estudios.", "advertencia"); return;
+            }
+            if (detallePrescripciones.lineas.some(nueva => lineas.some(actual => actual.id === nueva.id))) {
+              setDetallePrescripciones(null); setMensaje("Un estudio ya está en el carrito. Revisa el detalle antes de continuar.", "advertencia"); return;
+            }
+            setLineas(actual => [...actual, ...detallePrescripciones.lineas]);
+            solicitudVenta.current = crypto.randomUUID(); setCarritoAbierto(true); setDetallePrescripciones(null);
+            setMensaje("Estudios cargados. Revisa el pago y pulsa Confirmar cobro para finalizar.");
+          }}>Continuar al cobro</button></footer>
+        </>}
+      </dialog>
       {consumoSeleccionado && detalleConsumoSeleccionado && (
         <div
           className="punto-detalle-consumo-fondo"
@@ -1811,6 +1888,34 @@ export function CajaRecepcionView({
                 </select>
                 </label>
                 <div className="punto-historial-lista">
+                  {gruposPrescripciones.filter(grupo => (filtroHistorial === "Todos" || filtroHistorial === grupo.ordenes[0].estado) && !farmacia).map(grupo => {
+                    const orden = grupo.ordenes[0];
+                    const estudios = orden.tipo === "Laboratorio" || orden.tipo === "Imagenología";
+                    const consultandoPrecios = !catalogoSolicitado || cargandoCatalogo;
+                    const precios = grupo.ordenes.map(estudio => {
+                      const item = catalogo.find(item => item.id === estudio.item_ref);
+                      return item && item.precioDisponible !== false && Number.isFinite(item.precio) && item.precio >= 0 ? Math.round(item.precio * 100) : null;
+                    });
+                    const totalGrupo = precios.every(precio => precio !== null) ? precios.reduce<number>((total, precio, indice) => total + precio! * Number(grupo.ordenes[indice].cantidad), 0) / 100 : null;
+                    return (
+                    <article key={grupo.id} className={`historial-prescripcion estado-${orden.estado.toLowerCase().replace(" ", "-")}`}>
+                      <div className="historial-prescripcion-cabecera">
+                        <div><small>{orden.tipo === "Laboratorio" ? "Laboratorios" : orden.tipo}</small><strong>{estudios ? `${grupo.ordenes.length} estudio${grupo.ordenes.length === 1 ? " solicitado" : "s solicitados"}` : orden.nombre}</strong></div>
+                        <span className="punto-historial-estado">{orden.estado}</span>
+                      </div>
+                      {estudios && <ul className="historial-prescripcion-estudios">{grupo.ordenes.map((estudio, indice) => <li key={estudio.id}><span>{estudio.nombre}{Number(estudio.cantidad) > 1 && <small> × {estudio.cantidad}</small>}</span>{orden.estado === "No pagado" && <span className="historial-prescripcion-precio">{consultandoPrecios ? "…" : precios[indice] !== null ? dinero(precios[indice]! * Number(estudio.cantidad) / 100) : "Sin precio"}</span>}</li>)}</ul>}
+                      <div className="historial-prescripcion-datos">
+                        <span>Consulta externa</span>
+                        <span><b>Médico:</b> {orden.doctor}</span>
+                        {!estudios && <span><b>Cantidad:</b> {orden.cantidad}</span>}
+                      </div>
+                      <footer className="historial-prescripcion-pie">
+                        {orden.estado === "No pagado" && <div className="historial-prescripcion-total"><span>Total a pagar</span><strong>{consultandoPrecios ? "Consultando…" : totalGrupo !== null ? dinero(totalGrupo) : "Precio no disponible"}</strong></div>}
+                        <small>{new Date(orden.created_at.replace(" ", "T")).toLocaleDateString("es-BO")}</small>
+                        {orden.estado === "No pagado" && <button type="button" disabled={cobrando || cargandoPreventa || grupo.ordenes.every(orden => lineas.some(linea => linea.prescripcionId === orden.id))} onClick={() => void cargarPrescripcion(grupo.ordenes)}>Cobrar</button>}
+                      </footer>
+                    </article>
+                  );})}
                   {cargandoHistorial && (
                     <div className="historial-consumo-mensaje" role="status"><span className="historial-consumo-mensaje-icono"><Icon name="refresh" size={22} /></span><strong>Consultando historial</strong><p>Cargando las ventas del paciente…</p></div>
                   )}
@@ -1839,6 +1944,7 @@ export function CajaRecepcionView({
                   {!cargandoHistorial &&
                     !errorHistorial &&
                     clienteSeleccionado?.paciente_id &&
+                    !gruposPrescripciones.some(grupo => (filtroHistorial === "Todos" || filtroHistorial === grupo.ordenes[0].estado) && !farmacia) &&
                     !historialPaciente.some(
                       (c) =>
                         filtroHistorial === "Todos" ||
@@ -2074,7 +2180,7 @@ export function CajaRecepcionView({
                     }} /> : <span className="carrito-venta-no-aplica">No aplica</span>}</td>
                     <td className="carrito-venta-precio">{precioMostrado(i)}</td>
                     <td><div className="carrito-venta-cantidad">
-                      <button type="button" aria-label={`Reducir cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
+                      <button type="button" aria-label={`Reducir cantidad de ${i.nombre}`} disabled={Boolean(i.citaId || i.prescripcionId)} onClick={() => cantidad(i.id, -1)}>
                         −
                       </button>
                       <input
@@ -2083,12 +2189,12 @@ export function CajaRecepcionView({
                         inputMode="numeric"
                         pattern="[0-9]*"
                         aria-label={`Cantidad de ${i.nombre}`}
-                        disabled={Boolean(i.citaId)}
+                        disabled={Boolean(i.citaId || i.prescripcionId)}
                         value={String(i.cantidad)}
                         onFocus={(e) => e.currentTarget.select()}
                         onChange={(e) => escribirCantidad(i.id, e.target.value)}
                       />
-                      <button type="button" aria-label={`Aumentar cantidad de ${i.nombre}`} disabled={Boolean(i.citaId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
+                      <button type="button" aria-label={`Aumentar cantidad de ${i.nombre}`} disabled={Boolean(i.citaId || i.prescripcionId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
                         +
                       </button>
                     </div></td>
@@ -2439,7 +2545,7 @@ export function CajaRecepcionView({
                     <small>{precioMostrado(i)} c/u{farmacia ? ` · Disponible: ${stockDisponible(i)}` : ""}</small>
                     {i.tipo !== "Servicio" && <VencimientoMedicamento fecha={catalogo.find(item => item.id === i.id)?.fechaVencimiento} />}
                     <div>
-                      <button type="button" disabled={Boolean(i.citaId)} onClick={() => cantidad(i.id, -1)}>
+                      <button type="button" disabled={Boolean(i.citaId || i.prescripcionId)} onClick={() => cantidad(i.id, -1)}>
                         −
                       </button>
                       <input
@@ -2448,12 +2554,12 @@ export function CajaRecepcionView({
                         inputMode="numeric"
                         pattern="[0-9]*"
                         aria-label={`Cantidad de ${i.nombre}`}
-                        disabled={Boolean(i.citaId)}
+                        disabled={Boolean(i.citaId || i.prescripcionId)}
                         value={String(i.cantidad)}
                         onFocus={(e) => e.currentTarget.select()}
                         onChange={(e) => escribirCantidad(i.id, e.target.value)}
                       />
-                      <button type="button" disabled={Boolean(i.citaId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
+                      <button type="button" disabled={Boolean(i.citaId || i.prescripcionId)} title={farmacia ? `Stock disponible: ${stockDisponible(i)}` : undefined} onClick={() => cantidad(i.id, 1)}>
                         +
                       </button>
                       <span>{i.precioPendiente ? "Sin precio" : dinero(i.precio * i.cantidad)}</span>

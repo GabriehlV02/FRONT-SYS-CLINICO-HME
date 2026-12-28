@@ -17,6 +17,8 @@ export function HojaLaboratorios({
   permitirEstudiosLocales = false,
   soloSolicitud = false,
   seleccionInicial = [],
+  area = "laboratorio",
+  pendienteDePago = false,
 }: {
   paciente: string;
   onCerrar: () => void;
@@ -24,6 +26,8 @@ export function HojaLaboratorios({
   permitirEstudiosLocales?: boolean;
   soloSolicitud?: boolean;
   seleccionInicial?: string[];
+  area?: "laboratorio" | "imagenologia";
+  pendienteDePago?: boolean;
 }) {
   const [catalogo, setCatalogo] = useState<ItemEmergencia[]>([]);
   const [seleccion, setSeleccion] = useState<string[]>(seleccionInicial);
@@ -70,7 +74,7 @@ export function HojaLaboratorios({
         void apiEmergencias<ItemEmergencia[]>('/catalogo').then(items => {
           centrales = items.filter(item => item.tipo === 'servicio' && /laboratorio/i.test(`${item.categoria || ''} ${item.tipoServicio || ''}`));
           cargar();
-        }).catch(() => { if (vigente) setError('No se pudo consultar el catálogo compartido. Puedes usar los tipos configurados en este equipo.'); });
+        }).catch(() => { if (vigente) setError('No se pudo consultar el catálogo compartido. Puedes usar los tipos configurados en Laboratorio.'); });
       }
       return () => { vigente = false; cancelarSuscripcion(); };
     }
@@ -81,7 +85,7 @@ export function HojaLaboratorios({
           setCatalogo(
             items.filter(
               (i) =>
-                i.tipo === "servicio" && /laboratorio/i.test(`${i.categoria || ''} ${i.tipoServicio || ''}`),
+                i.tipo === "servicio" && (area === "laboratorio" ? /laboratorio/i : /imagen|radiolog|rayos|ecograf|ecocardio|tomograf|resonancia/i).test(`${i.categoria || ''} ${i.tipoServicio || ''}`),
             ),
           );
       })
@@ -99,7 +103,7 @@ export function HojaLaboratorios({
     return () => {
       activo = false;
     };
-  }, [permitirEstudiosLocales, soloSolicitud]);
+  }, [permitirEstudiosLocales, soloSolicitud, area]);
   const elegidos = useMemo(
     () => catalogo.filter((i) => seleccion.includes(i.id)),
     [catalogo, seleccion],
@@ -107,24 +111,24 @@ export function HojaLaboratorios({
   const grupos = useMemo(
     () =>
       catalogo.reduce<Record<string, ItemEmergencia[]>>((acc, item) => {
-        (acc[item.grupo || "Otros laboratorios"] ||= []).push(item);
+        (acc[item.grupo || (area === "laboratorio" ? "Otros laboratorios" : "Imagenología")] ||= []).push(item);
         return acc;
       }, {}),
-    [catalogo],
+    [catalogo, area],
   );
   const total = elegidos.reduce((s, i) => s + i.precio, 0);
   return (
-    <div className="hoja-lab-fondo" role="presentation" onMouseDown={onCerrar}>
+    <div className="hoja-lab-fondo" role="presentation" onMouseDown={() => { if (!guardando) onCerrar(); }}>
       <section
         className="hoja-lab"
         role="dialog"
         aria-modal="true"
-        aria-label={`Orden de laboratorio de ${paciente}`}
+        aria-label={`Orden de ${area === "laboratorio" ? "laboratorio" : "imagenología"} de ${paciente}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <header>
           <div>
-            <strong>Orden de laboratorio</strong>
+            <strong>{area === "laboratorio" ? "Orden de laboratorio" : "Orden de imagenología"}</strong>
             <small>
               {paciente} ·{" "}
               {permitirEstudiosLocales
@@ -132,12 +136,13 @@ export function HojaLaboratorios({
                 : "Estudios registrados en Contabilidad"}
             </small>
           </div>
-          <button type="button" aria-label="Cerrar orden" onClick={onCerrar}>
+          <button type="button" aria-label="Cerrar orden" disabled={guardando} onClick={onCerrar}>
             ×
           </button>
         </header>
         <div className="hoja-lab-contenido">
-          {cargando && <p>Cargando laboratorios…</p>}
+          {pendienteDePago && <p role="note">Esta prescripción quedará pendiente de pago. Recepción debe cobrarla antes de realizar el estudio.</p>}
+          {cargando && <p>Cargando estudios…</p>}
           {error && <p role="alert">{error}</p>}
           {!cargando && !error && !catalogo.length && (
             <section className="hoja-lab-vacio">
@@ -197,7 +202,7 @@ export function HojaLaboratorios({
           >
             Imprimir
           </button>
-          <button type="button" className="hoja-lab-cancelar" onClick={onCerrar}>
+          <button type="button" className="hoja-lab-cancelar" disabled={guardando} onClick={onCerrar}>
             Cancelar
           </button>
           <button
@@ -215,7 +220,7 @@ export function HojaLaboratorios({
               }
             }}
           >
-            Aceptar
+            {guardando ? "Guardando…" : pendienteDePago ? "Guardar prescripción" : "Aceptar"}
           </button>
           <div className="hoja-lab-total">
             <small>

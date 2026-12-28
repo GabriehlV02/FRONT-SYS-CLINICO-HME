@@ -54,6 +54,107 @@
 .sistema-app .historial-consumo-panel .historial-consumo-mensaje > strong { color: #426680; font-size: 13px; font-weight: 700; }
 .sistema-app .historial-consumo-panel .historial-consumo-mensaje > p { margin: 0; max-width: 260px; color: #7a8e9f; font-size: 12px; line-height: 1.75; }
 .sistema-app .historial-consumo-panel .punto-historial-lista > article { padding: 14px; border-radius: 11px; box-shadow: 0 3px 12px #254c7008; }
+.sistema-app .historial-consumo-panel .punto-historial-lista > .historial-prescripcion {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.sistema-app .historial-consumo-panel .historial-prescripcion > .historial-prescripcion-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.historial-prescripcion-cabecera > div { display: grid; gap: 4px; flex: 1 1 120px; min-width: 0; }
+.sistema-app .historial-consumo-panel .historial-prescripcion-estudios {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0 0 0 17px;
+  color: #294a65;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sistema-app .historial-consumo-panel .historial-prescripcion-cabecera strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.historial-prescripcion-estudios > li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.historial-prescripcion-estudios > li > span:first-child { min-width: 0; }
+.historial-prescripcion-estudios .historial-prescripcion-precio { flex-shrink: 0; white-space: nowrap; color: #075780; font-weight: 600; }
+.sistema-app .historial-consumo-panel .historial-prescripcion-total { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #5a7083; font-size: 12px; }
+.sistema-app .historial-consumo-panel .historial-prescripcion-total strong { color: #075780; font-size: 17px; }
+.historial-prescripcion-cabecera .punto-historial-estado { flex-shrink: 0; align-self: flex-start; white-space: nowrap; padding: 4px 7px; border-radius: 6px; background: #fff0ce; font-size: 11px; }
+.sistema-app .historial-consumo-panel .historial-prescripcion > .historial-prescripcion-datos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  color: #5a7083;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sistema-app .historial-consumo-panel .historial-prescripcion > .historial-prescripcion-pie {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #e5eaf0;
+}
+.sistema-app .historial-consumo-panel .historial-prescripcion-pie > small { font-size: 11px; }
+.sistema-app .historial-consumo-panel .historial-prescripcion-pie > button {
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 12px;
+  border: 1px solid #0879af;
+  border-radius: 8px;
+  background: #0879af;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sistema-app .historial-consumo-panel .historial-prescripcion-pie > button:hover:not(:disabled) { background: #066b9b; }
+.sistema-app .historial-consumo-panel .historial-prescripcion-pie > button:disabled { opacity: .55; cursor: default; }
+.sistema-app .punto-pos .detalle-prescripciones {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  box-sizing: border-box;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #cbdfea;
+  border-radius: 14px;
+  background: #fff;
+  color: #294a65;
+  box-shadow: 0 24px 80px #12334e40;
+}
+.detalle-prescripciones::backdrop { background: #12334e88; backdrop-filter: blur(3px); }
+.sistema-app .detalle-prescripciones > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid #e1eaf0; background: #f5faff; }
+.sistema-app .detalle-prescripciones h2 { margin: 0; font-size: 18px; line-height: 1.4; color: #075780; }
+.sistema-app .detalle-prescripciones header p { margin: 5px 0 0; font-size: 13px; color: #5a7083; }
+.sistema-app .detalle-prescripciones button { padding: 9px 15px; border: 1px solid #cadfea; border-radius: 8px; background: #fff; color: #075780; font: inherit; font-size: 13px; cursor: pointer; }
+.sistema-app .detalle-prescripciones header > button { flex: 0 0 32px; padding: 4px; font-size: 22px; }
+.detalle-prescripciones-tabla { padding: 12px 24px; overflow-x: auto; }
+.sistema-app .detalle-prescripciones table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.detalle-prescripciones caption { text-align: left; padding-bottom: 14px; color: #6b8294; font-size: 12px; }
+.sistema-app .detalle-prescripciones :is(th, td) { padding: 12px 9px; border-bottom: 1px solid #e4edf3; text-align: right; }
+.sistema-app .detalle-prescripciones th { background: #f0f7fc; font-size: 12px; color: #345c7a; }
+.sistema-app .detalle-prescripciones :is(th, td):first-child { text-align: left; min-width: 140px; }
+.sistema-app .detalle-prescripciones td:not(:first-child) { white-space: nowrap; }
+.detalle-prescripciones-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 24px; padding: 16px; border-radius: 10px; background: #eef8fc; font-size: 14px; }
+.detalle-prescripciones-total strong { color: #075780; font-size: 22px; }
+.sistema-app .detalle-prescripciones-aviso { margin: 16px 24px; color: #6b8294; font-size: 12px; line-height: 1.6; }
+.sistema-app .detalle-prescripciones > footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 16px 24px; border-top: 1px solid #e1eaf0; }
+.sistema-app .detalle-prescripciones .detalle-prescripciones-continuar { border-color: #0879af; background: #0879af; color: #fff; font-weight: 600; }
+.detalle-prescripciones button:focus-visible { outline: 3px solid #64a9cf; outline-offset: 2px; }
 .historial-consumo-panel :is(button, select, article[role="button"]):focus-visible { outline: 3px solid #64a9cf; outline-offset: -3px; }
 .sistema-app .historial-plegado .historial-consumo-panel .punto-historial-control { justify-content: center; padding-inline: 0; color: #fff; background: linear-gradient(110deg, #0879af, #079fc5); }
 @media (max-width: 600px) {

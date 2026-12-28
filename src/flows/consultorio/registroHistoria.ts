@@ -23,6 +23,8 @@ export type MedicamentoReceta = {
   indicaciones?: string;
 };
 export type DocumentoEpisodio = {
+  itemId?: string;
+  cantidad?: number;
   tipo: string;
   detalle: string;
   estado?: string;

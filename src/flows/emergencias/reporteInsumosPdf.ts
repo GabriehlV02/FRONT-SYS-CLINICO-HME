@@ -38,13 +38,13 @@ export async function crearReporteInsumosPdf({ insumos, servicio, almacen, sucur
   autoTable(doc, {
     startY: inicioTabla,
     margin: { top: inicioTabla, left: 14, right: 14, bottom: 16 },
-    head: [['Ítem', 'Código', controlStock ? 'Stock utilizable actual' : 'Stock actual', 'Unidad', 'Familia', 'Vencimiento', 'Unidades vencidas']],
-    body: insumos.length ? insumos.map(item => [item.nombre, item.codigo || 'Sin código', Number(controlStock ? item.cantidadVendible ?? item.cantidad : item.cantidad).toLocaleString('es-BO', { maximumFractionDigits: 3 }), item.unidad, item.familia || 'Sin familia', fechaVencimientoVisible(item.fechaVencimiento), Number(item.cantidadVencida || 0).toLocaleString('es-BO', { maximumFractionDigits: 3 })]) : [[{ content: 'No hay existencias con los filtros seleccionados al momento de emitir el reporte.', colSpan: 7, styles: { halign: 'center' } }]],
+    head: [['Ítem', 'Código', 'Stock ideal', controlStock ? 'Stock utilizable actual' : 'Stock actual', 'Unidad', 'Vencimiento']],
+    body: insumos.length ? insumos.map(item => [item.nombre, item.codigo || 'Sin código', item.stockIdeal == null ? 'Sin registrar' : Number(item.stockIdeal).toLocaleString('es-BO', { maximumFractionDigits: 3 }), Number(controlStock ? item.cantidadVendible ?? item.cantidad : item.cantidad).toLocaleString('es-BO', { maximumFractionDigits: 3 }), item.unidad, fechaVencimientoVisible(item.fechaVencimiento)]) : [[{ content: 'No hay existencias con los filtros seleccionados al momento de emitir el reporte.', colSpan: 6, styles: { halign: 'center' } }]],
     theme: 'grid',
     styles: { font: 'helvetica', fontSize: 8, cellPadding: 3, overflow: 'linebreak', textColor: azul, lineColor: [204, 220, 235], lineWidth: 0.2 },
     headStyles: { fillColor: azul, textColor: [255, 255, 255], fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [236, 243, 249] },
-    columnStyles: { 0: { cellWidth: 80 }, 1: { cellWidth: 32 }, 2: { cellWidth: 30, halign: 'right' }, 3: { cellWidth: 28 }, 4: { cellWidth: 34 }, 5: { cellWidth: 35 }, 6: { cellWidth: 30, halign: 'right' } },
+    columnStyles: { 0: { cellWidth: 94 }, 1: { cellWidth: 35 }, 2: { cellWidth: 35, halign: 'right' }, 3: { cellWidth: 35, halign: 'right' }, 4: { cellWidth: 30 }, 5: { cellWidth: 40 } },
     rowPageBreak: 'avoid',
     didDrawPage: cabecera,
   });
@@ -55,7 +55,7 @@ export async function crearReporteInsumosPdf({ insumos, servicio, almacen, sucur
   doc.setTextColor(...azul); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
   doc.text(`Cantidad de ítems: ${insumos.length.toLocaleString('es-BO')}`, 19, y + 9);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-  doc.text('Existencias actuales consultadas al momento de la emisión.', 19, y + 18);
+  doc.text(almacen === 'Sin almacén asignado' ? 'Sin almacén asignado al servicio; no se consultaron existencias.' : 'Existencias actuales consultadas al momento de la emisión.', 19, y + 18);
   doc.setDrawColor(...azul); doc.line(30, y + 49, 120, y + 49); doc.line(177, y + 49, 267, y + 49);
   doc.text('Firma encargada del servicio', 75, y + 55, { align: 'center' });
   doc.text('Firma encargado de control y seguimiento', 222, y + 55, { align: 'center' });

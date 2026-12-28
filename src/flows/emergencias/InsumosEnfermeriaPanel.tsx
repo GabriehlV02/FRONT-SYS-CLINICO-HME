@@ -179,19 +179,23 @@ export function InsumosEnfermeriaPanel({ administrarInventario = false, paciente
     normalizar(`${pedido.servicio || ""} ${pedido.solicitante || ""} ${pedido.detalles.map(detalle => detalle.nombre).join(" ")}`).includes(normalizar(buscarHistorial)),
   );
   const exportarInventario = async () => {
-    if (exportandoInventario || cargando || error || !almacen || !visibles.length) return;
+    if (exportandoInventario || cargando || error) return;
+    if (!almacen && opciones.almacenes.length) {
+      notificar("advertencia", "Exportar inventario", "Selecciona el almacén que deseas exportar.");
+      return;
+    }
     setExportandoInventario(true);
     try {
-      const actuales = filtrarStock((await stockInsumos(Number(almacen), contexto)).data);
+      const actuales = almacen ? filtrarStock((await stockInsumos(Number(almacen), contexto)).data) : [];
       const destino = opciones.almacenes.find(item => String(item.id) === almacen);
       const { crearReporteInsumosPdf } = await import('./reporteInsumosPdf');
       const fecha = new Date();
       const pdf = await crearReporteInsumosPdf({
-        insumos: actuales, servicio: servicioSolicitud, almacen: destino?.nombre || almacen,
+        insumos: actuales, servicio: servicioSolicitud, almacen: destino?.nombre || almacen || 'Sin almacén asignado',
         sucursal: destino?.sucursal || '—', controlStock, fecha,
         filtros: `Estado: ${estado === 'activos' ? 'Activos' : 'Inactivos'} · Búsqueda: ${buscarStock.trim() || 'Todas'}${controlStock ? ` · Existencias: ${filtroStock === 'todos' ? 'Todas' : filtroStock === 'vencidos' ? 'Con unidades vencidas' : 'Sin unidades utilizables'}` : ''}`,
       });
-      pdf.save(`inventario-insumos-${contexto}-${almacen}-${fecha.toLocaleDateString('sv-SE', { timeZone: 'America/La_Paz' })}.pdf`);
+      pdf.save(`inventario-insumos-${contexto}-${almacen || 'sin-almacen'}-${fecha.toLocaleDateString('sv-SE', { timeZone: 'America/La_Paz' })}.pdf`);
     } catch {
       notificar("error", "Exportar inventario", "No se pudo generar el inventario. Intenta nuevamente.");
     } finally {
@@ -361,7 +365,7 @@ export function InsumosEnfermeriaPanel({ administrarInventario = false, paciente
             <option value="vencidos">Con unidades vencidas</option>
           </select>
         </label>}
-        {!soloBuscador && <button type="button" className="em-insumos-exportar" onClick={exportarInventario} disabled={exportandoInventario || cargando || !!error || !almacen || !visibles.length} title={!almacen ? "Selecciona un almacén para exportar" : "Exportar todos los insumos que coinciden con los filtros, de todas las páginas"}>
+        {!soloBuscador && <button type="button" className="em-insumos-exportar" onClick={exportarInventario} disabled={exportandoInventario || cargando || !!error} title={!almacen && !opciones.almacenes.length ? "Exportar reporte sin almacén asignado" : !almacen ? "Selecciona un almacén para exportar" : "Exportar todos los insumos que coinciden con los filtros, de todas las páginas"}>
           <Icon name="download" size={16} /> {exportandoInventario ? "Exportando…" : "Exportar inventario"}
         </button>}
         {!soloBuscador && administrarInventario && opciones.puedeRegistrarInventario && <button type="button" className="em-insumos-exportar" onClick={abrirInventario} disabled={cargando}><Icon name="plus" size={16} /> Registrar inventario</button>}

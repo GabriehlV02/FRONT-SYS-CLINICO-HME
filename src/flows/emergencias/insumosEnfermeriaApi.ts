@@ -2,7 +2,7 @@ import { apiFetch } from "../../radius/api";
 
 export type AlmacenInsumos = { id: number; nombre: string; sucursal: string };
 export type ItemInsumos = { id: number; nombre: string; codigo: string; unidad: string; familia?: string | null; fechaVencimiento?: string | null };
-export type StockInsumos = ItemInsumos & { cantidad: number | string; cantidadVendible?: number | string; cantidadVencida?: number | string; estado: string; estado_producto: string };
+export type StockInsumos = ItemInsumos & { cantidad: number | string; stockIdeal?: number | string | null; cantidadVendible?: number | string; cantidadVencida?: number | string; estado: string; estado_producto: string };
 export type DetalleSolicitud = { item_id: number; nombre: string; unidad: string; cantidad: number };
 export type SolicitudInsumos = { id: string; almacen_destino_id: number; almacen: string; solicitante: string; servicio?: string | null; pacientes?: string[]; estado: "pendiente" | "dispensada" | "anulada"; detalles: DetalleSolicitud[]; observacion: string | null; created_at: string; dispensado_en?: string | null; anulada_en?: string | null };
 export type OpcionesInsumos = { almacenes: AlmacenInsumos[]; catalogo: ItemInsumos[]; puedeRegistrarInventario?: boolean };

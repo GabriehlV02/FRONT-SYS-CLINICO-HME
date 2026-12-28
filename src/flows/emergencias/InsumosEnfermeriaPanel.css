@@ -361,3 +361,16 @@
 }
 .em-activos-cabecera-acciones .em-insumos-actualizar { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 10px 15px; border: 1px solid #bbd9e9; border-radius: 9px; color: #26769d; background: #eaf5fc; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 .em-activos-cabecera-acciones .em-insumos-actualizar:disabled { opacity: .55; cursor: default; }
+.sistema-app .em-insumos-enfermeria-herramientas:has(> .em-insumos-exportar) { display: flex; flex-wrap: wrap; align-items: flex-end; }
+.sistema-app .em-insumos-enfermeria-herramientas:has(> .em-insumos-exportar) .em-insumos-buscar-contenedor { flex: 1 1 280px; min-width: 0; }
+.sistema-app .em-insumos-enfermeria-herramientas > .em-insumos-exportar { min-height: 43px; padding: 10px 16px; border: 1px solid #9bcce2; border-radius: 9px; background: #fff; color: #0879af; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.sistema-app .em-insumos-enfermeria-herramientas > .em-insumos-exportar:hover:not(:disabled) { background: #e6f5fc; border-color: #0879af; }
+.sistema-app .em-insumos-enfermeria-herramientas > .em-insumos-exportar:disabled { opacity: .5; cursor: not-allowed; }
+.sistema-app .em-insumos-enfermeria-herramientas > .em-insumos-exportar:focus-visible { outline: 2px solid #087fc0; outline-offset: 3px; }
+@media (max-width: 600px) { .sistema-app .em-insumos-enfermeria-herramientas > .em-insumos-exportar { flex: 1 1 160px; } }
+.em-inventario-ideal-modal { width: min(760px, calc(100vw - 28px)); max-height: calc(100dvh - 32px); overflow: auto; }
+.em-inventario-ideal-modal form { display: grid; gap: 16px; }
+.em-inventario-ideal-modal label { display: grid; gap: 7px; font-weight: 600; }
+.em-inventario-ideal-modal :is(select, input) { width: 100%; min-height: 44px; padding: 10px; border: 1px solid #b7d6e7; border-radius: 8px; background: #fff; color: #245777; font: inherit; box-sizing: border-box; }
+.em-inventario-ideal-modal table { width: 100%; border-collapse: collapse; }
+.em-inventario-ideal-modal :is(th, td) { padding: 10px; text-align: left; border-bottom: 1px solid #dbe8f1; }

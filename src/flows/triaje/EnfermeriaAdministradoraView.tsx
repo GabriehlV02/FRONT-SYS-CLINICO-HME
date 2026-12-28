@@ -28,7 +28,7 @@ function AlmacenInsumosServicios() {
           </button>
         ))}
       </nav>
-      <InsumosEnfermeriaPanel key={servicio} contexto={servicio} titulo="Almacén de insumos" />
+      <InsumosEnfermeriaPanel key={servicio} contexto={servicio} titulo="Almacén de insumos" administrarInventario ocultarTitulo />
     </section>
   );
 }

@@ -6,7 +6,21 @@ export type EstadoInternacion = "preinternacion" | "confirmada" | "alta";
 import type { DatosAntecedentesConsulta } from "../consultorio/AntecedentesConsulta";
 
 export type DietaInternacion = { nombre: string; tipo: string; consistencia: string; restricciones: string | null };
+export type OrdenMedicaInternacion = {
+  id: string; tipo: 'medicamentos' | 'laboratorio' | 'imagenologia' | 'dieta'; detalle: string; fecha: string;
+  creadaEn: string; activa: boolean; medico: string;
+  solicitudLaboratorioId?: string | null;
+  historial: { activa: boolean; motivo: string; fecha: string; medico: string; usuarioId: string }[];
+};
+export type AlergiasInternacion = {
+  estado: 'no_investigado' | 'sin_alergias' | 'con_alergias';
+  registros: { sustancia: string; reaccion: string; gravedad: 'desconocida' | 'leve' | 'moderada' | 'grave' }[];
+  registradaEn?: string;
+  registradaPor?: string;
+};
 export type RegistroInternacion = {
+  ordenesMedicas?: OrdenMedicaInternacion[];
+  alergias?: AlergiasInternacion;
   dietaRegistrada?: DietaInternacion;
   historialDietas?: (DietaInternacion & { fecha: string | null; entregada: boolean })[];
   antecedentes?: DatosAntecedentesConsulta;
@@ -408,6 +422,32 @@ export async function guardarAntecedentesInternacion(registro: RegistroInternaci
   if (await modificarCompartida(registro.id, { antecedentes })) return;
   guardar(leerInternaciones().map(item => item.id === registro.id ? { ...item, antecedentes } : item));
 }
+
+export async function guardarAlergiasInternacion(registro: RegistroInternacion, alergias: Pick<AlergiasInternacion, 'estado' | 'registros'>) {
+  const actual = leerInternaciones().find(item => item.id === registro.id);
+  if (!actual || actual.estado !== 'confirmada' || actual.revision !== registro.revision) {
+    throw new Error('La internación cambió. Cierra el formulario y revisa los datos actualizados.');
+  }
+  if (!actual.compartida || !await modificarCompartida(registro.id, { alergias })) {
+    throw new Error('Las alergias requieren una internación registrada en el servidor.');
+  }
+}
+
+async function modificarOrdenInternacion(registro: RegistroInternacion, ruta: string, metodo: string, datos: object) {
+  if (!registro.compartida) throw new Error('La orden requiere una internación registrada en el servidor.');
+  const respuesta = await apiFetch(`/api/internaciones-compartidas/${registro.id}/ordenes${ruta}`, {
+    method: metodo, body: JSON.stringify({ ...datos, revision: registro.revision }),
+  });
+  const resultado = await respuesta.json();
+  if (!respuesta.ok) {
+    void sincronizarInternaciones().catch(() => undefined);
+    throw new Error(resultado.message || 'No se pudo guardar la orden médica.');
+  }
+  guardar(leerInternaciones().map(item => item.id === registro.id ? resultado.data : item));
+}
+
+export const registrarOrdenInternacion = (registro: RegistroInternacion, datos: Pick<OrdenMedicaInternacion, 'id' | 'tipo' | 'detalle' | 'solicitudLaboratorioId'>) => modificarOrdenInternacion(registro, '', 'POST', datos);
+export const cambiarEstadoOrdenInternacion = (registro: RegistroInternacion, ordenId: string, activa: boolean, motivo: string) => modificarOrdenInternacion(registro, `/${ordenId}`, 'PATCH', { activa, motivo });
 
 export function historialDietas(registro: RegistroInternacion) {
   return registro.historialDietas?.length ? registro.historialDietas :

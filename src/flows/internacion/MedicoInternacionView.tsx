@@ -1,4 +1,7 @@
 import { AntecedentesConsulta, antecedentesConsultaVacios } from "../consultorio/AntecedentesConsulta";
+import { AlergiasInternacionPanel } from './AlergiasInternacionPanel';
+import { EstadoOrdenInternacionDialogo } from './EstadoOrdenInternacionDialogo';
+import './OrdenesInternacionEstado.css';
 import { ResultadosEstudiosInternacion } from "./ResultadosEstudiosInternacion";
 import { SignosMedicoInternacion } from "./SignosInternacion";
 import { EpicrisisInternacionPanel } from "./EpicrisisInternacionPanel";
@@ -10,6 +13,8 @@ import Icon from "../../radius/componentes/Icono";
 import { leerSesion } from "../../radius/types/sesion";
 import {
   guardarAntecedentesInternacion,
+  registrarOrdenInternacion,
+  type OrdenMedicaInternacion,
   leerInternaciones,
   esPacienteUci,
   obtenerEjemplosInternacion,
@@ -27,7 +32,7 @@ import {
 } from "../consultorio/ConsultorioView";
 import { HojaLaboratorios } from "../consultorio/HojaLaboratorios";
 import { leerCatalogoDietas } from "../cocina/CocinaInternacionView";
-import { crearSolicitudLaboratorio } from "../laboratorio/almacenLaboratorio";
+import { crearSolicitudLaboratorio, leerSolicitudesLaboratorio } from "../laboratorio/almacenLaboratorio";
 import "./MedicoInternacionView.css";
 import "./MedicoInternacionAtencionTabs.css";
 import "./MedicoInternacionAtencionLayout.css";
@@ -39,13 +44,7 @@ import "./ConfirmarAlta.css";
 
 type Subvista = "internados" | "altas" | "dietas";
 type TipoOrdenMedica = "medicamentos" | "laboratorio" | "imagenologia" | "dieta";
-type OrdenMedica = {
-  pacienteId: string;
-  id: number;
-  tipo: TipoOrdenMedica;
-  detalle: string;
-  fecha: string;
-};
+type OrdenMedica = OrdenMedicaInternacion & { pacienteId: string };
 type EvolucionMedica = {
   id: string;
   pacienteId: string;
@@ -221,9 +220,11 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     null,
   );
   const [detalleNuevaOrden, setDetalleNuevaOrden] = useState("");
-  const [ordenesMedicas, setOrdenesMedicas] = useState<OrdenMedica[]>([]);
-  const [ordenSeleccionada, setOrdenSeleccionada] =
+  const [ordenSeleccionadaBase, setOrdenSeleccionada] =
     useState<OrdenMedica | null>(null);
+  const [ordenCambio, setOrdenCambio] = useState<OrdenMedica | null>(null);
+  const [guardandoOrden, setGuardandoOrden] = useState(false);
+  const [errorOrden, setErrorOrden] = useState('');
   const [evolucionesMedicas, setEvolucionesMedicas] = useState<
     EvolucionMedica[]
   >([]);
@@ -258,6 +259,9 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     ? registros.find((registro) => registro.id === atencionActivaId) ?? null
     : null;
   const pacienteActual = atencionActiva;
+  const ordenesMedicas = useMemo(() => (pacienteActual?.ordenesMedicas ?? []).map(orden => ({ ...orden, pacienteId: pacienteActual!.id })), [pacienteActual]);
+  const ordenesActivas = ordenesMedicas.filter(orden => orden.activa);
+  const ordenSeleccionada = ordenesMedicas.find(orden => orden.id === ordenSeleccionadaBase?.id) ?? null;
   const salasDestinoTraslado = tipoDestinoTraslado === "uci"
     ? salasInternacion.filter((sala) => sala.tipo === "Terapia intensiva")
     : salasInternacion.filter((sala) => sala.tipo !== "Terapia intensiva" && sala.tipo !== "Recuperación");
@@ -490,24 +494,21 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
     setTipoNuevaOrden(tipo);
     setDetalleNuevaOrden("");
   };
-  const registrarOrden = () => {
-    if (!tipoNuevaOrden || !detalleNuevaOrden.trim()) return;
-    setOrdenesMedicas((ordenes) => [
-      {
-        id: Date.now(), pacienteId: pacienteActual?.id || "",
-        tipo: tipoNuevaOrden,
-        detalle: detalleNuevaOrden.trim(),
-        fecha: new Date().toLocaleDateString("es-BO"),
-      },
-      ...ordenes,
-    ]);
-    setDetalleNuevaOrden("");
-    setTipoNuevaOrden(null);
+  const guardarNuevaOrden = async (tipo: TipoOrdenMedica, detalle: string, solicitudLaboratorioId?: string) => {
+    if (!pacienteActual || guardandoOrden) return false;
+    setGuardandoOrden(true); setErrorOrden('');
+    try {
+      await registrarOrdenInternacion(pacienteActual, { id: solicitudLaboratorioId || crypto.randomUUID(), tipo, detalle, ...(solicitudLaboratorioId ? { solicitudLaboratorioId } : {}) });
+      return true;
+    } catch (fallo) { setErrorOrden(fallo instanceof Error ? fallo.message : 'No se pudo registrar la orden.'); return false; }
+    finally { setGuardandoOrden(false); }
   };
-  const ordenarDieta = (nombre: string) => {
-    setOrdenesMedicas((ordenes) => [{ id: Date.now(), pacienteId: pacienteActual?.id || "", tipo: "dieta", detalle: nombre, fecha: new Date().toLocaleDateString("es-BO") }, ...ordenes]);
-    dietasDialogoRef.current?.close();
-    setBusquedaOrden("");
+  const registrarOrden = async () => {
+    if (!tipoNuevaOrden || !detalleNuevaOrden.trim()) return;
+    if (await guardarNuevaOrden(tipoNuevaOrden, detalleNuevaOrden.trim())) { setDetalleNuevaOrden(''); setTipoNuevaOrden(null); }
+  };
+  const ordenarDieta = async (nombre: string) => {
+    if (await guardarNuevaOrden('dieta', nombre)) { dietasDialogoRef.current?.close(); setBusquedaOrden(''); }
   };
   const registrarEvolucionMedica = () => {
     if (!atencionActiva || !borradorEvolucion.texto.trim() || !borradorEvolucion.fecha || !borradorEvolucion.hora) return;
@@ -631,6 +632,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
               </button>
             </aside>
         </section>
+        <AlergiasInternacionPanel key={pacienteActual.id} registro={pacienteActual} />
         {confirmacionAlta(pacienteActual, volverAListado)}
         {trasladoAbierto && pacienteActual && (
           <div
@@ -1027,7 +1029,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 </label>
                 <div className="internacion-dietas-resultados" aria-label="Dietas disponibles para ordenar">
                   {dietasCoincidentes.length ? dietasCoincidentes.map((dieta) => (
-                    <button type="button" key={dieta.id} onClick={() => ordenarDieta(dieta.nombre)}>
+                    <button type="button" key={dieta.id} disabled={guardandoOrden} onClick={() => ordenarDieta(dieta.nombre)}>
                       <span><strong>{dieta.nombre}</strong><small>{dieta.tipo} · {dieta.consistencia}</small></span>
                       <b>Ordenar dieta <Icon name="chevronRight" size={15} /></b>
                     </button>
@@ -1037,13 +1039,14 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                   <button type="button" onClick={() => dietasDialogoRef.current?.close()}>Cancelar</button>
                 </footer>
               </dialog>
+              {errorOrden && <p role="alert" className="int-orden-error">{errorOrden}</p>}
               <div className="internacion-ordenes-contenido">
                 <div className="internacion-ordenes-listado">
                   <div className="internacion-ordenes-listado-cabecera">
                     <div>
                       <strong>Historial de indicaciones</strong>
                       <small>
-                        Consulta y filtra todas las órdenes registradas.
+                        Activa o inactiva indicaciones conservando su historial.
                       </small>
                     </div>
                     <div role="group" aria-label="Filtrar órdenes">
@@ -1081,12 +1084,13 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                       >
                         Imagenología
                       </button>
+                      <button type="button" className={filtroOrden === 'dieta' ? 'activa' : ''} onClick={() => setFiltroOrden('dieta')}>Dietas</button>
                     </div>
                   </div>
                   {ordenesVisibles.length ? (
                     <ul>
                       {ordenesVisibles.map((orden) => (
-                        <li key={orden.id}>
+                        <li key={orden.id} className={`int-orden-fila ${orden.activa ? '' : 'int-orden-fila-inactiva'}`}>
                           <button
                             type="button"
                             className="internacion-orden-seleccionable"
@@ -1105,12 +1109,13 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                               />
                             </span>
                             <div>
-                              <strong>{nombreTipoOrden[orden.tipo]}</strong>
+                              <strong>{nombreTipoOrden[orden.tipo]} <span className={`int-orden-estado ${orden.activa ? 'activa' : 'inactiva'}`}>{orden.activa ? 'Activa' : 'Inactiva'}</span></strong>
                               <small>{orden.detalle}</small>
                             </div>
                             <time>{orden.fecha}</time>
                             <Icon name="chevronRight" size={17} />
                           </button>
+                          <button type="button" className={`int-orden-cambiar ${orden.activa ? 'inactivar' : 'activar'}`} onClick={() => setOrdenCambio(orden)} aria-label={`${orden.activa ? 'Inactivar' : 'Activar'} orden: ${orden.detalle}`}><Icon name={orden.activa ? 'close' : 'check'} size={14} />{orden.activa ? 'Inactivar' : 'Activar'}</button>
                         </li>
                       ))}
                     </ul>
@@ -1134,11 +1139,11 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                       <span>ACTIVAS</span>
                       <h4>Órdenes del paciente</h4>
                     </div>
-                    <b>{ordenesMedicas.length}</b>
+                    <b>{ordenesActivas.length}</b>
                   </header>
-                  {ordenesMedicas.length ? (
+                  {ordenesActivas.length ? (
                     <ul>
-                      {ordenesMedicas.map((orden) => (
+                      {ordenesActivas.map((orden) => (
                         <li key={orden.id}>
                           <span className={`tipo-${orden.tipo}`}>
                             <Icon
@@ -1204,7 +1209,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                       type="button"
                       className="primario"
                       onClick={registrarOrden}
-                      disabled={!detalleNuevaOrden.trim()}
+                      disabled={guardandoOrden || !detalleNuevaOrden.trim()}
                     >
                       <Icon name="plus" size={16} /> Registrar orden
                     </button>
@@ -1284,12 +1289,13 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                       </button>
                     </header>
                     <div className="orden-medica-dialogo-contenido">
-                      <p>
-                        Este espacio está preparado para el detalle y las
-                        acciones de la orden.
-                      </p>
+                      <span className={`int-orden-estado ${ordenSeleccionada.activa ? 'activa' : 'inactiva'}`}>{ordenSeleccionada.activa ? 'Activa' : 'Inactiva'}</span>
+                      <p className="int-orden-detalle">{ordenSeleccionada.detalle}</p>
+                      <h4>Historial de la orden</h4>
+                      <ol className="int-orden-historial">{ordenSeleccionada.historial.map((cambio, indice) => <li key={indice}><strong>{indice === 0 ? 'Registrada' : cambio.activa ? 'Reactivada' : 'Inactivada'}</strong><small>{new Date(cambio.fecha).toLocaleString('es-BO')} · {cambio.medico}</small><p>{cambio.motivo}</p></li>)}</ol>
                     </div>
                     <footer>
+                      <button type="button" className="int-orden-cambiar" onClick={() => setOrdenCambio(ordenSeleccionada)}>{ordenSeleccionada.activa ? 'Inactivar orden' : 'Activar orden'}</button>
                       <button
                         type="button"
                         onClick={() => setOrdenSeleccionada(null)}
@@ -1396,13 +1402,15 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
             </article>
           )}
         </section>
+        {ordenCambio && <EstadoOrdenInternacionDialogo key={ordenCambio.id} paciente={pacienteActual} orden={ordenCambio} onCerrar={() => setOrdenCambio(null)} />}
         {tipoNuevaOrden === "laboratorio" && (
           <HojaLaboratorios
             permitirEstudiosLocales
             paciente={pacienteActual.paciente}
             onCerrar={() => setTipoNuevaOrden(null)}
-            onAceptar={(items) => {
-              crearSolicitudLaboratorio(
+            onAceptar={async (items) => {
+              const previa = leerSolicitudesLaboratorio().find(s => s.consultaId === `internacion-${pacienteActual.id}` && s.estado === 'pendiente' && s.estudios.length === items.length && items.every(item => s.estudios.some(e => e.id === item.id)));
+              const solicitud = previa ?? crearSolicitudLaboratorio(
                 {
                   profesionalId: pacienteActual.profesionalId,
                   pacienteId: pacienteActual.pacienteId,
@@ -1419,15 +1427,7 @@ export function MedicoInternacionView({ subvista, area = "internacion" }: { subv
                 },
               );
               const detalle = items.map((item) => item.nombre).join(" · ");
-              setOrdenesMedicas((ordenes) => [
-                {
-                  id: Date.now(), pacienteId: pacienteActual?.id || "",
-                  tipo: "laboratorio",
-                  detalle,
-                  fecha: new Date().toLocaleDateString("es-BO"),
-                },
-                ...ordenes,
-              ]);
+              if (!await guardarNuevaOrden('laboratorio', detalle, solicitud.id)) throw new Error('No se pudo guardar la indicación en la internación. Reintenta para conservar su estado.');
               setTipoNuevaOrden(null);
             }}
           />

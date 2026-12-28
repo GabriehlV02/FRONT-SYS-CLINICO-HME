@@ -1,14 +1,17 @@
 import { useSignosInternacion } from "./SignosInternacion";
+import { AlergiasInternacionPanel } from './AlergiasInternacionPanel';
 import { ReportesEnfermeriaInternacion } from "./ReportesEnfermeriaInternacion";
 import { BalanceInternacion, useBalanceInternacion } from "./BalanceInternacion";
 import { descripcionTurno, registrosDelTurno, turnoDeRegistro } from "../../utils/turnosEnfermeria";
 import { useDiasInternacion } from "./diasInternacion";
 import { InsumosEnfermeriaPanel } from "../emergencias/InsumosEnfermeriaPanel";
 import "../emergencias/TriajeEmergenciasView.css";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Icon from "../../radius/componentes/Icono";
 import {
   guardarEvolucionEnfermeriaInternacion,
+  leerInternaciones,
+  suscribirInternaciones,
   leerEvolucionesEnfermeriaInternacion,
   type EvolucionEnfermeriaInternacion,
   type RegistroInternacion,
@@ -73,6 +76,10 @@ export function AtencionEnfermeriaInternacion({
     cargar();
     return cancelar;
   }, []);
+  const internaciones = useSyncExternalStore(suscribirInternaciones, leerInternaciones, leerInternaciones);
+  const registroActual = internaciones.find(item => item.id === paciente.id) ?? paciente;
+  const ordenesActuales = registroActual.ordenesMedicas ?? [];
+  const ordenesVigentes = ordenesActuales.filter(orden => orden.activa && !solicitudesLaboratorio.some(s => s.id === orden.solicitudLaboratorioId));
   const datos = paciente.datosPaciente ?? {};
   const responsable =
     datos.responsableNombre || datos.responsable || "Sin registro";
@@ -100,6 +107,8 @@ export function AtencionEnfermeriaInternacion({
   const indicacionesLaboratorio = solicitudesLaboratorio.filter(
     (solicitud) =>
       solicitud.origen === "internacion" &&
+      solicitud.estado !== 'anulado' &&
+      !ordenesActuales.some(orden => orden.solicitudLaboratorioId === solicitud.id && !orden.activa) &&
       Boolean(paciente.ci?.trim()) && solicitud.ci?.trim() === paciente.ci.trim(),
   );
   useEffect(() => {
@@ -207,6 +216,7 @@ export function AtencionEnfermeriaInternacion({
           </article>
         </div>
       </section>
+      <AlergiasInternacionPanel registro={registroActual} soloLectura />
       <section className="enfermeria-paciente-flujo">
         <nav className="enfermeria-flujo-nav" aria-label="Secciones de enfermería del paciente">
           <button type="button" className={seccionPaciente === "ingreso" ? "activo" : ""} aria-current={seccionPaciente === "ingreso" ? "page" : undefined} onClick={() => setSeccionPaciente("ingreso")}><span aria-hidden="true"><Icon name="home" size={17} /></span>Evolución del paciente</button>
@@ -324,10 +334,11 @@ export function AtencionEnfermeriaInternacion({
                 <span>ÓRDENES ACTIVAS</span>
                 <h3>Indicaciones médicas del paciente</h3>
               </div>
-              <b>{indicacionesLaboratorio.length}</b>
+              <b>{indicacionesLaboratorio.length + ordenesVigentes.length}</b>
             </header>
-            {indicacionesLaboratorio.length ? (
+            {indicacionesLaboratorio.length || ordenesVigentes.length ? (
               <ul>
+                {ordenesVigentes.map(orden => <li key={orden.id}><span><Icon name={orden.tipo === 'laboratorio' ? 'lab' : orden.tipo === 'dieta' ? 'utensils' : 'fileText'} size={17} /></span><div><strong>{orden.tipo === 'medicamentos' ? 'Medicamento' : orden.tipo === 'dieta' ? 'Dieta' : orden.tipo === 'laboratorio' ? 'Orden de laboratorio' : 'Imagenología'}</strong><small>{orden.detalle}</small><em>Indicada por {orden.medico}</em></div><time>{orden.fecha}</time><b>Activa</b></li>)}
                 {indicacionesLaboratorio.map((solicitud) => (
                   <li key={solicitud.id}>
                     <span>

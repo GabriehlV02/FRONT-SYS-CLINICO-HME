@@ -331,8 +331,7 @@ export function InsumosEnfermeriaPanel({ administrarInventario = false, paciente
           onBlur={(evento) => { if (busquedaExterna === undefined && !evento.currentTarget.contains(evento.relatedTarget)) setSugerenciasAbiertas(false); }}
           onKeyDown={(evento) => { if (evento.key === "Escape") { evento.preventDefault(); evento.stopPropagation(); setSugerenciasAbiertas(false); } }}>
           {busquedaExterna === undefined && <label className="em-insumos-buscar">
-            Buscar insumo
-            <span><Icon name="search" size={16} /><input type="search" value={buscarStock} onFocus={() => setSugerenciasAbiertas(true)} onClick={() => setSugerenciasAbiertas(true)} onChange={(evento) => { setBuscarStock(evento.target.value); setSugerenciasAbiertas(true); }} placeholder="Nombre, código o unidad" /></span>
+            <span><Icon name="search" size={16} /><input type="search" aria-label="Buscar insumo" value={buscarStock} onFocus={() => setSugerenciasAbiertas(true)} onClick={() => setSugerenciasAbiertas(true)} onChange={(evento) => { setBuscarStock(evento.target.value); setSugerenciasAbiertas(true); }} placeholder="Nombre, código o unidad" /></span>
           </label>}
           {sugerenciasAbiertas && !!resultadosBusqueda.length && (
             <>
@@ -352,8 +351,7 @@ export function InsumosEnfermeriaPanel({ administrarInventario = false, paciente
           )}
         </div>
         {!soloBuscador && <label className="em-insumos-filtro">
-          Filtro
-          <select value={estado} onChange={(evento) => setEstado(evento.target.value)}>
+          <select aria-label="Filtrar insumos por estado" value={estado} onChange={(evento) => setEstado(evento.target.value)}>
             <option value="activos">Activos</option>
             <option value="inactivos">Inactivos</option>
           </select>

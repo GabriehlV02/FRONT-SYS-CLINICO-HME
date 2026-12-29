@@ -8,7 +8,7 @@ type Opciones = Record<Catalogo | "almacenes", Opcion[]>;
 const ruta = "/api/v1/farmacia/medicamentos";
 const fila = () => ({ familia: "", componente: "", valor: "", unidad: "" });
 
-type ExistenciaEditable = { id: number; cantidad: string; almacen: number; almacenNombre: string; sucursal: string; lote: string | null; vencimiento: string | null };
+type ExistenciaEditable = { id: number; loteId: number; cantidad: string; almacen: number; almacenNombre: string; sucursal: string; lote: string | null; vencimiento: string | null };
 type Editable = { nombre: string; generico: string; laboratorio: string; barras: string | null; descripcion: string | null; presentacion: string; componentes: ReturnType<typeof fila>[]; venta1: string | null; venta2: string | null; version: string; existencias: ExistenciaEditable[] };
 async function consultar<T>(path: string, body?: object, metodo?: "PUT"): Promise<T> {
   const res = await apiFetch(ruta + path, { method: metodo ?? (body ? "POST" : "GET"), headers: { Accept: "application/json" }, body: body ? JSON.stringify(body) : undefined });
@@ -19,6 +19,12 @@ async function consultar<T>(path: string, body?: object, metodo?: "PUT"): Promis
 
 export function RegistroMedicamentos({ itemId, onOcupado, onRegistrado }: { itemId?: number; onOcupado?: (ocupado: boolean) => void; onRegistrado?: () => void } = {}) {
   const [edicion, setEdicion] = useState<Editable | null>(null);
+  function editarLote(loteId: number, campo: "lote" | "vencimiento", valor: string) {
+    setEdicion(actual => actual && {
+      ...actual,
+      existencias: actual.existencias.map(fila => fila.loteId === loteId ? { ...fila, [campo]: valor || null } : fila),
+    });
+  }
   const [op, setOp] = useState<Opciones | null>(null);
   const [intento, setIntento] = useState(0);
   const [error, setError] = useState("");
@@ -82,7 +88,7 @@ export function RegistroMedicamentos({ itemId, onOcupado, onRegistrado }: { item
       if (itemId && edicion) {
         const { lotes: _lotes, ...campos } = cuerpo;
         await consultar("/" + itemId, { ...campos, venta1: d.venta1 || null, venta2: d.venta2 || null, version: edicion.version,
-          existencias: edicion.existencias.map(existencia => ({ id: existencia.id, cantidad: d["existencia_" + existencia.id] })) }, "PUT");
+          existencias: edicion.existencias.map(existencia => ({ id: existencia.id, lote: existencia.lote, vencimiento: existencia.vencimiento, cantidad: d["existencia_" + existencia.id] })) }, "PUT");
         onRegistrado?.(); return;
       }
       if (solicitud.current.datos !== datos) solicitud.current = { datos, id: crypto.randomUUID() };
@@ -132,11 +138,11 @@ export function RegistroMedicamentos({ itemId, onOcupado, onRegistrado }: { item
         <label>Precio de venta 2 (Bs) · Opcional<input name="venta2" defaultValue={edicion?.venta2 ?? ""} type="number" min="0" max="99999999" step="0.01" /></label>
       </div></fieldset>
       {itemId && edicion && <fieldset disabled={ocupado || !!catalogo}><legend>Cantidades por almacén y lote</legend>
-        <p>Ingresa la cantidad total disponible de cada lote.</p>
+        <p>Puedes corregir el lote y su vencimiento sin cambiar la cantidad disponible.</p>
         {edicion.existencias.map(existencia => <div className="rm-fila" key={existencia.id}>
           <label>Almacén<input readOnly value={existencia.sucursal + " · " + existencia.almacenNombre} /></label>
-          <label>Lote<input readOnly value={existencia.lote || "Sin lote"} /></label>
-          <label>Vencimiento<input readOnly value={existencia.vencimiento || "Sin fecha"} /></label>
+          <label>Lote<input maxLength={100} placeholder="Sin lote" value={existencia.lote ?? ""} onChange={e => editarLote(existencia.loteId, "lote", e.target.value)} /></label>
+          <label>Vencimiento<input type="date" value={existencia.vencimiento ?? ""} onChange={e => editarLote(existencia.loteId, "vencimiento", e.target.value)} /></label>
           <label>Cantidad disponible<input name={"existencia_" + existencia.id} aria-label={"Cantidad disponible en " + existencia.almacenNombre + ", lote " + (existencia.lote || "sin lote") + ", registro " + existencia.id} defaultValue={existencia.cantidad} required type="number" min="0" max="99999999" step="0.001" /></label>
         </div>)}
         {!edicion.existencias.length && <p>No hay existencias registradas para este ítem.</p>}

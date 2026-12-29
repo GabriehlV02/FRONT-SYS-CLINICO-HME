@@ -393,6 +393,16 @@ function UsoPacientesView() {
     return suscribirLaboratorio(cargar);
   }, []);
   const registros = solicitudes;
+  const consumos = new Map<string, {nombre:string; unidad:string; cantidad:number; lote:string; vencimiento:string}>();
+  for (const solicitud of registros) {
+    for (const uso of solicitud.recursos ?? []) {
+      if (!uso.insumo || !uso.cantidad) continue;
+      const clave = JSON.stringify([uso.insumo.id, uso.insumo.unidad, uso.lote, uso.vencimiento]);
+      const grupo = consumos.get(clave) ?? { nombre:uso.insumo.nombre, unidad:uso.insumo.unidad, cantidad:0, lote:uso.lote || "Sin lote", vencimiento:uso.vencimiento || "Sin fecha" };
+      grupo.cantidad += uso.cantidad;
+      consumos.set(clave, grupo);
+    }
+  }
   const orden =
     registros.find((solicitud) => solicitud.id === seleccionada) ??
     registros[0];
@@ -423,10 +433,14 @@ function UsoPacientesView() {
           {registros.length} {registros.length === 1 ? "orden" : "órdenes"}
         </span>
       </header>
+      {!!consumos.size && <details>
+        <summary>Consumos acumulados para conciliación con almacén</summary>
+        <table><thead><tr><th>Insumo</th><th>Lote</th><th>Vencimiento</th><th>Consumido</th></tr></thead>
+          <tbody>{[...consumos].map(([clave, grupo]) => <tr key={clave}><td>{grupo.nombre}</td><td>{grupo.lote}</td><td>{grupo.vencimiento}</td><td>{grupo.cantidad.toLocaleString("es-BO",{maximumFractionDigits:6})} {grupo.unidad}</td></tr>)}</tbody></table>
+      </details>}
       {!solicitudes.length && (
         <p className="uso-pacientes-demo">
-          <Icon name="sparkles" size={15} /> Mostrando órdenes de ejemplo hasta
-          que se registren órdenes reales de laboratorio.
+          <Icon name="sparkles" size={15} /> No hay órdenes de laboratorio disponibles.
         </p>
       )}
       <div className="uso-pacientes-contenido">

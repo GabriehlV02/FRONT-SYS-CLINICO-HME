@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import Icon from "../../radius/componentes/Icono";
 import {
   guardarResultadosLaboratorio,
+  revisarOrdenLaboratorio,
   prepararCargaLaboratorio,
   fechaLocalLaboratorio,
   leerSolicitudesLaboratorio,
@@ -40,10 +41,16 @@ const fecha = (valor: string) =>
     timeStyle: "short",
   });
 
-export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
+export function LaboratorioView({ origen, emergencias = false }: { origen: OrigenLaboratorio; emergencias?: boolean }) {
+  const usuario = leerSesion()?.usuario;
+  const administrador = /admin/i.test(usuario?.rol ?? "");
+  const puedeInformar = administrador || (usuario?.permisos as string[] | undefined)?.includes("laboratorio.informar") === true;
   const [solicitudes, setSolicitudes] = useState<SolicitudLaboratorio[]>([]);
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [revision, setRevision] = useState<{orden: SolicitudLaboratorio; accion: string} | null>(null);
+  const [motivo, setMotivo] = useState("");
+  const [procesando, setProcesando] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [filtro, setFiltro] = useState<
     "pendientes" | "todos" | EstadoLaboratorio
@@ -72,9 +79,11 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
 
   const delOrigen = useMemo(
     () =>
-      solicitudes.filter((s) => s.origen === origen),
-    [solicitudes, origen],
+      solicitudes.filter((s) => s.origen === origen && s.consultaId.startsWith("emergencia-") === emergencias),
+    [solicitudes, origen, emergencias],
   );
+  const [limite, setLimite] = useState(50);
+  useEffect(() => setLimite(50), [busqueda, desde, hasta, filtro, origen, emergencias]);
   const visibles = delOrigen.filter((s) => {
     const dia = new Date(s.fecha).toLocaleDateString("en-CA");
     return (
@@ -109,17 +118,33 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
   return (
     <section
       className={`laboratorio-vista lab-asistencial ${origen === 'ambulatorio' ? 'lab-ambulatorios' : ''}`}
-      aria-label={`Laboratorio ${origen === "ambulatorio" ? "ambulatorio" : "de internación"}`}
+      aria-label={`Laboratorio ${emergencias ? "de emergencias" : origen === "ambulatorio" ? "ambulatorio" : "de internación"}`}
     >
       <MigracionLaboratorio />
+      {revision && <form className="lab-revision" onSubmit={async e => {
+        e.preventDefault();
+        if (procesando) return;
+        setProcesando(true);
+        try {
+          await revisarOrdenLaboratorio(revision.orden, revision.accion, motivo.trim());
+          setRevision(null); setMotivo(""); setError("");
+        } catch (causa) { setError((causa as Error).message); }
+        finally { setProcesando(false); }
+      }}>
+        <strong>{revision.orden.paciente} · {revision.orden.ci}</strong>
+        <p>{revision.accion === "corregir" ? "El informe dejará de estar publicado hasta finalizar la corrección." : revision.accion === "rechazar_muestra" ? "La muestra y sus resultados quedarán archivados. Se requerirá otra toma." : "La orden quedará anulada. Esta acción no revierte el cobro."}</p>
+        <label>Motivo<input required minLength={5} maxLength={1000} value={motivo} onChange={e => setMotivo(e.target.value)} /></label>
+        <button className="lab-boton" disabled={procesando || motivo.trim().length < 5}>Confirmar</button>
+        <button className="lab-boton" type="button" disabled={procesando} onClick={() => setRevision(null)}>Cancelar</button>
+      </form>}
       <header className="lab-cabecera">
         <div className="lab-cabecera-identidad">
           <span className="lab-cabecera-emblema" aria-hidden="true"><Icon name="lab" size={27} /></span><div>
           <h2>
             Laboratorio ·{" "}
-            {origen === "ambulatorio" ? "Ambulatorios" : "Internados"}
+            {emergencias ? "Emergencias" : origen === "ambulatorio" ? "Ambulatorios" : "Internados"}
           </h2>
-          <p>Solicitudes, estudios y resultados de {origen === 'ambulatorio' ? 'consulta ambulatoria' : 'internación'}.</p>
+          <p>Solicitudes, estudios y resultados de {emergencias ? 'emergencias' : origen === 'ambulatorio' ? 'consulta ambulatoria' : 'internación'}.</p>
           </div>
         </div>
         <span className="lab-total-solicitudes"><Icon name="fileText" size={16} />{delOrigen.length} {delOrigen.length === 1 ? 'solicitud' : 'solicitudes'}</span>
@@ -236,7 +261,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
                 </tr>
               </thead>
               <tbody>
-                {visibles.map((s) => (
+                {visibles.slice(0, limite).map((s) => (
                   <tr
                     key={s.id}
                     className={seleccionado === s.id ? "seleccionada" : ""}
@@ -244,6 +269,10 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
                     <td><div className="lab-paciente-identidad"><span aria-hidden="true"><Icon name="patient" size={19} /></span><div>
                       <strong>{s.paciente}</strong>
                       <small>CI {s.ci}</small>
+                      {s.estudios.some(e => e.sinConfigurar) && <small>Requiere configuración del examen</small>}
+                      {s.prioridad === "urgente" && <strong>Urgente</strong>}
+                      {s.tomaMuestra?.id && <small>Muestra {s.tomaMuestra.id.slice(0,8).toUpperCase()}</small>}
+                      {s.historial?.map(evento => <small key={evento.fecha}>{evento.accion.replace("_"," ")} · {evento.responsable} · {fecha(evento.fecha)} · {evento.motivo}</small>)}
                     </div></div></td>
                     <td>
                       <time>{fecha(s.fecha)}</time>
@@ -271,14 +300,27 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
                       >
                         {s.estado === "completado"
                           ? "Ver resultados"
-                          : s.estado === "anulado" ? "Ver orden" : s.tomaMuestra ? "Asignar resultados" : "Registrar toma de muestra"}
+                          : !puedeInformar || s.estado === "anulado" ? "Ver orden" : s.tomaMuestra ? "Asignar resultados" : "Registrar toma de muestra"}
                       </button>
+                      {s.estado !== "anulado" && administrador && (
+                        <select aria-label={"Revisar orden de " + s.paciente} value="" onChange={e => {
+                          if (!e.target.value) return;
+                          setRevision({orden:s,accion:e.target.value}); setMotivo("");
+                          window.requestAnimationFrame(() => document.querySelector<HTMLInputElement>(".lab-revision input")?.focus());
+                        }}>
+                          <option value="">Revisar orden</option>
+                          {s.estado === "completado" && <option value="corregir">Corregir informe</option>}
+                          {s.estado === "en_proceso" && s.tomaMuestra && <option value="rechazar_muestra">Rechazar muestra</option>}
+                          <option value="anular">Anular orden</option>
+                        </select>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {visibles.length > limite && <button type="button" className="lab-boton" onClick={() => setLimite(actual => actual + 50)}>Mostrar más órdenes ({limite} de {visibles.length})</button>}
           {!visibles.length && (
             <div className="lab-vacio">
               <Icon name="lab" size={30} />
@@ -290,9 +332,9 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
               <p>
                 {delOrigen.length
                   ? "Cambia el estado o la búsqueda para ver otras solicitudes."
-                  : origen === "ambulatorio"
-                    ? "Los estudios enviados desde la orden de laboratorio del consultorio aparecerán aquí."
-                    : "Las solicitudes de internación aparecerán en esta bandeja cuando se conecte su envío."}
+                  : emergencias ? "Recibe la solicitud de Emergencias para procesarla aquí." : origen === "ambulatorio"
+                    ? "Aquí aparecerán los estudios habilitados por Caja."
+                    : "Aquí aparecerán las solicitudes enviadas desde Internación."}
               </p>
             </div>
           )}
@@ -303,7 +345,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
             seleccionada={solicitud}
             solicitudes={todas}
             onElegir={(id) => {
-              if (todas.find((s) => s.id === id)?.ci === ordenCarga.ci)
+              if (todas.some(s => s.id === id && (ordenCarga.pacienteId ? s.pacienteId === ordenCarga.pacienteId : !s.pacienteId && s.ci === ordenCarga.ci)))
                 setSeleccionado(id);
             }}
             onCerrar={() => elegir(null)}
@@ -312,6 +354,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
               <EditorResultados
                 key={ordenCarga.id}
                 solicitud={ordenCarga}
+                soloLectura={!puedeInformar}
                 onCerrar={() => elegir(null)}
                 onModificado={setModificado}
                 onGuardado={(texto) => {
@@ -334,7 +377,7 @@ export function LaboratorioView({ origen }: { origen: OrigenLaboratorio }) {
           />
         )}
       </div>
-      <BandejaSolicitudesEstudios area="laboratorio" />
+      {emergencias && <BandejaSolicitudesEstudios area="laboratorio" />}
     </section>
   );
 }
@@ -661,7 +704,7 @@ function EditorResultados({
         </label>
         <div className="lab-resultados-fecha">
           <label>Fecha del resultado<input type="date" required={!lectura} readOnly={lectura} value={borrador.fechaResultado || ""} max={fechaLocalLaboratorio()} min={borrador.tomaMuestra ? fechaLocalLaboratorio(new Date(borrador.tomaMuestra.tomadaEn)) : undefined} onChange={e => modificar({ ...borrador, fechaResultado: e.target.value })} /></label>
-          <button className="lab-boton" type="button" disabled={descargando || modificadoLocal || !guardadoConFecha} title={modificadoLocal || !guardadoConFecha ? "Guarda los resultados con su fecha para generar el reporte" : "Descargar el reporte guardado con su fecha"} onClick={() => void descargarReporte()}>{descargando ? "Generando PDF…" : "Descargar reporte PDF"}</button>
+          <button className="lab-boton" type="button" disabled={!finalizado || descargando || modificadoLocal || !guardadoConFecha} title={modificadoLocal || !guardadoConFecha ? "Guarda los resultados con su fecha para generar el reporte" : "Descargar el reporte guardado con su fecha"} onClick={() => void descargarReporte()}>{descargando ? "Generando PDF…" : "Descargar reporte PDF"}</button>
         </div>
         {error && (
           <p role="alert" className="lab-error">

@@ -31,6 +31,7 @@ export async function cobrarCompraLaboratorio(compra: CompraLaboratorio): Promis
   if (!cliente.data?.id) throw new Error("No se pudo confirmar el cliente para este cobro.");
   const r = await post<{ data: { id: string; codigo: string; total: string | number }; ordenes_pendientes?: boolean }>("/api/v1/recepcion/ventas", {
     solicitud_id: compra.solicitudId, cliente_id: cliente.data.id, usar_asignacion_usuario: true, descuento: 0,
+    laboratorio: { pacienteId: compra.paciente.id, medico: compra.medico, profesionalId: compra.profesionalId || null, prioridad: compra.prioridad, indicaciones: compra.indicaciones },
     pagos: compra.pagos,
     detalles: compra.estudios.map(estudio => ({ servicio_id: Number(estudio.inventarioId!.slice(9)), cantidad: 1, precio_unitario: compra.precios[estudio.id] })),
   });

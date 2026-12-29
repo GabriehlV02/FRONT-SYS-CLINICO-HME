@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --config vite.config.ts",
     "build": "tsc --noEmit && vite build --config vite.config.ts",
+    "test": "node --test",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
@@ -26,6 +27,11 @@
     "react-dom": "latest",
     "typescript": "latest",
     "vite": "latest"
+  },
+  "overrides": {
+    "dcmjs": { "adm-zip": "^0.7.2" },
+    "@kitware/vtk.js": { "fflate": "^0.8.3" },
+    "@cornerstonejs/dicom-image-loader": { "uuid": "^11.1.1" }
   },
   "devDependencies": {
     "@types/node": "latest",

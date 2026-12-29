@@ -1,5 +1,4 @@
 ﻿import { jsPDF } from 'jspdf';
-import { PDFDocument, rgb } from 'pdf-lib';
 export type ComplementosConsulta = { paciente:string; ci:string; fecha:string; medico:string; receta:string[]; laboratorio:string[]; imagenologia:string[]; sinClasificar:string[] };
 
 export async function crearPdfDocumentosConsulta(historia:Blob, datos:ComplementosConsulta):Promise<Blob>{
@@ -29,6 +28,7 @@ export async function crearPdfDocumentosConsulta(historia:Blob, datos:Complement
     for(let p=1;p<=pdf.getNumberOfPages();p++){pdf.setPage(p);pdf.setDrawColor(123,143,164);pdf.line(67,197,129.7,197);pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.setTextColor(95,117,138);pdf.text('Firma y sello del médico',98,201,{align:'center'});pdf.setFontSize(6.5);pdf.text(`${p} / ${pdf.getNumberOfPages()}`,margen,205);}
     return pdf.output('arraybuffer');
   };
+  const { PDFDocument, rgb } = await import('pdf-lib');
   const receta=await PDFDocument.load(crearMediaCarta('Receta médica',[{titulo:'Medicamentos e indicaciones',lineas:datos.receta}]));
   const ordenes=await PDFDocument.load(crearMediaCarta('Órdenes de estudios',[{titulo:'Laboratorio',lineas:datos.laboratorio},{titulo:'Imagenología',lineas:datos.imagenologia},...(datos.sinClasificar.length?[{titulo:'Órdenes por clasificar',lineas:datos.sinClasificar}]:[])]));
   const resultado=await PDFDocument.load(await historia.arrayBuffer());

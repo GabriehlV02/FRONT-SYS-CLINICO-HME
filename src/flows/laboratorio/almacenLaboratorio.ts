@@ -35,6 +35,7 @@ export type ResultadoLaboratorio = {
   adjuntos?: AdjuntoLaboratorio[];
 };
 export type TomaMuestraLaboratorio = {
+  id?: string;
   tomadaEn: string;
   registradaEn: string;
   registradoPor: string;
@@ -42,6 +43,7 @@ export type TomaMuestraLaboratorio = {
   muestras: { estudioId: string; tipoMuestra: string }[];
 };
 export type EstudioLaboratorio = {
+  sinConfigurar?: boolean;
   tipoMuestra?: string;
   mostrarNotas?: boolean;
   mostrarMetodologia?: boolean;
@@ -52,7 +54,8 @@ export type EstudioLaboratorio = {
   resultados: ResultadoLaboratorio[];
 };
 export type SolicitudLaboratorio = {
-  recursos?: { id: string; equipo: {id:string;nombre:string;codigo:string}|null; insumo: {id:string;nombre:string;unidad:string}|null; cantidad:number|null; fecha:string; registradoPor:string }[];
+  historial?: { accion: string; motivo: string; responsable: string; fecha: string }[];
+  recursos?: { id: string; lote?: string; vencimiento?: string; equipo: {id:string;nombre:string;codigo:string}|null; insumo: {id:string;nombre:string;unidad:string}|null; cantidad:number|null; fecha:string; registradoPor:string }[];
   revision?: number;
   tomaMuestra?: TomaMuestraLaboratorio;
   fechaResultado?: string;
@@ -78,13 +81,20 @@ export type SolicitudLaboratorio = {
 };
 
 const remoto = crearAlmacenRemoto<SolicitudLaboratorio[]>("/solicitudes", []);
+export function resultadosPorPaciente(pacienteId: string) {
+  return crearAlmacenRemoto<SolicitudLaboratorio[]>("/solicitudes", [], "&pacienteId=" + encodeURIComponent(pacienteId));
+}
 export const leerSolicitudesLaboratorio = remoto.leer;
 export const suscribirLaboratorio = remoto.suscribir;
 export const actualizarSolicitudesLaboratorio = remoto.actualizar;
 export async function obtenerSolicitudLaboratorio(id: string) {
   return laboratorioApi<SolicitudLaboratorio>("/solicitudes/" + encodeURIComponent(id));
 }
-export async function registrarRecursosLaboratorio(solicitud: SolicitudLaboratorio, datos: {id:string;equipoId:string;insumoId:string;cantidad:string}) {
+export async function revisarOrdenLaboratorio(orden: SolicitudLaboratorio, accion: string, motivo: string) {
+  return incorporar(await laboratorioApi<SolicitudLaboratorio>("/solicitudes/" + orden.id + "/revision", { revision: orden.revision, accion, motivo }));
+}
+
+export async function registrarRecursosLaboratorio(solicitud: SolicitudLaboratorio, datos: {id:string;equipoId:string;insumoId:string;cantidad:string;lote?:string;vencimiento?:string}) {
   return incorporar(await laboratorioApi<SolicitudLaboratorio>("/solicitudes/" + solicitud.id + "/recursos", {...datos,revision:solicitud.revision}));
 }
 function incorporar(solicitud: SolicitudLaboratorio) {

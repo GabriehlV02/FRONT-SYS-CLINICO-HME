@@ -27,7 +27,7 @@ import {
 } from "../consultorio/ConsultorioView";
 import { HojaLaboratorios } from "../consultorio/HojaLaboratorios";
 import { leerCatalogoDietas } from "../cocina/CocinaInternacionView";
-import { crearSolicitudLaboratorio } from "../laboratorio/almacenLaboratorio";
+import { crearSolicitudLaboratorio, suscribirLaboratorio } from "../laboratorio/almacenLaboratorio";
 import "./MedicoInternacionView.css";
 import "./MedicoInternacionAtencionTabs.css";
 import "./MedicoInternacionAtencionLayout.css";
@@ -192,6 +192,7 @@ function AntecedentesIngreso({ registro }: { registro: RegistroInternacion }) {
 }
 
 export function MedicoInternacionView({ subvista, area = "internacion" }: { subvista: Subvista; area?: "internacion" | "uci" }) {
+  useEffect(() => suscribirLaboratorio(() => {}), []);
   const registrosVinculados = useInternacionesVinculadas();
   const registros = registrosVinculados.filter((registro) =>
     area === "uci" ? esPacienteUci(registro) : !esPacienteUci(registro),

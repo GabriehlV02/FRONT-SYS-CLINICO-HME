@@ -34,8 +34,7 @@ import {
 import { documentosConsultaVacios, reunirDocumentosConsulta, type DocumentosConsulta } from "./documentosConsulta";
 import { RecetarioMedico } from "./RecetarioMedico";
 import {
-  leerSolicitudesLaboratorio,
-  suscribirLaboratorio,
+  resultadosPorPaciente,
   type SolicitudLaboratorio,
 } from "../laboratorio/almacenLaboratorio";
 import { OrdenInternacionMedica } from "./OrdenInternacionMedica";
@@ -333,19 +332,19 @@ export function ConsultaMedicaView({
     return () => controller.abort();
   }, [paciente?.id, recargaAtencion]);
   useEffect(() => {
+    setResultadosLaboratorio([]);
+    if (!paciente?.pacienteId) return;
+    const ordenes = resultadosPorPaciente(paciente.pacienteId);
     const cargar = () => {
       try {
-        const resultados = leerSolicitudesLaboratorio().filter(
-          (s) => s.ci === paciente?.ci && s.estado === "completado",
-        );
-        setResultadosLaboratorio(resultados);
+        setResultadosLaboratorio(ordenes.leer().filter(s => s.estado === "completado"));
       } catch {
         setResultadosLaboratorio([]);
       }
     };
     cargar();
-    return suscribirLaboratorio(cargar);
-  }, [paciente?.ci]);
+    return ordenes.suscribir(cargar);
+  }, [paciente?.ci, paciente?.pacienteId]);
   const vitalesTriaje = useSyncExternalStore(
     suscribirSignosVitales,
     () => (paciente ? obtenerSignosVitales(paciente) : undefined),

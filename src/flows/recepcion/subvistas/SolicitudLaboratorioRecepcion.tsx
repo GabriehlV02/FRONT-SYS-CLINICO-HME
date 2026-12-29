@@ -15,8 +15,7 @@ import {
   type TipoLaboratorio,
 } from "../../laboratorio/catalogoLaboratorio";
 import {
-  crearSolicitudLaboratorio,
-  leerSolicitudesLaboratorio,
+  obtenerSolicitudLaboratorio,
   type SolicitudLaboratorio,
 } from "../../laboratorio/almacenLaboratorio";
 import "../../laboratorio/LaboratorioView.css";
@@ -101,10 +100,8 @@ export function SolicitudLaboratorioRecepcion({
   }, [recargaInventario]);
   const activos = useMemo(() => inventario.flatMap((item): TipoLaboratorio[] => {
     const configurado = catalogo.tipos.find(t => t.inventarioId === item.id || t.codigo.toUpperCase() === item.codigo.toUpperCase());
-    if (configurado && !configurado.activo) return [];
-    return [{ ...(configurado ?? { id: item.id, categoriaId: "", tipoMuestra: "", descripcion: "", activo: true,
-      parametros: [{ id: item.id + "-resultado", nombre: item.nombre, tipo: "texto" as const, unidad: "", referencia: "" }] }),
-      inventarioId: item.id, codigo: item.codigo, nombre: item.nombre }];
+    if (!configurado?.activo) return [];
+    return [{ ...configurado, inventarioId: item.id, codigo: item.codigo, nombre: item.nombre }];
   }), [inventario, catalogo]);
   useEffect(() => {
     const siguientes = seleccion.filter((id) =>
@@ -160,11 +157,8 @@ export function SolicitudLaboratorioRecepcion({
       setCompraPendiente(compra);
       const cobrada = await cobrarCompraLaboratorio(compra);
       setVenta({ codigo: cobrada.codigo, total: cobrada.total });
-      const consultaId = "venta-" + cobrada.id;
-      const existente = leerSolicitudesLaboratorio().find(s => s.consultaId === consultaId);
-      const creada = existente ?? await crearSolicitudLaboratorio({ profesionalId: compra.profesionalId, pacienteId: compra.paciente.id,
-        paciente: compra.paciente.nombre, ci: compra.paciente.ci, medico: compra.medico, consultaId }, compra.estudios, "ambulatorio",
-        { procedencia: "recepcion", indicaciones: compra.indicaciones, prioridad: compra.prioridad, solicitadoPor: compra.solicitadoPor });
+      const creada = await obtenerSolicitudLaboratorio(compra.solicitudId);
+      if (creada.consultaId !== "venta-" + cobrada.id) throw new Error("No se pudo verificar la orden de esta venta.");
       sessionStorage.removeItem(claveCompraLaboratorio); setCompraPendiente(null); setSolicitud(creada);
       setAviso(cobrada.ordenesPendientes ? "Venta cobrada. La orden aparece en Ambulatorios; la sincronización del estudio está pendiente. No repitas el cobro." : "Venta cobrada. Los análisis ya están en Laboratorio → Ambulatorios.");
       onVentaRegistrada?.();

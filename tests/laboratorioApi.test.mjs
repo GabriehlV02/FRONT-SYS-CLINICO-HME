@@ -42,3 +42,17 @@ test('propaga los errores de validacion y no los interpreta como un guardado exi
   const e=entorno(async()=>respuesta(null,422,{errors:{fechaResultado:['Fecha incorrecta']}}));
   await assert.rejects(()=>e.laboratorioApi('/solicitudes/qa/resultados',{},'PUT'),/Fecha incorrecta/);
 });
+
+test('el sondeo solicita solo cambios y conserva las órdenes anteriores', async () => {
+  const rutas = [];
+  const e = entorno(async ruta => {
+    rutas.push(ruta);
+    const data = rutas.length === 1 ? [{id:'a',revision:1},{id:'b',revision:1}] : [{id:'a',revision:2}];
+    return respuesta(data,200,{ultimaPagina:1,corte:'2026-12-29 12:00:00'});
+  });
+  const almacen = e.crearAlmacenRemoto('/solicitudes',[]);
+  await almacen.actualizar();
+  await almacen.actualizar();
+  assert.match(rutas[1], /desde=2026-12-29/);
+  assert.deepEqual(almacen.leer(),[{id:'a',revision:2},{id:'b',revision:1}]);
+});

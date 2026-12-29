@@ -27,7 +27,7 @@ export async function crearPdfResultadosLaboratorio(solicitud: SolicitudLaborato
     pdf.addImage(logo, "PNG", 14, 7, propiedades.width * escala, propiedades.height * escala);
     pdf.setTextColor(24, 59, 103).setFont("helvetica", "bold").setFontSize(14).text("Resultados de laboratorio", 65, 15);
     pdf.setFont("helvetica", "normal").setFontSize(8).text("Orden: " + solicitud.id.slice(0, 8).toUpperCase(), 65, 21);
-    const estado = solicitud.estado === "completado" ? "Resultados finalizados" : solicitud.estado === "anulado" ? "ORDEN ANULADA" : "BORRADOR - Resultados en proceso";
+    const estado = solicitud.estado === "completado" ? (solicitud.historial?.some(evento => evento.accion === "corregir") ? "Informe corregido" : "Resultados finalizados") : solicitud.estado === "anulado" ? "ORDEN ANULADA" : "BORRADOR - Resultados en proceso";
     pdf.setFont("helvetica", "bold").setFontSize(9).text(estado, 14, 33);
     pdf.setFont("helvetica", "normal").setFontSize(9);
     pdf.text(paciente, 14, 41); let posicion = 42 + paciente.length * 4;
@@ -65,6 +65,8 @@ export async function crearPdfResultadosLaboratorio(solicitud: SolicitudLaborato
   }
   lineas("Observaciones", solicitud.observacion || "");
   lineas("Fecha del resultado", fecha);
+  if (solicitud.tomaMuestra?.id) lineas("Muestra", solicitud.tomaMuestra.id);
+  if (solicitud.revision) lineas("Revisión de la orden", String(solicitud.revision));
   lineas("Registrado por", solicitud.registradoPor || "Sin registrar");
   if (solicitud.tomaMuestra) lineas("Responsable de la toma", solicitud.tomaMuestra.registradoPor);
   for (let pagina = 1; pagina <= pdf.getNumberOfPages(); pagina++) {

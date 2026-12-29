@@ -64,7 +64,7 @@ export function ModalResultadosLaboratorio({
     panelDerecho.current?.scrollTo({ top: 0 });
   }, [seleccionada.id]);
   const historial = solicitudes
-    .filter((s) => s.ci === ordenActual.ci)
+    .filter((s) => ordenActual.pacienteId ? s.pacienteId === ordenActual.pacienteId : !s.pacienteId && s.ci === ordenActual.ci)
     .sort((a, b) =>
       a.id === ordenActual.id
         ? -1

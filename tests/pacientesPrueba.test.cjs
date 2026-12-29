@@ -9,7 +9,7 @@ function cargar(registros = []) {
   const localStorage = { getItem: key => datos.get(key) ?? null, setItem: (key, value) => datos.set(key, value) };
   const window = { localStorage, dispatchEvent() {} };
   const fuente = readFileSync(resolve(__dirname, '../src/flows/internacion/registroInternaciones.ts'), 'utf8');
-  const salida = stripTypeScriptTypes(fuente).replace(/^export /gm, '');
+  const salida = stripTypeScriptTypes(fuente).replace(/^import .*from .*;\r?$/gm, '').replace(/^export /gm, '');
   return new Function('window', salida + String.fromCharCode(10) + 'return leerInternaciones;')(window);
 }
 

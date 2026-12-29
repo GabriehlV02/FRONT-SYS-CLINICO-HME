@@ -9,8 +9,20 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     resolve: { dedupe: ["react", "react-dom"], alias: { events: "events/" } },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: "pdf-fonts", test: /node_modules[\\/]@pdf-lib[\\/]standard-fonts/ },
+              { name: "insumos-enfermeria", includeDependenciesRecursively: false, test: /[\\/]InsumosEnfermeriaPanel\.tsx$/ },
+            ],
+          },
+        },
+      },
+    },
     server: {
-      host: "0.0.0.0",
+      host: env.CLINICO_HOST || "127.0.0.1",
       https: env.CLINICO_HTTPS === "1" ? {
         pfx: readFileSync(join(homedir(), ".clinico-https", "clinico.pfx")),
         passphrase: readFileSync(join(homedir(), ".clinico-https", "clave.txt"), "utf8").trim(),
@@ -36,7 +48,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     preview: {
-      host: "0.0.0.0",
+      host: env.CLINICO_HOST || "127.0.0.1",
       port: 5000,
       strictPort: true,
     },

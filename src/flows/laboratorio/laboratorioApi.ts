@@ -15,8 +15,9 @@ export async function laboratorioApi<T>(ruta: string, datos?: unknown, metodo = 
   return cuerpo.data as T;
 }
 
-export function crearAlmacenRemoto<T>(ruta: string, inicial: T) {
+export function crearAlmacenRemoto<T>(ruta: string, inicial: T, filtro = "") {
   let datos = structuredClone(inicial);
+  let corte = "";
   let error = "";
   let sesion = "";
   let pendiente: Promise<void> | null = null;
@@ -26,7 +27,7 @@ export function crearAlmacenRemoto<T>(ruta: string, inicial: T) {
   const emitir = () => oyentes.forEach(escuchar => escuchar());
   function revisarSesion() {
     const token = leerSesion()?.token || "";
-    if (token !== sesion) { sesion = token; datos = structuredClone(inicial); error = ""; generacion++; pendiente = null; }
+    if (token !== sesion) { sesion = token; corte = ""; datos = structuredClone(inicial); error = ""; generacion++; pendiente = null; }
     return token;
   }
   async function actualizar() {
@@ -37,15 +38,32 @@ export function crearAlmacenRemoto<T>(ruta: string, inicial: T) {
       try {
         let nuevo: T;
         if (ruta === "/solicitudes") {
-          const acumulados: unknown[] = [];
+          const cambios = new Map<string, { id: string; revision: number; fecha: string }>();
+          const desde = corte ? "&desde=" + encodeURIComponent(corte) : "";
+          let siguiente = "";
           let pagina = 1, ultima = 1;
           do {
-            const respuesta = await apiFetch(`/api/v1/laboratorio/solicitudes?pagina=${pagina}`, { headers: { Accept: "application/json" } });
+            const respuesta = await apiFetch(`/api/v1/laboratorio/solicitudes?pagina=${pagina}${desde}${filtro}`, { headers: { Accept: "application/json" } });
             const cuerpo = await respuesta.json();
             if (!respuesta.ok) throw new Error(cuerpo.message || "No se pudieron consultar las solicitudes de laboratorio.");
-            acumulados.push(...cuerpo.data); ultima = cuerpo.ultimaPagina; pagina++;
+            revisarSesion();
+            if (version !== generacion) return;
+            if (pagina === 1) siguiente = cuerpo.corte || "";
+            for (const orden of cuerpo.data) cambios.set(orden.id, orden);
+            ultima = cuerpo.ultimaPagina;
+            pagina++;
           } while (pagina <= ultima);
-          nuevo = acumulados as T;
+          if (corte && !cambios.size && !error) {
+            corte = siguiente;
+            return;
+          }
+          if (corte && Array.isArray(datos)) {
+            for (const anterior of datos) {
+              if ((cambios.get(anterior.id)?.revision ?? 0) <= anterior.revision) cambios.set(anterior.id, anterior);
+            }
+          }
+          nuevo = [...cambios.values()].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "") || a.id.localeCompare(b.id)) as T;
+          corte = siguiente;
         } else nuevo = await laboratorioApi<T>(ruta);
         if (version === generacion) { datos = nuevo; error = ""; emitir(); }
       } catch (causa) {
@@ -57,8 +75,8 @@ export function crearAlmacenRemoto<T>(ruta: string, inicial: T) {
     return tarea;
   }
   function leer() { revisarSesion(); if (error) throw new Error(error); return structuredClone(datos); }
-  function asignar(nuevo: T) { revisarSesion(); generacion++; pendiente = null; datos = structuredClone(nuevo); error = ""; emitir(); }
-  function refrescar() { void actualizar().catch(() => {}); }
+  function asignar(nuevo: T) { revisarSesion(); if (error) corte = ""; generacion++; pendiente = null; datos = structuredClone(nuevo); error = ""; emitir(); }
+  function refrescar() { if (typeof document !== "undefined" && document.hidden) return; void actualizar().catch(() => {}); }
   function suscribir(oyente: () => void) {
     oyentes.add(oyente); refrescar();
     if (intervalo === undefined) { intervalo = window.setInterval(refrescar, 15000); window.addEventListener("focus", refrescar); }

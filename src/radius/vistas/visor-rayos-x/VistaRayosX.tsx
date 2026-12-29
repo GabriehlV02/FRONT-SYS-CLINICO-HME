@@ -79,7 +79,7 @@ export default function VistaRayosX({
     [rotacion, setRotacion] = useState(0),
     [invertido, setInvertido] = useState(false),
     [reflejado, setReflejado] = useState(false);
-  const [panel, setPanel] = useState(true),
+  const [panel, setPanel] = useState(!estudioAsignado),
     [posicion, setPosicion] = useState({ x: 0, y: 0 }),
     [arrastrando, setArrastrando] = useState<"mover" | "ventana" | null>(null);
   const [cargando, setCargando] = useState(false),
@@ -691,7 +691,13 @@ export default function VistaRayosX({
     <div
       className={`rx-vista rx-${modalidad === "Tomografía" ? "tomografia" : modalidad === "Ecografía" ? "ecografia" : "radiografia"}`}
     >
-      <header className="rx-cabecera">
+      {estudioAsignado ? <div className="rx-asignado-resumen">
+        <div className="rx-asignado-etiqueta"><span><Icon name="image" size={18} /></span><div><strong>Visualizador del estudio</strong><small>{modalidad}</small></div></div>
+        <div className="rx-asignado-acciones">
+          {mensajeCarga && <span className="rx-asignado-listo" role="status" title={mensajeCarga}><Icon name="check" size={13} />Estudio cargado</span>}
+          <button type="button" aria-expanded={panel} onClick={() => setPanel(v => !v)}><Icon name="menu" size={15} />{panel ? "Ocultar panel" : "Mostrar estudios"}</button>
+        </div>
+      </div> : <header className="rx-cabecera">
         <div>
           <p>IMAGENOLOGÍA / VISOR</p>
           <h2>Visor de {modalidad.toLowerCase()}s</h2>
@@ -701,7 +707,7 @@ export default function VistaRayosX({
             <Icon name="menu" size={17} />
             {panel ? "Ocultar estudios" : "Mostrar estudios"}
           </button>
-          <button onClick={() => carpeta.current?.click()}>
+          {!estudioAsignado && <><button onClick={() => carpeta.current?.click()}>
             <Icon name="package" size={17} />
             Abrir carpeta
             <input
@@ -733,10 +739,10 @@ export default function VistaRayosX({
                 e.target.value = "";
               }}
             />
-          </button>
+          </button></>}
         </div>
-      </header>
-      {mensajeCarga && (
+      </header>}
+      {mensajeCarga && !estudioAsignado && (
         <div className="rx-resultado-carga">
           <Icon name="check" size={15} />
           {mensajeCarga}

@@ -9,9 +9,11 @@ import Icon from "../../radius/componentes/Icono";
 import "./HistorialDescargosEmergencias.css";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { notificar } from "../../radius/componentes/Notificaciones";
+import { inventarioIdeal, guardarInventarioIdeal, type InventarioIdeal } from "./insumosEnfermeriaApi";
 import { opcionesInsumos, stockInsumos, solicitudesInsumos, enviarSolicitudInsumos, type ItemInsumos, type OpcionesInsumos, type StockInsumos, type SolicitudInsumos } from "./insumosEnfermeriaApi";
 
 type InsumosEnfermeriaPanelProps = {
+  administrarInventario?: boolean;
   pacienteSolicitud?: string;
   requerirMotivoUso?: boolean;
   busquedaExterna?: string;
@@ -26,7 +28,33 @@ type InsumosEnfermeriaPanelProps = {
   controlStock?: boolean;
 };
 
-export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = false, busquedaExterna, onAlmacenSeleccionado, onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, controlStock = false, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+export function InsumosEnfermeriaPanel({ administrarInventario = false, pacienteSolicitud, requerirMotivoUso = false, busquedaExterna, onAlmacenSeleccionado, onUtilizar, soloBuscador = false, silenciarAlmacenNoAsignado = false, ocultarTitulo = false, accionesEn, controlStock = false, titulo = "Insumos de enfermería", contexto = "emergencias" }: InsumosEnfermeriaPanelProps = {}) {
+  const modalInventario = useRef<HTMLDialogElement>(null);
+  const [listadoIdeal, setListadoIdeal] = useState<InventarioIdeal[]>([]);
+  const [itemIdeal, setItemIdeal] = useState("");
+  const [stockIdeal, setStockIdeal] = useState("");
+  const [guardandoIdeal, setGuardandoIdeal] = useState(false);
+  const [errorIdeal, setErrorIdeal] = useState("");
+  const abrirInventario = async () => {
+    setErrorIdeal(""); setItemIdeal(""); setStockIdeal(""); setListadoIdeal([]);
+    setGuardandoIdeal(true);
+    modalInventario.current?.showModal();
+    try { setListadoIdeal((await inventarioIdeal(contexto)).data); }
+    catch (fallo) { setErrorIdeal(fallo instanceof Error ? fallo.message : "No se pudo cargar el listado."); }
+    finally { setGuardandoIdeal(false); }
+  };
+  const registrarIdeal = async (evento: FormEvent) => {
+    evento.preventDefault();
+    if (guardandoIdeal) return;
+    setGuardandoIdeal(true); setErrorIdeal("");
+    try {
+      await guardarInventarioIdeal(contexto, Number(itemIdeal), Number(stockIdeal));
+      setListadoIdeal((await inventarioIdeal(contexto)).data);
+      setItemIdeal(""); setStockIdeal("");
+      notificar("exito", "Inventario registrado", "El listado y stock ideal se guardaron sin modificar las existencias.");
+    } catch (fallo) { setErrorIdeal(fallo instanceof Error ? fallo.message : "No se pudo guardar el listado."); }
+    finally { setGuardandoIdeal(false); }
+  };
   const [subvistaAlmacen, setSubvistaAlmacen] = useState<"insumos" | "historial">("insumos");
   const [buscarHistorial, setBuscarHistorial] = useState("");
   const reporteModal = useRef<HTMLDialogElement>(null);
@@ -34,6 +62,7 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
   const [reporteHasta, setReporteHasta] = useState("");
   const [fechaReporte, setFechaReporte] = useState("solicitud");
   const [generandoReporte, setGenerandoReporte] = useState(false);
+  const [exportandoInventario, setExportandoInventario] = useState(false);
   const [estadoHistorial, setEstadoHistorial] = useState("");
   const mostrarHistorial = contexto === "internacion" && subvistaAlmacen === "historial";
   const [opciones, setOpciones] = useState<OpcionesInsumos>({ almacenes: [], catalogo: [] });
@@ -119,11 +148,12 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
   }, [almacen, contexto, version]);
   const normalizar = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
   const [filtroStock, setFiltroStock] = useState("todos");
-  const visibles = stock.filter((item) =>
+  const filtrarStock = (existencias: StockInsumos[]) => existencias.filter((item) =>
     (item.estado === "ACTIVO" && item.estado_producto === "ACTIVO") === (estado === "activos") &&
     (!controlStock || filtroStock === "todos" || (filtroStock === "vencidos" ? Number(item.cantidadVencida ?? 0) > 0 : Number(item.cantidadVendible ?? item.cantidad) <= 0)) &&
     normalizar(`${item.nombre} ${item.codigo || ""} ${item.unidad}`).includes(normalizar(buscarStock)),
   );
+  const visibles = filtrarStock(stock);
   const filasPorPagina = 10;
   const totalItems = almacen && !error ? visibles.length : 0;
   const paginasStock = Math.max(1, Math.ceil(totalItems / filasPorPagina));
@@ -148,6 +178,30 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
     (!estadoHistorial || pedido.estado === estadoHistorial) &&
     normalizar(`${pedido.servicio || ""} ${pedido.solicitante || ""} ${pedido.detalles.map(detalle => detalle.nombre).join(" ")}`).includes(normalizar(buscarHistorial)),
   );
+  const exportarInventario = async () => {
+    if (exportandoInventario || cargando || error) return;
+    if (!almacen && opciones.almacenes.length) {
+      notificar("advertencia", "Exportar inventario", "Selecciona el almacén que deseas exportar.");
+      return;
+    }
+    setExportandoInventario(true);
+    try {
+      const actuales = almacen ? filtrarStock((await stockInsumos(Number(almacen), contexto)).data) : [];
+      const destino = opciones.almacenes.find(item => String(item.id) === almacen);
+      const { crearReporteInsumosPdf } = await import('./reporteInsumosPdf');
+      const fecha = new Date();
+      const pdf = await crearReporteInsumosPdf({
+        insumos: actuales, servicio: servicioSolicitud, almacen: destino?.nombre || almacen || 'Sin almacén asignado',
+        sucursal: destino?.sucursal || '—', controlStock, fecha,
+        filtros: `Estado: ${estado === 'activos' ? 'Activos' : 'Inactivos'} · Búsqueda: ${buscarStock.trim() || 'Todas'}${controlStock ? ` · Existencias: ${filtroStock === 'todos' ? 'Todas' : filtroStock === 'vencidos' ? 'Con unidades vencidas' : 'Sin unidades utilizables'}` : ''}`,
+      });
+      pdf.save(`inventario-insumos-${contexto}-${almacen || 'sin-almacen'}-${fecha.toLocaleDateString('sv-SE', { timeZone: 'America/La_Paz' })}.pdf`);
+    } catch {
+      notificar("error", "Exportar inventario", "No se pudo generar el inventario. Intenta nuevamente.");
+    } finally {
+      setExportandoInventario(false);
+    }
+  };
   const abrir = () => {
     idSolicitud.current = crypto.randomUUID(); setLineas([]); setObservacion("");   setBusqueda(""); setErrorSolicitud(""); modal.current?.showModal();
     if (!almacen && !silenciarAlmacenNoAsignado) {
@@ -277,8 +331,7 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
           onBlur={(evento) => { if (busquedaExterna === undefined && !evento.currentTarget.contains(evento.relatedTarget)) setSugerenciasAbiertas(false); }}
           onKeyDown={(evento) => { if (evento.key === "Escape") { evento.preventDefault(); evento.stopPropagation(); setSugerenciasAbiertas(false); } }}>
           {busquedaExterna === undefined && <label className="em-insumos-buscar">
-            Buscar insumo
-            <span><Icon name="search" size={16} /><input type="search" value={buscarStock} onFocus={() => setSugerenciasAbiertas(true)} onClick={() => setSugerenciasAbiertas(true)} onChange={(evento) => { setBuscarStock(evento.target.value); setSugerenciasAbiertas(true); }} placeholder="Nombre, código o unidad" /></span>
+            <span><Icon name="search" size={16} /><input type="search" aria-label="Buscar insumo" value={buscarStock} onFocus={() => setSugerenciasAbiertas(true)} onClick={() => setSugerenciasAbiertas(true)} onChange={(evento) => { setBuscarStock(evento.target.value); setSugerenciasAbiertas(true); }} placeholder="Nombre, código o unidad" /></span>
           </label>}
           {sugerenciasAbiertas && !!resultadosBusqueda.length && (
             <>
@@ -298,8 +351,7 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
           )}
         </div>
         {!soloBuscador && <label className="em-insumos-filtro">
-          Filtro
-          <select value={estado} onChange={(evento) => setEstado(evento.target.value)}>
+          <select aria-label="Filtrar insumos por estado" value={estado} onChange={(evento) => setEstado(evento.target.value)}>
             <option value="activos">Activos</option>
             <option value="inactivos">Inactivos</option>
           </select>
@@ -311,6 +363,10 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
             <option value="vencidos">Con unidades vencidas</option>
           </select>
         </label>}
+        {!soloBuscador && <button type="button" className="em-insumos-exportar" onClick={exportarInventario} disabled={exportandoInventario || cargando || !!error} title={!almacen && !opciones.almacenes.length ? "Exportar reporte sin almacén asignado" : !almacen ? "Selecciona un almacén para exportar" : "Exportar todos los insumos que coinciden con los filtros, de todas las páginas"}>
+          <Icon name="download" size={16} /> {exportandoInventario ? "Exportando…" : "Exportar inventario"}
+        </button>}
+        {!soloBuscador && administrarInventario && opciones.puedeRegistrarInventario && <button type="button" className="em-insumos-exportar" onClick={abrirInventario} disabled={cargando}><Icon name="plus" size={16} /> Registrar inventario</button>}
         {!soloBuscador && !controlStock && <button type="button" className="em-primario" onClick={abrir}>
           <Icon name="package" size={16} /> Solicitar descargo
         </button>}
@@ -382,6 +438,18 @@ export function InsumosEnfermeriaPanel({ pacienteSolicitud, requerirMotivoUso = 
           </form>
         </dialog>
       </section>}
+      {administrarInventario && opciones.puedeRegistrarInventario && <dialog ref={modalInventario} className="em-insumos-solicitud-modal em-inventario-ideal-modal" aria-label="Registrar inventario del servicio" onCancel={evento => { if (guardandoIdeal) evento.preventDefault(); }}>
+        <form onSubmit={registrarIdeal}>
+          <header><div><h3>Registrar inventario</h3><p>{servicioSolicitud} · Listado de insumos y stock ideal</p></div><button type="button" aria-label="Cerrar inventario" disabled={guardandoIdeal} onClick={() => modalInventario.current?.close()}><Icon name="close" size={18} /></button></header>
+          <p>Define qué insumos debe tener el servicio. Las existencias se reciben mediante descargos de Farmacia.</p>
+          <label>Insumo<select required value={itemIdeal} disabled={guardandoIdeal} onChange={evento => { setItemIdeal(evento.target.value); const actual = listadoIdeal.find(item => item.item_id === Number(evento.target.value)); setStockIdeal(actual ? String(actual.stock_ideal) : ""); }}><option value="">Seleccionar insumo del catálogo</option>{opciones.catalogo.map(item => <option key={item.id} value={item.id}>{item.nombre} · {item.codigo || "Sin código"} · {item.unidad}</option>)}</select></label>
+          <label>Stock ideal<input type="number" required min="0.001" max="100000000" step="0.001" value={stockIdeal} disabled={guardandoIdeal} onChange={evento => setStockIdeal(evento.target.value)} /></label>
+          {errorIdeal && <p role="alert" className="em-error">{errorIdeal}</p>}
+          <footer><button type="button" disabled={guardandoIdeal} onClick={() => modalInventario.current?.close()}>Cerrar</button><button type="submit" className="em-primario" disabled={guardandoIdeal || !itemIdeal || !stockIdeal}>{guardandoIdeal ? "Guardando…" : "Guardar insumo y stock ideal"}</button></footer>
+          <h4>Insumos definidos para el servicio</h4>
+          {listadoIdeal.length ? <table><thead><tr><th>Insumo</th><th>Stock ideal</th><th>Acción</th></tr></thead><tbody>{listadoIdeal.map(item => <tr key={item.item_id}><td>{item.nombre}</td><td>{Number(item.stock_ideal).toLocaleString("es-BO")}</td><td><button type="button" disabled={guardandoIdeal} onClick={() => { setItemIdeal(String(item.item_id)); setStockIdeal(String(item.stock_ideal)); }}>Editar</button></td></tr>)}</tbody></table> : <p>{guardandoIdeal ? "Cargando listado…" : "Todavía no se definieron insumos para este servicio."}</p>}
+        </form>
+      </dialog>}
       <dialog ref={modalUso} className="em-insumos-solicitud-modal em-insumos-uso-modal" aria-labelledby={tituloUso}
         onCancel={(evento) => { if (usoEnCurso.current) evento.preventDefault(); }}
         onClose={() => { setSeleccionado(null); setErrorUso(""); }}>

@@ -189,18 +189,18 @@
   background: #fff;
   box-shadow: 0 4px 16px #254b6b06;
 }
-.nutri-pacientes-panel .nutri-pacientes-barra { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; padding:21px 24px 17px; background:linear-gradient(110deg,#edf9ff,#fff); }
+.nutri-pacientes-panel .nutri-pacientes-barra { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:10px 24px 8px; background:linear-gradient(110deg,#edf9ff,#fff); }
 .nutri-pacientes-titulo { display:flex; align-items:center; gap:13px; min-width:0; }
-.nutri-pacientes-icono { display:grid; place-items:center; width:46px; height:46px; flex:0 0 46px; border:1px solid #b5e0f1; border-radius:13px; color:#0787b8; background:#dff3fc; }
-.sistema-app .nutri-pacientes-panel .nutri-pacientes-titulo h3 { margin:0 0 5px; color:#145b80; font-size:19px; font-weight:750; line-height:1.3; }
+.nutri-pacientes-icono { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; border:1px solid #b5e0f1; border-radius:13px; color:#0787b8; background:#dff3fc; }
+.sistema-app .nutri-pacientes-panel .nutri-pacientes-titulo h3 { margin:0 0 2px; color:#145b80; font-size:19px; font-weight:750; line-height:1.3; }
 .nutri-pacientes-titulo p { margin:0; color:#588ba6; font-size:12px; }
-.nutri-pacientes-panel .nutri-pacientes-buscar { display:flex; align-items:center; gap:9px; flex:0 1 380px; min-width:230px; min-height:43px; padding:0 13px; border:1px solid #bfdeee; border-radius:9px; background:#fff; color:#4997b8; }
+.nutri-pacientes-panel .nutri-pacientes-buscar { display:flex; align-items:center; gap:9px; flex:0 1 380px; min-width:230px; min-height:35px; padding:0 13px; border:1px solid #bfdeee; border-radius:9px; background:#fff; color:#4997b8; }
 .nutri-pacientes-buscar:focus-within { border-color:#4a9ec1; box-shadow:0 0 0 3px #2890bb12; background:#fff; }
-.sistema-app .nutri-pacientes-panel .nutri-pacientes-buscar input { width:100%; min-width:0; height:41px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; outline:0; color:#31546f; font:inherit; font-size:13px; }
+.sistema-app .nutri-pacientes-panel .nutri-pacientes-buscar input { width:100%; min-width:0; height:33px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; outline:0; color:#31546f; font:inherit; font-size:13px; }
 .nutri-pacientes-buscar > svg { flex:none; }
 .nutri-pacientes-buscar button { display:grid; place-items:center; width:24px; height:24px; flex:none; padding:0; border:0; border-radius:5px; background:transparent; color:#748fa4; cursor:pointer; }
-.nutri-pacientes-resumen { display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; padding:0 24px 17px; background:linear-gradient(110deg,#edf9ff,#fff); }
-.nutri-pacientes-resumen > span { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:6px; color:#218367; background:#e6f6ef; font-size:12px; }
+.nutri-pacientes-resumen { display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; padding:0 24px 10px; background:linear-gradient(110deg,#edf9ff,#fff); }
+.nutri-pacientes-resumen > span { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:6px; color:#218367; background:#e6f6ef; font-size:12px; }
 .nutri-pacientes-resumen i { width:6px; height:6px; border-radius:50%; background:#59a28d; }
 .nutri-pacientes-resumen > .pendientes { color:#a17b30; background:#fff4dd; }
 .nutri-pacientes-resumen > .pendientes i { background:#c3a164; }
@@ -235,9 +235,9 @@
 .nutri-pacientes-vacio small { color:#8198aa; font-size:12px; }
 .nutri-pacientes-vacio button { margin-top:6px; padding:7px 12px; border:1px solid #c8dfed; border-radius:7px; color:#327696; background:#f2f9fd; cursor:pointer; }
 @media(max-width:760px) {
-  .nutri-pacientes-panel .nutri-pacientes-barra { padding:18px 16px 14px; gap:15px; }
+  .nutri-pacientes-panel .nutri-pacientes-barra { padding:10px 16px 8px; gap:10px; }
   .nutri-pacientes-panel .nutri-pacientes-buscar { flex-basis:100%; min-width:0; }
-  .nutri-pacientes-resumen { gap:9px 15px; padding:0 16px 16px; }
+  .nutri-pacientes-resumen { gap:9px 15px; padding:0 16px 10px; }
   .sistema-app .nutri-pacientes-panel .nutri-pacientes-titulo h3 { font-size:16px; }
   .sistema-app .nutri-pacientes-panel table { min-width:900px; }
 }

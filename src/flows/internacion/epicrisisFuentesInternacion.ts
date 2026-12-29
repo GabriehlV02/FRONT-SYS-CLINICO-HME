@@ -2,7 +2,7 @@ import { leerSignosInternacion, type RegistroInternacion, type TomaSignosInterna
 import { leerSolicitudesLaboratorio } from '../laboratorio/almacenLaboratorio';
 import { ordenarPorFecha, textoEstudios } from './epicrisisEstructura';
 
-export type OrdenEpicrisisInternacion = { id?:number|string; pacienteId: string; tipo: string; detalle: string; fecha: string };
+export type OrdenEpicrisisInternacion = { id?:number|string; pacienteId: string; tipo: string; detalle: string; fecha: string; activa?: boolean; historial?: { activa: boolean; fecha: string; motivo: string }[] };
 
 function leerDelEpisodio<T extends { pacienteId: string }>(clave: string, id: string): T[] {
   const datos: unknown = JSON.parse(localStorage.getItem(clave) || '[]');
@@ -32,7 +32,7 @@ export function fuentesEpicrisisInternacion(paciente: RegistroInternacion, orden
     diagnosticosIngreso: paciente.motivo || '',
     diagnosticosEgreso: [...new Set(diagnosticos.map(d=>d.diagnostico).filter(Boolean))].join('\n'),
     estudios,
-    tratamiento: ordenes.map(o=>`${o.fecha}: ${o.detalle}`).join('\n'),
+    tratamiento: ordenes.map(o=>`${o.fecha}: ${o.detalle}${o.activa === undefined ? '' : ` [${o.activa ? 'ACTIVA' : 'INACTIVA'}]`}${o.historial?.slice(1).map(c=>`\n  ${new Date(c.fecha).toLocaleString('es-BO')}: ${c.activa ? 'Reactivada' : 'Inactivada'} · ${c.motivo}`).join('') || ''}`).join('\n'),
   };
 }
 

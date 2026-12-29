@@ -513,6 +513,32 @@
 .consumos-pendientes td:last-child button { color: #b42318; background: #fff3f1; }
 .consumos-pendientes button:enabled:hover { filter: brightness(.94); }
 .cuenta-contable-operacion .consumo-cantidad input { width: 6.5ch; height: 30px; padding: 0; text-align: center; font-size: 13px; border: 0; background: white; }
+.cuenta-contable-operacion .consumos-seleccionados { border-radius: 13px; overflow: hidden; }
+.cuenta-contable-operacion .consumos-seleccionados > header { padding: 13px 16px; background: #f0f9ff; border-bottom: 1px solid #d7eaf5; }
+.cuenta-contable-operacion .consumos-seleccionados > header > strong { color: #236584; font-size: 13px; }
+.cuenta-contable-operacion .consumos-lista { display: grid; overflow: visible; background: #fff; }
+.cuenta-contable-operacion .consumo-seleccionado { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 17px 12px; padding: 17px 16px; margin: 0; border: 0; border-radius: 0; background: #fff; box-shadow: none; }
+.cuenta-contable-operacion .consumo-seleccionado + .consumo-seleccionado { border-top: 1px solid #e2eef5; }
+.cuenta-contable-operacion .consumo-identidad { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.cuenta-contable-operacion .consumo-identidad > span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 1px solid #d2eaf5; border-radius: 9px; color: #2388ad; background: #effaff; }
+.cuenta-contable-operacion .consumo-identidad > div { min-width: 0; padding-top: 1px; }
+.cuenta-contable-operacion .consumo-identidad strong { display: block; color: #245b79; font-size: 13px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.cuenta-contable-operacion .consumo-identidad small { margin-top: 5px; color: #7b97aa; font-size: 11px; }
+.cuenta-contable-operacion .consumo-unidades { display: flex; align-items: center; gap: 10px; }
+.cuenta-contable-operacion .consumo-unidades > span, .cuenta-contable-operacion .consumo-importe > span { color: #7c96a8; font-size: 11px; font-weight: 500; }
+.cuenta-contable-operacion .consumo-cantidad { gap: 0; padding: 3px; border-color: #cee3ef; border-radius: 9px; background: #f8fcff; }
+.cuenta-contable-operacion .consumos-lista .consumo-cantidad button { display: grid; place-items: center; width: 28px; height: 30px; border-radius: 6px; background: #e8f6fe; color: #1385b0; font-size: 16px; }
+.cuenta-contable-operacion .consumos-lista .consumo-cantidad button:disabled { opacity: .3; cursor: not-allowed; }
+.cuenta-contable-operacion .consumo-cantidad input { width: 5.5ch; height: 30px; color: #245e7e; background: transparent; font-size: 13px; font-weight: 650; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.cuenta-contable-operacion .consumo-importe { display: grid; align-content: center; justify-items: end; gap: 4px; }
+.cuenta-contable-operacion .consumo-importe strong { white-space: nowrap; color: #0d789a; font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.cuenta-contable-operacion .consumos-lista .consumo-quitar { display: grid; place-items: center; align-self: start; width: 29px; height: 29px; padding: 0; border: 1px solid #f3dfe1; border-radius: 8px; color: #ba6972; background: #fff8f8; }
+.cuenta-contable-operacion .consumos-lista button:focus-visible, .cuenta-contable-operacion .consumo-cantidad input:focus-visible { outline: 3px solid #2aa0c547; outline-offset: 2px; }
+@media (max-width: 420px) {
+  .cuenta-contable-operacion .consumo-seleccionado { gap: 15px 7px; padding: 14px 12px; }
+  .cuenta-contable-operacion .consumo-unidades { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .cuenta-contable-operacion .consumo-importe { align-content: end; padding-bottom: 7px; }
+}
 .cuenta-contable-operacion section.cuenta-cobro-balance {
   margin: 0 0 18px;
   padding: 14px 16px;

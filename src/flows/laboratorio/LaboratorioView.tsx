@@ -137,18 +137,6 @@ export function LaboratorioView({ origen, emergencias = false }: { origen: Orige
         <button className="lab-boton" disabled={procesando || motivo.trim().length < 5}>Confirmar</button>
         <button className="lab-boton" type="button" disabled={procesando} onClick={() => setRevision(null)}>Cancelar</button>
       </form>}
-      <header className="lab-cabecera">
-        <div className="lab-cabecera-identidad">
-          <span className="lab-cabecera-emblema" aria-hidden="true"><Icon name="lab" size={27} /></span><div>
-          <h2>
-            Laboratorio ·{" "}
-            {emergencias ? "Emergencias" : origen === "ambulatorio" ? "Ambulatorios" : "Internados"}
-          </h2>
-          <p>Solicitudes, estudios y resultados de {emergencias ? 'emergencias' : origen === 'ambulatorio' ? 'consulta ambulatoria' : 'internación'}.</p>
-          </div>
-        </div>
-        <span className="lab-total-solicitudes"><Icon name="fileText" size={16} />{delOrigen.length} {delOrigen.length === 1 ? 'solicitud' : 'solicitudes'}</span>
-      </header>
       <nav className="lab-resumen" aria-label="Estado de las solicitudes">
         {(
           [

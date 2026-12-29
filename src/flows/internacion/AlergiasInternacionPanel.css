@@ -1,0 +1,56 @@
+.sistema-app .int-alergias { --al-color:#8a6723; --al-borde:#eadbb8; --al-fondo:#fffbf1; display:flex; align-items:flex-start; gap:14px; margin:0 0 18px; padding:17px 20px; border:1px solid var(--al-borde); border-left:4px solid var(--al-color); border-radius:12px; background:var(--al-fondo); color:var(--al-color); box-shadow:0 3px 12px #1b3b5504; }
+.sistema-app .int-alergias--sin_alergias { --al-color:#23745f; --al-borde:#c7e6db; --al-fondo:#f2faf7; }
+.sistema-app .int-alergias--con_alergias { --al-color:#a63f4b; --al-borde:#efcdd2; --al-fondo:#fff6f7; }
+.int-alergias-icono { display:grid; place-items:center; width:40px; height:40px; flex:none; border:1px solid var(--al-borde); border-radius:11px; background:#ffffff90; }
+.int-alergias-contenido { min-width:0; flex:1; }
+.int-alergias-titulo { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+.sistema-app .int-alergias .int-alergias-titulo h3 { margin:0; color:var(--al-color); font-size:15px; font-weight:700; }
+.int-alergias-titulo > span { padding:3px 8px; border:1px solid var(--al-borde); border-radius:5px; font-size:10px; font-weight:650; background:#ffffff90; }
+.sistema-app .int-alergias p { margin:7px 0 0; color:#647586; font-size:12px; line-height:1.5; }
+.int-alergias-contenido > small { display:block; margin-top:8px; color:#7b8995; font-size:10px; }
+.sistema-app .int-alergias .int-alergias-anterior { color:#836a3d; }
+.sistema-app .int-alergias-lista { display:grid; gap:7px; margin:11px 0 0; padding:0; list-style:none; }
+.int-alergias-lista li { display:flex; align-items:center; flex-wrap:wrap; gap:5px 12px; font-size:12px; overflow-wrap:anywhere; }
+.int-alergias-lista li > span { color:#6d6470; }
+.int-alergias-gravedad { border-radius:5px; padding:3px 7px; color:#7b6670; background:#f0e7ea; font-size:10px; font-weight:600; }
+.int-alergias-gravedad--grave { color:#9d2638; background:#f8d9df; }
+.sistema-app .int-alergias .int-alergias-editar { display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:none; min-height:36px; margin:0; padding:8px 12px; border:1px solid var(--al-borde); border-radius:8px; color:var(--al-color); background:#fff; box-shadow:none; font:600 11px 'Segoe UI',Arial,sans-serif; cursor:pointer; }
+.int-alergias-editar:disabled { opacity:.5; cursor:not-allowed; }
+.int-alergias-modal { width:min(720px,calc(100vw - 28px)); max-height:calc(100dvh - 32px); padding:0; border:1px solid #cfdeea; border-radius:18px; background:#fff; color:#2a4a63; box-shadow:0 25px 85px #12364d40; font:13px 'Segoe UI',Arial,sans-serif; overflow:auto; }
+.int-alergias-modal::backdrop { background:#152f4a70; backdrop-filter:blur(3px); }
+.int-alergias-modal * { box-sizing:border-box; }
+.int-alergias-modal form > header { display:flex; align-items:center; gap:14px; padding:22px 24px; border-bottom:1px solid #e0eaf1; background:linear-gradient(110deg,#f0f7fb,#f9fbfd); }
+.int-alergias-modal-icono { display:grid; place-items:center; width:46px; height:46px; border:1px solid #c7e0ed; border-radius:13px; color:#2f7895; background:#e5f2f8; }
+.int-alergias-modal header > div { flex:1; min-width:0; }
+.int-alergias-modal header small { color:#6c8a9f; font-size:9px; font-weight:700; letter-spacing:.1em; }
+.int-alergias-modal h2 { margin:5px 0; color:#1b4b70; font-size:21px; font-weight:650; }
+.int-alergias-modal header p { margin:0; color:#6c8498; font-size:12px; }
+.int-alergias-modal button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:8px 12px; border:1px solid #ccdeeb; border-radius:8px; background:#fff; color:#386983; font:600 12px 'Segoe UI',Arial,sans-serif; cursor:pointer; }
+.int-alergias-modal header > button { width:34px; padding:6px; }
+.int-alergias-modal-cuerpo { display:grid; gap:18px; padding:24px; }
+.int-alergias-modal fieldset { margin:0; padding:0; min-width:0; border:0; }
+.int-alergias-modal legend { margin-bottom:11px; padding:0; font-size:12px; font-weight:650; color:#345970; }
+.int-alergias-estados { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.int-alergias-estados label { display:flex; align-items:center; gap:8px; padding:12px 9px; min-height:52px; border:1px solid #dce7ee; border-radius:9px; color:#648092; font-size:11px; cursor:pointer; }
+.int-alergias-estados label.seleccionado { border-color:#75adc6; background:#edf7fb; color:#216a8b; box-shadow:inset 0 0 0 1px #75adc620; }
+.int-alergias-estados input { width:15px; height:15px; margin:0; flex:none; accent-color:#237c9e; }
+.int-alergias-referencia { margin:0; padding:10px 12px; border:1px solid #eadfbe; border-radius:8px; background:#fffbee; color:#8b7445; font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+.int-alergias-editor { display:grid; gap:14px; }
+.int-alergias-editor-titulo { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.int-alergias-editor h3 { margin:0; font-size:13px; color:#345970; }
+.int-alergias-editor-titulo > span { color:#8a9daa; font-size:10px; }
+.int-alergias-editor > fieldset { padding:14px; border:1px solid #dfe8ef; border-radius:10px; background:#fafcfd; }
+.int-alergias-editor > fieldset > legend { margin:0; padding:0 5px; color:#7b8fa1; font-size:10px; }
+.int-alergias-campos { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:12px; }
+.int-alergias-campos label { display:grid; gap:7px; min-width:0; font-size:11px; font-weight:600; }
+.int-alergias-campos :is(input,select) { width:100%; min-width:0; min-height:40px; padding:9px 10px; border:1px solid #ccdeea; border-radius:7px; background:#fff; color:#2b4d65; font:12px 'Segoe UI',Arial,sans-serif; }
+.int-alergias-campos input::placeholder { color:#99a9b5; font-size:11px; }
+.int-alergias-reaccion { grid-column:1/-1; }
+.int-alergias-modal .int-alergias-quitar { min-height:28px; margin-top:10px; padding:4px 0; border:0; background:transparent; color:#a36a72; font-size:10px; }
+.int-alergias-modal .int-alergias-agregar { justify-self:start; background:#f1f8fc; }
+.int-alergias-error { margin:0; padding:11px; border-radius:8px; color:#a33345; background:#fff0f2; font-size:12px; }
+.int-alergias-modal form > footer { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:9px; padding:16px 24px; border-top:1px solid #e1eaf1; background:#fafcfd; }
+.int-alergias-modal footer button[type=submit] { color:#fff; background:#1a739c; border-color:#1a739c; padding-inline:18px; }
+.int-alergias-modal button:disabled { opacity:.5; cursor:not-allowed; }
+.int-alergias-modal :is(input,select,button):focus-visible, .int-alergias-editar:focus-visible { outline:2px solid #388fad; outline-offset:3px; }
+@media(max-width:600px) { .sistema-app .int-alergias { flex-wrap:wrap; padding:14px; gap:11px; } .int-alergias-icono { width:34px; height:34px; } .int-alergias-contenido { flex-basis:calc(100% - 50px); } .sistema-app .int-alergias .int-alergias-editar { margin-left:45px; } .int-alergias-estados { grid-template-columns:1fr; } .int-alergias-estados label { min-height:42px; } .int-alergias-campos { grid-template-columns:1fr; } .int-alergias-modal-cuerpo { padding:18px; } .int-alergias-modal form > header { padding:18px; } }

@@ -1,0 +1,38 @@
+.sistema-app .internacion-ordenes-listado li.int-orden-fila { display:flex; align-items:center; gap:12px; padding-right:14px; }
+.sistema-app .int-orden-fila .internacion-orden-seleccionable { flex:1; min-width:0; }
+.sistema-app .int-orden-fila-inactiva { background:#f7f9fb; }
+.sistema-app .int-orden-fila-inactiva .internacion-orden-seleccionable > div > small { color:#8b98a5; }
+.int-orden-estado { display:inline-flex; align-items:center; gap:4px; padding:3px 7px; margin-left:6px; border-radius:5px; font:600 10px 'Segoe UI',Arial,sans-serif; vertical-align:middle; }
+.int-orden-estado.activa { background:#e7f5ef; color:#26785c; }
+.int-orden-estado.inactiva { background:#e9eef3; color:#718295; }
+.sistema-app button.int-orden-cambiar { display:inline-flex; justify-content:center; align-items:center; flex:none; gap:5px; min-height:32px; width:auto; margin:0; padding:7px 10px; border:1px solid #c9deeb; border-radius:7px; color:#317697; background:#fff; box-shadow:none; font:600 11px 'Segoe UI',Arial,sans-serif; cursor:pointer; }
+.sistema-app button.int-orden-cambiar.inactivar { border-color:#e4d5ce; color:#946849; background:#fffaf6; }
+.sistema-app button.int-orden-cambiar.activar { border-color:#b9dfcf; color:#28785e; background:#f2faf6; }
+.sistema-app .int-orden-detalle { white-space:pre-wrap; overflow-wrap:anywhere; color:#355974; }
+.int-orden-historial { display:grid; gap:12px; padding:0; margin:15px 0; list-style:none; }
+.int-orden-historial li { display:block; padding:10px 12px; border-left:3px solid #b8d5e6; background:#f5f9fc; border-radius:0 7px 7px 0; font-size:12px; }
+.int-orden-historial small { display:block; margin-top:5px; color:#8194a3; font-size:10px; }
+.int-orden-historial p { margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.int-orden-error { margin:10px 0; padding:11px 13px; border:1px solid #efcfd3; border-radius:8px; background:#fff3f4; color:#a54151; font-size:12px; }
+.int-orden-estado-modal { width:min(570px,calc(100vw - 28px)); max-height:calc(100dvh - 32px); overflow:auto; padding:0; border:1px solid #d0e0ea; border-radius:17px; background:#fff; color:#32566d; box-shadow:0 24px 80px #153a5140; font:13px 'Segoe UI',Arial,sans-serif; }
+.int-orden-estado-modal::backdrop { background:#15314e70; backdrop-filter:blur(3px); }
+.int-orden-estado-modal * { box-sizing:border-box; }
+.int-orden-estado-modal header { display:flex; align-items:center; gap:12px; padding:22px; border-bottom:1px solid #dce8f0; background:#f4f9fc; }
+.int-orden-estado-modal header > span { display:grid; place-items:center; width:44px; height:44px; border:1px solid #decfc4; border-radius:12px; color:#a87751; background:#fff7ef; }
+.int-orden-estado-modal header > span.reactivar { border-color:#c5e2d6; color:#2b8565; background:#eaf8f1; }
+.int-orden-estado-modal header > div { flex:1; min-width:0; }
+.int-orden-estado-modal header small { font-size:9px; color:#7591a4; letter-spacing:.1em; font-weight:650; }
+.int-orden-estado-modal h2 { margin:5px 0; color:#1f4c6d; font-size:20px; font-weight:650; }
+.int-orden-estado-modal header p { margin:0; font-size:11px; color:#7390a3; }
+.int-orden-estado-modal button { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:8px 12px; border:1px solid #cbdfea; border-radius:8px; color:#416e87; background:#fff; font:600 12px 'Segoe UI',Arial,sans-serif; cursor:pointer; }
+.int-orden-estado-modal header > button { width:34px; padding:6px; }
+.int-orden-estado-cuerpo { display:grid; gap:16px; padding:22px; }
+.int-orden-estado-cuerpo blockquote { margin:0; padding:13px; border:1px solid #dae6ef; border-radius:9px; background:#f8fbfd; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; }
+.int-orden-estado-cuerpo > p { margin:0; color:#728a9b; font-size:12px; line-height:1.6; }
+.int-orden-estado-cuerpo label { display:grid; gap:8px; font-size:12px; font-weight:600; }
+.int-orden-estado-cuerpo textarea { width:100%; min-height:100px; padding:11px; border:1px solid #c9deeb; border-radius:8px; resize:vertical; color:#35576f; background:#fff; font:13px/1.6 'Segoe UI',Arial,sans-serif; }
+.int-orden-estado-modal footer { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px; padding:16px 22px; border-top:1px solid #e0eaf1; background:#fafcfd; }
+.int-orden-estado-modal footer button[type=submit] { color:#fff; border-color:#1d759d; background:#1d759d; }
+.int-orden-estado-modal button:disabled { opacity:.5; cursor:not-allowed; }
+.int-orden-estado-modal :is(button,textarea):focus-visible { outline:2px solid #5aa0bf; outline-offset:3px; }
+@media(max-width:600px) { .sistema-app .internacion-ordenes-listado li.int-orden-fila { flex-wrap:wrap; gap:0; padding:0 10px 10px; } .sistema-app .int-orden-fila .internacion-orden-seleccionable { flex-basis:100%; } .sistema-app .int-orden-fila button.int-orden-cambiar { margin-left:42px; } }

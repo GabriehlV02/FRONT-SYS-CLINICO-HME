@@ -93,6 +93,9 @@
 .em-medica-datos label {
   margin-top: 10px;
 }
+.em-notas-medicas form { display: grid; gap: 10px; }
+.em-notas-medicas textarea { box-sizing: border-box; width: 100%; min-height: 130px; resize: vertical; padding: 12px; border: 1px solid #c9dfea; border-radius: 8px; font: inherit; color: inherit; background: transparent; }
+.em-notas-medicas form > button { justify-self: end; }
 .em-datos-disponibles {
   margin: 0;
 }
@@ -2242,6 +2245,17 @@
 }
 .sistema-app .em-medica-atencion:has(.em-subvistas-clinicas) {
   grid-template-columns: minmax(0, 1fr);
+}
+.em-atencion-contenido {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+@media (min-width: 1101px) {
+  .em-atencion-contenido.em-atencion-con-lateral {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 420px);
+    align-items: start;
+  }
 }
 .em-subvistas-clinicas {
   min-width: 0;

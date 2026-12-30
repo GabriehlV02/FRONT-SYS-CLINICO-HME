@@ -33,6 +33,11 @@
   overflow-y: auto;
   min-height: 0;
 }
+.farmacia-registro-modal .farmacia-detalle-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
 .farmacia-registro-modal .registro-medicamentos fieldset {
   padding: 12px 14px 14px;
   margin: 0 0 12px;

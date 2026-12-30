@@ -93,6 +93,7 @@ type BorradorAtencionPaciente = {
   horaSignos?: string;
   identidad?: { revision: number; datos: Record<string, string> } | null;
   antecedentes?: DatosAntecedentesConsulta;
+  notaMedica?: string;
 };
 function leerBorradorAtencionPaciente(cuentaId: string): BorradorAtencionPaciente {
   try { return JSON.parse(window.sessionStorage.getItem(`${CLAVE_BORRADOR_ATENCION_EMERGENCIAS}${cuentaId}`) || "{}") as BorradorAtencionPaciente; }
@@ -1041,6 +1042,9 @@ function AtencionPaciente({
     [horaSignos, setHoraSignos] = useState(() => borradorInicial.horaSignos || horaActual());
   const evolucionDialogo = useRef<HTMLDialogElement>(null);
   const evaluacionActual = cuenta.evaluaciones?.at(-1);
+  const evaluacionNota = [...(cuenta.evaluaciones || [])].reverse().find(evaluacion => Object.prototype.hasOwnProperty.call(evaluacion.campos || {}, "notaMedica"));
+  const notaGuardada = evaluacionNota?.campos.notaMedica || "";
+  const [notaMedica, setNotaMedica] = useState(() => borradorInicial.notaMedica ?? notaGuardada);
   const evaluacionAntecedentes = [...(cuenta.evaluaciones || [])].reverse().find((evaluacion) =>
     Object.values(clavesAntecedentesEmergencia).some((clave) => Object.prototype.hasOwnProperty.call(evaluacion.campos || {}, clave)),
   );
@@ -1084,7 +1088,7 @@ function AtencionPaciente({
     cierre || orden || identidad || hayIndicacionesBorrador || Object.values(valoresSignos).some(Boolean) ||
     observacionSignos.trim() || registroSignosAbierto || buscarItem.trim() ||
     busquedaPrescripcion.trim() || estudiosImagen.length ||
-    JSON.stringify(antecedentes) !== JSON.stringify(antecedentesPersistidos),
+    JSON.stringify(antecedentes) !== JSON.stringify(antecedentesPersistidos) || notaMedica !== notaGuardada,
   );
   useEffect(() => {
     const clave = `${CLAVE_BORRADOR_ATENCION_EMERGENCIAS}${cuenta.id}`;
@@ -1097,11 +1101,11 @@ function AtencionPaciente({
         epicrisisAbierta,
         cierre, orden, buscarItem, busquedaPrescripcion, estudiosImagen, tipoImagen,
         valoresSignos, observacionSignos, registroSignosAbierto, horaSignos,
-        identidad, antecedentes,
+        identidad, antecedentes, notaMedica,
       };
       window.sessionStorage.setItem(clave, JSON.stringify(borrador));
     } catch { /* Continuidad opcional si el navegador deshabilita el almacenamiento de sesión. */ }
-  }, [cuenta.id, epicrisisAbierta, hayBorrador, cierre, orden, buscarItem, busquedaPrescripcion, estudiosImagen, tipoImagen, valoresSignos, observacionSignos, registroSignosAbierto, horaSignos, identidad, antecedentes]);
+  }, [cuenta.id, epicrisisAbierta, hayBorrador, cierre, orden, buscarItem, busquedaPrescripcion, estudiosImagen, tipoImagen, valoresSignos, observacionSignos, registroSignosAbierto, horaSignos, identidad, antecedentes, notaMedica]);
   useEffect(() => {
     alEditar(hayBorrador);
   }, [hayBorrador]);
@@ -1449,6 +1453,8 @@ function AtencionPaciente({
             <button type="button" className={subvistaClinica === "epicrisis" ? "activa" : ""} aria-current={subvistaClinica === "epicrisis" ? "page" : undefined} onClick={() => setSubvistaClinica("epicrisis")}><Icon name="clipboardMedical" size={16} /> Epicrisis</button>
           </nav>
         </section>
+        <div className={`em-atencion-contenido${subvistaClinica === "atencion" ? " em-atencion-con-lateral" : ""}`}>
+        <div className="em-trabajo">
         {error && (
           <div className="em-error" role="alert">
             {error}
@@ -2251,7 +2257,7 @@ function AtencionPaciente({
               </section>
             )}
         </div>
-      </main>
+      </div>
       <aside className="em-medica-datos">
         <details className="em-panel em-signos-desplegable em-subvista-panel" hidden={subvistaClinica !== "evolucion"}>
           <summary>
@@ -2442,6 +2448,19 @@ function AtencionPaciente({
             )}
           </div>
         </details>
+        <section className="em-panel em-notas-medicas em-subvista-panel" hidden={subvistaClinica !== "evolucion"} aria-labelledby="em-notas-medicas-titulo">
+          <header className="em-panel-titulo"><div><h3 id="em-notas-medicas-titulo">Notas médicas</h3><small>Observaciones de la evolución del paciente</small></div></header>
+          <form onSubmit={async (evento) => {
+            evento.preventDefault();
+            const evaluacion = evaluacionNota || evaluacionActual;
+            const ruta = evaluacion?.id ? `/${cuenta.id}/evaluacion/${encodeURIComponent(evaluacion.id)}/editar` : `/${cuenta.id}/evaluacion`;
+            await guardar(ruta, { revision: cuenta.revision, campos: { notaMedica } }, "Notas médicas guardadas.");
+          }}>
+            <label htmlFor="em-nota-medica">Nota médica</label>
+            <textarea id="em-nota-medica" value={notaMedica} onChange={evento => setNotaMedica(evento.target.value)} maxLength={5000} rows={5} placeholder="Escribe las observaciones médicas del paciente" disabled={Boolean(cuenta.fin) || ocupado} />
+            {!cuenta.fin && <button type="submit" className="em-primario" disabled={ocupado || notaMedica === notaGuardada}>Guardar nota</button>}
+          </form>
+        </section>
         <details className="em-panel em-resultados-estudios em-resultados-desplegable em-subvista-panel" key={subvistaClinica} hidden={subvistaClinica !== "resultados" && subvistaClinica !== "imagenes"} open>
           <summary className="em-panel-titulo">
             <div>
@@ -2646,6 +2665,8 @@ function AtencionPaciente({
           {(cuenta.registrosEnfermeria || []).filter(registro => registro.tipo === 'medicamento').slice(-5).reverse().map(registro => <p key={registro.id}><strong>{registro.detalle}</strong><small>{fechaEmergencia(registro.fecha)} · {registro.usuario}</small><small>{registro.observacion}</small></p>)}
         </section>
       </aside>
+      </div>
+      </main>
       {historiaClinicaAbierta && (
         <HistoriaHojeable
           paciente={
